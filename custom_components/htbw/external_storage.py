@@ -64,6 +64,7 @@ import os
 import re
 import secrets
 import shutil
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -490,6 +491,8 @@ class ExternalStorageManager:
     # Capabilities the household has enabled: their branches are (re)created just in
     # time whenever storage is healthy, e.g. after a new storage is connected (SS2.3).
     enabled_capabilities: tuple[str, ...] = ()
+    # Awaited after every check, before any branch is provisioned (DL-190).
+    on_checked: Callable[[], Awaitable[None]] | None = None
 
     def is_available(self) -> bool:
         return self.outcome is ExternalStorageOutcome.AVAILABLE and self.root is not None
@@ -506,6 +509,13 @@ class ExternalStorageManager:
         evaluation = await async_evaluate_storage_path(self.hass, path_str)
         self.root, self.root_id = evaluation.root, evaluation.root_id
         self._set(evaluation.outcome, evaluation.reason_code)
+        if self.on_checked is not None:
+            await self.on_checked()
+        await self.async_provision_enabled()
+        return self.outcome
+
+    async def async_provision_enabled(self) -> None:
+        """Create the branches of what the household enabled, while the root is healthy."""
         if self.root is not None:
             for capability_id in self.enabled_capabilities:
                 try:
@@ -516,7 +526,6 @@ class ExternalStorageManager:
                         capability_id,
                         type(err).__name__,
                     )
-        return self.outcome
 
     def _set(self, outcome: ExternalStorageOutcome, reason: str | None) -> None:
         previous = self.outcome
@@ -597,16 +606,15 @@ class ExternalStorageManager:
 async def async_setup_external_storage(
     hass: HomeAssistant,
     entry: HTBWConfigEntry,
-    *,
-    enabled_capabilities: tuple[str, ...] = (),
 ) -> ExternalStorageManager:
     """Create the manager and schedule non-blocking, periodic reconciliation.
 
     With no configured path there is nothing to probe: the outcome is
     NOT_CONFIGURED, and no Repairs issue is ever raised for that state alone
-    (DL-148: an optional capability's absence is never nagged about).
+    (DL-148: an optional capability's absence is never nagged about). No branch is
+    provisioned here: the restore check comes first (DL-190, G-1).
     """
-    manager = ExternalStorageManager(hass, entry, enabled_capabilities=enabled_capabilities)
+    manager = ExternalStorageManager(hass, entry)
     await manager.async_refresh()
 
     async def _refresh(_now: Any = None) -> None:

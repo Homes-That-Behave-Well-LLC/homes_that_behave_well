@@ -480,8 +480,8 @@ never recreates a Voiceprint, and Core uses Voice Evidence only with a valid aut
 existing eligible Voiceprint.
 
 **DEC-05 is Owner-approved (DL-190).** The contract is now normative in the Operational Trust contract,
-section *Authorization restore integrity* (BW-REQ-2005 to BW-REQ-2042). Implementation obligations G-1
-to G-3 remain open, and approval is not implementation acceptance.
+section *Authorization restore integrity* (BW-REQ-2005 to BW-REQ-2042). Built 2026-12-29 with
+automated tests only; obligation G-3 remains open, and approval is not implementation acceptance.
 
 ---
 

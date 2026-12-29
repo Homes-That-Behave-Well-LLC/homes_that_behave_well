@@ -31,9 +31,17 @@ from typing import Any
 from homeassistant.core import HomeAssistant, callback
 
 from .commissioning import CommissioningError
-from .const import STORE_HOUSEHOLD, StoreCondition
+from .const import (
+    CONF_RETAIN_ENROLLMENT_RECORDINGS,
+    CONF_VOICE_IDENTITY_ENABLED,
+    RETENTION_DELETE,
+    RETENTION_RETAIN,
+    STORE_HOUSEHOLD,
+    StoreCondition,
+)
 from .models import HTBWConfigEntry, RoomInteractionFunctionAssignment
 from .recovery import recovery_for
+from .restore_integrity import NARROWED_RETENTION, NARROWED_VOICE_IDENTITY
 from .storage import (
     HOUSEHOLD_SETTINGS,
     SECTION_SETTINGS,
@@ -110,7 +118,11 @@ async def async_commit(
 
 
 async def async_commit_settings(
-    hass: HomeAssistant, entry: HTBWConfigEntry, settings: Mapping[str, Any]
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    settings: Mapping[str, Any],
+    *,
+    record: bool = True,
 ) -> None:
     """Commit Household Settings to ``htbw.household`` with one verified write (CR-2).
 
@@ -118,6 +130,8 @@ async def async_commit_settings(
     ``CommissioningError("not_saved")`` if the Store is not ready or the write could not be
     verified: nothing changed then. The recovery evidence is refreshed in the same lock
     (M-2), so a restored ``htbw.household`` brings the settings back with the Places.
+    Turning Voice Identity off, or keeping recordings no longer, is also recorded for the
+    restore check (DL-190), unless ``record`` is False: the check itself is applying it.
     """
     if not all(valid_setting(key, value) for key, value in settings.items()):
         raise ValueError("Invalid household setting")
@@ -125,6 +139,21 @@ async def async_commit_settings(
     stores = getattr(runtime, "stores", None)
     if stores is None or stores.household.condition is not StoreCondition.READY:
         raise CommissioningError("not_saved")
+
+    held = stored_settings(entry) or {}
+    narrowed = [
+        name
+        for name, key, wide, narrow in (
+            (NARROWED_VOICE_IDENTITY, CONF_VOICE_IDENTITY_ENABLED, True, False),
+            (
+                NARROWED_RETENTION,
+                CONF_RETAIN_ENROLLMENT_RECORDINGS,
+                RETENTION_RETAIN,
+                RETENTION_DELETE,
+            ),
+        )
+        if held.get(key) == wide and settings.get(key) == narrow
+    ]
 
     def _apply(content: dict[str, Any]) -> None:
         content[SECTION_SETTINGS] = {**content.get(SECTION_SETTINGS, {}), **settings}
@@ -136,6 +165,8 @@ async def async_commit_settings(
         recovery = recovery_for(hass, entry.entry_id)
         if recovery is not None:
             await recovery.async_reconcile(entry)
+    if record and narrowed and not await stores.async_record_narrowing(narrowed):
+        _LOGGER.warning("BehavesWell Core could not record a setting for a later restore check")
 
 
 async def async_adopt_installation_settings(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:

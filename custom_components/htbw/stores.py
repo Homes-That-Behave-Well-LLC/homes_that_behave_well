@@ -34,8 +34,9 @@ import asyncio
 import copy
 import json
 import logging
+import secrets
 import uuid
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Awaitable, Callable, Iterable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
@@ -49,9 +50,12 @@ from homeassistant.exceptions import (
 )
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.storage import Store
+from homeassistant.util import dt as dt_util
 from homeassistant.util.hass_dict import HassKey
 
 from .const import (
+    CONF_EXTERNAL_STORAGE_PATH,
+    CONF_RESTORE_KEY,
     CONF_STORE_MARKERS,
     DOMAIN,
     STORE_HOUSEHOLD,
@@ -64,6 +68,8 @@ from .models import HTBWConfigEntry
 from .recovery import STORAGE_KEY as RECOVERY_KEY
 from .recovery import STORAGE_VERSION as RECOVERY_VERSION
 from .recovery import ConfigurationRecovery
+from .restore_integrity import record_change
+from .restore_state import integrity
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -432,6 +438,11 @@ class StoreSet:
         # Held for one whole governed configuration change: the commit, then its recovery
         # evidence (CR-3), so no other change or evidence refresh sees a half-done one.
         self.configuration_lock = asyncio.Lock()
+        # The restore check (DL-190). While it is pending, records a backup may have brought
+        # back serve nothing. The anchor is the last entry known to be in the reference.
+        self.restore_pending = False
+        self.reference_anchor: str | None = None
+        self.on_trust_saved: Callable[[], None] | None = None
 
     @property
     def household(self) -> GovernedStore:
@@ -441,9 +452,10 @@ class StoreSet:
     @property
     def trust_available(self) -> bool:
         """False whenever ``htbw.trust`` cannot be read: trust-dependent functions fail
-        closed (C3, C6, CR-5), while home control continues."""
+        closed (C3, C6, CR-5), while home control continues. False too while a restore is
+        still being checked (DL-190)."""
         store = self.stores.get(STORE_TRUST)
-        return store is not None and store.readable
+        return store is not None and store.readable and not self.restore_pending
 
     @property
     def destructive_changes_blocked(self) -> bool:
@@ -497,9 +509,18 @@ class StoreSet:
                 new_markers[key] = SCHEMA_VERSION
             self._count_unreadable(key, store.condition is StoreCondition.UNREADABLE)
 
+        trust = self.stores.get(STORE_TRUST)
+        self.restore_pending = trust is not None and (
+            integrity((trust.document or {}).get("content")).get("backup") is not None
+        )
+        additions: dict[str, Any] = {}
         if new_markers:
+            additions[CONF_STORE_MARKERS] = markers | new_markers
+        if CONF_RESTORE_KEY not in self.entry.data:
+            additions[CONF_RESTORE_KEY] = secrets.token_hex(32)
+        if additions:
             self.hass.config_entries.async_update_entry(
-                self.entry, data={**self.entry.data, CONF_STORE_MARKERS: markers | new_markers}
+                self.entry, data={**self.entry.data, **additions}
             )
         self._remember_blocked()
         self.project_issues()
@@ -653,10 +674,45 @@ class StoreSet:
         follow_ups: tuple[Mapping[str, Any], ...] = (),
     ) -> CommitResult:
         """Commit to one Store, then report its condition in Repairs (CR-2, C9)."""
+        if key == STORE_TRUST:
+            change = self._recorded(change)
         result = await self.stores[key].async_commit(change, follow_ups)
         self._remember_blocked()
         self.project_issues()
+        if key == STORE_TRUST and result.verified and self.on_trust_saved is not None:
+            self.on_trust_saved()
         return result
+
+    def _recorded(
+        self, change: Callable[[dict[str, Any]], None], narrowed: Iterable[str] = ()
+    ) -> Callable[[dict[str, Any]], None]:
+        """``change``, with what the revocation reference must learn saved beside it (DL-190)."""
+
+        def _change(content: dict[str, Any]) -> None:
+            before = copy.deepcopy(content)
+            change(content)
+            record_change(
+                before,
+                content,
+                referenced=bool(self.entry.options.get(CONF_EXTERNAL_STORAGE_PATH)),
+                anchor=self.reference_anchor,
+                at=dt_util.utcnow().isoformat(),
+                narrowed=narrowed,
+            )
+
+        return _change
+
+    async def async_record_narrowing(self, narrowed: Iterable[str]) -> bool:
+        """Tell the reference the household turned sensitive processing down (DL-190)."""
+        if not self.entry.options.get(CONF_EXTERNAL_STORAGE_PATH):
+            return True
+        store = self.stores[STORE_TRUST]
+        result = await store.async_commit(self._recorded(lambda _content: None, narrowed))
+        self._remember_blocked()
+        self.project_issues()
+        if result.verified and self.on_trust_saved is not None:
+            self.on_trust_saved()
+        return result.verified
 
     # -- Reconciliation (CR-7) -------------------------------------------------------------
 

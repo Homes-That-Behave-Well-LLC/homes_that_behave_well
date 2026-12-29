@@ -44,10 +44,13 @@ from .delegated_access import CONSENT_OPERATIONS
 from .household_roles import GUEST_ROLE, active_roles, caretaker_eligible_roles
 from .models import HTBWConfigEntry
 from .person_lifecycle import (
+    confirmation_needed,
+    consent_waiting,
     delegated_authority,
     person_exists,
     read_consent,
     read_grants,
+    restore_pending,
     self_consent_blocked,
 )
 from .person_reset import reset_offered
@@ -165,7 +168,14 @@ def _own_consent(
     available, record = read_consent(entry, person_id)
     if not available:
         # The trust Store cannot be read: unknown, and nothing can be decided (C3).
-        return {"state": "unknown", "decided_at": None, "deletion": None, "actions": []}
+        # Withdrawing is never held up by a restore check (DL-190).
+        return {
+            "state": "unknown",
+            "decided_at": None,
+            "deletion": None,
+            "restore_check": restore_pending(entry),
+            "actions": ["withdraw"] if consent_waiting(entry, person_id) else [],
+        }
     result = summary(record)
     if hass is not None:
         _attribute(hass, result)
@@ -179,6 +189,9 @@ def _own_consent(
         actions.append("grant")
     if state is ConsentState.NOT_GIVEN and not caretaker:
         actions.append("decline")
+    result["confirm"] = confirmation_needed(entry, record)
+    if result["confirm"] and not caretaker:
+        actions.append("confirm")
     if state is ConsentState.GRANTED:
         actions.append("withdraw")
     evidence = getattr(getattr(entry, "runtime_data", None), "voice_evidence", None)
@@ -215,6 +228,9 @@ def _delegated_consent(
         offered.append(ConsentDecision.GRANT)
     if state is ConsentState.NOT_GIVEN:
         offered.append(ConsentDecision.DECLINE)
+    result["confirm"] = confirmation_needed(entry, record)
+    if result["confirm"]:
+        offered.append(ConsentDecision.CONFIRM)
     if state is ConsentState.GRANTED:
         offered.append(ConsentDecision.WITHDRAW)
     actions: list[str] = []

@@ -186,11 +186,15 @@ function decidedAtText(consent) {
   if (by && by.acting === "administrator") {
     return C.decidedByAdministrator(date);
   }
+  if (by && by.acting === "restore_check") {
+    return C.decidedByRestoreCheck(date);
+  }
   return date ? C.decidedAt(date) : "";
 }
 
 const CONSENT_BUTTONS = Object.freeze({
   grant: (C) => ({ label: C.grant, cls: "button accent", action: "voice-consent", decision: "grant" }),
+  confirm: (C) => ({ label: C.confirmAgain, cls: "button accent", action: "voice-consent", decision: "confirm" }),
   decline: (C) => ({ label: C.decline, cls: "button outlined", action: "voice-consent", decision: "decline" }),
   withdraw: (C) => ({ label: C.withdraw, cls: "button plain danger", action: "voice-consent", decision: "withdraw" }),
   remove_voiceprint: (C) => ({ label: C.removeVoiceprint, cls: "button plain danger", action: "voice-remove", decision: null }),
@@ -208,9 +212,11 @@ function consentBlock(consent, person, voice) {
   const delegated = Boolean(consent.delegated);
   const busy = Boolean(voice && voice.pending);
   const deletion = consent.deletion && consent.deletion.status ? C.deletion[consent.deletion.status] : null;
-  const disclosure = consent.actions.includes("grant")
+  const disclosure = consent.actions.includes("grant") || consent.actions.includes("confirm")
     ? html`<p class="subject-meta" data-consent-disclosure>${delegated ? D.disclosure(person.name) : C.disclosure}</p>${consent.recordings ? html`<p class="subject-meta" data-consent-recordings="${consent.recordings}">${delegated ? D.recordings[consent.recordings](person.name) : C.recordings[consent.recordings]}</p>` : ""}`
     : "";
+  // After a restored backup (DL-190): why it must be confirmed, or that it's being checked.
+  const restored = consent.restore_check ? C.restoreCheck : consent.confirm ? (delegated ? D.confirmNeeded(person.name) : C.confirmNeeded) : null;
   const forName = delegated ? html` data-for-name="${person.name}"` : "";
   const buttons = consent.actions
     .filter((action) => CONSENT_BUTTONS[action])
@@ -222,7 +228,7 @@ function consentBlock(consent, person, voice) {
   const error = voice && voice.error ? html`<p class="notice warning-box" role="alert" data-consent-error>${C.errors[voice.error] ?? C.errors.unknown}</p>` : "";
   const intro = delegated ? html`<p class="notice" data-consent-delegated>${D.intro(person.name)}</p>` : "";
   return html`${intro}<dl class="setup-rows">${statusRow(delegated ? D.label(person.name) : C.label, html`<span class="setup-value" data-consent="${consent.state}">${consentStateText(consent)}</span>${decidedAtText(consent) ? html`<p class="role-status subject-meta">${decidedAtText(consent)}</p>` : ""}`)}</dl>
-${deletion ? html`<p class="${consent.deletion.status === "failed" ? "notice warning-box" : "subject-meta"}" data-deletion="${consent.deletion.status}">${deletion}</p>` : ""}${consent.caretaker_required ? html`<p class="notice" data-consent-caretaker>${C.caretakerRequired}</p>` : ""}${disclosure}${error}${busy ? html`<p role="status" class="subject-meta">${C.working}</p>` : ""}${buttons.length ? html`<p class="consent-actions">${buttons}</p>` : ""}`;
+${deletion ? html`<p class="${consent.deletion.status === "failed" ? "notice warning-box" : "subject-meta"}" data-deletion="${consent.deletion.status}">${deletion}</p>` : ""}${consent.caretaker_required ? html`<p class="notice" data-consent-caretaker>${C.caretakerRequired}</p>` : ""}${restored ? html`<p class="notice" data-consent-restored>${restored}</p>` : ""}${disclosure}${error}${busy ? html`<p role="status" class="subject-meta">${C.working}</p>` : ""}${buttons.length ? html`<p class="consent-actions">${buttons}</p>` : ""}`;
 }
 
 function voiceIdentityCard(person, id, voice = null) {

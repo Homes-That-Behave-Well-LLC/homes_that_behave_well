@@ -88,6 +88,7 @@ from .posture_control import (
     postures_in_use,
     truth_readable,
 )
+from .restore_state import under_review
 from .room_postures import (
     PostureError,
     active_postures,
@@ -558,7 +559,8 @@ async def _start_permissions(
     """Save where each capability with no saved permission starts (DL-251); returns them."""
     stores = entry.runtime_data.stores
     trust = _trust(entry)
-    if stores is None or trust is None:
+    # While a restore is being reviewed, nothing starts with a permission (DL-251).
+    if stores is None or trust is None or under_review(trust):
         return []
     available = _operations(live_capabilities(entry))
     roles = [r.role_id for r in active_roles(household_content(entry) or {})]

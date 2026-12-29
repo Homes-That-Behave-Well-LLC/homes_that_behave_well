@@ -489,9 +489,9 @@ would change the outcome.
 
 > Owner-approved 2026-12-19 as part of DEC-05 (**DL-190**), incorporated from the approved
 > [authorization-restore integrity contract v0.2.0](../blueprint/authorization-restore-integrity.md), which keeps
-> the verified Home Assistant evidence, rationale, notices, scenarios and rejected alternatives. Not
-> implemented. Approval is not implementation acceptance; open implementation obligations G-1 to G-3
-> are listed there.
+> the verified Home Assistant evidence, rationale, notices, scenarios and rejected alternatives. Implemented
+> 2026-12-29 (WP-24, #251), automated tests only: not deployed and not Owner accepted. What is built, and
+> the implementation obligation still open (G-3), are listed there.
 
 ### Restore model
 

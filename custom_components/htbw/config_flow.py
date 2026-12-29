@@ -284,11 +284,11 @@ class HTBWOptionsFlow(OptionsFlow):
                 errors[CONF_EXTERNAL_STORAGE_PATH] = error
             elif path != current_path and blocking:
                 errors["base"] = "storage_locked"
+            elif path != current_path and await self._async_reference_exists():
+                self._pending_path = path
+                return await self.async_step_connected_storage_confirm()
             else:
-                return self.async_create_entry(
-                    title="",
-                    data={**self.config_entry.options, CONF_EXTERNAL_STORAGE_PATH: path},
-                )
+                return self._save_path(path)
         elif blocking:
             return self.async_show_menu(
                 step_id=STEP_CONNECTED_STORAGE_LOCKED,
@@ -304,6 +304,38 @@ class HTBWOptionsFlow(OptionsFlow):
             data_schema=probatio.Schema(_storage_field(current_path, share_candidates)),
             errors=errors,
             description_placeholders={"blocking": describe_blocking(blocking)},
+        )
+
+    def _save_path(self, path: str) -> ConfigFlowResult:
+        return self.async_create_entry(
+            title="", data={**self.config_entry.options, CONF_EXTERNAL_STORAGE_PATH: path}
+        )
+
+    async def _async_reference_exists(self) -> bool:
+        restore = getattr(self.config_entry.runtime_data, "restore", None)
+        return restore is not None and await restore.async_exists()
+
+    async def async_step_connected_storage_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Leaving a location removes the record of removed permissions there (DL-190, RM-9).
+
+        Said first, and done only once confirmed. Nothing else in the location is touched.
+        """
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            if user_input.get(CONF_CONFIRM) is not True:
+                errors["base"] = "storage_change_not_confirmed"
+            elif self._blocking():
+                errors["base"] = "storage_locked"
+            elif await self.config_entry.runtime_data.restore.async_remove_reference():
+                return self._save_path(self._pending_path)
+            else:
+                errors["base"] = "restore_reference_not_removed"
+        return self.async_show_form(
+            step_id="connected_storage_confirm",
+            data_schema=probatio.Schema({probatio.Required(CONF_CONFIRM, default=False): bool}),
+            errors=errors,
         )
 
     async def async_step_connected_storage_locked(

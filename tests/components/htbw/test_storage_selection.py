@@ -223,6 +223,8 @@ async def test_governed_relocation_sequence(
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     result = await _storage(hass, entry, str(second))  # unlocked once the deletion verified
+    assert result["step_id"] == "connected_storage_confirm"  # its record goes with it (RM-9)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"confirm": True})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     result = await _options(hass, entry, **{CONF_VOICE_IDENTITY_ENABLED: True})

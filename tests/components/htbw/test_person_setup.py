@@ -491,6 +491,7 @@ async def test_unreadable_trust_records_are_unknown_and_nothing_can_be_decided(
         "state": "unknown",
         "decided_at": None,
         "deletion": None,
+        "restore_check": False,
         "actions": [],
     }
     assert voice["blocker"] == EnrollmentBlocker.CONSENT_NOT_GRANTED.value

@@ -2015,6 +2015,8 @@ bringing the total to 186: `../models/communication.md` and
 
 **Revised 2026-12-29 (outcomes of the contributors site review, DL-253; Issues #259 and #225).** No new Markdown file. `decision-ledger.md` adds DL-253. `home-assistant-quality.md` records the measured test coverage and that Gold is not currently met. `../../README.md` adds the coverage command. `../blueprint/release-1-implementation-baseline.md` is 0.51.0.
 
+**Revised 2026-12-29 (restored backups, DL-190; WP-24; Issues #251, #226 and #225).** No new Markdown file and no new decision. `../contracts/operational-trust-contract.md` and `../blueprint/authorization-restore-integrity.md` record the authorization restore integrity contract as implemented with automated tests only; the latter gains section 19, what is built and its limits. `../blueprint/foundation-architecture.md` names G-3 as the open obligation. `../blueprint/release-1-implementation-baseline.md` is 0.52.0.
+
 ---
 
 ## Related documents

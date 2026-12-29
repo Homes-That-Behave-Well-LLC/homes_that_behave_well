@@ -72,6 +72,7 @@ from .consent import (
     ConsentState,
     DeletionStatus,
     apply_decision,
+    current_state,
     find,
     record_deletion_result,
     records,
@@ -110,6 +111,8 @@ from .person_setup import (
     people_setup,
     relationships,
 )
+from .restore_integrity import confirm_consent
+from .restore_state import needs_confirmation, paused
 from .stores import PENDING_HANDLERS, StoreSet
 
 _LOGGER = logging.getLogger(__name__)
@@ -119,6 +122,8 @@ ACTOR_HOME_ASSISTANT = "home_assistant"
 
 ERR_PROXY_NOT_ESTABLISHED = "proxy_not_established"
 ERR_TRUST_UNAVAILABLE = "trust_unavailable"
+ERR_RESTORE_CHECK = "restore_check_in_progress"
+ERR_NOTHING_TO_CONFIRM = "nothing_to_confirm"
 ERR_NOT_SAVED = "not_saved"
 ERR_NO_DELETION = "no_deletion_outstanding"
 # A Person who requires a caretaker does not give or decline consent alone (DL-231).
@@ -154,6 +159,7 @@ _OPERATIONS = {
     # Declining answers the consent offer: the same permission as providing consent.
     ConsentDecision.DECLINE: OPERATION_PROVIDE_CONSENT,
     ConsentDecision.WITHDRAW: OPERATION_WITHDRAW_CONSENT,
+    ConsentDecision.CONFIRM: OPERATION_PROVIDE_CONSENT,
 }
 
 
@@ -255,11 +261,52 @@ def _require_self(hass: HomeAssistant, user: User, person_id: str) -> None:
         raise ConsentError(ERR_PROXY_NOT_ESTABLISHED)
 
 
-def _require_stores(entry: HTBWConfigEntry) -> StoreSet:
+def _require_stores(entry: HTBWConfigEntry, *, withdrawing: bool = False) -> StoreSet:
+    """The Stores a decision is written to. A restore check that waits stops every decision
+    but a withdrawal, which nothing ever delays (DL-190)."""
     stores = _stores(entry)
+    if stores is not None and stores.restore_pending:
+        if withdrawing:
+            return stores
+        raise ConsentError(ERR_RESTORE_CHECK)
     if stores is None or _trust_content(stores) is None:
         raise ConsentError(ERR_TRUST_UNAVAILABLE)
     return stores
+
+
+def restore_pending(entry: HTBWConfigEntry) -> bool:
+    """Whether a restored backup is still being checked (DL-190)."""
+    stores = _stores(entry)
+    return stores is not None and stores.restore_pending
+
+
+def consent_waiting(entry: HTBWConfigEntry, person_id: str) -> bool:
+    """Whether the Person's granted consent is held by a restore check that still waits."""
+    stores = _stores(entry)
+    if stores is None or not stores.restore_pending:
+        return False
+    document = stores.stores[STORE_TRUST].document
+    try:
+        record = find(document["content"], person_id) if document is not None else None
+    except ValueError:
+        return False
+    return current_state(record) is ConsentState.GRANTED
+
+
+def consent_paused(entry: HTBWConfigEntry, record: ConsentRecord | None) -> bool:
+    """Whether a restore paused this consent: it is not in effect (DL-190)."""
+    return record is not None and any(
+        key[0] == record.key for key in paused(_trust_content(_stores(entry)))
+    )
+
+
+def confirmation_needed(entry: HTBWConfigEntry, record: ConsentRecord | None) -> bool:
+    """Whether a restore left this consent for its Person to confirm (BW-REQ-2041)."""
+    return (
+        record is not None
+        and record.state is ConsentState.GRANTED
+        and needs_confirmation(_trust_content(_stores(entry)), record.key)
+    )
 
 
 def _operation_for(stores: StoreSet, key: str) -> Mapping[str, Any] | None:
@@ -392,10 +439,19 @@ async def async_decide(
             raise ConsentError(ERR_CARETAKER_REQUIRED)
     else:
         authority = delegated_authority(hass, entry, user, person_id, decision)
-    stores = _require_stores(entry)
+    stores = _require_stores(entry, withdrawing=decision is ConsentDecision.WITHDRAW)
     at = _now()
 
     def _change(content: dict[str, Any]) -> str:
+        if decision is ConsentDecision.CONFIRM:
+            restored = find(content, person_id)
+            if restored is None or not needs_confirmation(content, restored.key):
+                raise ConsentError(ERR_NOTHING_TO_CONFIRM)
+        key = _decided(content)
+        confirm_consent(content, key)
+        return key
+
+    def _decided(content: dict[str, Any]) -> str:
         if authority is None:
             return apply_decision(
                 content, person_id=person_id, decision=decision, actor=user.id, at=at

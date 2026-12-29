@@ -63,6 +63,9 @@ SURFACE_PERSON_SETUP = "person_setup"
 SURFACE_HOME_ASSISTANT_PEOPLE = "home_assistant_people"
 # Withdrawn by Remove BehavesWell Setup (DL-228).
 SURFACE_SETUP_RESET = "person_setup_reset"
+# Withdrawn again after a restore: the withdrawal came after the backup (DL-190).
+BASIS_RESTORE_CHECK = "restore_check"
+SURFACE_RESTORE_CHECK = "restore_check"
 
 
 class ConsentState(StrEnum):
@@ -80,6 +83,8 @@ class ConsentDecision(StrEnum):
     GRANT = "grant"
     DECLINE = "decline"
     WITHDRAW = "withdraw"
+    # Given anew after a restore: restored consent alone never permits enrollment (DL-190).
+    CONFIRM = "confirm"
 
 
 class DeletionStatus(StrEnum):
@@ -113,6 +118,7 @@ _TRANSITIONS: dict[ConsentDecision, dict[ConsentState, ConsentState]] = {
     },
     ConsentDecision.DECLINE: {ConsentState.NOT_GIVEN: ConsentState.DECLINED},
     ConsentDecision.WITHDRAW: {ConsentState.GRANTED: ConsentState.WITHDRAWN},
+    ConsentDecision.CONFIRM: {ConsentState.GRANTED: ConsentState.GRANTED},
 }
 _EVENTS = {
     ConsentState.GRANTED: "granted",
@@ -244,7 +250,7 @@ def apply_decision(
         raise ConsentError("deletion_outstanding")
     version = uuid.uuid4().hex
     event = {
-        "event": _EVENTS[target],
+        "event": "confirmed" if decision is ConsentDecision.CONFIRM else _EVENTS[target],
         "at": at,
         "actor": actor,
         "basis": basis,

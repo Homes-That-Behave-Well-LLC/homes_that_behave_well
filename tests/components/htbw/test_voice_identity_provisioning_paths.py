@@ -169,6 +169,8 @@ async def _disable_then_clear(hass: HomeAssistant, entry: MockConfigEntry) -> No
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done(wait_background_tasks=True)
     result = await _storage(hass, entry, "")
+    assert result["step_id"] == "connected_storage_confirm"  # its record goes with it (RM-9)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"confirm": True})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done(wait_background_tasks=True)
 

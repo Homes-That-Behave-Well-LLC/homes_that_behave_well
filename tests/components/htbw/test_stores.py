@@ -35,6 +35,7 @@ from pytest_homeassistant.typing import ClientSessionGenerator
 
 from custom_components.htbw import stores as stores_module
 from custom_components.htbw.const import (
+    CONF_RESTORE_KEY,
     CONF_RETAIN_ENROLLMENT_RECORDINGS,
     CONF_STORE_MARKERS,
     DOMAIN,
@@ -190,7 +191,8 @@ async def test_first_run_initializes_each_store_then_marks_it_without_a_reload(
     assert await _setup(hass, entry)
     assert entry.state is ConfigEntryState.LOADED
     assert reloads == []
-    assert entry.data == {CONF_STORE_MARKERS: INITIALIZED_MARKERS}
+    assert entry.data[CONF_STORE_MARKERS] == INITIALIZED_MARKERS
+    assert set(entry.data) == {CONF_STORE_MARKERS, CONF_RESTORE_KEY}
     assert entry.options == {}
     assert hass_storage[STORE_TRUST]["data"] == empty_document()
     assert hass_storage[STORE_HOUSEHOLD]["data"] == {

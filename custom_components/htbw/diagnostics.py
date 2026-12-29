@@ -229,6 +229,13 @@ async def async_get_config_entry_diagnostics(
                 is not None
                 else {"loaded": False}
             ),
+            # DL-190: the restore check's states and counts, never what was permitted to whom.
+            "restore_check": (
+                restore.diagnostics()
+                if (restore := getattr(getattr(entry, "runtime_data", None), "restore", None))
+                is not None
+                else {"loaded": False}
+            ),
             "rooms": rooms_diag,
             # How many Merged Places are configured; their names and Areas stay private.
             "merged_places": len(merged_records(entry)),

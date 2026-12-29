@@ -114,6 +114,8 @@ class HTBWRuntimeData:
     voice_evidence: Any = None
     external_storage: Any = None
     stores: Any = None
+    # What a restored backup may not bring back (``restore_check.RestoreCheck``, DL-190).
+    restore: Any = None
     # Cancels the state tracking of the referenced entities; replaced on every refresh.
     unsubscribe_states: Any = None
     # The capabilities Home Assistant has now (``capability_catalog``, DL-237), rebuilt when

@@ -314,6 +314,25 @@ test("unreadable consent is unknown and offers nothing; a choice in progress or 
   assert.ok(!elsewhere.includes("Saving…"), "another Person's state is not shown here");
 });
 
+test("DL-190: after a restored backup, consent is confirmed with its disclosure, or withdrawn", () => {
+  const view = renderPersonSetup(OWN(CONSENT({ state: "granted", confirm: true, actions: ["confirm", "withdraw"] }), "consent_unconfirmed"), { isAdmin: false }).value;
+  assert.match(view, /data-consent-restored>BehavesWell was restored from a backup\. Please confirm your consent/);
+  assert.match(view, /data-action="voice-consent" data-decision="confirm" data-person-id="alex">Confirm consent/);
+  assert.ok(view.indexOf("data-consent-disclosure") < view.indexOf('data-decision="confirm"'), "disclosure first");
+  assert.match(view, /data-voice-identity="consent_unconfirmed">Not available yet: BehavesWell was restored/);
+  const delegated = renderPersonSetup(OWN(CONSENT({ state: "granted", confirm: true, delegated: true, actions: ["confirm", "withdraw"] })), { isAdmin: false }).value;
+  assert.match(delegated, /data-consent-restored>BehavesWell was restored from a backup\. Please confirm consent for /);
+});
+
+test("DL-190: while a backup is being checked, the page says so and still offers Withdraw", () => {
+  const view = renderPersonSetup(OWN(CONSENT({ state: "unknown", restore_check: true, actions: ["withdraw"] })), { isAdmin: false }).value;
+  assert.match(view, /data-consent-restored>BehavesWell is checking a restored backup/);
+  assert.match(view, /data-decision="withdraw"/);
+  const again = renderPersonSetup(OWN(CONSENT({ state: "withdrawn", decided_at: "2026-01-02T03:04:05+00:00", decided_by: { acting: "restore_check" }, actions: ["grant"] })), { isAdmin: false }).value;
+  assert.match(again, /Withdrawn again after a backup was restored/);
+  assert.ok(!again.includes("data-consent-restored"));
+});
+
 test("BW-REQ-1215: without the Person's own consent data there is no consent block or button", () => {
   for (const blocker of ["private", "consent_not_granted"]) {
     const view = renderPersonSetup(PERSON({ voice_identity: { blocker } }), { isAdmin: true }).value;

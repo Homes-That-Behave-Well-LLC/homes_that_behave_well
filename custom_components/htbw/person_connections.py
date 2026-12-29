@@ -82,7 +82,8 @@ STATUS_ENDED = "ended"
 ENDED_BY_PERSON = "disconnected"
 ENDED_PERSON_REMOVED = "person_removed"
 ENDED_SETUP_RESET = "setup_reset"
-_ENDED_BASES = (ENDED_BY_PERSON, ENDED_PERSON_REMOVED, ENDED_SETUP_RESET)
+ENDED_RESTORE_CHECK = "restore_check"  # Ended again after a restore (DL-190).
+_ENDED_BASES = (ENDED_BY_PERSON, ENDED_PERSON_REMOVED, ENDED_SETUP_RESET, ENDED_RESTORE_CHECK)
 
 ERR_NOT_AUTHORIZED = "connection_not_authorized"
 ERR_CARETAKER = "connection_caretaker_required"
@@ -280,6 +281,11 @@ def apply_connections(
             "ended": None,
         }
     connections(content)
+
+
+def end_after_restore(content: dict[str, Any], key: str, *, actor: str, at: str) -> None:
+    """End one connection again: it was ended after the restored backup was made."""
+    _end(content[SECTION_CONNECTIONS][key], actor=actor, at=at, basis=ENDED_RESTORE_CHECK)
 
 
 def end_for_people(

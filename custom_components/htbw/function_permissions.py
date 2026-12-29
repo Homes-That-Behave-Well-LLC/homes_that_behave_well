@@ -64,6 +64,7 @@ from typing import Any
 from .capability_catalog import PERMISSION_CAPABILITIES, is_capability
 from .household_roles import GUEST_ROLE, HOUSEHOLD_ROLE, role_registry
 from .placement import PLACE_IGNORE, placements
+from .restore_state import FUNCTION_RECORD_PREFIX, paused
 
 SECTION_FUNCTION_PERMISSIONS = "function_permissions"
 OPERATION_VIEW = "view"
@@ -238,6 +239,8 @@ class FunctionOutcome(StrEnum):
     FUNCTION_IGNORED = "function_ignored"
     NOT_APPLICABLE = "not_applicable"
     CONFIGURATION_UNAVAILABLE = "configuration_unavailable"
+    # Paused after a restored backup, until an administrator decides (DL-190).
+    RESTORE_REVIEW = "restore_review"
 
 
 PROFILE_PERSON = "person"
@@ -310,4 +313,6 @@ def evaluate_function(
     held = permissions.get(function, FunctionPermission(function))
     if role is None or not role.active or role_id not in held.roles(operation):
         return _decide(FunctionOutcome.NOT_PERMITTED, role_id)
+    if (f"{FUNCTION_RECORD_PREFIX}{function}", operation, role_id) in paused(trust):
+        return _decide(FunctionOutcome.RESTORE_REVIEW, role_id)
     return _decide(FunctionOutcome.ROLE_PERMITS, role_id)

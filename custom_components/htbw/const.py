@@ -263,6 +263,9 @@ EXTERNAL_STORAGE_FAILURE_OUTCOMES = frozenset(
 # what tells a first run from a lost Store, because Home Assistant's Store helper returns
 # None for both a missing and a corrupt file.
 CONF_STORE_MARKERS = "store_markers"
+# The secret that authenticates the revocation reference (DL-190). Created with the first
+# setup, restored with the entry, never shown.
+CONF_RESTORE_KEY = "restore_key"
 STORE_HOUSEHOLD = f"{DOMAIN}.household"
 STORE_TRUST = f"{DOMAIN}.trust"
 # Operational records (FR-05; DL-238): the minimum built so far is Room Posture current state.

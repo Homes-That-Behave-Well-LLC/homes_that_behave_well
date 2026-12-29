@@ -213,6 +213,8 @@ async def test_storage_unlocks_after_voice_identity_is_turned_off_in_its_section
     # Every blocker has cleared: Connected Storage is editable, and clearing deletes nothing.
     result = await _unlocked(hass, entry)
     result = await hass.config_entries.options.async_configure(result["flow_id"], {})
+    assert result["step_id"] == "connected_storage_confirm"  # its record goes with it (RM-9)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"confirm": True})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert entry.options[CONF_EXTERNAL_STORAGE_PATH] == ""
@@ -458,6 +460,7 @@ def test_no_unapproved_extension_control_is_offered() -> None:
     assert set(step) == {
         "init",
         "connected_storage",
+        "connected_storage_confirm",
         "connected_storage_locked",
         "voice_evidence",
         "voice_identity_disable",

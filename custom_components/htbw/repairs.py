@@ -47,6 +47,7 @@ from .recovery import (
 from .recovery import (
     STORAGE_KEY as RECOVERY_KEY,
 )
+from .restore_check import ISSUE_NOTICE, ISSUE_PAUSED, ISSUE_WAITING, RestoreCheck
 from .stores import ISSUE_PREFIX as STORE_ISSUE_PREFIX
 from .stores import issue_id, spec_for, store_for
 
@@ -353,6 +354,135 @@ class StoreLostFlow(RepairsFlow):
         return spec is not None and await store_for(self.hass, spec).async_reset()
 
 
+class _RestoreFlow(RepairsFlow):
+    """One question a restored backup left open (DL-190)."""
+
+    def __init__(self, entry_id: str, issue: str) -> None:
+        """Bind the flow to one household entry and one issue."""
+        self._entry_id = entry_id
+        self._issue = issue
+
+    def _check(self) -> RestoreCheck | None:
+        """The entry's restore check while the issue is still open."""
+        entry: HTBWConfigEntry | None = self.hass.config_entries.async_get_entry(self._entry_id)
+        if (
+            entry is None
+            or entry.state is not ConfigEntryState.LOADED
+            or ir.async_get(self.hass).async_get_issue(DOMAIN, self._issue) is None
+        ):
+            return None
+        check: RestoreCheck | None = entry.runtime_data.restore
+        return check
+
+    def _placeholders(self) -> dict[str, str]:
+        issue = ir.async_get(self.hass).async_get_issue(DOMAIN, self._issue)
+        return dict(issue.translation_placeholders or {}) if issue is not None else {}
+
+    def _done(self, saved: bool) -> RepairsFlowResult:
+        if not saved:
+            return self.async_abort(reason="storage_failed")
+        return self.async_create_entry(data={})
+
+
+class RestoreNoticeFlow(_RestoreFlow):
+    """The household reads that a backup was restored, and says so."""
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> RepairsFlowResult:
+        """Home Assistant starts every fix flow here, with its own data: show the notice."""
+        return await self.async_step_confirm()
+
+    async def async_step_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> RepairsFlowResult:
+        """Say what the restore means; close the notice once it is read."""
+        if (check := self._check()) is None:
+            return self.async_abort(reason="already_resolved")
+        if user_input is not None:
+            return self._done(await check.async_acknowledge())
+        return self.async_show_form(
+            step_id="confirm",
+            data_schema=probatio.Schema({}),
+            description_placeholders=self._placeholders(),
+        )
+
+
+class RestoreWaitingFlow(_RestoreFlow):
+    """Connected Storage is not back yet: try again, or continue without it."""
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> RepairsFlowResult:
+        """Offer the two choices."""
+        if self._check() is None:
+            return self.async_abort(reason="already_resolved")
+        return self.async_show_menu(step_id="init", menu_options=["retry", "continue_without"])
+
+    async def async_step_retry(self, user_input: dict[str, Any] | None = None) -> RepairsFlowResult:
+        """Check the storage again now."""
+        if (check := self._check()) is None:
+            return self.async_abort(reason="already_resolved")
+        await check.storage.async_refresh()
+        if check.stores.restore_pending:
+            return self.async_abort(reason="still_waiting")
+        return self.async_create_entry(data={})
+
+    async def async_step_continue_without(
+        self, user_input: dict[str, Any] | None = None
+    ) -> RepairsFlowResult:
+        """Take the backup as it is, only after explicit confirmation."""
+        if (check := self._check()) is None:
+            return self.async_abort(reason="already_resolved")
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            if user_input.get(CONFIRM) is True:
+                settled = await check.async_check(without_reference=True)
+                if settled:
+                    self.hass.config_entries.async_schedule_reload(self._entry_id)
+                return self._done(settled)
+            errors[CONFIRM] = "confirm_required"
+        return self.async_show_form(
+            step_id="continue_without",
+            data_schema=probatio.Schema({probatio.Required(CONFIRM, default=False): bool}),
+            errors=errors,
+        )
+
+
+class RestorePausedFlow(_RestoreFlow):
+    """Permissions paused after a restore: turn them on again, or end them."""
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> RepairsFlowResult:
+        """Offer the two choices."""
+        if self._check() is None:
+            return self.async_abort(reason="already_resolved")
+        return self.async_show_menu(
+            step_id="init",
+            menu_options=["turn_on", "turn_off"],
+            description_placeholders=self._placeholders(),
+        )
+
+    async def _async_decide(self, *, keep: bool) -> RepairsFlowResult:
+        if (check := self._check()) is None:
+            return self.async_abort(reason="already_resolved")
+        return self._done(await check.async_review(keep=keep))
+
+    async def async_step_turn_on(
+        self, user_input: dict[str, Any] | None = None
+    ) -> RepairsFlowResult:
+        """They apply again."""
+        return await self._async_decide(keep=True)
+
+    async def async_step_turn_off(
+        self, user_input: dict[str, Any] | None = None
+    ) -> RepairsFlowResult:
+        """They end."""
+        return await self._async_decide(keep=False)
+
+
+_RESTORE_FLOWS: dict[str, type[_RestoreFlow]] = {
+    ISSUE_WAITING: RestoreWaitingFlow,
+    ISSUE_NOTICE: RestoreNoticeFlow,
+    ISSUE_PAUSED: RestorePausedFlow,
+}
+
+
 async def async_create_fix_flow(
     hass: HomeAssistant, issue_id: str, data: dict[str, str | int | float | None] | None
 ) -> RepairsFlow:
@@ -361,6 +491,8 @@ async def async_create_fix_flow(
     record_id = data.get("record_id") if data else None
     store_key = data.get("store") if data else None
     condition = data.get("condition") if data else None
+    if isinstance(entry_id, str) and issue_id in _RESTORE_FLOWS:
+        return _RESTORE_FLOWS[issue_id](entry_id, issue_id)
     if isinstance(entry_id, str) and isinstance(record_id, str):
         if issue_id.startswith((ISSUE_DELETED_PREFIX, ISSUE_PLACE_DELETED_PREFIX)):
             return RecordRecoveryFlow(entry_id, record_id)

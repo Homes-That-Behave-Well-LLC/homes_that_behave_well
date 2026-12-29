@@ -50,7 +50,7 @@
   "source": {
    "MAPPED": 65,
    "CONFLICTING": 0,
-   "ORPHANED": 31,
+   "ORPHANED": 35,
    "SUPERSEDED": 0,
    "PROPOSED": 0,
    "UNVERIFIED": 0
@@ -58,7 +58,7 @@
   "test": {
    "MAPPED": 54,
    "CONFLICTING": 0,
-   "ORPHANED": 29,
+   "ORPHANED": 31,
    "SUPERSEDED": 0,
    "PROPOSED": 0,
    "UNVERIFIED": 0
@@ -832,7 +832,7 @@
   {
    "type": "document",
    "id": "docs/blueprint/authorization-restore-integrity.md",
-   "status": "Operational — Owner-approved as part of DEC-05 (DL-190, 2026-12-19); not implemented",
+   "status": "Operational — Owner-approved as part of DEC-05 (DL-190, 2026-12-19); implemented 2026-12-29 with automated tests only, not deployed, not Owner accepted (section 19)",
    "classification": "PROPOSED",
    "traceability_category": "GOVERNANCE-RECORD"
   },
@@ -5016,6 +5016,12 @@
   },
   {
    "type": "source",
+   "id": "custom_components/htbw/backup.py",
+   "status": "present",
+   "classification": "ORPHANED"
+  },
+  {
+   "type": "source",
    "id": "custom_components/htbw/capability_catalog.py",
    "status": "present",
    "classification": "ORPHANED"
@@ -5223,6 +5229,24 @@
    "id": "custom_components/htbw/repairs_support.py",
    "status": "present",
    "classification": "MAPPED"
+  },
+  {
+   "type": "source",
+   "id": "custom_components/htbw/restore_check.py",
+   "status": "present",
+   "classification": "ORPHANED"
+  },
+  {
+   "type": "source",
+   "id": "custom_components/htbw/restore_integrity.py",
+   "status": "present",
+   "classification": "ORPHANED"
+  },
+  {
+   "type": "source",
+   "id": "custom_components/htbw/restore_state.py",
+   "status": "present",
+   "classification": "ORPHANED"
   },
   {
    "type": "source",
@@ -5805,6 +5829,18 @@
    "id": "tests/components/htbw/test_resilience_paths.py",
    "status": "present",
    "classification": "MAPPED"
+  },
+  {
+   "type": "test",
+   "id": "tests/components/htbw/test_restore_check.py",
+   "status": "present",
+   "classification": "ORPHANED"
+  },
+  {
+   "type": "test",
+   "id": "tests/components/htbw/test_restore_integrity.py",
+   "status": "present",
+   "classification": "ORPHANED"
   },
   {
    "type": "test",

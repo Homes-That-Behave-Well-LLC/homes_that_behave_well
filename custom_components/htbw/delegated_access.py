@@ -42,10 +42,12 @@ from __future__ import annotations
 
 import copy
 import uuid
-from collections.abc import Iterable, Mapping
+from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
+
+from .restore_state import paused
 
 SECTION_GRANTS = "grants"
 GRANT_ID_PREFIX = "grant~"
@@ -75,7 +77,14 @@ CONSENT_OPERATIONS = (OPERATION_PROVIDE_CONSENT, OPERATION_WITHDRAW_CONSENT)
 REVOKED_BY_ADMINISTRATOR = "revoked"
 REVOKED_RELATIONSHIP_ENDED = "relationship_ended"
 REVOKED_PERSON_REMOVED = "person_removed"
-REVOCATION_BASES = (REVOKED_BY_ADMINISTRATOR, REVOKED_RELATIONSHIP_ENDED, REVOKED_PERSON_REMOVED)
+# Revoked again after a restore: the revocation came after the backup (DL-190).
+REVOKED_RESTORE_CHECK = "restore_check"
+REVOCATION_BASES = (
+    REVOKED_BY_ADMINISTRATOR,
+    REVOKED_RELATIONSHIP_ENDED,
+    REVOKED_PERSON_REMOVED,
+    REVOKED_RESTORE_CHECK,
+)
 
 _FIELDS = {
     "type",
@@ -249,6 +258,8 @@ def current_grant(
         or grant.subject_id != subject_id
         or grant.grantee_id != grantee_id
         or operation not in grant.operations
+        # Paused after a restore until the household decides (DL-190).
+        or (grant.key, operation, relationship_id) in paused(content)
     ):
         return None
     return grant
@@ -278,6 +289,26 @@ def _revoke(stored: dict[str, Any], *, actor: str, at: str, basis: str) -> None:
             "basis": basis,
         },
     ]
+
+
+def end_operations(
+    content: dict[str, Any], key: str, ended: Collection[str], *, actor: str, at: str
+) -> None:
+    """End these operations of one grant after a restore; with none left, revoke it."""
+    stored = content[SECTION_GRANTS][key]
+    left = [op for op in stored["operations"] if op not in ended]
+    if not left:
+        _revoke(stored, actor=actor, at=at, basis=REVOKED_RESTORE_CHECK)
+        return
+    apply_operations(
+        content,
+        relationship_id=stored["relationship"],
+        subject_id=stored["subject"],
+        grantee_id=stored["grantee"],
+        operations=left,
+        actor=actor,
+        at=at,
+    )
 
 
 def apply_operations(

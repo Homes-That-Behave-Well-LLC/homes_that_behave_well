@@ -1,6 +1,6 @@
 # Authorization Restore Integrity (GAP-39)
 
-> **Document status: Operational — Owner-approved as part of DEC-05 (DL-190, 2026-12-19); not implemented.**
+> **Document status: Operational — Owner-approved as part of DEC-05 (DL-190, 2026-12-19); implemented 2026-12-29 with automated tests only, not deployed, not Owner accepted (section 19).**
 > The normative text is incorporated into [operational-trust-contract.md](../contracts/operational-trust-contract.md) (*Authorization restore
 > integrity*), which generates BW-REQ-2005 to BW-REQ-2042. This document keeps the evidence, rationale and
 > traceability (section 18). Approval is not implementation acceptance.
@@ -8,7 +8,7 @@
 > Creates no architecture authority: the [decision ledger](../governance/decision-ledger.md), accepted
 > contracts and [authority order](../governance/authority-order.md) prevail. It supersedes the earlier
 > proposal TR-1 to TR-7 in [identity-evidence-privacy-reconciliation.md](identity-evidence-privacy-reconciliation.md)
-> (CA-2). Nothing is implemented. Version 0.2.0-proposed, 2026-12-19, on `e2a789c`: the Owner's restore
+> (CA-2). Version 0.2.0-proposed, 2026-12-19, on `e2a789c`: the Owner's restore
 > model (DL-189) is recorded in section 0; Voice Evidence restoration is verified against the code and
 > rewritten (section 9); the reference's necessity is assessed per authorization class (section 4.1);
 > Connected Storage is described as the governed storage it is; scenarios 16 to 19 and the Owner's
@@ -527,15 +527,49 @@ implementation obligations → verification (scenarios 1 to 19, section 13) → 
 | Revocation lifecycle reuse | BW-REQ-2034 to BW-REQ-2037 | CAP-041 (WP-24) |
 | Voice Evidence after a restore | BW-REQ-2038 to BW-REQ-2042 | CAP-031 (WP-22, #163) |
 
-**Open implementation obligations.** Each is subject to verification and Owner acceptance. None is
-implemented.
+**Implementation obligations.** Each is subject to verification and Owner acceptance. G-1 and G-2 were
+built on 2026-12-29 (section 19); G-3 is open.
 
 | ID | Obligation | Requirements | Work package and issue |
 |---|---|---|---|
-| G-1 | Run restore reconciliation before capability storage branches are provisioned again, and never re-provision a branch whose later disable is known | BW-REQ-2023, BW-REQ-2034 | WP-13 (DEC-05 Foundation implementation), #226 |
-| G-2 | Implement the canonical consent record (DL-56), including renewed, Person-bound authorization confirmation before a new Voiceprint is created | BW-REQ-2040, BW-REQ-2041 | WP-21, #225 |
+| G-1 | Run restore reconciliation before capability storage branches are provisioned again, and never re-provision a branch whose later disable is known | BW-REQ-2023, BW-REQ-2034 | **Built 2026-12-29** by WP-24, #251 and #226 |
+| G-2 | Implement the canonical consent record (DL-56), including renewed, Person-bound authorization confirmation before a new Voiceprint is created | BW-REQ-2040, BW-REQ-2041 | **Built 2026-12-29** by WP-21 and WP-24, #225 and #251 |
 | G-3 | Check both conditions per Voice Evidence use: a valid, reconciled authorization and a Contract A `current` Voiceprint, with unknown treated as not eligible | BW-REQ-2038, BW-REQ-2039, BW-REQ-2042 | WP-22, #163 |
 
-The rest of the contract (BW-REQ-2005 to BW-REQ-2037) is implemented with the Core trust Store and
-recovery work. That work is WP-24 for policy evaluation and WP-13 for DEC-05. Requirement-level tests do
-not exist yet.
+The rest of the contract (BW-REQ-2005 to BW-REQ-2037) belongs to WP-24; what is built is in section 19.
+
+## 19. Implementation (2026-12-29, WP-24, #251)
+
+Automated tests only. None of the section 13 scenarios has run on HA-DEV, and nothing is Owner accepted.
+
+| Part | Where |
+|---|---|
+| Restore marker, written and cleared by Home Assistant's backup hooks, which never fail a backup | `backup.py` |
+| Rules: the reference's chain, what each change records, comparison and review | `restore_integrity.py`, `restore_state.py` |
+| Gate, re-applied revocations, reference file, Repairs and diagnostics | `restore_check.py`, `repairs.py` |
+| G-1: the check runs before any storage branch is provisioned | `__init__.py`, `external_storage.py` |
+| G-2: consent is confirmed anew before a new Voiceprint | `consent.py`, `person_lifecycle.py`, `voice_enrollment.py`, `people.py` |
+| RM-9: the reference is removed with the Integration, or after confirmation when its location is left | `config_flow.py`, `__init__.py` |
+
+Automated scenarios: 1, 2, 5, 6, 9, 14, 15 and 19. Scenarios 10 to 13 and 16 to 18 need the Apps on
+HA-DEV. Tests: `test_restore_integrity.py` and `test_restore_check.py`.
+
+**How the contract's open points were built.**
+- The reference is `HTBW/revocation_reference/revocations.jsonl` on Connected Storage. Its key is kept in
+  the household config entry, which Home Assistant's backup restores with the records.
+- A restored record is placed by the last entry both sides know. If it cannot be placed, the permissions
+  the reference names are paused, not revoked.
+- A withdrawal is accepted while the check waits for Connected Storage; every other decision waits.
+- An administrator decides paused household permissions, all together. A Person's consent is decided only
+  by that Person or their caretaker (DL-245).
+- A reference that fails its check is kept beside the new one as `revocations.unverified.jsonl`.
+
+**Limits.**
+- The reference holds no grants. If a permission was removed after the backup and given again before the
+  restore, the restore removes it again, and it must be given once more. For voice consent this also
+  deletes the Voiceprint. Changing this needs an Owner decision.
+- Roles, Minor and other household configuration return to the backup's state; the notice asks for review.
+- A backup made before this was built carries no marker. It is recognized only where a reference exists;
+  the permissions that reference names as removed are then paused for review.
+- The notice is in Repairs only; spoken and other communication (DL-142) is not built.
+- Erasure entries (DL-136) are not written because erasure is not built, and the log is not compacted.

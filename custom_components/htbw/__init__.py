@@ -63,6 +63,7 @@ from .person_lifecycle import async_reconcile_removed_people, async_track_remove
 from .person_setup import household_content
 from .recovery import async_get_recovery, async_remove_recovery
 from .repairs_support import async_check_assignment_health, async_project_ai_source_issue
+from .restore_check import RestoreCheck, async_remove_reference
 from .stores import StoreSet, async_remove_stores
 from .voice_evidence import async_setup_voice_evidence, voice_identity_enabled
 from .websocket import async_register_websocket_commands
@@ -160,13 +161,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
 
     # External Storage first (WP-13, #232): the App's first status report is judged
     # against the household-selected root, so that root must be known before it.
-    runtime_data.external_storage = await async_setup_external_storage(
-        hass,
-        entry,
-        enabled_capabilities=(VOICE_IDENTITY_CAPABILITY_ID,)
-        if voice_identity_enabled(entry)
-        else (),
-    )
+    storage = await async_setup_external_storage(hass, entry)
+    runtime_data.external_storage = storage
+    # Then the restore check (DL-190): what a backup brought back is compared with what was
+    # removed since, before anything sensitive is served or any branch is provisioned (G-1).
+    restore = RestoreCheck(hass, entry, stores, storage)
+    runtime_data.restore = restore
+    stores.on_trust_saved = restore.trust_saved
+    await restore.async_check()
+    if voice_identity_enabled(entry) and not stores.restore_pending:
+        storage.enabled_capabilities = (VOICE_IDENTITY_CAPABILITY_ID,)
+        await storage.async_provision_enabled()
+    storage.on_checked = restore.async_storage_checked
     runtime_data.voice_evidence = await async_setup_voice_evidence(hass, entry)
     # The storage check above has established the selected root's identifier: mirror
     # it to the App now rather than at the next poll (Contract A amendment, #212).
@@ -297,6 +303,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> Non
     """
     if entry.unique_id == HOUSEHOLD_UNIQUE_ID:
         async_remove_panel(hass)
+        await async_remove_reference(hass, entry)
         await async_remove_recovery(hass, entry)
         await async_remove_stores(hass)
 

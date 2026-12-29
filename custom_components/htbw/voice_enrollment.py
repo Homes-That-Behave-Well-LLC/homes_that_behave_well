@@ -33,7 +33,12 @@ from typing import Any
 from .consent import ConsentState, current_state
 from .const import ExternalStorageOutcome, VoiceEvidenceOutcome
 from .models import HTBWConfigEntry
-from .person_lifecycle import read_consent, self_consent_blocked
+from .person_lifecycle import (
+    confirmation_needed,
+    consent_paused,
+    read_consent,
+    self_consent_blocked,
+)
 from .voice_evidence import voice_identity_enabled
 
 __all__ = ["ConsentState", "EnrollmentBlocker", "EnrollmentReadiness"]
@@ -55,6 +60,7 @@ class EnrollmentBlocker(StrEnum):
     ENCODER_UNAVAILABLE = "encoder_unavailable"
     CARETAKER_REQUIRED = "caretaker_required"
     CONSENT_NOT_GRANTED = "consent_not_granted"
+    CONSENT_UNCONFIRMED = "consent_unconfirmed"
     DELETION_PENDING = "deletion_pending"
     VOICEPRINT_EXISTS = "voiceprint_exists"
 
@@ -111,6 +117,7 @@ def evaluate_enrollment_readiness(
     voiceprint_exists: bool | None,
     deletion_outstanding: bool = False,
     caretaker_required: bool = False,
+    consent_unconfirmed: bool = False,
 ) -> EnrollmentReadiness:
     """Apply the full prerequisite chain. Pure: no I/O and no side effects.
 
@@ -132,6 +139,9 @@ def evaluate_enrollment_readiness(
         return EnrollmentReadiness(EnrollmentBlocker.CARETAKER_REQUIRED)
     if consent is not ConsentState.GRANTED:
         return EnrollmentReadiness(EnrollmentBlocker.CONSENT_NOT_GRANTED)
+    if consent_unconfirmed:
+        # Restored consent never permits a new Voiceprint until given anew (DL-190).
+        return EnrollmentReadiness(EnrollmentBlocker.CONSENT_UNCONFIRMED)
     if deletion_outstanding:
         # Re-enrollment only after deletion is confirmed (Contract D; I1).
         return EnrollmentReadiness(EnrollmentBlocker.DELETION_PENDING)
@@ -143,11 +153,14 @@ def evaluate_enrollment_readiness(
 def voice_identity_consent(entry: HTBWConfigEntry, person_id: str) -> ConsentState:
     """Return the Person's DL-56 Voice Identity consent state. Fails closed.
 
-    Read from the Person's record in ``htbw.trust``. No record, or a trust Store that
-    cannot be read, is NOT_GIVEN: nothing here may be read as authorization.
+    Read from the Person's record in ``htbw.trust``. No record, a trust Store that cannot be
+    read, or a consent paused after a restore is NOT_GIVEN: nothing here may be read as
+    authorization.
     """
     available, record = read_consent(entry, person_id)
-    return current_state(record) if available else ConsentState.NOT_GIVEN
+    if not available or consent_paused(entry, record):
+        return ConsentState.NOT_GIVEN
+    return current_state(record)
 
 
 def _runtime_outcomes(
@@ -191,4 +204,5 @@ def enrollment_readiness(entry: HTBWConfigEntry, person_id: str) -> EnrollmentRe
         voiceprint_exists=(evidence.voiceprint_exists(person_id) if evidence is not None else None),
         deletion_outstanding=record is not None and record.deletion_outstanding,
         caretaker_required=self_consent_blocked(entry, person_id),
+        consent_unconfirmed=confirmation_needed(entry, record),
     )

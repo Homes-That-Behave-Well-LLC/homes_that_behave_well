@@ -1287,6 +1287,9 @@ export const STRINGS = Object.freeze({
         consent_not_granted:
           "Not available yet: this Person has not given consent for Voice Identity. Only they " +
           "can give it, on their own Person Setup.",
+        consent_unconfirmed:
+          "Not available yet: BehavesWell was restored from a backup, so consent has to be " +
+          "confirmed again first.",
         deletion_pending:
           "Not available yet: removing this Person's voice data hasn't been confirmed by the " +
           "Voice Evidence app.",
@@ -1314,6 +1317,17 @@ export const STRINGS = Object.freeze({
         // An administrator removed BehavesWell Setup (DL-244): not the Person's own choice.
         decidedByAdministrator: (when) =>
           `Withdrawn when an administrator removed BehavesWell Setup${when ? `, ${when}` : ""}.`,
+        // Withdrawn again after a restore, because it was withdrawn after the backup (DL-190).
+        decidedByRestoreCheck: (when) =>
+          "Withdrawn again after a backup was restored, because it was withdrawn after that " +
+          `backup was made${when ? `. Recorded ${when}` : ""}.`,
+        confirmNeeded:
+          "BehavesWell was restored from a backup. Please confirm your consent before a new voice " +
+          "profile is made, or withdraw it.",
+        restoreCheck:
+          "BehavesWell is checking a restored backup, so Voice Identity is paused. Home " +
+          "Assistant's Repairs says what it's waiting for.",
+        confirmAgain: "Confirm consent",
         // A currently authorized caretaker managing another Person's consent (DL-232).
         delegated: Object.freeze({
           label: (name) => `${name}'s consent`,
@@ -1344,6 +1358,9 @@ export const STRINGS = Object.freeze({
               `This household deletes ${name}'s ten enrollment recordings as soon as the voice ` +
               "profile is created.",
           }),
+          confirmNeeded: (name) =>
+            `BehavesWell was restored from a backup. Please confirm consent for ${name} before a ` +
+            "new voice profile is made, or withdraw it.",
           confirmWithdraw: (name) =>
             Object.freeze({
               title: `Withdraw consent for ${name}?`,
@@ -1408,6 +1425,10 @@ export const STRINGS = Object.freeze({
         errors: Object.freeze({
           proxy_not_established: "You can't make this choice for this Person now.",
           trust_unavailable: "Your consent can't be saved right now. Home Assistant's Repairs says why.",
+          restore_check_in_progress:
+            "BehavesWell is still checking a restored backup. Home Assistant's Repairs says what " +
+            "it's waiting for.",
+          nothing_to_confirm: "There's nothing to confirm now.",
           deletion_outstanding: "Wait until deleting your voice data has been confirmed.",
           caretaker_required: "An assigned caretaker makes this choice for you.",
           not_saved: "Your choice couldn't be saved. Nothing changed.",

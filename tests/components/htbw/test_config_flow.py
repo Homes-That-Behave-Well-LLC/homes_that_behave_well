@@ -19,6 +19,7 @@ from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.htbw.const import (
     CONF_EXTERNAL_STORAGE_PATH,
+    CONF_RESTORE_KEY,
     CONF_RETAIN_ENROLLMENT_RECORDINGS,
     CONF_STORE_MARKERS,
     CONF_VOICE_EVIDENCE,
@@ -70,7 +71,7 @@ async def test_user_flow_creates_household_with_explicit_retention_choice(
     assert entry.version == HOUSEHOLD_ENTRY_VERSION
     assert entry.options == {}
     assert stored_settings(entry) == {CONF_RETAIN_ENROLLMENT_RECORDINGS: "retain"}
-    assert entry.data == {CONF_STORE_MARKERS: INITIALIZED_MARKERS}
+    assert entry.data[CONF_STORE_MARKERS] == INITIALIZED_MARKERS
     assert entry.subentries == {}
 
 
@@ -308,7 +309,8 @@ async def test_reconfiguration_flow_exemption_holds(
     household-entered setup data (DL-216, home-assistant-quality.md).
 
     Entry data may hold only the Voice Evidence connection that Supervisor Discovery
-    supplies and reconciles, and the Store initialization markers. The one setup
+    supplies and reconciles, the Store initialization markers and the key Core makes for
+    its restore check (DL-190). The one setup
     question (the DL-145 retention choice) lives in htbw.household and is changed in
     Integration Settings, never in entry data. If this test fails, the exemption no
     longer fits: re-assess the rule and add the NF-5 household reconfigure step.
@@ -316,6 +318,10 @@ async def test_reconfiguration_flow_exemption_holds(
     from custom_components.htbw.config_flow import HTBWConfigFlow  # noqa: PLC0415
 
     assert "async_step_reconfigure" not in vars(HTBWConfigFlow)
-    assert set(setup_integration.data) <= {CONF_STORE_MARKERS, CONF_VOICE_EVIDENCE}
+    assert set(setup_integration.data) <= {
+        CONF_STORE_MARKERS,
+        CONF_VOICE_EVIDENCE,
+        CONF_RESTORE_KEY,
+    }
     assert CONF_RETAIN_ENROLLMENT_RECORDINGS not in setup_integration.data
     assert CONF_VOICE_IDENTITY_ENABLED not in setup_integration.data

@@ -51,6 +51,13 @@
           "external_storage_path": "Your Home Assistant-managed Share-usage storage, for example /share/htbw-storage. Leave blank if you have not connected external storage yet, or clear it to stop using Connected Storage."
         }
       },
+      "connected_storage_confirm": {
+        "title": "Change the storage location?",
+        "description": "BehavesWell keeps a small record in this location of permissions that were removed. It stops an older Home Assistant backup from bringing them back. The record is deleted when you leave this location, and nothing else there is touched.\n\nIf you chose another location, a new record starts there. Permissions removed earlier are included, but an older backup may then ask you to review them. Without Connected Storage, BehavesWell can't tell what was removed after a backup.",
+        "data": {
+          "confirm": "Delete the record here and change the location"
+        }
+      },
       "connected_storage_locked": {
         "title": "Storage location locked",
         "description": "STORAGE LOCATION LOCKED\n\nConnected Storage: {path}\n\nThe following extensions must be turned off before this storage location can be changed:\n{blocking}\n\nOpen each extension below and turn it off there. Each extension handles its own information when you turn it off; nothing is turned off or deleted automatically. When every one of them has completed turning off, open Integration Settings > Connected Storage again to change or remove the location. Changing the storage location does not automatically delete unrelated household files.",
@@ -95,7 +102,9 @@
       "household_settings_not_saved": "BehavesWell Core could not confirm that these settings were saved, so nothing was changed. Check Repairs for a problem with the household configuration, then try again.",
       "voice_identity_disable_not_saved": "The Voice Identity data was deleted, but BehavesWell Core could not confirm that Voice Identity was recorded as turned off. Check Repairs for a problem with the household configuration, then confirm again; the deletion is repeated safely.",
       "storage_locked": "The storage location was not changed: an extension that depends on it is still enabled, being turned off, or did not finish its cleanup:\n{blocking}\nTurn it off in its own section first. Your saved storage location is kept, and nothing was deleted.",
-      "voice_evidence_app_not_available": "Voice Identity was not turned on: the BehavesWell Voice Evidence App is not installed or not available. Install and start the App, then try again. Nothing was saved."
+      "voice_evidence_app_not_available": "Voice Identity was not turned on: the BehavesWell Voice Evidence App is not installed or not available. Install and start the App, then try again. Nothing was saved.",
+      "storage_change_not_confirmed": "Tick the confirmation to change the location, or close this dialog to keep it.",
+      "restore_reference_not_removed": "The record in this location couldn't be deleted, so the location wasn't changed. Check the storage connection and try again."
     }
   },
   "selector": {
@@ -597,6 +606,78 @@
           "storage_failed": "BehavesWell Core could not save, so nothing was changed. Try again, or check the Home Assistant log."
         }
       }
+    },
+    "restore_waiting": {
+      "title": "BehavesWell is checking a restored backup",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Waiting for Connected Storage",
+            "description": "BehavesWell was restored from a backup, or a backup was interrupted. It is waiting for your Connected Storage, to check which permissions were removed after the backup. Until then, everything that depends on BehavesWell permissions or voice consent is paused. Home Assistant itself works as usual.\n\nReconnect the storage and try again. If it isn't coming back, you can continue without it.",
+            "menu_options": {
+              "retry": "Check the storage again",
+              "continue_without": "Continue without the storage"
+            }
+          },
+          "continue_without": {
+            "title": "Continue without the storage?",
+            "description": "Permissions go back to how they were when the backup was made. BehavesWell can't tell which of them were removed after that, so please review them for each person afterwards.",
+            "data": {
+              "confirm": "Continue, and I'll review the permissions"
+            }
+          }
+        },
+        "error": {
+          "confirm_required": "Tick the confirmation to continue, or close this dialog to leave everything as it is."
+        },
+        "abort": {
+          "already_resolved": "This no longer needs attention.",
+          "still_waiting": "Connected Storage still isn't available. Check its connection under Settings > System > Storage, then try again.",
+          "storage_failed": "BehavesWell Core could not save, so nothing was changed. Try again, or check the Home Assistant log."
+        }
+      }
+    },
+    "restore_notice": {
+      "title": "BehavesWell was restored from a backup",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Please review permissions",
+            "description": "BehavesWell was restored from a backup made on {date}, or a backup was interrupted then. Permissions are as they were at that time.\n\nRemoved after the backup and turned off again now: {revoked}.\n\nOther changes made after the backup may not be shown here. Please review the role, caretaker and consent of each person, and Capability settings and permissions in Core Settings.\n\nChoose Submit once you've read this."
+          }
+        },
+        "abort": {
+          "already_resolved": "This no longer needs attention.",
+          "storage_failed": "BehavesWell Core could not save, so nothing was changed. Try again, or check the Home Assistant log."
+        }
+      }
+    },
+    "restore_paused": {
+      "title": "Permissions are paused after a restore",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Permissions paused: {count}",
+            "description": "After a restore, BehavesWell found information that some permissions may have been removed, but it couldn't be sure. They are paused, and nothing was deleted. Number paused: {count}.\n\nYou can turn them all on again, or turn them all off. You can change each one afterwards in Core Settings or Person Setup. A person's own voice consent is never decided here.",
+            "menu_options": {
+              "turn_on": "Turn them on again",
+              "turn_off": "Turn them off"
+            }
+          }
+        },
+        "abort": {
+          "already_resolved": "This no longer needs attention.",
+          "storage_failed": "BehavesWell Core could not save, so nothing was changed. Try again, or check the Home Assistant log."
+        }
+      }
+    },
+    "restore_consent": {
+      "title": "Voice consent needs to be confirmed after a restore",
+      "description": "BehavesWell was restored from a backup that includes voice consent. Before a new voice profile can be made, consent has to be confirmed. Number waiting: {count}.\n\nEach person, or their assigned caretaker, does this signed in as themselves, in Person Setup under Voice Identity. An administrator can't do it for them. This notice clears by itself once everyone waiting has confirmed or withdrawn."
+    },
+    "restore_reference_not_saved": {
+      "title": "BehavesWell can't save its record of removed permissions",
+      "description": "BehavesWell keeps a small record on your Connected Storage of permissions that were removed, so that restoring an older backup can't bring them back. The latest change couldn't be saved there. The removal itself is in effect, and BehavesWell keeps trying.\n\nCheck that the storage is connected and has free space. This notice clears by itself once the record is saved."
     }
   }
 }
