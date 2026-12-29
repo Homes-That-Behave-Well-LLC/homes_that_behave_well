@@ -71,6 +71,7 @@ from .household_roles import (
 )
 from .models import HTBWConfigEntry
 from .people import person_names
+from .person_connections import connected_resources
 from .person_lifecycle import async_commit_household, trust_content
 from .person_setup import NO_SETUP, PersonSetupError, household_content, people_setup
 from .posture_control import (
@@ -147,11 +148,11 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
         setups = people_setup(household)
         postures = active_postures(household)
         refreshed, recorded = stored_catalog(household)
-        home = home_view(hass, household)
+        trust = _trust(entry)
+        home = home_view(hass, household, connected_resources(trust) if trust else frozenset())
     except ValueError:
         return {"available": False}
     live = live_capabilities(entry)
-    trust = _trust(entry)
     try:
         stored = function_permissions(trust) if trust is not None else {}
     except ValueError:

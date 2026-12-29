@@ -369,8 +369,10 @@ unavailable one is kept but ineffective, and Operational Trust evaluates every r
 
 ### Home and Person resources (DL-242)
 
-Owner-approved 2026-12-28 (DL-242), building on DL-84, DL-85 and DL-115. No Store is added: Home
-bindings are household configuration in `htbw.household`, a Person's in that Person's partition.
+Owner-approved 2026-12-28 (DL-242), building on DL-84, DL-85, DL-115 and DL-139. No Store is added: Home
+bindings are household configuration in `htbw.household`; a Person's connections are access-granting
+records in `htbw.trust`, as the People boundary (DEC-08, DL-193) requires. (Corrected 2026-12-28: this
+paragraph first placed them in the Person partition, against that boundary; nothing was built that way.)
 
 - Core Settings defines the Home's own mailbox and calendar, independent of any Room and of any Person.
   The Guest profile is not their owner and no Guest Person is created (DL-228).
@@ -379,6 +381,13 @@ bindings are household configuration in `htbw.household`, a Person's in that Per
 - A Person's own mailbox and calendar are connected in that Person's Setup, offered only where the
   Person's role may use the capability, and stay private to that Person unless shared through a
   delegated grant.
+- Only the Person, signed in to their own Home Assistant account, connects, disconnects or sees their own
+  calendars, lists and mailboxes; anyone else, an administrator included, is not told whether any is
+  connected (DL-139).
+- Only what the Person's own Home Assistant account may already read is offered to connect. A Person whose
+  consent is caretaker-managed (DL-234) connects nothing alone, and may still disconnect.
+- Disconnecting, or deleting the Person in Home Assistant, ends the connection and keeps its history; it
+  changes nothing at the provider and never claims to.
 - A binding names Home Assistant's own entity by its stable identifier; when the entity is missing it is
   kept and shown unavailable, never replaced by another (DL-240 clause 2).
 

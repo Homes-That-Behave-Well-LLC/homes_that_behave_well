@@ -94,6 +94,16 @@ export function saveConcierge(hass, personId, { changes = {}, apply = false }) {
   return hass.callWS({ type: "htbw/concierge/save", person_id: personId, changes, apply });
 }
 
+// The viewer's own calendars, lists and mailboxes; for another Person, only that they aren't (DL-139).
+export function getConnections(hass, personId) {
+  return hass.callWS({ type: "htbw/people/connections/get", person_id: personId });
+}
+
+// Save each changed kind's whole list; resolves with the connections again.
+export function saveConnections(hass, personId, changes) {
+  return hass.callWS({ type: "htbw/people/connections/save", person_id: personId, changes });
+}
+
 // The Room Postures card's own save (DL-236); resolves with the settings again.
 export function savePostureSettings(hass, { adds, renames, retires }) {
   return hass.callWS({ type: "htbw/settings/postures/save", adds, renames, retires });

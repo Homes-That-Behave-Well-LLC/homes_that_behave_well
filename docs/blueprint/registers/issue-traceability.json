@@ -3307,7 +3307,10 @@
     "BW-REQ-2392",
     "BW-REQ-2393",
     "BW-REQ-2394",
-    "BW-REQ-2395"
+    "BW-REQ-2395",
+    "BW-REQ-2406",
+    "BW-REQ-2407",
+    "BW-REQ-2408"
    ],
    "work_packages": [
     "WP-26"

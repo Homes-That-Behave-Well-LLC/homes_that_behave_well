@@ -16,13 +16,15 @@ the household as a whole: to no Room and to no Person. They are household config
   service (a device Home Assistant marks as a service) or from the Sun integration; a sensor
   on a physical device stays a device of its Place.
 - A resource that is missing is kept and shown unavailable, never replaced (DL-240).
+- A Person's own calendar, list or mailbox is never offered here (BW-REQ-2392), and nothing
+  says whose it is.
 - Choosing one grants nothing. Capability permissions decide who may view or act on it.
 - The home's location, time zone, units and presence stay Home Assistant's own.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Set
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
@@ -179,17 +181,20 @@ def offered(hass: HomeAssistant) -> dict[str, dict[str, dict[str, Any]]]:
     return result
 
 
-def home_view(hass: HomeAssistant, content: Mapping[str, Any]) -> list[dict[str, Any]]:
+def home_view(
+    hass: HomeAssistant, content: Mapping[str, Any], private: Set[str] = frozenset()
+) -> list[dict[str, Any]]:
     """Each kind for Core Settings: what is offered and what is chosen, names read live.
 
-    A chosen resource Home Assistant no longer offers stays listed, unavailable.
+    A chosen resource Home Assistant no longer offers stays listed, unavailable. ``private``
+    is what People connected as their own: it is left out.
     """
     held = home_resources(content)
     available = offered(hass)
     registry = er.async_get(hass).entities
     view = []
     for kind, definition in KINDS.items():
-        choices = dict(available[kind])
+        choices = {i: c for i, c in available[kind].items() if i not in private}
         for identifier in held[kind]:
             if identifier not in choices:
                 entry = registry.get_entry(identifier)
@@ -254,7 +259,8 @@ async def async_save_home_resources(
     # Imported here: storage validates this module's section, and the commit path loads it.
     from .concierge_profiles import agents  # noqa: PLC0415
     from .conversation_agents import async_sync_agents  # noqa: PLC0415
-    from .person_lifecycle import async_commit_household  # noqa: PLC0415
+    from .person_connections import CONNECTION_KINDS, connected_resources  # noqa: PLC0415
+    from .person_lifecycle import async_commit_household, trust_content  # noqa: PLC0415
     from .repairs_support import async_project_ai_source_issue  # noqa: PLC0415
 
     if not (user.is_active and not user.system_generated and user.is_admin):
@@ -271,14 +277,23 @@ async def async_save_home_resources(
             raise HomeResourceError(ERR_AGENTS_MOVE)
     allowed = {kind: set(choices) for kind, choices in offered(hass).items()}
     at = datetime.now(UTC).isoformat()
+
+    def _change(content: dict[str, Any]) -> None:
+        # Read inside the write: connections are saved under the same lock, so a resource
+        # never becomes the Home's and a Person's at once (BW-REQ-2392). While the trust
+        # Store can't be read, nothing that might be a Person's own is added.
+        trust = trust_content(entry.runtime_data.stores)
+        private = connected_resources(trust) if trust is not None else None
+        current = {
+            kind: choices
+            if kind not in CONNECTION_KINDS
+            else (choices - private if private is not None else set())
+            for kind, choices in allowed.items()
+        }
+        apply_home_resources(content, changes=changes, allowed=current, actor=user.id, at=at)
+
     try:
-        await async_commit_household(
-            hass,
-            entry,
-            lambda content: apply_home_resources(
-                content, changes=changes, allowed=allowed, actor=user.id, at=at
-            ),
-        )
+        await async_commit_household(hass, entry, _change)
     except (PersonSetupError, ValueError) as err:
         raise HomeResourceError(ERR_NOT_SAVED) from err
     if KIND_AI_SOURCE in changes:

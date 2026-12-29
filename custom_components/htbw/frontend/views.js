@@ -264,6 +264,7 @@ function renderPeople(route, appState, context) {
   const voice = context.voice ?? null;
   const care = context.care ?? null;
   const concierge = context.concierge ?? null;
+  const connections = context.connections ?? null;
   const collapsed = context.collapsed ?? new Set();
   if (route.subjectId === null) {
     return renderPeopleList(data, { isAdmin });
@@ -281,7 +282,7 @@ function renderPeople(route, appState, context) {
     action: personEditAction(data, isAdmin),
     subjectIcon: personHeaderIcon(data),
     content: setup
-      ? renderPersonSetup(data, { isAdmin, notice, voice, care, concierge, collapsed })
+      ? renderPersonSetup(data, { isAdmin, notice, voice, care, concierge, connections, collapsed })
       : renderPersonOverview(data, { notice, collapsed }),
   });
 }

@@ -12,6 +12,7 @@ import {
   createMergedPlace,
   decideVoiceConsent,
   getConcierge,
+  getConnections,
   getPerson,
   getPlace,
   getSettings,
@@ -22,6 +23,7 @@ import {
   retryVoiceDeletion,
   revokeCaretaker,
   saveConcierge,
+  saveConnections,
   saveMergedPlace,
   saveRoom,
   saveHomeResources,
@@ -44,6 +46,7 @@ import { PERSON_DIALOG_TAG, definePersonDialog } from "./person-dialog.js";
 import { mergeDirty, mergeEligible, mergeProblem, toggleSelection, unmergeReady } from "./merge.js";
 import { nextActive, normalize } from "./combobox.js";
 import { conciergeDirty, conciergePayload, conciergeText } from "./concierge.js";
+import { connectionsDirty, connectionsPayload, toggleConnection } from "./connections.js";
 import {
   describeWriteError,
   authorityChanges,
@@ -623,6 +626,7 @@ class HtbwPanel extends HTMLElement {
     // A Care and responsibility change in progress, or its error (WP-21, DL-231).
     this._care = null;
     this._concierge = null;
+    this._connections = null;
     // Framework sections collapsed on Place and Person pages (DL-239), by page kind and
     // layer. Held only while the panel is open: nothing is stored.
     this._collapsed = new Set();
@@ -669,7 +673,15 @@ class HtbwPanel extends HTMLElement {
       discard: () => this._discardConcierge(),
       afterFailure: () => this._focus("[data-concierge-error]") ?? this._focus("#concierge-title"),
     };
+    // The viewer's own calendars, lists and mailboxes, on their own Setup page (WP-25).
+    this._connectionsSource = {
+      isDirty: () => this._connectionsDirty(),
+      save: () => this._saveConnections(),
+      discard: () => this._discardConnections(),
+      afterFailure: () => this._focus("[data-connections-error]") ?? this._focus("#connections-title"),
+    };
     this._guard.register(this._conciergeSource);
+    this._guard.register(this._connectionsSource);
     this._guard.register(this._setupSource);
     this._guard.register(this._mergeSource);
     this._guard.register(this._careSource);
@@ -837,6 +849,7 @@ class HtbwPanel extends HTMLElement {
       const keepForm = this._form && key === `place:${this._form.areaId}`;
       this._data = { key, state: INITIAL };
       this._concierge = null;
+      this._connections = null;
       this._form = keepForm ? this._form : null;
       this._merge = null;
       // A notice meant for the view being opened (a Person just added) is kept.
@@ -871,6 +884,7 @@ class HtbwPanel extends HTMLElement {
             ? () => getPerson(this._hass, key.slice("person:".length))
             : () => getPlace(this._hass, key.slice("place:".length));
     this._loadConcierge();
+    this._loadConnections();
     return loadWith(request, (event) => {
       if (this._data.key !== key) {
         return; // The user has moved on; this result belongs to another view.
@@ -1320,6 +1334,7 @@ class HtbwPanel extends HTMLElement {
       voice: this._voice,
       care: this._care,
       concierge: this._concierge && this._concierge.key === this._data.key ? this._concierge : null,
+      connections: this._connections && this._connections.key === this._data.key ? this._connections : null,
       settings: this._settings,
       collapsed: this._collapsed,
       postureChange: this._postureChange && this._postureChange.key === this._data.key ? this._postureChange : null,
@@ -1647,6 +1662,7 @@ class HtbwPanel extends HTMLElement {
         this._data = { key, state: { ...this._data.state, status: "ready", data: person } };
       }
       this._loadConcierge(); // A role or Minor change can change the Concierge card.
+      this._loadConnections(); // And what the viewer may connect.
     } catch (err) {
       ok = false;
       this._careState(personId, { pending: false, error: (err && err.code) || "unknown" });
@@ -1828,6 +1844,90 @@ class HtbwPanel extends HTMLElement {
     } else if (kind === "concierge-apply") {
       this._saveConcierge({ apply: true }).then((saved) =>
         this._focusQuietly(saved ? '[data-action="concierge-apply"]' : "[data-concierge-error]", "#concierge-title"),
+      );
+    }
+  }
+
+  // --- A Person's own connections (WP-25, DL-139) -------------------------------------------
+  //
+  // Read for every viewer: the backend answers another Person's page with nothing but that
+  // these aren't the viewer's own. Choices are unsaved input until Save.
+  async _loadConnections() {
+    const key = this._data.key;
+    if (!key || !key.startsWith("person:")) {
+      return;
+    }
+    let result;
+    try {
+      result = { view: await getConnections(this._hass, key.slice("person:".length)), failed: false };
+    } catch (_err) {
+      result = { failed: true };
+    }
+    if (this._data.key !== key || (this._connections && this._connections.pending)) {
+      return;
+    }
+    this._connections = { view: null, draft: {}, pending: false, error: null, saved: false, ...(this._connections ?? {}), key, ...result };
+    this._renderKeepingFocus();
+  }
+
+  _connectionsDirty() {
+    const c = this._connections;
+    return Boolean(c && c.view && c.key === this._data.key) && connectionsDirty(c.view, c.draft);
+  }
+
+  _onConnectionChange(target) {
+    if (!target.matches("input[data-connection]")) {
+      return false;
+    }
+    const c = this._connections;
+    if (c && c.view && !c.pending) {
+      const draft = toggleConnection(c.view, c.draft, target.dataset.connection, target.value, target.checked);
+      this._connections = { ...c, draft, saved: false };
+      this._renderKeepingFocus();
+    }
+    return true;
+  }
+
+  _discardConnections() {
+    if (this._connections) {
+      this._connections = { ...this._connections, draft: {}, error: null, saved: false };
+    }
+    this._render();
+  }
+
+  // Resolves true once the backend has confirmed the save.
+  async _saveConnections() {
+    const c = this._connections;
+    if (!c || !c.view || c.pending || c.key !== this._data.key) {
+      return false;
+    }
+    const changes = connectionsPayload(c.view, c.draft);
+    if (Object.keys(changes).length === 0) {
+      return true;
+    }
+    this._connections = { ...c, pending: true, error: null, saved: false };
+    this._render();
+    let result;
+    try {
+      const view = await saveConnections(this._hass, c.key.slice("person:".length), changes);
+      result = { view, draft: {}, error: null, saved: true };
+    } catch (err) {
+      result = { error: (err && err.code) || "unknown" };
+    }
+    if (this._connections && this._connections.key === c.key) {
+      this._connections = { ...this._connections, pending: false, ...result };
+      this._render();
+    }
+    return !result.error;
+  }
+
+  _connectionsAction(kind) {
+    if (kind === "connections-cancel") {
+      this._discardConnections();
+      this._focus("#connections-title");
+    } else if (kind === "connections-save") {
+      this._saveConnections().then((saved) =>
+        this._focusQuietly(saved ? "[data-connections-saved]" : "[data-connections-error]", "#connections-title"),
       );
     }
   }
@@ -2206,6 +2306,8 @@ class HtbwPanel extends HTMLElement {
         this._careGrant(action);
       } else if (action.dataset.action.startsWith("concierge-")) {
         this._conciergeAction(action);
+      } else if (action.dataset.action.startsWith("connections-")) {
+        this._connectionsAction(action.dataset.action);
       } else if (action.dataset.action.startsWith("settings-")) {
         this._settingsAction(action);
       } else if (action.dataset.action === "add-person") {
@@ -2298,7 +2400,7 @@ class HtbwPanel extends HTMLElement {
     const person = this._currentPerson();
     const samePerson = Boolean(target?.valid) && target.destination === "people" && person && target.subjectId === person.person_id;
     if (!samePerson) {
-      sources.push(this._careSource);
+      sources.push(this._careSource, this._connectionsSource);
     }
     const concierge = this._conciergeSubject();
     if (!(Boolean(target?.valid) && target.destination === "people" && concierge && dataKeyFor(target) === concierge.key)) {
@@ -2357,7 +2459,7 @@ class HtbwPanel extends HTMLElement {
       }
       return;
     }
-    if (this._onSettingsChange(target)) {
+    if (this._onConnectionChange(target) || this._onSettingsChange(target)) {
       return;
     }
     if (target.matches("select[data-posture-select]")) {

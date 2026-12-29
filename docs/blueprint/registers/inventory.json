@@ -50,7 +50,7 @@
   "source": {
    "MAPPED": 65,
    "CONFLICTING": 0,
-   "ORPHANED": 24,
+   "ORPHANED": 26,
    "SUPERSEDED": 0,
    "PROPOSED": 0,
    "UNVERIFIED": 0
@@ -58,7 +58,7 @@
   "test": {
    "MAPPED": 54,
    "CONFLICTING": 0,
-   "ORPHANED": 22,
+   "ORPHANED": 23,
    "SUPERSEDED": 0,
    "PROPOSED": 0,
    "UNVERIFIED": 0
@@ -5074,6 +5074,12 @@
   },
   {
    "type": "source",
+   "id": "custom_components/htbw/person_connections.py",
+   "status": "present",
+   "classification": "ORPHANED"
+  },
+  {
+   "type": "source",
    "id": "custom_components/htbw/person_lifecycle.py",
    "status": "present",
    "classification": "ORPHANED"
@@ -5225,6 +5231,12 @@
   {
    "type": "source",
    "id": "custom_components/htbw/frontend/confirm-dialog.js",
+   "status": "present",
+   "classification": "ORPHANED"
+  },
+  {
+   "type": "source",
+   "id": "custom_components/htbw/frontend/connections.js",
    "status": "present",
    "classification": "ORPHANED"
   },
@@ -5615,6 +5627,12 @@
   {
    "type": "test",
    "id": "tests/components/htbw/test_person_care.py",
+   "status": "present",
+   "classification": "ORPHANED"
+  },
+  {
+   "type": "test",
+   "id": "tests/components/htbw/test_person_connections.py",
    "status": "present",
    "classification": "ORPHANED"
   },

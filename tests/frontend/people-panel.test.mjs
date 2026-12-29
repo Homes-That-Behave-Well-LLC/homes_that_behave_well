@@ -974,3 +974,99 @@ test("BW-REQ-2403: a new AI source moves the agents only after the household con
   assert.deepEqual(settingsSaves(moved.ha).map((c) => c.move_agents), [undefined, true]);
   assert.equal(moved.panel._settingsSources.home.isDirty(), false);
 });
+
+// --- A Person's own connections (WP-25, DL-139, DL-242) ----------------------------------------
+async function withConnections(path, { fail = null, isAdmin = false, view = {} } = {}) {
+  const opened = await openAt(path, { isAdmin });
+  const { ha, panel } = opened;
+  const original = ha.hass.callWS;
+  ha.connections = {
+    available: true,
+    own: true,
+    caretaker_managed: false,
+    kinds: [
+      {
+        kind: "calendars",
+        permitted: true,
+        chosen: ["gone"],
+        choices: [
+          { id: "gone", name: null, source: null, available: false },
+          { id: "c1", name: "<b>Work</b>", source: "synthetic", available: true },
+        ],
+      },
+      { kind: "mailbox", permitted: true, chosen: [], choices: [] },
+    ],
+    ...view,
+  };
+  ha.hass.callWS = async (msg) => {
+    if (msg.type === "htbw/people/connections/get") {
+      ha.calls.push(msg);
+      return structuredClone(msg.person_id === "alex" ? ha.connections : { available: true, own: false });
+    }
+    if (msg.type === "htbw/people/connections/save") {
+      ha.calls.push(msg);
+      if (fail) {
+        throw { code: fail };
+      }
+      for (const entry of ha.connections.kinds) {
+        entry.chosen = msg.changes[entry.kind] ?? entry.chosen;
+      }
+      return structuredClone(ha.connections);
+    }
+    return original(msg);
+  };
+  await panel._loadData();
+  await settle();
+  return opened;
+}
+const connectionSaves = (ha) => ha.calls.filter((c) => c.type === "htbw/people/connections/save");
+const tick = (panel, value, checked) =>
+  panel._onChange({ target: Object.assign(new Element({ tag: "input", "data-connection": "calendars" }), { value, checked }) });
+
+test("BW-REQ-2388, BW-REQ-2389: a Person connects their own; a missing one stays connected and is said to be gone", async () => {
+  const { ha, panel, html } = await withConnections("/people/alex/setup");
+  assert.match(html(), /value="gone" checked> No longer in Home Assistant \(unavailable\)<\/label>/);
+  assert.match(html(), /&lt;b&gt;Work&lt;\/b&gt;/);
+  assert.match(html(), /data-connections-none>There is no mailbox you can connect\./);
+  assert.equal(panel._connectionsSource.isDirty(), false);
+  tick(panel, "c1", true);
+  assert.equal(connectionSaves(ha).length, 0, "a choice is unsaved until Save");
+  assert.equal(panel._connectionsSource.isDirty(), true);
+  tick(panel, "c1", false);
+  assert.equal(panel._connectionsSource.isDirty(), false, "put back is no change");
+  tick(panel, "c1", true);
+  click(panel, { tag: "button", "data-action": "connections-save" });
+  await settle();
+  assert.deepEqual(connectionSaves(ha), [
+    { type: "htbw/people/connections/save", person_id: "alex", changes: { calendars: ["gone", "c1"] } },
+  ]);
+  assert.match(html(), /data-connections-saved/);
+});
+
+test("BW-REQ-2388: an administrator on another Person's page is told only who can see these", async () => {
+  const { html } = await withConnections("/people/sam/setup", { isAdmin: true });
+  assert.match(html(), /data-connections-private>Calendars, lists and mailboxes are private\. Only Sam can connect/);
+  assert.ok(!html().includes("data-connection="));
+  assert.ok(!html().includes('data-action="connections-save"'));
+});
+
+test("leaving with an unsaved connection asks first, and a refused save keeps the choice", async () => {
+  const { panel, html } = await withConnections("/people/alex/setup", { fail: "connection_not_offered" });
+  tick(panel, "c1", true);
+  const asked = answering(panel, LEAVE.SAVE);
+  click(panel, { tag: "a", href: "/htbw/people", "data-nav": "" });
+  await settle();
+  assert.equal(asked[0], "ask");
+  assert.notEqual(lastPath, "/htbw/people");
+  assert.match(html(), /data-connections-error>One of these can&#39;t be connected any more\. Nothing changed\./);
+  assert.equal(panel._connectionsSource.isDirty(), true);
+  click(panel, { tag: "button", "data-action": "connections-cancel" });
+  assert.equal(panel._connectionsSource.isDirty(), false);
+});
+
+test("BW-REQ-2342: with no permission nothing is offered, and a Minor is told why", async () => {
+  const none = await withConnections("/people/alex/setup", { view: { kinds: [] } });
+  assert.match(none.html(), /data-connections-not-permitted>Nothing can be connected yet/);
+  const minor = await withConnections("/people/alex/setup", { view: { caretaker_managed: true } });
+  assert.match(minor.html(), /data-connections-managed>A caretaker manages consent for you/);
+});

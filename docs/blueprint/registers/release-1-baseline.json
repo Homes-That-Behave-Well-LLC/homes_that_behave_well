@@ -25,21 +25,21 @@
   {
    "n": 1,
    "metric": "Total active requirements",
-   "value": 2405,
+   "value": 2408,
    "source": "requirements.json",
    "rule": "status ACTIVE"
   },
   {
    "n": 2,
    "metric": "Release 1.0 requirements",
-   "value": 2368,
+   "value": 2371,
    "source": "requirements.json",
    "rule": "release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY)"
   },
   {
    "n": 3,
    "metric": "Release 1.0 requirements already implemented (in whole or part)",
-   "value": 1119,
+   "value": 1176,
    "source": "requirements.json implementation.status",
    "rule": "implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table)"
   },
@@ -53,7 +53,7 @@
   {
    "n": 5,
    "metric": "Requirements not yet implemented",
-   "value": 1087,
+   "value": 1033,
    "source": "this register",
    "rule": "delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency)"
   },
@@ -1035,8 +1035,8 @@
     "CAP-012"
    ],
    "release": "R1-COMMITTED",
-   "requirements": 22,
-   "requirement_ids": "BW-REQ-1331 to BW-REQ-1336, BW-REQ-1440, BW-REQ-1443, BW-REQ-1521 to BW-REQ-1524, BW-REQ-2386 to BW-REQ-2395",
+   "requirements": 25,
+   "requirement_ids": "BW-REQ-1331 to BW-REQ-1336, BW-REQ-1440, BW-REQ-1443, BW-REQ-1521 to BW-REQ-1524, BW-REQ-2386 to BW-REQ-2395, BW-REQ-2406 to BW-REQ-2408",
    "contracts": [
     "docs/contracts/foundation-contract.md"
    ],
@@ -2097,14 +2097,14 @@
   {
    "id": "CAP-012",
    "name": "Home identity and Home-owned resource associations (Home mailbox and calendar)",
-   "implemented": "no",
+   "implemented": "partial",
    "owner_accepted": "no",
    "classification": "NOT YET IMPLEMENTED",
    "modules": [],
    "work_packages": [
     "WP-26"
    ],
-   "requirements": 22
+   "requirements": 25
   },
   {
    "id": "CAP-013",
@@ -2145,7 +2145,7 @@
   {
    "id": "CAP-022",
    "name": "Person-to-external-resource associations (email, calendar, personal sources, General Questions)",
-   "implemented": "no",
+   "implemented": "partial",
    "owner_accepted": "no",
    "classification": "NOT YET IMPLEMENTED",
    "modules": [],
@@ -2294,7 +2294,7 @@
   {
    "id": "CAP-042",
    "name": "General Reasoning authorization and provider fallback",
-   "implemented": "no",
+   "implemented": "partial",
    "owner_accepted": "no",
    "classification": "NOT YET IMPLEMENTED",
    "modules": [],
@@ -31876,11 +31876,11 @@
    "issues": [
     "#242"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-26"
    ],
@@ -31897,11 +31897,11 @@
    "issues": [
     "#242"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-26"
    ],
@@ -31918,11 +31918,11 @@
    "issues": [
     "#242"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-26"
    ],
@@ -31939,11 +31939,11 @@
    "issues": [
     "#242"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-26"
    ],
@@ -31960,11 +31960,11 @@
    "issues": [
     "#242"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-26"
    ],
@@ -31981,11 +31981,11 @@
    "issues": [
     "#242"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-26"
    ],
@@ -32558,11 +32558,11 @@
     "#223",
     "#261"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-83"
    ],
@@ -32580,11 +32580,11 @@
     "#223",
     "#261"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-83"
    ],
@@ -32602,11 +32602,11 @@
     "#223",
     "#261"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-83"
    ],
@@ -32624,11 +32624,11 @@
     "#223",
     "#261"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-83"
    ],
@@ -32645,11 +32645,11 @@
    "issues": [
     "#248"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-25"
    ],
@@ -32667,11 +32667,11 @@
     "#223",
     "#261"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-83"
    ],
@@ -32689,11 +32689,11 @@
     "#223",
     "#261"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-83"
    ],
@@ -32711,11 +32711,11 @@
     "#223",
     "#261"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-83"
    ],
@@ -32733,11 +32733,11 @@
     "#223",
     "#261"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-83"
    ],
@@ -32755,11 +32755,11 @@
     "#223",
     "#261"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-83"
    ],
@@ -32777,11 +32777,11 @@
     "#223",
     "#261"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-83"
    ],
@@ -34223,11 +34223,11 @@
    "issues": [
     "#242"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-26"
    ],
@@ -34286,11 +34286,11 @@
    "issues": [
     "#242"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-26"
    ],
@@ -35932,11 +35932,11 @@
    "issues": [
     "#242"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-26"
    ],
@@ -35953,11 +35953,11 @@
    "issues": [
     "#242"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-26"
    ],
@@ -35974,11 +35974,11 @@
    "issues": [
     "#242"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-26"
    ],
@@ -35995,11 +35995,11 @@
    "issues": [
     "#242"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-26"
    ],
@@ -39875,11 +39875,11 @@
    "issues": [
     "#248"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-25"
    ],
@@ -39896,11 +39896,11 @@
    "issues": [
     "#248"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-25"
    ],
@@ -39917,11 +39917,11 @@
    "issues": [
     "#248"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-25"
    ],
@@ -39938,11 +39938,11 @@
    "issues": [
     "#248"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-25"
    ],
@@ -54653,11 +54653,11 @@
    "issues": [
     "#251"
    ],
-   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
-   "implementation": "PARTIAL",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-24"
    ],
@@ -55116,11 +55116,11 @@
     "#223",
     "#261"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-83"
    ],
@@ -55138,11 +55138,11 @@
     "#223",
     "#261"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-83"
    ],
@@ -55160,11 +55160,11 @@
     "#223",
     "#261"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-83"
    ],
@@ -55182,11 +55182,11 @@
     "#223",
     "#261"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-83"
    ],
@@ -55204,11 +55204,11 @@
     "#223",
     "#261"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-83"
    ],
@@ -55226,11 +55226,11 @@
     "#223",
     "#261"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-83"
    ],
@@ -55248,11 +55248,11 @@
     "#223",
     "#261"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-83"
    ],
@@ -55584,11 +55584,11 @@
    "issues": [
     "#242"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-26"
    ],
@@ -55605,11 +55605,11 @@
    "issues": [
     "#242"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-26"
    ],
@@ -55626,11 +55626,11 @@
    "issues": [
     "#242"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-26"
    ],
@@ -55647,11 +55647,11 @@
    "issues": [
     "#242"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-26"
    ],
@@ -55668,11 +55668,11 @@
    "issues": [
     "#242"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-26"
    ],
@@ -55689,11 +55689,11 @@
    "issues": [
     "#242"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-26"
    ],
@@ -55710,11 +55710,11 @@
    "issues": [
     "#242"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-26"
    ],
@@ -55731,11 +55731,11 @@
    "issues": [
     "#242"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-26"
    ],
@@ -55752,11 +55752,11 @@
    "issues": [
     "#242"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-26"
    ],
@@ -55773,11 +55773,11 @@
    "issues": [
     "#242"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-26"
    ],
@@ -55795,11 +55795,11 @@
     "#223",
     "#261"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-83"
    ],
@@ -55817,11 +55817,11 @@
     "#223",
     "#261"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-83"
    ],
@@ -55839,11 +55839,11 @@
     "#223",
     "#261"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-83"
    ],
@@ -55861,11 +55861,11 @@
     "#223",
     "#261"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-83"
    ],
@@ -55883,11 +55883,11 @@
     "#223",
     "#261"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-83"
    ],
@@ -55905,11 +55905,11 @@
     "#223",
     "#261"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-83"
    ],
@@ -55927,11 +55927,11 @@
     "#223",
     "#261"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-83"
    ],
@@ -55949,11 +55949,11 @@
     "#223",
     "#261"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-83"
    ],
@@ -55971,11 +55971,11 @@
     "#223",
     "#261"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-83"
    ],
@@ -55993,13 +55993,76 @@
     "#223",
     "#261"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-83"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2406",
+   "feature": "CAP-012",
+   "component": "CMP-FND",
+   "contract": "docs/contracts/foundation-contract.md",
+   "work_packages": [
+    "WP-26"
+   ],
+   "issues": [
+    "#242"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
+   "verification": [
+    "WP-26"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2407",
+   "feature": "CAP-012",
+   "component": "CMP-FND",
+   "contract": "docs/contracts/foundation-contract.md",
+   "work_packages": [
+    "WP-26"
+   ],
+   "issues": [
+    "#242"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
+   "verification": [
+    "WP-26"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2408",
+   "feature": "CAP-012",
+   "component": "CMP-FND",
+   "contract": "docs/contracts/foundation-contract.md",
+   "work_packages": [
+    "WP-26"
+   ],
+   "issues": [
+    "#242"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
+   "verification": [
+    "WP-26"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   }

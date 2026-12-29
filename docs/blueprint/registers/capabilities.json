@@ -758,8 +758,8 @@
    "readiness": {
     "defined": "yes",
     "owner_approved": "yes",
-    "implemented": "no",
-    "automated_verified": "no",
+    "implemented": "partial",
+    "automated_verified": "partial",
     "ha_dev_runtime_verified": "no",
     "owner_accepted": "no",
     "release_ready": "no"
@@ -999,13 +999,13 @@
    "evidence": "n/a",
    "explainability": "Source references in traces",
    "automation_exposure": "None",
-   "recovery": "Configuration only",
+   "recovery": "Never recovered (htbw.trust)",
    "removal": "With entry; external resources untouched",
    "readiness": {
     "defined": "yes",
     "owner_approved": "yes",
-    "implemented": "no",
-    "automated_verified": "no",
+    "implemented": "partial",
+    "automated_verified": "partial",
     "ha_dev_runtime_verified": "no",
     "owner_accepted": "no",
     "release_ready": "no"
@@ -1683,8 +1683,8 @@
    "readiness": {
     "defined": "partial",
     "owner_approved": "partial",
-    "implemented": "no",
-    "automated_verified": "no",
+    "implemented": "partial",
+    "automated_verified": "partial",
     "ha_dev_runtime_verified": "no",
     "owner_accepted": "no",
     "release_ready": "no"

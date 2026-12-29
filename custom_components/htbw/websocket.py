@@ -65,6 +65,12 @@ from .interaction import DefaultChoice, InteractionError, validate_interaction
 from .inventory import build_inventory
 from .models import HTBWConfigEntry
 from .people import get_person, list_people
+from .person_connections import (
+    CONNECTION_KINDS,
+    ConnectionsError,
+    async_save_connections,
+    connections_view,
+)
 from .person_lifecycle import (
     async_assign_caretaker,
     async_decide,
@@ -121,6 +127,8 @@ COMMAND_SETTINGS_CAPABILITIES_REFRESH = "htbw/settings/capabilities/refresh"
 COMMAND_SETTINGS_HOME_SAVE = "htbw/settings/home/save"
 COMMAND_CONCIERGE_GET = "htbw/concierge/get"
 COMMAND_CONCIERGE_SAVE = "htbw/concierge/save"
+COMMAND_CONNECTIONS_GET = "htbw/people/connections/get"
+COMMAND_CONNECTIONS_SAVE = "htbw/people/connections/save"
 COMMAND_PLACE_POSTURES_SETUP = "htbw/places/postures/setup"
 COMMAND_PLACE_POSTURE_SET = "htbw/places/postures/set"
 
@@ -175,6 +183,8 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_settings_home_save,
         ws_concierge_get,
         ws_concierge_save,
+        ws_connections_get,
+        ws_connections_save,
         ws_place_postures_setup,
         ws_place_posture_set,
     ):
@@ -1088,6 +1098,55 @@ async def ws_concierge_save(
         connection.send_error(msg["id"], err.code, "This change is not available")
         return
     connection.send_result(msg["id"], concierge_view(hass, entry, person_id))
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_CONNECTIONS_GET,
+        probatio.Required("person_id"): str,
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@callback
+def ws_connections_get(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """The caller's own calendars, lists and mailboxes (WP-25, DL-139).
+
+    For anybody else's Person, an administrator's request included, it says only that they
+    are not the caller's own.
+    """
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    connection.send_result(
+        msg["id"], connections_view(hass, entry, connection.user, msg["person_id"])
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_CONNECTIONS_SAVE,
+        probatio.Required("person_id"): str,
+        probatio.Required("changes"): {probatio.In(tuple(CONNECTION_KINDS)): [str]},
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.async_response
+async def ws_connections_save(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Save the caller's own connections; returns them again. The Person only (DL-139)."""
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    person_id = msg["person_id"]
+    try:
+        await async_save_connections(hass, entry, connection.user, person_id, msg["changes"])
+    except ConnectionsError as err:
+        connection.send_error(msg["id"], err.code, "This change is not available")
+        return
+    connection.send_result(msg["id"], connections_view(hass, entry, connection.user, person_id))
 
 
 @websocket_api.websocket_command({probatio.Required("type"): COMMAND_SETTINGS_CAPABILITIES_REFRESH})

@@ -1089,6 +1089,55 @@ export const STRINGS = Object.freeze({
         unknown: "The change couldn't be saved. Try again.",
       }),
     }),
+    // The Connections card of Person Setup (WP-25; DL-139, DL-242).
+    connections: Object.freeze({
+      title: "Connections",
+      intro:
+        "The calendars, lists and mailboxes that are yours. Only you can see or change these: " +
+        "not an administrator, and not anyone else in the Home.",
+      loading: "Loading…",
+      cannotRead: "These settings can't be read right now.",
+      notOwn: (name) =>
+        `Calendars, lists and mailboxes are private. Only ${name} can connect or see their own, ` +
+        "signed in to their own Home Assistant account.",
+      managed:
+        "A caretaker manages consent for you, so nothing new can be connected here. You can " +
+        "still disconnect something.",
+      noneOffered:
+        "Nothing can be connected yet: your role isn't allowed to use calendars, lists or mail. " +
+        "An administrator chooses that under Capability permissions in Settings.",
+      notPermitted: "Your role no longer allows this, so it isn't used. It stays connected until you clear it.",
+      kinds: Object.freeze({ calendars: "Your calendars", lists: "Your lists", mailbox: "Your mailboxes" }),
+      help: Object.freeze({
+        calendars: "A calendar everyone shares belongs to the Home instead, in Settings.",
+        lists: "A list everyone shares belongs to the Home instead, in Settings.",
+        mailbox: "The household's shared mailbox belongs to the Home instead, in Settings.",
+      }),
+      none: Object.freeze({
+        calendars: "There is no calendar you can connect.",
+        lists: "There is no list you can connect.",
+        mailbox: "There is no mailbox you can connect.",
+      }),
+      missing: "No longer in Home Assistant",
+      unavailable: (name) => `${name} (unavailable)`,
+      disclosure:
+        "Something already used by the Home or by another Person isn't listed. Disconnecting " +
+        "here deletes nothing from your account with the provider. The home doesn't read these " +
+        "for you yet: that arrives in a later update.",
+      save: "Save connections",
+      cancel: "Cancel",
+      saved: "Saved.",
+      working: "Saving…",
+      errors: Object.freeze({
+        connection_not_own: "Only the Person themselves can change these. Nothing changed.",
+        connection_caretaker_required: "A caretaker manages consent for you, so nothing new can be connected. Nothing changed.",
+        connection_not_permitted: "Your role isn't allowed to use this. Nothing changed.",
+        connection_not_offered: "One of these can't be connected any more. Nothing changed. Open this page again to see what can.",
+        connections_unavailable: "These settings can't be read right now. Nothing changed.",
+        connections_not_saved: "The change couldn't be saved. Nothing changed.",
+        unknown: "The change couldn't be saved. Try again.",
+      }),
+    }),
     // Guest (DL-33, DL-227): a household setting, never a Person, a user or an identity.
     guest: Object.freeze({
       name: "Guest",

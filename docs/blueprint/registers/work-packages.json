@@ -2132,7 +2132,7 @@
    "issues": [
     "#248"
    ],
-   "status": "APPROVED_NOT_BUILT",
+   "status": "IN_PROGRESS",
    "track": "T3",
    "objective": "Person external-resource associations (DL-139), held in htbw.trust.",
    "deliverables": [
@@ -2170,7 +2170,20 @@
      ],
      "from": "DL-243 (2026-12-28)",
      "decision": "DL-243",
-     "status": "NOT BUILT"
+     "status": "BUILT, not Owner accepted"
+    },
+    {
+     "obligation": "A Person's own calendars, lists and mailboxes are connected, disconnected and seen only by that Person, offered by role and within their own Home Assistant account, held in htbw.trust with history, and ended when Home Assistant deletes the Person",
+     "requirements": [
+      "BW-REQ-2388",
+      "BW-REQ-2389",
+      "BW-REQ-2406",
+      "BW-REQ-2407",
+      "BW-REQ-2408"
+     ],
+     "from": "DL-242 clause 5 and DL-139 (the contract section is shared with WP-26, which owns the Home's part)",
+     "decision": "DL-242",
+     "status": "BUILT, not Owner accepted"
     }
    ]
   },
