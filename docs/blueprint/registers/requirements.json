@@ -148722,7 +148722,7 @@
    }
   },
   {
-   "statement": "General Questions authorization — Home: Trust; Authority: FR-08 (DL-93, CAP-042); Writer: Admin; Note: Person-only scope; Room scope open (OD-100).",
+   "statement": "General Questions authorization — Home: Trust; Authority: FR-08 (DL-93, DL-240, CAP-042); Writer: Admin; Note: Person-only scope; no Room scope (DL-240 resolved OD-100). Held as the role's AI Conversation permission.",
    "feature": "CAP-021",
    "type": "PRODUCT",
    "source": {
@@ -148737,8 +148737,14 @@
    },
    "contract": "docs/contracts/foundation-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "ce3d1cabb8e1c5ae",
+   "key": "8863e88420403ad7",
    "id": "BW-REQ-2119",
+   "amendments": [
+    {
+     "previous_statement": "General Questions authorization — Home: Trust; Authority: FR-08 (DL-93, CAP-042); Writer: Admin; Note: Person-only scope; Room scope open (OD-100).",
+     "similarity": 0.78
+    }
+   ],
    "status": "ACTIVE",
    "title": "General Questions authorization — Home: Trust;",
    "function": "BW-FN-04",
@@ -148749,6 +148755,7 @@
    "decisions": [
     "DL-93",
     "DL-193",
+    "DL-240",
     "OD-100"
    ],
    "definition_gap": "Depends on open decision OD-100",

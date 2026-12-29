@@ -269,8 +269,8 @@ export const STRINGS = Object.freeze({
       duplicate: (n) => `Vocabulary ${n}: another entry already uses this name.`,
     }),
     notChoosable:
-      "General Reasoning providers can't be chosen here yet; that needs a decision that is " +
-      "still open.",
+      "General questions to AI follow the Person, not the Room, so AI isn't chosen here. The " +
+      "Home's AI source is in Settings, and each Person's Persona is on their Setup page.",
     unavailableTag: "unavailable",
     attentionTag: "needs attention: no longer eligible",
     addTargetLabel: (group) => `Add to ${group}`,

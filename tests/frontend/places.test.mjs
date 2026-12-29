@@ -1280,7 +1280,7 @@ test("vocabulary editor: global capability, what you call this, devices, and a s
   // The Hall thermostat is outside the merged Areas: only that selector's Show all offers it.
   assert.match(view, /here\. Turn on Show all to list others\.<\/p><label class="show-all"><input type="checkbox" data-show-all="group:1"/);
   assert.match(view, /<button type="button" class="button filled pill-add" data-action="add-group" ><svg class="mdi"[^>]*><path fill="currentColor" d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"><\/path><\/svg><span>Add vocabulary<\/span><\/button>/);
-  assert.match(view, /General Reasoning providers can&#39;t be chosen here yet/);
+  assert.match(view, /General questions to AI follow the Person, not the Room, so AI isn&#39;t chosen here/);
 
   const all = renderPlaceFoundation(ready(MERGED_PLACE), { isAdmin: true, form: { ...form, showAll: { "group:0": true } }, notice: null }).value;
   // The only other light is unavailable: Show all widens the Area scope, but an

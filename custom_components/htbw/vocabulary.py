@@ -12,7 +12,7 @@ capability needs one, its device class or providing integration (the registry
 ``platform``). A friendly name is never consulted, and the vocabulary word never
 implies a capability. Each capability below maps one of the Room capabilities DL-161
 enumerates, or a DL-60 Environmental Purpose, onto the native metadata that already
-expresses it. General Reasoning providers are deliberately absent (DL-93).
+expresses it. AI capabilities follow the Person and are never a Room's (DL-240, DL-242).
 
 Only an integration's **primary** entities are eligible. An entity its integration
 marks with an ``entity_category`` (``config`` or ``diagnostic``) is a setting or a
