@@ -1371,6 +1371,34 @@ enrollment-sufficiency note in [decision-ledger.md](../governance/decision-ledge
 the same way. See I8 in
 [../contracts/identity-contract.md](../contracts/identity-contract.md#voice-evidence-app-boundary--four-contracts-phase-1-161).
 
+**Update (2026-12-29, DL-255; Owner decision). English enrollment phrases adopted.** The Owner approved
+the ten phrases below as the English phrases a Person reads during enrollment, in this order. They
+replace the harvested sentences above as the phrases to use; those sentences stay recorded as discovery
+evidence and are not used.
+
+1. "Good morning. What is the weather going to be like this afternoon, and should I bring a jacket?"
+2. "Turn on the kitchen lights, and set the dining room to about forty percent."
+3. "I usually have toast and orange juice before I go outside to water the garden."
+4. "Could you play some quiet music in the living room while we finish cooking?"
+5. "My brother is driving over with the children, so they should be here by five or six."
+6. "Is the garage door still open, or was that noise just somebody closing it?"
+7. "Remind me on Thursday to measure the bathroom shelf and choose a new mirror."
+8. "Nothing beats a long evening on the porch, enjoying the voices of our friends."
+9. "Lower the bedroom shades halfway, then make it two degrees cooler upstairs."
+10. "Thank you, that is enough for now. We are both going to bed, so good night."
+
+This settles the phrase text only. The count stays exactly ten (**BW-REQ-0661**, I8). Quality
+thresholds, usable-speech duration, calibration and aggregation remain provider/implementation mapping,
+and runtime speech is still never expected to match a phrase (§33.4). Phrases for other languages are
+not decided.
+
+**Basis, and its limits.** Counted with the CMU Pronouncing Dictionary, the ten phrases together use all
+39 English phonemes at least three times each, against 37 of 39 for the harvested sentences, and each
+phrase uses 24 to 28 different phonemes. Estimated speech is 44 to 53 seconds in total, against 35 to 41,
+at an assumed 3.8 to 4.5 syllables a second. These are properties of the text, not measured recognition
+results: **the phrases have not been validated against the running encoder**. No phrase asks to unlock a
+door or disarm an alarm, so a retained recording holds no such request.
+
 ### 33.3 Encoder identity (rank-5 implementation evidence, not an architectural mandate)
 
 **This ADR's contract remains encoder-agnostic** (§§1, 9, 11, 31 Phase 1–2): nothing here selects or

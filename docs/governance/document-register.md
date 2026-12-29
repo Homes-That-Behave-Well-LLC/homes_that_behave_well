@@ -2019,6 +2019,8 @@ bringing the total to 186: `../models/communication.md` and
 
 **Revised 2026-12-29 (what a restore changed, DL-254; WP-24; Issues #251 and #225).** No new Markdown file. `decision-ledger.md` adds DL-254 and two supersessions. `../contracts/operational-trust-contract.md` adds the reversed revocation, the exceptions-only list and the item-by-item decision; `../blueprint/authorization-restore-integrity.md` section 19 follows. `../blueprint/release-1-implementation-baseline.md` is 0.53.0.
 
+**Revised 2026-12-29 (English voice enrollment phrases, DL-255; Issue #163).** No new Markdown file. `decision-ledger.md` adds DL-255. `../architecture/adr-wyoming-compatible-voice-evidence-runtime.md` §33.2 lists the ten approved English enrollment phrases.
+
 ---
 
 ## Related documents
