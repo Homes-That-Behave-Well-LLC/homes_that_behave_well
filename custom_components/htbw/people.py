@@ -74,6 +74,7 @@ from .person_setup import (
     relationships,
 )
 from .storage import household_setting
+from .voice_accuracy import accuracy_offer
 from .voice_assistant_capture import assistants
 from .voice_enrollment import (
     enrollment_offer,
@@ -336,6 +337,7 @@ def _voice_identity(
             "enrolled": _enrolled(entry, person_id),
             "progress": _progress(entry, person_id),
             "captured": _captured(hass, entry, person_id),
+            "accuracy": accuracy_offer(hass, entry, user, person_id),
             "blocker": readiness.blocker.value if readiness.blocker is not None else None,
             "consent": _own_consent(entry, person_id, hass),
         }
@@ -347,6 +349,7 @@ def _voice_identity(
             "enrolled": _enrolled(entry, person_id),
             "progress": _progress(entry, person_id),
             "captured": _captured(hass, entry, person_id),
+            "accuracy": accuracy_offer(hass, entry, user, person_id),
             "blocker": household.value if household is not None else None,
             "consent": delegated,
         }

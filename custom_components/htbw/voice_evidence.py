@@ -304,6 +304,8 @@ DELETE_OUTCOMES = {"deleted", "delete_failed"}
 CAPABILITY_ENROLLMENT = "enrollment"
 # ... and when it saves phrases one at a time, so an enrollment can be finished later (DL-264).
 CAPABILITY_ENROLLMENT_RESUME = "enrollment_resume"
+# ... and when it scores commands for the household accuracy test (DL-270).
+CAPABILITY_ACCURACY_TEST = "accuracy_test"
 
 
 async def async_request_enrollment(
@@ -380,6 +382,38 @@ async def _async_post_enrollment(
         return success, None
     reason = payload.get("reason_code")
     return "enrollment_failed", reason if isinstance(reason, str) else "unknown"
+
+
+async def async_request_accuracy(
+    hass: HomeAssistant,
+    connection: VoiceEvidenceConnection,
+    path: str,
+    body: dict[str, Any] | None,
+) -> tuple[dict[str, Any] | None, str]:
+    """One accuracy test request (DL-270): the App's answer, or None and why there is none.
+
+    Without a body it reads the results. Never raises.
+    """
+    session = async_get_clientsession(hass)
+    try:
+        async with asyncio.timeout(VOICE_EVIDENCE_ENROLL_TIMEOUT_SECONDS):
+            async with session.request(
+                "GET" if body is None else "POST",
+                f"http://{connection.host}:{connection.port}/v1/accuracy{path}",
+                json=body,
+                headers={"Authorization": f"Bearer {connection.api_secret}"},
+                allow_redirects=False,
+            ) as response:
+                if response.status != 200:
+                    return None, f"http_{response.status}"
+                payload = await response.json(content_type=None)
+    except TimeoutError:
+        return None, "timeout"
+    except aiohttp.ClientError, OSError:
+        return None, "connection_failed"
+    except ValueError:
+        return None, "malformed_response"
+    return (payload, "") if isinstance(payload, dict) else (None, "malformed_response")
 
 
 async def _async_post_delete(
@@ -532,6 +566,34 @@ class VoiceEvidenceManager:
         return self.status is not None and CAPABILITY_ENROLLMENT in (
             self.status.optional_capabilities
         )
+
+    def supports_accuracy_test(self) -> bool:
+        """Whether the installed App scores commands for the accuracy test (DL-270)."""
+        return self.status is not None and CAPABILITY_ACCURACY_TEST in (
+            self.status.optional_capabilities
+        )
+
+    async def async_accuracy(
+        self, path: str, body: dict[str, Any] | None
+    ) -> tuple[dict[str, Any] | None, str]:
+        """One accuracy test request to the App. Holds ``enrollment_lock``."""
+        connection = VoiceEvidenceConnection.from_entry(self.entry)
+        if connection is None:
+            return None, "app_not_configured"
+        return await async_request_accuracy(self.hass, connection, path, body)
+
+    async def async_score_accuracy(
+        self, person_id: str, command: int, distance: str, length: str, sound: bytes
+    ) -> tuple[dict[str, Any] | None, str]:
+        """Send one command the Person read; the App keeps its result, never the sound."""
+        body = {
+            "person_id": person_id,
+            "command": command,
+            "distance": distance,
+            "length": length,
+            "voice_sample": base64.b64encode(sound).decode("ascii"),
+        }
+        return await self.async_accuracy("/samples", body)
 
     def retention_applied(self) -> bool:
         """Whether the App reports the household's choice about recordings as applied.

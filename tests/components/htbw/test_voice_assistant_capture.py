@@ -315,7 +315,7 @@ async def test_which_assistants_are_offered(
     hass.data[vac.PIPELINE_DOMAIN] = SimpleNamespace()
     assert names() == []
     with pytest.raises(vac.CaptureError, match="assistant_unavailable"):
-        await vac.async_record(hass, hass_admin_user, found, 0)
+        await vac.async_record(hass, hass_admin_user, found, "Speak now.", 1)
 
 
 def test_only_the_last_pipelines_sound_is_kept_and_never_too_much() -> None:

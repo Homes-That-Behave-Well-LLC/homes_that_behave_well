@@ -1,18 +1,18 @@
-"""Records one enrollment phrase through a household voice assistant (WP-22, #163; DL-267).
+"""Records what is read to a household voice assistant (WP-22, #163; DL-267, DL-270).
 
 The assistant speaks a prompt and listens, with Home Assistant's own
 ``assist_satellite.ask_question`` action, called as the signed-in user. Home Assistant ends
 that after speech-to-text, so a phrase is never handled as a command. The text it answers
 with is ignored.
 
-**Owner-approved Native-First deviation (DL-175, DL-267).** The action gives text, not sound,
+**Owner-approved Native-First deviation (DL-175, DL-267, DL-270).** The action gives text, no sound,
 and Home Assistant offers the sound only through ``assist_pipeline/device/capture``, an
 administrators' command its developer documentation doesn't describe. This module does what
 that command does: it places a listener for one device in ``assist_pipeline``'s
 ``device_audio_queues`` while the phrase is read. That is all it uses of the internals, and
 only here. Without it, no assistant is offered and the browser's microphone still works.
-It records only for ``voice_enrollment``, which decides who may; nothing here is stored or
-logged.
+It records only for ``voice_enrollment`` and, since DL-270, the accuracy test in
+``voice_accuracy``. They decide who may; nothing here is stored or logged.
 """
 
 from __future__ import annotations
@@ -174,17 +174,24 @@ def assistants(hass: HomeAssistant, user: User) -> list[Assistant]:
     return sorted(found, key=lambda a: (a.name.casefold(), a.entity_id))
 
 
-def _usable(audio: bytes) -> bytes:
+def phrase_prompt(index: int) -> str:
+    """What the assistant says before enrollment phrase ``index``."""
+    return f"Speak the {_ORDINALS[index]} phrase now."
+
+
+def _usable(audio: bytes, min_seconds: float) -> bytes:
     audio = audio[: len(audio) - len(audio) % SAMPLE_BYTES]
     if not audio or max(map(abs, array("h", audio))) < _SILENCE_PEAK:
         raise CaptureError(ERR_ASSISTANT_NOT_HEARD)
-    if len(audio) < MIN_SECONDS * SAMPLE_RATE * SAMPLE_BYTES:
+    if len(audio) < min_seconds * SAMPLE_RATE * SAMPLE_BYTES:
         raise CaptureError(ERR_ASSISTANT_CUT_SHORT)
     return audio
 
 
-async def async_record(hass: HomeAssistant, user: User, assistant: Assistant, index: int) -> bytes:
-    """Have the assistant prompt for phrase ``index`` and record what it hears.
+async def async_record(
+    hass: HomeAssistant, user: User, assistant: Assistant, prompt: str, min_seconds: float
+) -> bytes:
+    """Have the assistant say ``prompt`` and record what it hears.
 
     16 kHz, 16-bit, mono, as the App expects. Raises ``CaptureError``.
     """
@@ -207,7 +214,7 @@ async def async_record(hass: HomeAssistant, user: User, assistant: Assistant, in
                 SERVICE_ASK_QUESTION,
                 {
                     "entity_id": assistant.entity_id,
-                    "question": f"Speak the {_ORDINALS[index]} phrase now.",
+                    "question": prompt,
                     "preannounce": False,
                 },
                 blocking=True,
@@ -223,7 +230,7 @@ async def async_record(hass: HomeAssistant, user: User, assistant: Assistant, in
     finally:
         if listeners.get(device_id) is listener:
             del listeners[device_id]
-    return _usable(bytes(listener.audio))
+    return _usable(bytes(listener.audio), min_seconds)
 
 
 class HeldPhrases:

@@ -3829,8 +3829,8 @@
    "definition_of_done": "Owner acceptance",
    "blocking_decisions": [],
    "implementation": {
-    "built": "Voice Evidence App 0.4.0: Contract C comparison with every current Voiceprint; no Match Level calibration, so it answers uncalibrated",
-    "remaining": "the accuracy test with real voices, Match Level calibration, continued learning (DL-269), HTBW's side of Contract C, pipeline integration (#165), advanced audio (#166) and conversation-active (#167)"
+    "built": "Voice Evidence App 0.4.0: Contract C comparison with every current Voiceprint; no Match Level calibration, so it answers uncalibrated. App 0.5.0 and Core voice_accuracy.py with voice-accuracy-dialog.js: the household accuracy test (DL-270), not yet run with real voices",
+    "remaining": "running the accuracy test with real voices, Match Level calibration, continued learning (DL-269), HTBW's side of Contract C, pipeline integration (#165), advanced audio (#166) and conversation-active (#167)"
    }
   },
   {

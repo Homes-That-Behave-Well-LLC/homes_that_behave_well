@@ -305,6 +305,33 @@ test("Voice Enrollment opens for the Person it is available to; its result repla
   assert.equal(writes(ha).length, 0, "nothing native is written");
 });
 
+test("DL-270: Test voice recognition is offered to someone enrolled, and starts only when it can", async () => {
+  const { panel, html } = await withConsent("/people/alex/setup");
+  const person = structuredClone(panel._data.state.data);
+  person.voice_identity.enrollment = { available: false, allowed: true, blocker: "voiceprint_exists" };
+  const opened = [];
+  panel._voiceTestDialog = { open: (args) => opened.push(args) };
+  globalThis.customElements ??= { get: () => true, define() {} };
+  const show = (accuracy) => {
+    panel._voiceEnrollmentClosed({ personId: "alex", person: { ...person, voice_identity: { ...person.voice_identity, accuracy } }, error: null });
+    const hadDocument = globalThis.document;
+    globalThis.document ??= {};
+    try {
+      click(panel, { tag: "button", "data-action": "voice-test", "data-person-id": "alex" });
+    } finally {
+      globalThis.document = hadDocument;
+    }
+  };
+  show(null);
+  assert.ok(!html().includes('data-action="voice-test"'));
+  show({ available: false, blocker: "no_assistant", assistants: [] });
+  assert.match(html(), /data-action="voice-test"[^>]* disabled>Test voice recognition/);
+  assert.match(html(), /data-voice-test="no_assistant">Testing voice recognition needs a voice assistant/);
+  assert.equal(opened.length, 0, "not available: nothing starts, even when asked directly");
+  show({ available: true, blocker: null, assistants: [] });
+  assert.equal(opened[0].person.person_id, "alex");
+});
+
 test("Delete asks first: canceling changes nothing; confirming revokes consent and is back to Voice Enrollment", async () => {
   const kept = await withConsent("/people/alex/setup", { answer: false });
   kept.ha.consent = { ...kept.ha.consent, state: "granted", actions: ["withdraw"] };

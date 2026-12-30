@@ -45,6 +45,7 @@ import { ENTITY_ICON_STYLE, hydrateEntityIcons, watchEntityIconRenderer, whenEnt
 import { AREA_DIALOG_TAG, defineAreaDialog } from "./area-dialog.js";
 import { domConfirm } from "./confirm-dialog.js";
 import { PERSON_DIALOG_TAG, definePersonDialog } from "./person-dialog.js";
+import { VOICE_ACCURACY_TAG, defineVoiceAccuracyDialog } from "./voice-accuracy-dialog.js";
 import { VOICE_ENROLLMENT_TAG, defineVoiceEnrollmentDialog } from "./voice-enrollment-dialog.js";
 import { mergeDirty, mergeEligible, mergeProblem, toggleSelection, unmergeReady } from "./merge.js";
 import { nextActive, normalize } from "./combobox.js";
@@ -632,6 +633,7 @@ class HtbwPanel extends HTMLElement {
     this._areaOpener = null;
     this._personDialog = null;
     this._voiceDialog = null;
+    this._voiceTestDialog = null;
     this._personOpener = null;
     // The Person's own Voice Identity choice in progress, or its error (WP-21).
     this._voice = null;
@@ -1548,6 +1550,21 @@ class HtbwPanel extends HTMLElement {
     }
     this._voice = null;
     this._voiceDialog.open({ hass: this._hass, person });
+  }
+
+  // The accuracy test (DL-270) changes nothing on the page, so closing it only returns focus.
+  _openVoiceTest(personId) {
+    const person = this._data.key === `person:${personId}` ? this._data.state.data : null;
+    if (!person?.voice_identity?.accuracy?.available || typeof document === "undefined") {
+      return;
+    }
+    defineVoiceAccuracyDialog();
+    if (!this._voiceTestDialog) {
+      this._voiceTestDialog = document.createElement(VOICE_ACCURACY_TAG);
+      this._voiceTestDialog.addEventListener("htbw-voice-accuracy-closed", () => this._focusQuietly('[data-action="voice-test"]'));
+      this.shadowRoot.append(this._voiceTestDialog);
+    }
+    this._voiceTestDialog.open({ hass: this._hass, person });
   }
 
   _voiceEnrollmentClosed({ personId, person, error }) {
@@ -2482,6 +2499,8 @@ class HtbwPanel extends HTMLElement {
         );
       } else if (action.dataset.action === "voice-enroll") {
         this._openVoiceEnrollment(action.dataset.personId);
+      } else if (action.dataset.action === "voice-test") {
+        this._openVoiceTest(action.dataset.personId);
       } else if (action.dataset.action === "care-save") {
         this._careAction(action);
       } else if (action.dataset.action === "care-grant") {

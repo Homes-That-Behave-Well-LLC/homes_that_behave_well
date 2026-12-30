@@ -41,6 +41,25 @@ export function captureVoicePhrase(hass, personId, index, assistant) {
   return hass.callWS({ type: "htbw/people/voice_identity/capture", person_id: personId, index, assistant });
 }
 
+// The household voice accuracy test (DL-270). Agreeing comes first and answers with what was read
+// before; each command is recorded by the voice assistant and scored by the App, and neither the
+// sound nor a score comes to this page.
+export function agreeToVoiceTest(hass, personId) {
+  return hass.callWS({ type: "htbw/people/voice_accuracy/agree", person_id: personId });
+}
+
+export function readTestCommand(hass, personId, { command, distance }, assistant) {
+  return hass.callWS({ type: "htbw/people/voice_accuracy/capture", person_id: personId, command, distance, assistant });
+}
+
+export function getVoiceTest(hass, personId) {
+  return hass.callWS({ type: "htbw/people/voice_accuracy/results", person_id: personId });
+}
+
+export function deleteVoiceTest(hass, personId) {
+  return hass.callWS({ type: "htbw/people/voice_accuracy/delete", person_id: personId });
+}
+
 // One phrase, saved by the App so the enrollment can be finished later (DL-264).
 export function saveVoicePhrase(hass, personId, index, recording, microphone = null) {
   return postEnrollment(hass, { person_id: personId, index, recording, ...(microphone ? { microphone } : {}) });

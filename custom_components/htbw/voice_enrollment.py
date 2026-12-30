@@ -73,10 +73,12 @@ from .person_lifecycle import (
 )
 from .voice_assistant_capture import (
     ERR_ASSISTANT_UNAVAILABLE,
+    MIN_SECONDS,
     CaptureError,
     HeldPhrase,
     assistants,
     async_record,
+    phrase_prompt,
 )
 from .voice_evidence import VoiceEvidenceManager, voice_identity_enabled
 
@@ -273,7 +275,7 @@ class EnrollmentOffer:
         return self.allowed and self.blocker is None
 
 
-def _delegated(
+def acting_caretaker(
     hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
 ) -> str | None:
     """The caretaker's Person when the user acts as one, None for the Person themselves.
@@ -307,7 +309,7 @@ def enrollment_offer(
     unreadable consent record does, because it couldn't be recorded.
     """
     try:
-        _delegated(hass, entry, user, person_id)
+        acting_caretaker(hass, entry, user, person_id)
     except ConsentError as err:
         required = err.code == ERR_CARETAKER_REQUIRED
         return EnrollmentOffer(False, EnrollmentBlocker.CARETAKER_REQUIRED if required else None)
@@ -337,13 +339,13 @@ async def _ready_to_enroll(
     Who is asking and every prerequisite are checked here, against the App's current report,
     whatever the page showed. Raises ``ConsentError`` with the blocker.
     """
-    _delegated(hass, entry, user, person_id)
+    acting_caretaker(hass, entry, user, person_id)
     evidence: VoiceEvidenceManager | None = _runtime_outcomes(entry)[2]
     if evidence is None:
         raise ConsentError(EnrollmentBlocker.APP_NOT_INSTALLED.value)
     async with evidence.enrollment_lock:
         await evidence.async_refresh()
-        delegated = _delegated(hass, entry, user, person_id)
+        delegated = acting_caretaker(hass, entry, user, person_id)
         storage_outcome, evidence_outcome, _ = _runtime_outcomes(entry)
         available, record = read_consent(entry, person_id)
         blocker = evaluate_enrollment_readiness(
@@ -393,7 +395,7 @@ async def async_capture_phrase(
     entity_id: str,
 ) -> str:
     """Record one phrase through a voice assistant; the answer is its token (DL-267)."""
-    _delegated(hass, entry, user, person_id)
+    acting_caretaker(hass, entry, user, person_id)
     if not 0 <= index < RECORDING_COUNT:
         raise ConsentError(ERR_INVALID_RECORDINGS)
     # Consent and everything else first, before anything listens (I3).
@@ -403,11 +405,11 @@ async def async_capture_phrase(
     if assistant is None:
         raise ConsentError(ERR_ASSISTANT_UNAVAILABLE)
     try:
-        recording = await async_record(hass, user, assistant, index)
+        recording = await async_record(hass, user, assistant, phrase_prompt(index), MIN_SECONDS)
     except CaptureError as err:
         raise ConsentError(err.code) from err
     # Consent withdrawn or authority ended while it listened: the phrase is dropped.
-    _delegated(hass, entry, user, person_id)
+    acting_caretaker(hass, entry, user, person_id)
     if voice_identity_consent(entry, person_id) is not ConsentState.GRANTED:
         raise ConsentError(EnrollmentBlocker.CONSENT_NOT_GRANTED.value)
     token: str = entry.runtime_data.held_phrases.hold(
@@ -444,7 +446,7 @@ async def async_save_phrase(
     microphone: Any = None,
 ) -> None:
     """Have the App save one phrase, so this enrollment can be finished later (DL-264)."""
-    caretaker = _delegated(hass, entry, user, person_id)
+    caretaker = acting_caretaker(hass, entry, user, person_id)
     pcm, held = _heard(entry, user, person_id, index, recording)
     if not 0 <= index < RECORDING_COUNT or not _valid_recording(pcm):
         raise ConsentError(ERR_INVALID_RECORDINGS)
@@ -473,7 +475,7 @@ async def async_enroll(
     With None, from the ten phrases it saved (DL-264). Raises ``ConsentError`` with the
     blocker, or ``enrollment_failed_<reason>`` when the App couldn't create it.
     """
-    caretaker = _delegated(hass, entry, user, person_id)
+    caretaker = acting_caretaker(hass, entry, user, person_id)
     heard: list[tuple[bytes, HeldPhrase | None]] | None = None
     if recordings is not None:
         if len(recordings) != RECORDING_COUNT:

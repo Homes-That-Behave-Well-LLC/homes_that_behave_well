@@ -18,6 +18,7 @@ removes the Merged Place's own record.
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from dataclasses import replace
 from typing import Any
 
@@ -112,6 +113,12 @@ from .subjects import (
 )
 from .subjects import reference_label as unmerge_label
 from .vocabulary import VocabularyError, VocabularyGroup, validate_function_names, validate_groups
+from .voice_accuracy import (
+    async_agree,
+    async_forget_results,
+    async_results,
+    async_test_command,
+)
 from .voice_enrollment import async_capture_phrase
 
 COMMAND_APP_INFO = "htbw/app/info"
@@ -129,6 +136,10 @@ COMMAND_PEOPLE_LIST = "htbw/people/list"
 COMMAND_PEOPLE_GET = "htbw/people/get"
 COMMAND_VOICE_CONSENT = "htbw/people/voice_identity/consent"
 COMMAND_VOICE_CAPTURE = "htbw/people/voice_identity/capture"
+COMMAND_ACCURACY_AGREE = "htbw/people/voice_accuracy/agree"
+COMMAND_ACCURACY_CAPTURE = "htbw/people/voice_accuracy/capture"
+COMMAND_ACCURACY_RESULTS = "htbw/people/voice_accuracy/results"
+COMMAND_ACCURACY_DELETE = "htbw/people/voice_accuracy/delete"
 COMMAND_VOICE_RETRY = "htbw/people/voice_identity/retry_deletion"
 COMMAND_SETUP_UPDATE = "htbw/people/setup/update"
 COMMAND_SETUP_RESET = "htbw/people/setup/reset"
@@ -188,6 +199,10 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_people_get,
         ws_voice_consent,
         ws_voice_capture,
+        ws_accuracy_agree,
+        ws_accuracy_capture,
+        ws_accuracy_results,
+        ws_accuracy_delete,
         ws_voice_retry,
         ws_setup_update,
         ws_setup_reset,
@@ -388,6 +403,106 @@ async def ws_voice_capture(
         connection.send_error(msg["id"], err.code, "The phrase was not recorded")
         return
     connection.send_result(msg["id"], {"captured": token})
+
+
+async def _async_accuracy(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    action: Callable[[HTBWConfigEntry], Awaitable[dict[str, Any] | None]],
+) -> None:
+    """Run one step of the voice accuracy test (DL-270; WP-91)."""
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    try:
+        result = await action(entry)
+    except ConsentError as err:
+        connection.send_error(msg["id"], err.code, "The voice test step was not done")
+        return
+    connection.send_result(msg["id"], result)
+
+
+@websocket_api.websocket_command(
+    {probatio.Required("type"): COMMAND_ACCURACY_AGREE, probatio.Required("person_id"): str}
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.async_response
+async def ws_accuracy_agree(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Take part in the voice accuracy test (DL-270)."""
+    await _async_accuracy(
+        hass,
+        connection,
+        msg,
+        lambda entry: async_agree(hass, entry, connection.user, msg["person_id"]),
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_ACCURACY_CAPTURE,
+        probatio.Required("person_id"): str,
+        probatio.Required("command"): int,
+        probatio.Required("distance"): str,
+        probatio.Required("assistant"): str,
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.async_response
+async def ws_accuracy_capture(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Record and score one command; answers when it is done, never with the sound."""
+    await _async_accuracy(
+        hass,
+        connection,
+        msg,
+        lambda entry: async_test_command(
+            hass,
+            entry,
+            connection.user,
+            msg["person_id"],
+            msg["command"],
+            msg["distance"],
+            msg["assistant"],
+        ),
+    )
+
+
+@websocket_api.websocket_command(
+    {probatio.Required("type"): COMMAND_ACCURACY_RESULTS, probatio.Required("person_id"): str}
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.async_response
+async def ws_accuracy_results(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """The Person's own accuracy test counts (DL-270)."""
+    await _async_accuracy(
+        hass,
+        connection,
+        msg,
+        lambda entry: async_results(hass, entry, connection.user, msg["person_id"]),
+    )
+
+
+@websocket_api.websocket_command(
+    {probatio.Required("type"): COMMAND_ACCURACY_DELETE, probatio.Required("person_id"): str}
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.async_response
+async def ws_accuracy_delete(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Delete the Person's accuracy test results (DL-270)."""
+    await _async_accuracy(
+        hass,
+        connection,
+        msg,
+        lambda entry: async_forget_results(hass, entry, connection.user, msg["person_id"]),
+    )
 
 
 @websocket_api.websocket_command(

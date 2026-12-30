@@ -127,6 +127,8 @@ class HTBWRuntimeData:
     energy: Any = None
     # Phrases a voice assistant recorded, waiting for Next (``voice_assistant_capture``, DL-267).
     held_phrases: Any = None
+    # Who agreed to the voice accuracy test, as (user, Person), until a restart (DL-270).
+    accuracy_agreed: set[tuple[str, str]] = field(default_factory=set)
     # Conversation agents (DL-243): one change at a time, and why one could not be made.
     agents_lock: Lock = field(default_factory=Lock)
     agent_problems: dict[str, str] = field(default_factory=dict)

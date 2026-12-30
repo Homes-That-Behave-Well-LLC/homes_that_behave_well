@@ -1331,6 +1331,12 @@ export const STRINGS = Object.freeze({
       savedPhrases: (n) => `${n} of 10 phrases recorded.`,
       savedUntil: (date) => `If this isn't finished by ${date}, the recordings are deleted and the consent ends.`,
       delete: "Delete",
+      // The household accuracy test (DL-270).
+      test: "Test voice recognition",
+      testBlockers: Object.freeze({
+        no_assistant: "Testing voice recognition needs a voice assistant that is connected and that you can control.",
+        app_update_needed: "Testing voice recognition needs a newer version of the Voice Evidence app.",
+      }),
       profile: "Voice profile",
       // What the phrases were recorded with (DL-144), and by whom when a caretaker did it.
       recordedWith: "Recorded with",
@@ -1651,6 +1657,112 @@ export const STRINGS = Object.freeze({
       enrollment_failed_connection_failed: "The Voice Evidence app couldn't be reached. Try again.",
       enrollment_failed_timeout: "The Voice Evidence app took too long to answer. Try again.",
       enrollment_failed_unknown: "The Voice Evidence app couldn't create the voice profile. Try again.",
+    }),
+  }),
+  // The household voice accuracy test (WP-91, DL-270).
+  voiceAccuracy: Object.freeze({
+    title: "Test voice recognition",
+    // Ten short commands, then ten longer ones: the results are told apart by it.
+    commands: Object.freeze([
+      "Turn on the lights.",
+      "Stop the music.",
+      "What time is it?",
+      "Turn it down.",
+      "Lock the front door.",
+      "Open the shades.",
+      "Play some music.",
+      "Turn off the fan.",
+      "What's the weather?",
+      "Unlock the back door.",
+      "Turn off all the lights in the living room.",
+      "What's on my calendar for tomorrow morning?",
+      "Set the bedroom thermostat to sixty-eight degrees.",
+      "Add milk, eggs and coffee to the shopping list.",
+      "Remind me to call the dentist at three o'clock.",
+      "Is the garage door closed, and is the front door locked?",
+      "Play my dinner playlist in the kitchen and the dining room.",
+      "How long will it take to drive to work this morning?",
+      "Lower the office shades when the sun comes in.",
+      "What's the temperature outside, and will it rain tonight?",
+    ]),
+    never: "The commands are only for this test. None of them is carried out.",
+    speechToText:
+      "Home Assistant also sends each command to that voice assistant's speech-to-text service, " +
+      "which may be outside your home.",
+    self: Object.freeze({
+      what: () =>
+        "You'll read 20 everyday commands close to a voice assistant, then the same 20 from across " +
+        "the room. It shows how often your voice is told apart from everyone else enrolled here.",
+      kept: () =>
+        "The Voice Evidence app keeps only the results, never the sound. You can delete them at any " +
+        "time, and they are deleted with your voice profile.",
+      agree: () => "By selecting Agree and start, you agree to take part.",
+      instruction: () => "Select Read command. When the voice assistant asks, read it aloud in your normal voice.",
+      where: Object.freeze({
+        near: () => "Stand close to the voice assistant, about 3 feet (1 meter) away.",
+        far: () => "Now stand across the room, about 10 feet (3 meters) away.",
+      }),
+      meaning: () => "How often your voice profile was the closest match to your voice.",
+    }),
+    delegated: Object.freeze({
+      what: (name) =>
+        `${name} will read 20 everyday commands close to a voice assistant, then the same 20 from ` +
+        `across the room. It shows how often ${name}'s voice is told apart from everyone else enrolled here.`,
+      kept: () =>
+        "The Voice Evidence app keeps only the results, never the sound. You can delete them at any " +
+        "time, and they are deleted with the voice profile.",
+      agree: (name) => `By selecting Agree and start, you agree for ${name} to take part, as their caretaker.`,
+      instruction: (name) =>
+        `Select Read command. When the voice assistant asks, have ${name} read it aloud in their normal voice.`,
+      where: Object.freeze({
+        near: (name) => `${name} stands close to the voice assistant, about 3 feet (1 meter) away.`,
+        far: (name) => `Now ${name} stands across the room, about 10 feet (3 meters) away.`,
+      }),
+      meaning: (name) => `How often ${name}'s voice profile was the closest match to their voice.`,
+    }),
+    assistant: "Voice assistant",
+    start: "Agree and start",
+    cancel: "Cancel",
+    close: "Close",
+    commandTitle: (n, total) => `Command ${n} of ${total}`,
+    progress: "Commands read",
+    read: "Read command",
+    pause: "Pause",
+    skip: "Skip",
+    finishLater: "Stop and see results",
+    listening: "Wait for the voice assistant to ask, then read the command. The next one follows by itself.",
+    pausing: "Pausing after this command.",
+    resultsTitle: "Voice recognition results",
+    working: "Working…",
+    commandsRead: "Commands",
+    recognized: "Recognized",
+    group: (distance, length) =>
+      `${length === "short" ? "Short" : "Longer"}, ${distance === "near" ? "close to the voice assistant" : "across the room"}`,
+    outOf: (right, compared) => `${right} of ${compared}`,
+    noOneElse: "No one to compare with",
+    notRead: "Not read yet",
+    alone:
+      "Some commands were read while no one else was enrolled, so there was no one to tell apart. To " +
+      "count them, have someone else enroll, delete these results and run the test again.",
+    left: (n) => (n === 1 ? "1 command hasn't been read yet." : `${n} commands haven't been read yet.`),
+    resume: "Read the rest",
+    tryAgain: "Try again",
+    delete: "Delete results",
+    deleteTitle: "Delete these results?",
+    deleteMessage: "The test results will be deleted. The voice profile stays.",
+    errors: Object.freeze({
+      not_loaded: "BehavesWell Core isn't running right now. Try again in a moment.",
+      assistant_not_heard: "The voice assistant didn't hear the command. Try again.",
+      assistant_cut_short: "The voice assistant stopped listening too early. Try again.",
+      accuracy_not_agreed: "The test was stopped. Close it, then start again.",
+      accuracy_not_enrolled: "There's no voice profile to test. Finish Voice Enrollment first.",
+      accuracy_failed_no_current_voiceprint: "There's no voice profile to test. Finish Voice Enrollment first.",
+      accuracy_failed_unsupported_audio: "The recording couldn't be used. Read the command again.",
+      accuracy_failed_storage_error:
+        "The Voice Evidence app couldn't use its storage. Check the household's external storage.",
+      accuracy_failed_connection_failed: "The Voice Evidence app couldn't be reached. Try again.",
+      accuracy_failed_timeout: "The Voice Evidence app took too long to answer. Try again.",
+      unknown: "That didn't work. Try again.",
     }),
   }),
   // The Add Person and Edit Person dialog (WP-20, DL-227), worded as Home Assistant's own

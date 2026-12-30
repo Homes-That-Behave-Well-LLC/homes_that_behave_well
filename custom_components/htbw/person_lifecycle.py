@@ -493,6 +493,12 @@ def delegated_authority(
     return DelegatedAuthority(relationship.key, actor, grant.key, grant.version)
 
 
+def forget_accuracy_agreement(entry: HTBWConfigEntry, person_id: str) -> None:
+    """End every agreement to the voice accuracy test made for the Person (DL-270)."""
+    agreed = entry.runtime_data.accuracy_agreed
+    agreed.difference_update({key for key in agreed if key[1] == person_id})
+
+
 async def async_decide(
     hass: HomeAssistant,
     entry: HTBWConfigEntry,
@@ -549,6 +555,7 @@ async def async_decide(
         # Nothing recorded under that consent outlives it (DL-267).
         if (held := entry.runtime_data.held_phrases) is not None:
             held.forget(person_id)
+        forget_accuracy_agreement(entry, person_id)
         await async_resume_deletion(stores, operation_id)
         return
 

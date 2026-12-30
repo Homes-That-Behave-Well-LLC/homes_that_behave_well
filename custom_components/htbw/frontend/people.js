@@ -269,6 +269,11 @@ function voiceIdentityCard(person, id, voice = null) {
   if (status === "enrolled" && unconfirmed) {
     buttons.push(button(C.confirmAgain, "accent", "voice-consent", unconfirmed));
   }
+  // The accuracy test (DL-270): only for someone enrolled, by whoever may enroll them.
+  const accuracy = status === "enrolled" ? (identity.accuracy ?? null) : null;
+  if (accuracy) {
+    buttons.push(button(T.test, "outlined", "voice-test", null, !accuracy.available));
+  }
   if (actions.includes("withdraw")) {
     buttons.push(button(T.delete, "plain danger", "voice-consent", "withdraw"));
   }
@@ -301,6 +306,10 @@ function voiceIdentityCard(person, id, voice = null) {
   const said = status === "enrolled" || (consent && consent.caretaker_required && blocker === "caretaker_required");
   if (blocker && !said) {
     parts.push(html`<p class="notice" data-voice-identity="${blocker}">${voiceIdentityText(blocker)}</p>`);
+  }
+  const untested = accuracy && T.testBlockers[accuracy.blocker];
+  if (untested) {
+    parts.push(html`<p class="subject-meta" data-voice-test="${accuracy.blocker}">${untested}</p>`);
   }
   if (voice && voice.error) {
     parts.push(html`<p class="notice warning-box" role="alert" data-consent-error>${C.errors[voice.error] ?? C.errors.unknown}</p>`);
