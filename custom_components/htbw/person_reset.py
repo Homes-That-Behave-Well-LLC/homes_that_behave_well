@@ -65,6 +65,7 @@ from .person_setup import (
     people_setup,
     relationships,
 )
+from .tracker_records import BASIS_SETUP_RESET, held_by, withdraw
 
 ERR_NOT_AUTHORIZED = "reset_not_authorized"
 ERR_NOTHING = "nothing_to_reset"
@@ -83,11 +84,12 @@ def _caretakers(household: Mapping[str, Any], person_id: str) -> list[str]:
     ]
 
 
-def _trust_held(trust: Mapping[str, Any], person_id: str) -> tuple[bool, bool]:
-    """Whether consent is granted, and whether anything is connected."""
+def _trust_held(trust: Mapping[str, Any], person_id: str) -> tuple[bool, bool, bool]:
+    """Whether consent is granted, anything is connected, and any tracker is allowed."""
     return (
         current_state(find(trust, person_id)) is ConsentState.GRANTED,
         any(c.active and c.person_id == person_id for c in connections(trust)),
+        bool(held_by(trust, person_id)),
     )
 
 
@@ -151,7 +153,7 @@ async def async_reset_setup(
     try:
         if not _removable(household, trust, person_id):
             raise PersonSetupError(ERR_NOTHING)
-        granted, connected = _trust_held(trust, person_id)
+        granted, connected, tracked = _trust_held(trust, person_id)
         caretakers = _caretakers(household, person_id)
     except ValueError as err:
         raise PersonSetupError(ERR_UNAVAILABLE) from err
@@ -161,6 +163,8 @@ async def async_reset_setup(
     def _end_trust(content: dict[str, Any]) -> None:
         end_for_people(content, {person_id}, actor=user.id, at=at, basis=ENDED_SETUP_RESET)
         apply_relationship_ended(content, relationship_ids=caretakers, actor=user.id, at=at)
+        allowed = {t.key for t in held_by(content, person_id)}
+        withdraw(content, allowed, actor=user.id, at=at, basis=BASIS_SETUP_RESET)
 
     def _withdraw(content: dict[str, Any]) -> str:
         _end_trust(content)
@@ -177,7 +181,7 @@ async def async_reset_setup(
     operation_id: str | None = None
     if granted:
         _, operation_id = await async_commit_with_deletion(stores, person_id, _withdraw)
-    elif connected or caretakers:
+    elif connected or tracked or caretakers:
         result = await stores.async_commit(STORE_TRUST, _end_trust)
         if not result.verified:
             raise ConsentError(ERR_NOT_SAVED)

@@ -38,6 +38,14 @@ from .restore_state import (
     integrity,
 )
 from .security_levels import security_levels
+from .tracker_records import (
+    BASIS_CARETAKER,
+    BASIS_SELF,
+    BASIS_SETUP_RESET,
+    PURPOSE_IDENTITY_EVIDENCE,
+    TRACKER_ID_PREFIX,
+    tracker_permissions,
+)
 
 KIND_HEADER = "header"
 KIND_HEAD = "head"
@@ -261,6 +269,11 @@ def _settle(section: dict[str, Any], anchor: str | None) -> None:
         section["anchor"] = anchor
 
 
+def persons_own(key: AuthorizationKey) -> bool:
+    """Whether only the Person, or their caretaker, decides this: never an administrator."""
+    return key[2] == SOURCE_VOICE or key[0].startswith(TRACKER_ID_PREFIX)
+
+
 def active_authorizations(content: Mapping[str, Any]) -> dict[AuthorizationKey, dict[str, Any]]:
     """Every authorization in force, by stable identity; ``ValueError`` if malformed."""
     result: dict[AuthorizationKey, dict[str, Any]] = {}
@@ -282,6 +295,12 @@ def active_authorizations(content: Mapping[str, Any]) -> dict[AuthorizationKey, 
             result[(connection.key, PURPOSE_CONNECTION, connection.capability)] = {
                 "person": connection.person_id,
                 "version": connection.version,
+            }
+    for tracker in tracker_permissions(content):
+        if tracker.active:
+            result[(tracker.key, PURPOSE_IDENTITY_EVIDENCE, tracker.tracker)] = {
+                "person": tracker.person_id,
+                "version": tracker.version,
             }
     for function, permission in function_permissions(content).items():
         for operation in OPERATIONS:
@@ -305,6 +324,14 @@ def _version_and_actor(content: Mapping[str, Any], record: str) -> tuple[str | N
     for connection in connections(content):
         if connection.key == record:
             return connection.version, "household"
+    for tracker in tracker_permissions(content):
+        if tracker.key == record:
+            acted = {
+                BASIS_SELF: "self",
+                BASIS_CARETAKER: "caretaker",
+                BASIS_SETUP_RESET: "administrator",
+            }
+            return tracker.version, acted.get(tracker.basis, "system")
     return None, "administrator"
 
 
@@ -339,6 +366,8 @@ def _once_held(content: Mapping[str, Any]) -> dict[AuthorizationKey, str | None]
                 held[(grant.key, operation, grant.relationship_id)] = grant.subject_id
     for connection in connections(content):
         held[(connection.key, PURPOSE_CONNECTION, connection.capability)] = connection.person_id
+    for tracker in tracker_permissions(content):
+        held[(tracker.key, PURPOSE_IDENTITY_EVIDENCE, tracker.tracker)] = tracker.person_id
     for function in function_permissions(content):
         raw = content[SECTION_FUNCTION_PERMISSIONS].get(function, {"history": []})
         for event in raw["history"]:
@@ -686,12 +715,12 @@ def settle_comparison(
         "levels": len(comparison.levels),
     }
     section["checks"].append(outcome)
-    # Only what changed is told (DL-254); a Person's own consent is told to them, not here.
+    # Only what changed is told (DL-254); a Person's own choices are told to them, not here.
     changes = [
         *(
             {"kind": KIND_REVOCATION, "record": k[0], "purpose": k[1], "source": k[2]}
             for k in map(_key, comparison.revoked)
-            if k[2] != SOURCE_VOICE
+            if not persons_own(k)
         ),
         *({"kind": KIND_NARROWING, "setting": name} for name in sorted(comparison.narrowed)),
         *(

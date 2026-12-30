@@ -74,6 +74,7 @@ from .person_setup import (
     relationships,
 )
 from .storage import household_setting
+from .tracker_evidence import tracker_view
 from .voice_accuracy import accuracy_offer
 from .voice_assistant_capture import assistants
 from .voice_enrollment import (
@@ -506,6 +507,8 @@ async def get_person(
         ACCESS_CARETAKER,
     ):
         person["care"] = _care(hass, entry, user, person_id)
+        # Which of their trackers may help recognize them (DL-271); private to others.
+        person["tracker_evidence"] = tracker_view(hass, entry, user, person_id)
     if user.is_admin:
         person["account"] = await _account(hass, state)
         # Remove BehavesWell Setup, while there is something to remove (DL-228, DL-244).

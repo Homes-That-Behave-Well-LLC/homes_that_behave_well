@@ -116,6 +116,12 @@ Owner-approved 2026-12-28.
 - Continued learning must keep no recording of an everyday request (DL-269).
 - Continued learning must be a choice explained where consent is given, must be resettable to the ten
   enrollment phrases, and must be deleted with the Voiceprint (DL-269).
+- A Person's Home Assistant tracker must not be used as evidence of who they are until the Person, or a
+  caretaker who may give their consent, turns that on for that tracker; an administrator never can (DL-271).
+- A tracker taken off the Person in Home Assistant must lose that permission, and must need a new choice if it
+  is put back (DL-271).
+- The Room of a Person's device must come from a reading that names that device's own Room, never from Home or
+  Away, and never from the Area of the proxy that heard it (DL-271).
 - The voice accuracy test must record only a Person who has a Voiceprint and has agreed to take part, and must
   say before it starts that the assistant's speech-to-text service also hears the commands (DL-270).
 - The voice accuracy test must keep only its results, never the sound, and must never carry out a command that

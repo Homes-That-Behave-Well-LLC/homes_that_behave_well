@@ -773,8 +773,8 @@
       }
     },
     "restore_consent": {
-      "title": "Voice consent needs to be confirmed after a restore",
-      "description": "BehavesWell was restored from a backup that includes voice consent. Before a new voice profile can be made, consent has to be confirmed. Number waiting: {count}.\n\nEach person, or their assigned caretaker, does this signed in as themselves, in Person Setup under Voice Identity. An administrator can't do it for them. This notice clears by itself once everyone waiting has confirmed or withdrawn."
+      "title": "Choices only a person can make need confirming after a restore",
+      "description": "BehavesWell was restored from a backup that includes voice consent, or a tracker someone let help recognize them. Some of these have to be confirmed. Number waiting: {count}.\n\nEach person, or their assigned caretaker, does this signed in as themselves, in Person Setup under Identity. An administrator can't do it for them. This notice clears by itself once everyone waiting has confirmed or turned theirs off."
     },
     "restore_reference_not_saved": {
       "title": "BehavesWell can't save its record of removed permissions",

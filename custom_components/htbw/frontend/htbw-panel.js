@@ -10,6 +10,7 @@
 import {
   assignCaretaker,
   createMergedPlace,
+  chooseTracker,
   decideVoiceConsent,
   getConcierge,
   getConnections,
@@ -50,6 +51,7 @@ import { VOICE_ENROLLMENT_TAG, defineVoiceEnrollmentDialog } from "./voice-enrol
 import { mergeDirty, mergeEligible, mergeProblem, toggleSelection, unmergeReady } from "./merge.js";
 import { nextActive, normalize } from "./combobox.js";
 import { changedDraft, levelsDirty, levelsPayload } from "./security-levels.js";
+import { SUGGESTED_RELIABILITY } from "./tracker-evidence.js";
 import { conciergeDirty, conciergePayload, conciergeText } from "./concierge.js";
 import { REVIEW_DECLINED, withAccessReview } from "./access-review.js";
 import { personPlace } from "./connections.js";
@@ -637,6 +639,8 @@ class HtbwPanel extends HTMLElement {
     this._personOpener = null;
     // The Person's own Voice Identity choice in progress, or its error (WP-21).
     this._voice = null;
+    // One tracker's choice being saved, or how it ended (DL-271).
+    this._tracker = null;
     // A Care and responsibility change in progress, or its error (WP-21, DL-231).
     this._care = null;
     this._concierge = null;
@@ -870,6 +874,7 @@ class HtbwPanel extends HTMLElement {
       this._connections = null;
       this._trust = null;
       this._levels = null;
+      this._tracker = null;
       this._reset = null;
       this._form = keepForm ? this._form : null;
       this._merge = null;
@@ -1389,6 +1394,7 @@ class HtbwPanel extends HTMLElement {
       merge: this._merge,
       notice: this._notice,
       voice: this._voice,
+      tracker: this._tracker,
       care: this._care,
       reset: this._reset,
       concierge: this._concierge && this._concierge.key === this._data.key ? this._concierge : null,
@@ -2088,6 +2094,43 @@ class HtbwPanel extends HTMLElement {
     });
   }
 
+  // One tracker's choice, saved at once (DL-271). The answer is the Person, which replaces the
+  // page; a refusal shows what is really saved again.
+  async _chooseTracker(entityId, reliability, focus) {
+    const personId = this._currentPerson()?.person_id;
+    if (!personId || (this._tracker && this._tracker.pending)) {
+      return;
+    }
+    const key = `person:${personId}`;
+    this._tracker = { personId, pending: true };
+    this._render();
+    try {
+      const person = await chooseTracker(this._hass, personId, entityId, reliability);
+      this._tracker = { personId, saved: true };
+      if (this._data.key === key) {
+        this._data = { key, state: { ...this._data.state, status: "ready", data: person } };
+      }
+    } catch (err) {
+      this._tracker = { personId, error: (err && err.code) || "unknown" };
+    }
+    this._render();
+    this._focusQuietly(focus, `input[data-tracker-allow="${entityId}"]`);
+  }
+
+  _onTrackerChange(target) {
+    if (target.matches("input[data-tracker-allow]")) {
+      const id = target.dataset.trackerAllow;
+      this._chooseTracker(id, target.checked ? SUGGESTED_RELIABILITY : null, `input[data-tracker-allow="${id}"]`);
+      return true;
+    }
+    if (target.matches("select[data-tracker-reliability]")) {
+      const id = target.dataset.trackerReliability;
+      this._chooseTracker(id, target.value, `select[data-tracker-reliability="${id}"]`);
+      return true;
+    }
+    return false;
+  }
+
   async _confirmReset(person) {
     const personId = person.person_id;
     if (!(await this._confirm.ask(STRINGS.people.reset.confirm(person.name)))) {
@@ -2105,6 +2148,7 @@ class HtbwPanel extends HTMLElement {
     }
     // Every card on the page may have changed, also when the reset stopped part way.
     this._voice = null;
+    this._tracker = null;
     this._concierge = null;
     this._connections = null;
     this._levels = null;
@@ -2497,6 +2541,10 @@ class HtbwPanel extends HTMLElement {
           action.dataset.decision ?? null,
           action.dataset.forName ?? null,
         );
+      } else if (action.dataset.action === "tracker-confirm") {
+        const id = action.dataset.entityId;
+        const held = this._currentPerson()?.tracker_evidence?.trackers?.find((t) => t.entity_id === id);
+        this._chooseTracker(id, held?.reliability ?? SUGGESTED_RELIABILITY, `input[data-tracker-allow="${id}"]`);
       } else if (action.dataset.action === "voice-enroll") {
         this._openVoiceEnrollment(action.dataset.personId);
       } else if (action.dataset.action === "voice-test") {
@@ -2667,6 +2715,9 @@ class HtbwPanel extends HTMLElement {
         this._render();
         this._focus("[data-concierge-voice]");
       }
+      return;
+    }
+    if (this._onTrackerChange(target)) {
       return;
     }
     if (this._onLevelChange(target)) {

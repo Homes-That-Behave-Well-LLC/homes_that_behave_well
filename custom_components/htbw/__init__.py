@@ -70,6 +70,7 @@ from .recovery import async_get_recovery, async_remove_recovery
 from .repairs_support import async_check_assignment_health, async_project_ai_source_issue
 from .restore_check import RestoreCheck, async_remove_reference
 from .stores import StoreSet, async_remove_stores
+from .tracker_evidence import async_reconcile_trackers, async_track_trackers
 from .voice_assistant_capture import HeldPhrases
 from .voice_enrollment_view import VoiceEnrollmentView
 from .voice_evidence import async_setup_voice_evidence, voice_identity_enabled
@@ -209,6 +210,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
     # started; later deletions are followed from the entity registry.
     await async_reconcile_removed_people(hass, entry)
     async_track_removed_people(hass, entry)
+    # A tracker no longer on its Person in Home Assistant stops being evidence of them (DL-271).
+    await async_reconcile_trackers(hass, entry)
+    async_track_trackers(hass, entry)
     # The live capability view (DL-237), kept current by Home Assistant's registries; only an
     # administrator's Refresh Capabilities records what the household has.
     await async_track_capabilities(hass, entry)

@@ -63,7 +63,6 @@ from .restore_integrity import (
     NARROWED_RETENTION,
     NARROWED_VOICE_IDENTITY,
     NO_SETTINGS,
-    SOURCE_VOICE,
     Coverage,
     LevelKey,
     Reference,
@@ -78,6 +77,7 @@ from .restore_integrity import (
     opening_entries,
     parse,
     person_settings,
+    persons_own,
     resolve,
     setting_digest,
     settle_comparison,
@@ -98,6 +98,8 @@ from .security_levels import (
     switch,
 )
 from .storage import household_setting
+from .tracker_records import BASIS_RESTORE_CHECK as TRACKER_RESTORE
+from .tracker_records import TRACKER_ID_PREFIX, withdraw
 from .voice_evidence import voice_identity_enabled
 
 if TYPE_CHECKING:
@@ -163,6 +165,8 @@ def _apply_revocations(
             operations.setdefault(record, set()).add(purpose)
         elif record.startswith(CONNECTION_ID_PREFIX):
             end_after_restore(content, record, actor=ACTOR_HOME_ASSISTANT, at=at)
+        elif record.startswith(TRACKER_ID_PREFIX):
+            withdraw(content, {record}, actor=ACTOR_HOME_ASSISTANT, at=at, basis=TRACKER_RESTORE)
         else:
             function = record.removeprefix(FUNCTION_RECORD_PREFIX)
             change = changes.setdefault(function, {})
@@ -520,7 +524,7 @@ class RestoreCheck:
 
     def _reviewable(self, content: Mapping[str, Any]) -> frozenset[AuthorizationKey]:
         """What an administrator may decide: never a Person's own consent."""
-        return frozenset(k for k in paused(content) if k[2] != SOURCE_VOICE)
+        return frozenset(k for k in paused(content) if not persons_own(k))
 
     async def async_choices(self) -> list[PausedChoice]:
         """Each paused household permission, for an administrator to decide."""
@@ -573,11 +577,11 @@ class RestoreCheck:
     # -- Repairs and diagnostics -----------------------------------------------------------
 
     def _awaiting_person(self, content: Mapping[str, Any]) -> int:
-        """How many restored consents their Person has yet to confirm."""
+        """How many restored consents and trackers their Person has yet to confirm."""
         section = integrity(content)
         waiting = {
             *section.get("confirm", []),
-            *(k[0] for k in paused(content) if k[2] == SOURCE_VOICE),
+            *(k[0] for k in paused(content) if persons_own(k)),
         }
         try:
             return len(waiting & {k[0] for k in active_authorizations(content)})

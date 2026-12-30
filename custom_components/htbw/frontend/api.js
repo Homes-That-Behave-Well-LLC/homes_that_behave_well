@@ -26,6 +26,12 @@ export function decideVoiceConsent(hass, personId, decision) {
   return hass.callWS({ type: "htbw/people/voice_identity/consent", person_id: personId, decision });
 }
 
+// Whether one of the Person's Home Assistant trackers may help recognize them, and how
+// reliable it is; null stops it (DL-271). Only the Person or their caretaker may.
+export function chooseTracker(hass, personId, entityId, reliability) {
+  return hass.callWS({ type: "htbw/people/tracker_evidence/choose", person_id: personId, entity_id: entityId, reliability });
+}
+
 // The ten recordings go to Home Assistant once, after the last phrase, and nowhere else
 // (WP-22). An HTTP request, because they are larger than one websocket message may be.
 // The ten recordings, or null to finish with the ten the App saved (DL-264).

@@ -1421,3 +1421,43 @@ test("nothing to confirm shows no card; what can't be read is said", async () =>
   const unread = await withTrust("/people/alex/setup", { entries: null });
   assert.match(unread.html(), /data-security-levels-unavailable/);
 });
+
+test("DL-271: a tracker's choice is saved at once, one at a time; a refusal shows what is saved", async () => {
+  const { ha, panel, html } = await openAt("/people/alex/setup");
+  const original = ha.hass.callWS;
+  const tracker = { entity_id: "device_tracker.watch", name: "Watch", allowed: false, paused: false, restored_off: false, reliability: null, reason: null, room: null };
+  let refuse = null;
+  const sent = [];
+  ha.hass.callWS = async (msg) => {
+    if (msg.type === "htbw/people/tracker_evidence/choose") {
+      sent.push(msg.reliability);
+      if (refuse) {
+        throw { code: refuse };
+      }
+      Object.assign(tracker, { allowed: msg.reliability !== null, reliability: msg.reliability, paused: false });
+    } else if (msg.type !== "htbw/people/get") {
+      return original(msg);
+    }
+    const person = await original({ type: "htbw/people/get", person_id: "alex" });
+    return { ...person, tracker_evidence: { access: "open", blocker: null, trackers: [{ ...tracker }] } };
+  };
+  await panel._loadData();
+  const tick = (checked) => change(panel, { tag: "input", "data-tracker-allow": "device_tracker.watch", checked });
+  tick(true);
+  tick(true);
+  await settle();
+  assert.deepEqual(sent, ["moderate"], "one save at a time, at the suggested reliability");
+  assert.match(html(), /data-tracker-saved/);
+  change(panel, { tag: "select", "data-tracker-reliability": "device_tracker.watch", value: "high" });
+  await settle();
+  tracker.paused = true;
+  await panel._loadData();
+  click(panel, { tag: "button", "data-action": "tracker-confirm", "data-entity-id": "device_tracker.watch" });
+  await settle();
+  refuse = "not_saved";
+  tick(false);
+  await settle();
+  assert.deepEqual(sent, ["moderate", "high", "high", null]);
+  assert.match(html(), /data-tracker-error/);
+  assert.match(html(), /data-tracker-allow="device_tracker\.watch"[^>]* checked/, "still on");
+});

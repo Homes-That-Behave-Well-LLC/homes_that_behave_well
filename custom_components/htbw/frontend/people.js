@@ -19,6 +19,7 @@ import { connectionsCard } from "./connections.js";
 import { frameworkSections } from "./framework-section.js";
 import { securityLevelsCard } from "./security-levels.js";
 import { subjectIcon } from "./glyphs.js";
+import { trackerEvidenceCard } from "./tracker-evidence.js";
 import { html } from "./html.js";
 import { activityColumn, loading, overviewCard, retryBlock, safePicture, statusRow } from "./places.js";
 import { buildPath } from "./routes.js";
@@ -693,7 +694,7 @@ function signInText(account) {
 // Stewardship, the Persona and its conversation agent under Concierge, Voice Identity and its consent under Identity, and Home Assistant's own
 // Person (edited in the Person dialog) and the Person's own devices and services (DL-139, DL-244, DL-247) under Foundation. A responsibility with nothing
 // built has no section. The backend says who may change the page (DL-262). Sign-in details are shown to administrators only.
-export function renderPersonSetup(state, { isAdmin, notice = null, voice = null, care = null, concierge = null, connections = null, trust = null, levels = null, form = null, reset = null, collapsed = new Set() }) {
+export function renderPersonSetup(state, { isAdmin, notice = null, voice = null, tracker = null, care = null, concierge = null, connections = null, trust = null, levels = null, form = null, reset = null, collapsed = new Set() }) {
   const waiting = notReady(state);
   if (waiting) {
     return waiting;
@@ -724,7 +725,7 @@ export function renderPersonSetup(state, { isAdmin, notice = null, voice = null,
     {
       concierge: canChange ? conciergeCard(concierge) : "",
       stewardship: careCard(person, isAdmin, isAdmin || Boolean(person.care && person.care.can_choose_caretakers), care && care.personId === person.person_id ? care : null),
-      identity: voiceIdentityCard(person, "person-voice-title", voice && voice.personId === person.person_id ? voice : null),
+      identity: html`${voiceIdentityCard(person, "person-voice-title", voice && voice.personId === person.person_id ? voice : null)}${trackerEvidenceCard(person, tracker && tracker.personId === person.person_id ? tracker : null)}`,
       // How sure to be who asks for each of their own (DL-248, DL-259).
       "operational-trust": securityLevelsCard(trust, levels, { editable: canChange }),
       foundation: html`${native}${connectionsCard(connections, form, person)}`,

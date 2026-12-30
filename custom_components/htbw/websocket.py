@@ -112,6 +112,8 @@ from .subjects import (
     room_capabilities,
 )
 from .subjects import reference_label as unmerge_label
+from .tracker_evidence import async_choose_tracker
+from .tracker_records import RELIABILITIES
 from .vocabulary import VocabularyError, VocabularyGroup, validate_function_names, validate_groups
 from .voice_accuracy import (
     async_agree,
@@ -135,6 +137,7 @@ COMMAND_ENVIRONMENT_UPDATE = "htbw/places/environment/update"
 COMMAND_PEOPLE_LIST = "htbw/people/list"
 COMMAND_PEOPLE_GET = "htbw/people/get"
 COMMAND_VOICE_CONSENT = "htbw/people/voice_identity/consent"
+COMMAND_TRACKER_CHOOSE = "htbw/people/tracker_evidence/choose"
 COMMAND_VOICE_CAPTURE = "htbw/people/voice_identity/capture"
 COMMAND_ACCURACY_AGREE = "htbw/people/voice_accuracy/agree"
 COMMAND_ACCURACY_CAPTURE = "htbw/people/voice_accuracy/capture"
@@ -198,6 +201,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_people_list,
         ws_people_get,
         ws_voice_consent,
+        ws_tracker_choose,
         ws_voice_capture,
         ws_accuracy_agree,
         ws_accuracy_capture,
@@ -371,6 +375,35 @@ async def ws_voice_consent(
         msg,
         lambda entry: async_decide(
             hass, entry, connection.user, msg["person_id"], ConsentDecision(msg["decision"])
+        ),
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_TRACKER_CHOOSE,
+        probatio.Required("person_id"): str,
+        probatio.Required("entity_id"): str,
+        probatio.Required("reliability"): probatio.Any(None, probatio.In(RELIABILITIES)),
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.async_response
+async def ws_tracker_choose(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Whether one of the Person's trackers may help recognize them (DL-271)."""
+    await _async_person_change(
+        hass,
+        connection,
+        msg,
+        lambda entry: async_choose_tracker(
+            hass,
+            entry,
+            connection.user,
+            msg["person_id"],
+            msg["entity_id"],
+            msg["reliability"],
         ),
     )
 

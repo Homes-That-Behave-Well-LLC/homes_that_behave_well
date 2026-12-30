@@ -285,7 +285,7 @@ function renderPeople(route, appState, context) {
     action: personEditAction(data, isAdmin),
     subjectIcon: personHeaderIcon(data),
     content: setup
-      ? renderPersonSetup(data, { isAdmin, notice, voice, care, concierge, connections, trust: context.trust ?? null, levels: context.levels ?? null, form: context.form ?? null, reset, collapsed })
+      ? renderPersonSetup(data, { isAdmin, notice, voice, tracker: context.tracker ?? null, care, concierge, connections, trust: context.trust ?? null, levels: context.levels ?? null, form: context.form ?? null, reset, collapsed })
       : renderPersonOverview(data, { notice, collapsed }),
   });
 }
