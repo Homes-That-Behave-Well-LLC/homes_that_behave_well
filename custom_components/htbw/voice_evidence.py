@@ -22,6 +22,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import logging
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import timedelta
 from typing import Any
@@ -523,6 +524,8 @@ class VoiceEvidenceManager:
     # Held while a Voiceprint is created or deleted: a withdrawal made during enrollment
     # deletes after the App has finished, so nothing is left behind (Contracts B and D).
     enrollment_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+    # Run after each periodic report: ends a consent with nothing left to consent to (DL-265).
+    on_synchronized: Callable[[], Awaitable[None]] | None = None
 
     def supports_enrollment(self) -> bool:
         """Whether the installed App accepts Contract B (Contract A optional capability)."""
@@ -828,6 +831,8 @@ async def async_setup_voice_evidence(
 
     async def _refresh(_now: Any = None) -> None:
         await manager.async_refresh()
+        if manager.on_synchronized is not None:
+            await manager.on_synchronized()
 
     entry.async_create_background_task(hass, _refresh(), "htbw voice evidence initial sync")
     entry.async_on_unload(

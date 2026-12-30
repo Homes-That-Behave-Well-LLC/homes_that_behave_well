@@ -2045,6 +2045,8 @@ bringing the total to 186: `../models/communication.md` and
 
 **Revised 2026-12-29 (finishing an enrollment later, and the page of somebody with a caretaker, DL-264; WP-21, WP-22, WP-25, WP-83; Issues #225, #163, #248, #261).** No new Markdown file. `decision-ledger.md` records DL-264 and what it supersedes; `../contracts/identity-contract.md` (Contracts A and B, the consent disclosure) and `../contracts/foundation-contract.md` (who changes a Person's page) are amended; `../patterns/ui-patterns.md` describes *Finish later* and *Cancel*. The App's `README.md`, `DOCS.md` and `CHANGELOG.md` describe version 0.3.0. `../blueprint/release-1-implementation-baseline.md` is version 0.65.0.
 
+**Revised 2026-12-29 (consent does not stand without a voiceprint or an enrollment, DL-265; WP-21, WP-22; Issues #225, #163).** No new Markdown file. `decision-ledger.md` records DL-265 and what it supersedes; `../contracts/identity-contract.md` (the consent disclosure) gains two obligations; `../patterns/ui-patterns.md` says how the card reads. `../blueprint/release-1-implementation-baseline.md` is version 0.66.0.
+
 ---
 
 ## Related documents

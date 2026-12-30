@@ -168,9 +168,15 @@ function notReady(state) {
   return state.status === "ready" ? null : loading();
 }
 
+// Ended by BehavesWell: no voiceprint and no unfinished enrollment was left (DL-265).
+const endedUnused = (consent) => consent.state === "withdrawn" && consent.decided_by?.acting === "not_enrolled";
+
 function consentStateText(consent) {
   const C = P.voiceIdentity.consent;
   const states = consent.delegated ? C.delegated.states : C.states;
+  if (endedUnused(consent)) {
+    return C.ended;
+  }
   return states[consent.state] ?? C.states.unknown;
 }
 
@@ -189,6 +195,9 @@ function decidedAtText(consent) {
   }
   if (by && by.acting === "restore_check") {
     return (consent.delegated ? C.delegated : C).decidedByRestoreCheck(date);
+  }
+  if (endedUnused(consent)) {
+    return C.endedUnused(date);
   }
   return date ? C.decidedAt(date) : "";
 }
@@ -273,7 +282,8 @@ function voiceIdentityCard(person, id, voice = null) {
     const profile = status || saved ? statusRow(T.profile, html`<span class="setup-value" data-voice-status="${status ?? "unfinished"}">${profileText(identity, status ?? "unfinished")}</span>${until}`) : "";
     parts.push(html`<dl class="setup-rows">${profile}${statusRow(delegated ? C.delegated.label(person.name) : C.label, html`<span class="setup-value" data-consent="${consent.state}">${consentStateText(consent)}</span>${decided ? html`<p class="role-status subject-meta">${decided}</p>` : ""}`)}</dl>`);
     const deletion = consent.deletion && consent.deletion.status ? C.deletion[consent.deletion.status] : null;
-    if (deletion) {
+    // Nothing was left to delete, so there's nothing to report once that is confirmed.
+    if (deletion && !(endedUnused(consent) && ["deleted", "not_required"].includes(consent.deletion.status))) {
       parts.push(html`<p class="${consent.deletion.status === "failed" ? "notice warning-box" : "subject-meta"}" data-deletion="${consent.deletion.status}">${deletion}</p>`);
     }
     if (consent.caretaker_required) {

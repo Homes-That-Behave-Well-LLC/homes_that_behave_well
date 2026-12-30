@@ -30,6 +30,7 @@ the household entry or any Room. This integration creates no entities.
 from __future__ import annotations
 
 import logging
+from functools import partial
 
 from homeassistant.config_entries import (
     SIGNAL_CONFIG_ENTRY_CHANGED,
@@ -59,7 +60,11 @@ from .household import async_adopt_installation_settings, async_refresh_runtime
 from .household_energy import async_energy_manager
 from .models import HTBWConfigEntry, HTBWRuntimeData
 from .panel import async_register_panel, async_register_static_frontend, async_remove_panel
-from .person_lifecycle import async_reconcile_removed_people, async_track_removed_people
+from .person_lifecycle import (
+    async_end_consent_to_nothing,
+    async_reconcile_removed_people,
+    async_track_removed_people,
+)
 from .person_setup import household_content
 from .recovery import async_get_recovery, async_remove_recovery
 from .repairs_support import async_check_assignment_health, async_project_ai_source_issue
@@ -176,6 +181,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
         await storage.async_provision_enabled()
     storage.on_checked = restore.async_storage_checked
     runtime_data.voice_evidence = await async_setup_voice_evidence(hass, entry)
+    runtime_data.voice_evidence.on_synchronized = partial(async_end_consent_to_nothing, entry)
     # The storage check above has established the selected root's identifier: mirror
     # it to the App now rather than at the next poll (Contract A amendment, #212).
     await runtime_data.voice_evidence.async_reconcile_storage_selection()

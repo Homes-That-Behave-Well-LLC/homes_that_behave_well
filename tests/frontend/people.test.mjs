@@ -291,8 +291,20 @@ test("enrollment left part way says so, and offers both finishing and deleting",
   paused.data.voice_identity.progress = { resumable: true, saved: 4, expires_at: "2027-01-28T10:00:00+00:00" };
   const later = renderPersonSetup(paused, { isAdmin: false }).value;
   assert.match(later, /data-voice-status="unfinished">4 of 10 phrases recorded\./);
-  assert.match(later, /data-voice-expires>If this isn&#39;t finished by [^<]*2027, the recordings are deleted\./);
+  assert.match(later, /data-voice-expires>If this isn&#39;t finished by [^<]*2027, the recordings are deleted and the consent ends\./);
   assert.match(later, /class="button accent" data-action="voice-enroll"[^>]*>Continue Voice Enrollment</);
+});
+
+test("DL-265: a consent with nothing left says it ended, and enrolling starts over", () => {
+  const ended = CONSENT({ state: "withdrawn", actions: ["grant"], decided_at: "2027-01-28T10:00:00+00:00", decided_by: { acting: "not_enrolled", caretaker: null }, deletion: { status: "deleted", reason: null } });
+  const view = renderPersonSetup(OWN(ended), { isAdmin: false }).value;
+  assert.match(view, /data-consent="withdrawn">Ended\./);
+  assert.match(view, /no voiceprint and no unfinished enrollment, so the consent ended\. Voice Enrollment asks for it again\. Recorded [^<]*2027\./);
+  assert.match(view, /class="button accent" data-action="voice-enroll"[^>]*>Voice Enrollment</);
+  assert.ok(!view.includes("data-deletion") && !view.includes("You withdrew") && !view.includes('data-decision="withdraw"'));
+  // A deletion the app hasn't confirmed is still reported.
+  ended.deletion.status = "failed";
+  assert.match(renderPersonSetup(OWN(ended), { isAdmin: false }).value, /data-deletion="failed"/);
 });
 
 test("DL-264: a Minor whose caretaker stepped down stays enrolled, and may delete", () => {

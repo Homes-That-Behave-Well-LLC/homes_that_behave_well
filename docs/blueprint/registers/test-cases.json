@@ -4,8 +4,8 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1379,
-  "cited": 199,
+  "cases": 1382,
+  "cited": 202,
   "file_level_only": 1180
  },
  "entries": [
@@ -3659,6 +3659,48 @@
    "runner": "pytest",
    "behaviour": "test_without_an_app_nothing_can_start",
    "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_enrollment.py::test_consent_ends_when_the_unfinished_enrollment_expires",
+   "file": "tests/components/htbw/test_enrollment.py",
+   "runner": "pytest",
+   "behaviour": "DL-265: nothing is left to consent to, so enrolling starts over, consent included.",
+   "cites": [
+    "DL-265"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_enrollment.py::test_consent_stands_with_a_voiceprint_or_while_recording",
+   "file": "tests/components/htbw/test_enrollment.py",
+   "runner": "pytest",
+   "behaviour": "DL-265: a new consent has a day; one with a voiceprint has no end of its own.",
+   "cites": [
+    "DL-265"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -25066,6 +25108,27 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/people.test.mjs::DL-265: a consent with nothing left says it ended, and enrolling starts over",
+   "file": "tests/frontend/people.test.mjs",
+   "runner": "node:test",
+   "behaviour": "DL-265: a consent with nothing left says it ended, and enrolling starts over",
+   "cites": [
+    "DL-265"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/people.test.mjs::DL-264: a Minor whose caretaker stepped down stays enrolled, and may delete",
    "file": "tests/frontend/people.test.mjs",
    "runner": "node:test",
@@ -31056,7 +31119,7 @@
  ],
  "requirement_counts": {
   "REQUIREMENT": 364,
-  "UNRESOLVED": 382,
+  "UNRESOLVED": 385,
   "FEATURE-LEVEL ONLY": 633
  }
 }

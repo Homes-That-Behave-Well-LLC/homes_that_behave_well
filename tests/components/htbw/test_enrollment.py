@@ -8,20 +8,25 @@ from __future__ import annotations
 
 import asyncio
 import base64
+from datetime import timedelta
 from http import HTTPStatus
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 import pytest
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant.common import MockUser
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant.common import MockUser, async_fire_time_changed
 from pytest_homeassistant.test_util.aiohttp import (
     AiohttpClientMocker,
     AiohttpClientMockResponse,
 )
 from pytest_homeassistant.typing import ClientSessionGenerator, WebSocketGenerator
 
-from custom_components.htbw.const import DOMAIN
+from custom_components.htbw import person_lifecycle
+from custom_components.htbw.consent import ConsentError
+from custom_components.htbw.const import DOMAIN, VOICE_EVIDENCE_REFRESH_INTERVAL_SECONDS
 from custom_components.htbw.voice_enrollment import (
     MAX_RECORDING_BYTES,
     MIN_RECORDING_BYTES,
@@ -621,3 +626,91 @@ async def test_without_an_app_nothing_can_start(
     assert (await _voice(ws))["enrollment"]["blocker"] == "app_not_installed"
     await _consent(ws, "grant")
     assert (await _post(await hass_client()))[1] == {"code": "app_not_installed"}
+
+
+async def _synchronize(hass: HomeAssistant) -> None:
+    """The next periodic report from the App."""
+    async_fire_time_changed(
+        hass,
+        dt_util.utcnow() + timedelta(seconds=VOICE_EVIDENCE_REFRESH_INTERVAL_SECONDS + 1),
+        fire_all=True,
+    )
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+
+async def test_consent_ends_when_the_unfinished_enrollment_expires(
+    hass: HomeAssistant,
+    keeping: EnrollingApp,
+    tmp_path: Path,
+    hass_ws_client: WebSocketGenerator,
+    hass_client: ClientSessionGenerator,
+    hass_admin_user: MockUser,
+) -> None:
+    """DL-265: nothing is left to consent to, so enrolling starts over, consent included."""
+    await _household(hass, tmp_path, hass_admin_user, retain="retain")
+    ws, http = await hass_ws_client(hass), await hass_client()
+    await _consent(ws, "grant")
+    await _phrase(http, 0)
+    with patch.object(person_lifecycle, "CONSENT_WITHOUT_ENROLLMENT", timedelta(0)):
+        await _synchronize(hass)
+        assert (await _voice(ws))["consent"]["state"] == "granted"  # a phrase is saved
+
+        keeping.saved.clear()  # the App deleted it after its 30 days
+        keeping.reachable = False
+        await _synchronize(hass)
+        keeping.reachable = True
+        assert (await _voice(ws))["consent"]["state"] == "granted"  # unknown isn't "nothing"
+
+        await _synchronize(hass)
+    voice = await _voice(ws)
+    assert voice["consent"]["state"] == "withdrawn"
+    assert voice["consent"]["decided_by"]["acting"] == "not_enrolled"
+    assert voice["consent"]["deletion"]["status"] == "deleted"
+    assert voice["consent"]["actions"] == ["grant"]
+    assert voice["enrollment"] == {"available": True, "allowed": True, "blocker": None}
+    refused = {"code": "consent_not_granted"}
+    assert await _phrase(http, 0) == (HTTPStatus.CONFLICT, refused)
+    await _consent(ws, "grant")
+    assert (await _phrase(http, 0))[0] == HTTPStatus.OK
+
+
+async def test_consent_stands_with_a_voiceprint_or_while_recording(
+    hass: HomeAssistant,
+    voice_app: EnrollingApp,
+    tmp_path: Path,
+    hass_ws_client: WebSocketGenerator,
+    hass_client: ClientSessionGenerator,
+    hass_admin_user: MockUser,
+) -> None:
+    """DL-265: a new consent has a day; one with a voiceprint has no end of its own."""
+    entry = await _household(hass, tmp_path, hass_admin_user)
+    ws, http = await hass_ws_client(hass), await hass_client()
+    await _consent(ws, "grant")
+    await _synchronize(hass)
+    assert (await _voice(ws))["consent"]["state"] == "granted"
+    assert (await _post(http))[0] == HTTPStatus.OK
+    with patch.object(person_lifecycle, "CONSENT_WITHOUT_ENROLLMENT", timedelta(0)):
+        await _synchronize(hass)
+        assert (await _voice(ws))["consent"]["state"] == "granted"
+
+        # Nothing is decided while the App may be on other storage, while Voice Identity is
+        # being removed or a restored backup checked, or from records that can't be read.
+        voice_app.people.clear()
+        evidence = entry.runtime_data.voice_evidence
+        await evidence.async_refresh()
+        assert person_lifecycle._consent_to_nothing(entry) == [SELF]
+        for name in ("storage_selection_pending", "removal_in_progress"):
+            with patch.object(evidence, name, True):
+                assert person_lifecycle._consent_to_nothing(entry) == []
+        with patch.object(person_lifecycle, "restore_pending", return_value=True):
+            assert person_lifecycle._consent_to_nothing(entry) == []
+        with patch.object(person_lifecycle, "records", side_effect=ValueError):
+            assert person_lifecycle._consent_to_nothing(entry) == []
+
+        # A save that fails leaves the consent, to be ended after a later report.
+        failed = ConsentError("not_saved")
+        with patch.object(person_lifecycle, "async_commit_with_deletion", side_effect=failed):
+            await _synchronize(hass)
+        assert (await _voice(ws))["consent"]["state"] == "granted"
+        await _synchronize(hass)
+    assert (await _voice(ws))["consent"]["state"] == "withdrawn"

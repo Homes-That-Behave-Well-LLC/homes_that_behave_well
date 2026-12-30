@@ -28,6 +28,8 @@ obligation, Contract D with the Voice Evidence App (identity-contract.md):
   Assistant's own, confirmed administrator action) withdraws a granted consent with the
   basis ``person_removed`` and triggers Contract D, as the contract lists Person deletion
   among HTBW's triggers. A Person who merely is not loaded yet is never treated as deleted.
+- **A consent with nothing to consent to** (DL-265): no Voiceprint and no unfinished
+  enrollment, as the App itself reports, ends with the basis ``not_enrolled``.
 
 Contract D runs through ``VoiceEvidenceManager.async_delete_enrollment``: the App alone
 deletes Voiceprints and retained recordings, and BehavesWell records only what the App
@@ -47,6 +49,7 @@ import copy
 import logging
 from collections.abc import Mapping
 from dataclasses import dataclass
+from datetime import timedelta
 from typing import Any
 
 from homeassistant.auth.models import User
@@ -65,8 +68,10 @@ from .authorization import (
 )
 from .consent import (
     BASIS_CARETAKER,
+    BASIS_NOT_ENROLLED,
     BASIS_PERSON_REMOVED,
     SURFACE_HOME_ASSISTANT_PEOPLE,
+    SURFACE_VOICE_ENROLLMENT,
     ConsentDecision,
     ConsentError,
     ConsentRecord,
@@ -121,7 +126,11 @@ from .stores import PENDING_HANDLERS, StoreSet
 _LOGGER = logging.getLogger(__name__)
 
 KIND_VOICE_CONTRACT_D = "voice_contract_d"
+# How long a new consent may stand before its first phrase, or its Voiceprint, exists: far
+# longer than one sitting takes, so nobody loses it while they are recording (DL-265).
+CONSENT_WITHOUT_ENROLLMENT = timedelta(days=1)
 ACTOR_HOME_ASSISTANT = "home_assistant"
+ACTOR_BEHAVESWELL = "behaveswell"
 
 ERR_PROXY_NOT_ESTABLISHED = "proxy_not_established"
 ERR_TRUST_UNAVAILABLE = "trust_unavailable"
@@ -1091,6 +1100,76 @@ async def async_reconcile_removed_people(hass: HomeAssistant, entry: HTBWConfigE
         except ConsentError:
             _LOGGER.warning("BehavesWell Core could not record a deleted Person's withdrawal")
             continue
+        await async_resume_deletion(stores, operation_id)
+
+
+def _consent_to_nothing(entry: HTBWConfigEntry) -> list[str]:
+    """People whose consent stands with no Voiceprint and no unfinished enrollment (DL-265).
+
+    Only an available App reporting on the household's selected storage says so; unknown is
+    never "nothing", and nothing is decided while a restored backup is being checked.
+    """
+    stores = _stores(entry)
+    evidence = getattr(getattr(entry, "runtime_data", None), "voice_evidence", None)
+    content = _trust_content(stores)
+    if content is None or evidence is None or restore_pending(entry):
+        return []
+    if evidence.storage_selection_pending or evidence.removal_in_progress:
+        return []
+    reported = evidence.reported_person_ids()
+    if reported is None:
+        return []
+    before = dt_util.utcnow() - CONSENT_WITHOUT_ENROLLMENT
+    try:
+        return [
+            r.person_id
+            for r in records(content)
+            if r.state is ConsentState.GRANTED
+            and r.person_id not in reported
+            and (at := dt_util.parse_datetime(r.decided_at or "")) is not None
+            and at <= before
+        ]
+    except ValueError:
+        return []
+
+
+async def async_end_consent_to_nothing(entry: HTBWConfigEntry) -> None:
+    """End each consent that has nothing left to be consent to (DL-265).
+
+    Voice Identity consent is the right to have a Voiceprint and use it as evidence. Once an
+    unfinished enrollment has expired there is neither, so enrolling starts over, consent
+    included. Checked again on a fresh report while no enrollment runs. The usual withdrawal
+    is recorded, so Contract D confirms that nothing is left.
+    """
+    stores = _stores(entry)
+    if stores is None or not _consent_to_nothing(entry):
+        return
+    evidence = entry.runtime_data.voice_evidence
+    operations: list[str | None] = []
+    async with evidence.enrollment_lock:
+        await evidence.async_refresh()
+        for person_id in _consent_to_nothing(entry):
+            at = _now()
+
+            def _change(content: dict[str, Any], person_id: str = person_id, at: str = at) -> str:
+                return apply_decision(
+                    content,
+                    person_id=person_id,
+                    decision=ConsentDecision.WITHDRAW,
+                    actor=ACTOR_BEHAVESWELL,
+                    at=at,
+                    basis=BASIS_NOT_ENROLLED,
+                    surface=SURFACE_VOICE_ENROLLMENT,
+                )
+
+            try:
+                _, operation_id = await async_commit_with_deletion(stores, person_id, _change)
+            except ConsentError:
+                _LOGGER.warning("BehavesWell Core could not end a consent with no enrollment")
+                continue
+            operations.append(operation_id)
+    # Contract D takes the same lock.
+    for operation_id in operations:
         await async_resume_deletion(stores, operation_id)
 
 

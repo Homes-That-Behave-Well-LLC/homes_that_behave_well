@@ -19,12 +19,12 @@
   "OWNER ACCEPTED",
   "RELEASE READY"
  ],
- "next_number": 2477,
+ "next_number": 2479,
  "counts": {
-  "active": 2473,
+  "active": 2475,
   "superseded": 3,
   "by_release": {
-   "1.0": 2436,
+   "1.0": 2438,
    "2.0": 6,
    "3.0": 4,
    "Exploratory": 1,
@@ -33,10 +33,10 @@
   },
   "by_type": {
    "HA-QUALITY": 54,
-   "PRODUCT": 2419
+   "PRODUCT": 2421
   },
   "by_source_kind": {
-   "contract bullet": 822,
+   "contract bullet": 824,
    "contract para": 185,
    "contract row": 560,
    "decision clause": 273,
@@ -47,7 +47,7 @@
   "definition_gaps": 106,
   "compound": 79,
   "by_extraction_confidence": {
-   "HIGH": 1621,
+   "HIGH": 1623,
    "LOW": 572,
    "MEDIUM": 273,
    "NOT APPLICABLE": 7
@@ -56,11 +56,11 @@
   "with_requirement_level_tests": 231,
   "by_test_coverage": {
    "FEATURE-LEVEL ONLY": 613,
-   "NONE": 1629,
+   "NONE": 1631,
    "REQUIREMENT-LEVEL": 231
   },
   "by_runtime_verification": {
-   "AWAITING HA-DEV RUNTIME VERIFICATION": 1091,
+   "AWAITING HA-DEV RUNTIME VERIFICATION": 1093,
    "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED": 44,
    "NOT APPLICABLE (not implemented)": 1239,
    "OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation))": 2,
@@ -85,11 +85,11 @@
    "NOT STARTED": 1202,
    "OWNER ACCEPTED": 113,
    "OWNER RUNTIME VERIFIED": 30,
-   "PARTIAL": 475
+   "PARTIAL": 477
   },
   "release_1_by_test_coverage": {
    "FEATURE-LEVEL ONLY": 613,
-   "NONE": 1592,
+   "NONE": 1594,
    "REQUIREMENT-LEVEL": 231
   },
   "by_implementation": {
@@ -98,12 +98,12 @@
    "NOT STARTED": 1239,
    "OWNER ACCEPTED": 113,
    "OWNER RUNTIME VERIFIED": 30,
-   "PARTIAL": 475
+   "PARTIAL": 477
   },
   "architecture": {
    "by_requirement_class": {
-    "ARCHITECTURAL CONSTRAINT": 937,
-    "CONFIRMED REQUIREMENT": 715,
+    "ARCHITECTURAL CONSTRAINT": 938,
+    "CONFIRMED REQUIREMENT": 716,
     "DEFINITION GAP": 106,
     "DUPLICATE STATEMENT": 5,
     "GOVERNANCE OBLIGATION": 11,
@@ -112,14 +112,14 @@
    },
    "by_coverage": {
     "EXTENSION POINT": 4,
-    "HOME": 2315,
+    "HOME": 2317,
     "HOME, CONDITIONAL ON A DECISION": 19,
     "INTERFACE DEFINED (PROPOSED)": 5,
     "NOT ASSESSABLE (DEFINITION GAP)": 106,
     "NOT COMMITTED (HOME AVAILABLE)": 24
    },
    "release_1_by_coverage": {
-    "HOME": 2315,
+    "HOME": 2317,
     "HOME, CONDITIONAL ON A DECISION": 19,
     "NOT ASSESSABLE (DEFINITION GAP)": 102
    },
@@ -127,7 +127,7 @@
     "FR-01": 104,
     "FR-02": 63,
     "FR-03": 315,
-    "FR-04": 160,
+    "FR-04": 162,
     "FR-05": 204,
     "FR-06": 101,
     "FR-07": 398,
@@ -36115,6 +36115,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -36201,6 +36202,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -36287,6 +36289,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -36373,6 +36376,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -36459,6 +36463,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -36545,6 +36550,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -36636,6 +36642,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -36724,6 +36731,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -43889,6 +43897,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -43975,6 +43984,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -44061,6 +44071,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -44147,6 +44158,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "DUPLICATE STATEMENT",
@@ -44233,6 +44245,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -44319,6 +44332,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "DUPLICATE STATEMENT",
@@ -44405,6 +44419,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -44493,6 +44508,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -44579,6 +44595,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -44669,6 +44686,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -44697,7 +44715,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What Identity will never guarantee",
-    "line": 103,
+    "line": 107,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -44759,7 +44777,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What Identity will never guarantee",
-    "line": 104,
+    "line": 108,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -44821,7 +44839,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What Identity will never guarantee",
-    "line": 105,
+    "line": 109,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -44883,7 +44901,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What Identity will never guarantee",
-    "line": 107,
+    "line": 111,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -44945,7 +44963,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What Identity will never guarantee",
-    "line": 108,
+    "line": 112,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -45007,7 +45025,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "The three-way distinction",
-    "line": 116,
+    "line": 120,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -45069,7 +45087,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "The three-way distinction",
-    "line": 120,
+    "line": 124,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -45131,7 +45149,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "The three-way distinction",
-    "line": 121,
+    "line": 125,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -45193,7 +45211,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "The three-way distinction",
-    "line": 122,
+    "line": 126,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -45257,7 +45275,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "The three-way distinction",
-    "line": 124,
+    "line": 128,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -45319,7 +45337,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources",
-    "line": 135,
+    "line": 139,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -45383,7 +45401,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What a voice evidence provider may and may not return",
-    "line": 140,
+    "line": 144,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -45452,7 +45470,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -45476,7 +45495,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What a voice evidence provider may and may not return",
-    "line": 147,
+    "line": 151,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -45555,7 +45574,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -45579,7 +45599,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What a voice evidence provider may and may not return",
-    "line": 148,
+    "line": 152,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -45659,7 +45679,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -45683,7 +45704,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What a voice evidence provider may and may not return",
-    "line": 149,
+    "line": 153,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -45763,7 +45784,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -45787,7 +45809,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What a voice evidence provider may and may not return",
-    "line": 150,
+    "line": 154,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -45867,7 +45889,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -45891,7 +45914,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What a voice evidence provider may and may not return",
-    "line": 151,
+    "line": 155,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -45969,7 +45992,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -45993,7 +46017,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What a voice evidence provider may and may not return",
-    "line": 152,
+    "line": 156,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -46060,7 +46084,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -46084,7 +46109,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What a voice evidence provider may and may not return",
-    "line": 154,
+    "line": 158,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -46151,7 +46176,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -46175,7 +46201,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What a voice evidence provider may and may not return",
-    "line": 158,
+    "line": 162,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -46242,7 +46268,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -46266,7 +46293,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What a voice evidence provider may and may not return",
-    "line": 159,
+    "line": 163,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -46335,7 +46362,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -46359,7 +46387,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What a voice evidence provider may and may not return",
-    "line": 160,
+    "line": 164,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -46426,7 +46454,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -46450,7 +46479,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What a voice evidence provider may and may not return",
-    "line": 161,
+    "line": 165,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -46519,7 +46548,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -46543,7 +46573,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What a voice evidence provider may and may not return",
-    "line": 162,
+    "line": 166,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -46613,7 +46643,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -46637,7 +46668,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What a voice evidence provider may and may not return",
-    "line": 163,
+    "line": 167,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -46706,7 +46737,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -46730,7 +46762,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What a voice evidence provider may and may not return",
-    "line": 164,
+    "line": 168,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -46799,7 +46831,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -46823,7 +46856,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What a voice evidence provider may and may not return",
-    "line": 165,
+    "line": 169,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -46894,7 +46927,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -46918,7 +46952,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What a voice evidence provider may and may not return",
-    "line": 166,
+    "line": 170,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -46990,7 +47024,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -47014,7 +47049,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161)",
-    "line": 170,
+    "line": 174,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -47091,7 +47126,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "GOVERNANCE OBLIGATION",
    "architecture": {
@@ -47115,7 +47151,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161)",
-    "line": 181,
+    "line": 185,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -47182,7 +47218,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -47206,7 +47243,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161)",
-    "line": 182,
+    "line": 186,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -47273,7 +47310,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -47297,7 +47335,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161)",
-    "line": 183,
+    "line": 187,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -47364,7 +47402,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -47388,7 +47427,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161)",
-    "line": 185,
+    "line": 189,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -47457,7 +47496,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -47481,7 +47521,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Responsibility boundary",
-    "line": 202,
+    "line": 206,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -47559,7 +47599,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -47583,7 +47624,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Responsibility boundary",
-    "line": 203,
+    "line": 207,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -47663,7 +47704,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -47687,7 +47729,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Responsibility boundary",
-    "line": 204,
+    "line": 208,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -47765,7 +47807,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -47789,7 +47832,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Responsibility boundary",
-    "line": 205,
+    "line": 209,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -47870,7 +47913,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -47894,7 +47938,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Responsibility boundary",
-    "line": 206,
+    "line": 210,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -47972,7 +48016,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -47996,7 +48041,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Responsibility boundary",
-    "line": 207,
+    "line": 211,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -48074,7 +48119,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -48098,7 +48144,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Responsibility boundary",
-    "line": 208,
+    "line": 212,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -48176,7 +48222,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -48200,7 +48247,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Responsibility boundary",
-    "line": 209,
+    "line": 213,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -48281,7 +48328,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -48305,7 +48353,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Responsibility boundary",
-    "line": 210,
+    "line": 214,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -48383,7 +48431,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -48407,7 +48456,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Responsibility boundary",
-    "line": 211,
+    "line": 215,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -48474,7 +48523,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -48498,7 +48548,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Responsibility boundary",
-    "line": 213,
+    "line": 217,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -48569,7 +48619,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -48593,7 +48644,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Responsibility boundary",
-    "line": 222,
+    "line": 226,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -48660,7 +48711,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -48684,7 +48736,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Responsibility boundary",
-    "line": 223,
+    "line": 227,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -48751,7 +48803,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -48775,7 +48828,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Responsibility boundary",
-    "line": 228,
+    "line": 232,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -48842,7 +48895,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -48866,7 +48920,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Responsibility boundary",
-    "line": 234,
+    "line": 238,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -48933,7 +48987,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -48957,7 +49012,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Invariants",
-    "line": 242,
+    "line": 246,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -49027,7 +49082,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -49051,7 +49107,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Invariants",
-    "line": 243,
+    "line": 247,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -49118,7 +49174,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -49142,7 +49199,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Invariants",
-    "line": 244,
+    "line": 248,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -49212,7 +49269,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -49236,7 +49294,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Invariants",
-    "line": 245,
+    "line": 249,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -49303,7 +49361,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -49327,7 +49386,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Invariants",
-    "line": 246,
+    "line": 250,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -49397,7 +49456,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -49421,7 +49481,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Invariants",
-    "line": 247,
+    "line": 251,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -49490,7 +49550,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -49514,7 +49575,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Invariants",
-    "line": 248,
+    "line": 252,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -49581,7 +49642,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -49605,7 +49667,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Invariants",
-    "line": 249,
+    "line": 253,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -49674,7 +49736,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -49698,7 +49761,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract A — Handshake and synchronization",
-    "line": 253,
+    "line": 257,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -49765,7 +49828,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -49789,7 +49853,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract A — Handshake and synchronization",
-    "line": 257,
+    "line": 261,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -49856,7 +49920,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -49880,7 +49945,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract A — Handshake and synchronization",
-    "line": 263,
+    "line": 267,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -49950,7 +50015,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -49974,7 +50040,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract A — Handshake and synchronization",
-    "line": 264,
+    "line": 268,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -50043,7 +50109,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -50067,7 +50134,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract A — Handshake and synchronization",
-    "line": 266,
+    "line": 270,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -50137,7 +50204,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -50161,7 +50229,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract A — Handshake and synchronization",
-    "line": 281,
+    "line": 285,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -50241,7 +50309,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -50265,7 +50334,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract A — Handshake and synchronization",
-    "line": 285,
+    "line": 289,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -50332,7 +50401,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -50356,7 +50426,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract A — Handshake and synchronization",
-    "line": 289,
+    "line": 293,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -50423,7 +50493,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -50447,7 +50518,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract A — Handshake and synchronization",
-    "line": 291,
+    "line": 295,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -50514,7 +50585,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -50538,7 +50610,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract A — Handshake and synchronization",
-    "line": 293,
+    "line": 297,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -50615,7 +50687,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -50639,7 +50712,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract A — Handshake and synchronization",
-    "line": 300,
+    "line": 304,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -50706,7 +50779,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -50730,7 +50804,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract A — Handshake and synchronization",
-    "line": 302,
+    "line": 306,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -50797,7 +50871,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -50821,7 +50896,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract A — Handshake and synchronization",
-    "line": 305,
+    "line": 309,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -50892,7 +50967,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -50916,7 +50992,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract A — Handshake and synchronization",
-    "line": 309,
+    "line": 313,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -50985,7 +51061,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -51009,7 +51086,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract A — Handshake and synchronization",
-    "line": 316,
+    "line": 320,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -51076,7 +51153,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -51100,7 +51178,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract A — Handshake and synchronization",
-    "line": 319,
+    "line": 323,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -51169,7 +51247,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -51193,7 +51272,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract A — Handshake and synchronization",
-    "line": 323,
+    "line": 327,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -51262,7 +51341,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -51286,7 +51366,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract A — Handshake and synchronization",
-    "line": 326,
+    "line": 330,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -51357,7 +51437,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -51381,7 +51462,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract B — Enrollment",
-    "line": 337,
+    "line": 341,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -51448,7 +51529,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -51472,7 +51554,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract B — Enrollment",
-    "line": 339,
+    "line": 343,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -51539,7 +51621,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -51563,7 +51646,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract B — Enrollment",
-    "line": 340,
+    "line": 344,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -51632,7 +51715,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -51656,7 +51740,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract B — Enrollment",
-    "line": 341,
+    "line": 345,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -51723,7 +51807,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -51747,7 +51832,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract B — Enrollment",
-    "line": 342,
+    "line": 346,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -51814,7 +51899,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -51838,7 +51924,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract B — Enrollment",
-    "line": 343,
+    "line": 347,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -51905,7 +51991,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -51929,7 +52016,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract B — Enrollment",
-    "line": 345,
+    "line": 349,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -52005,7 +52092,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -52029,7 +52117,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract B — Enrollment",
-    "line": 355,
+    "line": 359,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -52096,7 +52184,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -52120,7 +52209,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract B — Enrollment",
-    "line": 359,
+    "line": 363,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -52187,7 +52276,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -52211,7 +52301,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract B — Enrollment",
-    "line": 361,
+    "line": 365,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -52278,7 +52368,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -52302,7 +52393,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract B — Enrollment",
-    "line": 366,
+    "line": 370,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -52372,7 +52463,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -52396,7 +52488,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract B — Enrollment",
-    "line": 378,
+    "line": 382,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -52463,7 +52555,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -52487,7 +52580,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract B — Enrollment",
-    "line": 381,
+    "line": 385,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -52554,7 +52647,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -52578,7 +52672,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract B — Enrollment",
-    "line": 382,
+    "line": 386,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -52656,7 +52750,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -52680,7 +52775,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract B — Enrollment",
-    "line": 389,
+    "line": 393,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -52747,7 +52842,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -52771,7 +52867,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract B — Enrollment",
-    "line": 392,
+    "line": 396,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -52840,7 +52936,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -52864,7 +52961,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract C — Runtime comparison",
-    "line": 400,
+    "line": 404,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -52931,7 +53028,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -52955,7 +53053,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract C — Runtime comparison",
-    "line": 401,
+    "line": 405,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -53024,7 +53122,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -53048,7 +53147,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract C — Runtime comparison",
-    "line": 403,
+    "line": 407,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -53118,7 +53217,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -53142,7 +53242,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract C — Runtime comparison",
-    "line": 407,
+    "line": 411,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -53211,7 +53311,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -53235,7 +53336,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract C — Runtime comparison",
-    "line": 411,
+    "line": 415,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -53302,7 +53403,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -53326,7 +53428,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract C — Runtime comparison",
-    "line": 415,
+    "line": 419,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -53395,7 +53497,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -53419,7 +53522,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract C — Runtime comparison",
-    "line": 421,
+    "line": 425,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -53486,7 +53589,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -53510,7 +53614,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract C — Runtime comparison",
-    "line": 424,
+    "line": 428,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -53579,7 +53683,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -53603,7 +53708,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract C — Runtime comparison",
-    "line": 426,
+    "line": 430,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -53670,7 +53775,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -53694,7 +53800,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract C — Runtime comparison",
-    "line": 430,
+    "line": 434,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -53761,7 +53867,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -53785,7 +53892,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract C — Runtime comparison",
-    "line": 433,
+    "line": 437,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -53854,7 +53961,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -53878,7 +53986,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract C — Runtime comparison",
-    "line": 436,
+    "line": 440,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -53947,7 +54055,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -53971,7 +54080,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract C — Runtime comparison",
-    "line": 439,
+    "line": 443,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -54038,7 +54147,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -54062,7 +54172,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract C — Runtime comparison",
-    "line": 442,
+    "line": 446,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -54131,7 +54241,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -54155,7 +54266,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract C — Runtime comparison",
-    "line": 445,
+    "line": 449,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -54224,7 +54335,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -54248,7 +54360,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract C — Runtime comparison",
-    "line": 448,
+    "line": 452,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -54318,7 +54430,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -54342,7 +54455,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract C — Runtime comparison",
-    "line": 451,
+    "line": 455,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -54411,7 +54524,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -54435,7 +54549,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract C — Runtime comparison",
-    "line": 453,
+    "line": 457,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -54502,7 +54616,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -54526,7 +54641,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract D — Delete and enrollment cleanup",
-    "line": 459,
+    "line": 463,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -54593,7 +54708,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -54617,7 +54733,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract D — Delete and enrollment cleanup",
-    "line": 460,
+    "line": 464,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -54684,7 +54800,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -54708,7 +54825,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract D — Delete and enrollment cleanup",
-    "line": 462,
+    "line": 466,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -54778,7 +54895,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -54802,7 +54920,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract D — Delete and enrollment cleanup",
-    "line": 465,
+    "line": 469,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -54869,7 +54987,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -54893,7 +55012,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract D — Delete and enrollment cleanup",
-    "line": 470,
+    "line": 474,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -54960,7 +55079,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -54984,7 +55104,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract D — Delete and enrollment cleanup",
-    "line": 475,
+    "line": 479,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -55054,7 +55174,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -55078,7 +55199,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract D — Delete and enrollment cleanup",
-    "line": 480,
+    "line": 484,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -55151,7 +55272,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -55175,7 +55297,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract D — Delete and enrollment cleanup",
-    "line": 487,
+    "line": 491,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -55242,7 +55364,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -55266,7 +55389,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract D — Delete and enrollment cleanup",
-    "line": 488,
+    "line": 492,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -55333,7 +55456,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -55357,7 +55481,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract D — Delete and enrollment cleanup",
-    "line": 490,
+    "line": 494,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -55426,7 +55550,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -55450,7 +55575,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract D — Delete and enrollment cleanup",
-    "line": 493,
+    "line": 497,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -55517,7 +55642,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -55541,7 +55667,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract D — Delete and enrollment cleanup",
-    "line": 498,
+    "line": 502,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -55608,7 +55734,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -55632,7 +55759,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract D — Delete and enrollment cleanup",
-    "line": 502,
+    "line": 506,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -55699,7 +55826,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -55723,7 +55851,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract D — Delete and enrollment cleanup",
-    "line": 504,
+    "line": 508,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -55790,7 +55918,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -55814,7 +55943,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract D — Delete and enrollment cleanup",
-    "line": 507,
+    "line": 511,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -55887,7 +56016,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -55911,7 +56041,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract D — Delete and enrollment cleanup",
-    "line": 513,
+    "line": 517,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -55978,7 +56108,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -56002,7 +56133,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract D — Delete and enrollment cleanup",
-    "line": 516,
+    "line": 520,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -56071,7 +56202,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -56095,7 +56227,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Encoder and provider migration",
-    "line": 523,
+    "line": 527,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -56165,7 +56297,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -56189,7 +56322,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Encoder and provider migration",
-    "line": 528,
+    "line": 532,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -56260,7 +56393,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -56284,7 +56418,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Encoder and provider migration",
-    "line": 535,
+    "line": 539,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -56351,7 +56485,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -56375,7 +56510,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Encoder and provider migration",
-    "line": 544,
+    "line": 548,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -56444,7 +56579,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -56468,7 +56604,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Encoder and provider migration",
-    "line": 547,
+    "line": 551,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -56537,7 +56673,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -56561,7 +56698,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Restore-time compatibility re-validation (accepted 2026-11-09, Issue #209, formal governance acceptance PASS)",
-    "line": 556,
+    "line": 560,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -56628,7 +56765,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -56652,7 +56790,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Restore-time compatibility re-validation (accepted 2026-11-09, Issue #209, formal governance acceptance PASS)",
-    "line": 557,
+    "line": 561,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -56719,7 +56857,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -56743,7 +56882,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Restore-time compatibility re-validation (accepted 2026-11-09, Issue #209, formal governance acceptance PASS)",
-    "line": 558,
+    "line": 562,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -56810,7 +56949,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -56834,7 +56974,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Restore-time compatibility re-validation (accepted 2026-11-09, Issue #209, formal governance acceptance PASS)",
-    "line": 559,
+    "line": 563,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -56901,7 +57041,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -56925,7 +57066,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Restore-time compatibility re-validation (accepted 2026-11-09, Issue #209, formal governance acceptance PASS)",
-    "line": 560,
+    "line": 564,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -56992,7 +57133,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -57016,7 +57158,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Restore-time compatibility re-validation (accepted 2026-11-09, Issue #209, formal governance acceptance PASS)",
-    "line": 561,
+    "line": 565,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -57083,7 +57225,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -57107,7 +57250,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Restore-time compatibility re-validation (accepted 2026-11-09, Issue #209, formal governance acceptance PASS)",
-    "line": 562,
+    "line": 566,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -57174,7 +57317,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -57198,7 +57342,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Restore-time compatibility re-validation (accepted 2026-11-09, Issue #209, formal governance acceptance PASS)",
-    "line": 563,
+    "line": 567,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -57265,7 +57409,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -57289,7 +57434,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Restore-time compatibility re-validation (accepted 2026-11-09, Issue #209, formal governance acceptance PASS)",
-    "line": 564,
+    "line": 568,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -57356,7 +57501,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -57380,7 +57526,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Restore-time compatibility re-validation (accepted 2026-11-09, Issue #209, formal governance acceptance PASS)",
-    "line": 565,
+    "line": 569,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -57447,7 +57593,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -57471,7 +57618,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Restore-time compatibility re-validation (accepted 2026-11-09, Issue #209, formal governance acceptance PASS)",
-    "line": 568,
+    "line": 572,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -57541,7 +57688,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "GOVERNANCE OBLIGATION",
    "architecture": {
@@ -57565,7 +57713,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract versioning",
-    "line": 579,
+    "line": 583,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -57634,7 +57782,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -57658,7 +57807,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract versioning",
-    "line": 581,
+    "line": 585,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -57725,7 +57874,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -57749,7 +57899,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract versioning",
-    "line": 584,
+    "line": 588,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -57818,7 +57968,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -57842,7 +57993,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 591,
+    "line": 595,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -57911,7 +58062,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -57935,7 +58087,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 597,
+    "line": 601,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -58002,7 +58154,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -58026,7 +58179,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 598,
+    "line": 602,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -58095,7 +58248,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -58119,7 +58273,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 599,
+    "line": 603,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -58188,7 +58342,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -58212,7 +58367,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 600,
+    "line": 604,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -58282,7 +58437,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -58306,7 +58462,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 601,
+    "line": 605,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -58375,7 +58531,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -58399,7 +58556,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 602,
+    "line": 606,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -58468,7 +58625,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -58492,7 +58650,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 603,
+    "line": 607,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -58559,7 +58717,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -58583,7 +58742,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 604,
+    "line": 608,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -58650,7 +58809,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -58674,7 +58834,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 605,
+    "line": 609,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -58743,7 +58903,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -58767,7 +58928,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 606,
+    "line": 610,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -58836,7 +58997,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -58860,7 +59022,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 608,
+    "line": 612,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -58929,7 +59091,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -58953,7 +59116,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 609,
+    "line": 613,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -59022,7 +59185,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -59046,7 +59210,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 610,
+    "line": 614,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -59116,7 +59280,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -59140,7 +59305,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 611,
+    "line": 615,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -59207,7 +59372,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -59231,7 +59397,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 612,
+    "line": 616,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -59298,7 +59464,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -59322,7 +59489,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 613,
+    "line": 617,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -59391,7 +59558,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -59415,7 +59583,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 614,
+    "line": 618,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -59482,7 +59650,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -59506,7 +59675,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 615,
+    "line": 619,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -59575,7 +59744,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -59599,7 +59769,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 616,
+    "line": 620,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -59668,7 +59838,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -59692,7 +59863,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 617,
+    "line": 621,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -59761,7 +59932,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -59785,7 +59957,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 618,
+    "line": 622,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -59852,7 +60024,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -59876,7 +60049,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 620,
+    "line": 624,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -59943,7 +60116,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -59967,7 +60141,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 622,
+    "line": 626,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -60034,7 +60208,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -60058,7 +60233,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 623,
+    "line": 627,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -60125,7 +60300,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -60149,7 +60325,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 624,
+    "line": 628,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -60216,7 +60392,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -60240,7 +60417,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 625,
+    "line": 629,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -60307,7 +60484,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -60331,7 +60509,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 626,
+    "line": 630,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -60400,7 +60578,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -60424,7 +60603,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 628,
+    "line": 632,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -60491,7 +60670,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -60515,7 +60695,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 630,
+    "line": 634,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -60582,7 +60762,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -60606,7 +60787,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Retention and artifact mapping",
-    "line": 634,
+    "line": 638,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -60677,7 +60858,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -60701,7 +60883,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Retention and artifact mapping",
-    "line": 640,
+    "line": 644,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -60771,7 +60953,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -60795,7 +60978,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Retention and artifact mapping",
-    "line": 641,
+    "line": 645,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -60865,7 +61048,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -60889,7 +61073,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Retention and artifact mapping",
-    "line": 642,
+    "line": 646,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -60961,7 +61145,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -60985,7 +61170,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Retention and artifact mapping",
-    "line": 643,
+    "line": 647,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -61055,7 +61240,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -61079,7 +61265,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Retention and artifact mapping",
-    "line": 644,
+    "line": 648,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -61149,7 +61335,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -61173,7 +61360,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Retention and artifact mapping",
-    "line": 645,
+    "line": 649,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -61243,7 +61430,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -61267,7 +61455,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Retention and artifact mapping",
-    "line": 646,
+    "line": 650,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -61339,7 +61527,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -61363,7 +61552,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Retention and artifact mapping",
-    "line": 647,
+    "line": 651,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -61434,7 +61623,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -61458,7 +61648,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Retention and artifact mapping",
-    "line": 649,
+    "line": 653,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -61525,7 +61715,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -61549,7 +61740,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > What Phase 2 and later consume",
-    "line": 654,
+    "line": 658,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -61617,7 +61808,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -61641,7 +61833,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > What Phase 2 and later consume",
-    "line": 659,
+    "line": 663,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -61708,7 +61900,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -61732,7 +61925,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > What Phase 2 and later consume",
-    "line": 660,
+    "line": 664,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -61799,7 +61992,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -61823,7 +62017,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > What Phase 2 and later consume",
-    "line": 661,
+    "line": 665,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -61890,7 +62084,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -61914,7 +62109,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What Identity guarantees about evidence",
-    "line": 671,
+    "line": 675,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -61976,7 +62171,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What Identity guarantees about evidence",
-    "line": 672,
+    "line": 676,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -62038,7 +62233,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What Identity guarantees about evidence",
-    "line": 673,
+    "line": 677,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -62100,7 +62295,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What Identity guarantees about evidence",
-    "line": 674,
+    "line": 678,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -62162,7 +62357,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What Identity guarantees about evidence",
-    "line": 675,
+    "line": 679,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -62224,7 +62419,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What Identity guarantees about evidence",
-    "line": 676,
+    "line": 680,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -62289,7 +62484,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What Identity guarantees about evidence",
-    "line": 677,
+    "line": 681,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -62351,7 +62546,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What Identity guarantees about evidence",
-    "line": 678,
+    "line": 682,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -62413,7 +62608,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What Identity guarantees about evidence",
-    "line": 679,
+    "line": 683,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -62475,7 +62670,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What Identity guarantees about evidence",
-    "line": 680,
+    "line": 684,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -62537,7 +62732,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What Identity guarantees about fusion",
-    "line": 686,
+    "line": 690,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -62599,7 +62794,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What Identity guarantees about fusion",
-    "line": 687,
+    "line": 691,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -62661,7 +62856,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What Identity guarantees about fusion",
-    "line": 688,
+    "line": 692,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -62723,7 +62918,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What Identity guarantees about fusion",
-    "line": 689,
+    "line": 693,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -62785,7 +62980,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What Identity guarantees about fusion",
-    "line": 690,
+    "line": 694,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -62847,7 +63042,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What Identity guarantees about fusion",
-    "line": 691,
+    "line": 695,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -62909,7 +63104,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What Identity guarantees about fusion",
-    "line": 692,
+    "line": 696,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -62971,7 +63166,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What Identity guarantees about fusion",
-    "line": 693,
+    "line": 697,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -63033,7 +63228,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What Identity guarantees about fusion",
-    "line": 694,
+    "line": 698,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -63095,7 +63290,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What Identity guarantees about fusion",
-    "line": 695,
+    "line": 699,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -63159,7 +63354,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What Identity guarantees about fusion",
-    "line": 696,
+    "line": 700,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -63221,7 +63416,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What Identity guarantees about fusion",
-    "line": 697,
+    "line": 701,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -63283,7 +63478,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What Identity guarantees about fusion",
-    "line": 698,
+    "line": 702,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -63345,7 +63540,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What Identity guarantees about fusion",
-    "line": 699,
+    "line": 703,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -63409,7 +63604,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What Identity guarantees about fusion",
-    "line": 700,
+    "line": 704,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -63471,7 +63666,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What Identity guarantees about fusion",
-    "line": 701,
+    "line": 705,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -63533,7 +63728,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What Identity guarantees about fusion",
-    "line": 702,
+    "line": 706,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -63595,7 +63790,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What Identity guarantees about fusion",
-    "line": 703,
+    "line": 707,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -63659,7 +63854,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers may rely upon",
-    "line": 713,
+    "line": 717,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -63721,7 +63916,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers may rely upon",
-    "line": 714,
+    "line": 718,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -63783,7 +63978,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers may rely upon",
-    "line": 715,
+    "line": 719,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -63845,7 +64040,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers may rely upon",
-    "line": 716,
+    "line": 720,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -63907,7 +64102,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 722,
+    "line": 726,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -63969,7 +64164,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 723,
+    "line": 727,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -64031,7 +64226,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 724,
+    "line": 728,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -64093,7 +64288,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 725,
+    "line": 729,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -64155,7 +64350,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 726,
+    "line": 730,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -64217,7 +64412,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 727,
+    "line": 731,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -64279,7 +64474,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 728,
+    "line": 732,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -64341,7 +64536,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 730,
+    "line": 734,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -64403,7 +64598,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 731,
+    "line": 735,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -64465,7 +64660,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 732,
+    "line": 736,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -64527,7 +64722,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 733,
+    "line": 737,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -64589,7 +64784,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 734,
+    "line": 738,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -64651,7 +64846,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 735,
+    "line": 739,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -64713,7 +64908,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 736,
+    "line": 740,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -64775,7 +64970,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 737,
+    "line": 741,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -64837,7 +65032,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 738,
+    "line": 742,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -64899,7 +65094,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 739,
+    "line": 743,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -64961,7 +65156,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 740,
+    "line": 744,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -65023,7 +65218,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 741,
+    "line": 745,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -65085,7 +65280,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 742,
+    "line": 746,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -65147,7 +65342,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 743,
+    "line": 747,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -65209,7 +65404,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 744,
+    "line": 748,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -65271,7 +65466,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 745,
+    "line": 749,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -65333,7 +65528,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 746,
+    "line": 750,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -65395,7 +65590,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 747,
+    "line": 751,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -65457,7 +65652,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 748,
+    "line": 752,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -65519,7 +65714,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 749,
+    "line": 753,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -65581,7 +65776,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 750,
+    "line": 754,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -65645,7 +65840,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 751,
+    "line": 755,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -65707,7 +65902,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 752,
+    "line": 756,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -65769,7 +65964,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "What consumers must never assume",
-    "line": 753,
+    "line": 757,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -65831,7 +66026,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Assertion Validity and Applicability (DL-64)",
-    "line": 761,
+    "line": 765,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -65895,7 +66090,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Assertion Validity and Applicability (DL-64)",
-    "line": 764,
+    "line": 768,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -65959,7 +66154,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Assertion Validity and Applicability (DL-64)",
-    "line": 767,
+    "line": 771,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -66023,7 +66218,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Assertion Validity and Applicability (DL-64)",
-    "line": 769,
+    "line": 773,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -66087,7 +66282,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Assertion Validity and Applicability (DL-64)",
-    "line": 771,
+    "line": 775,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -66151,7 +66346,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Assertion Validity and Applicability (DL-64)",
-    "line": 774,
+    "line": 778,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -66216,7 +66411,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Assertion Validity and Applicability (DL-64)",
-    "line": 779,
+    "line": 783,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -66281,7 +66476,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Uncertainty and unknown representation",
-    "line": 791,
+    "line": 795,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -66343,7 +66538,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Uncertainty and unknown representation",
-    "line": 792,
+    "line": 796,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -66405,7 +66600,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Uncertainty and unknown representation",
-    "line": 793,
+    "line": 797,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -66467,7 +66662,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Uncertainty and unknown representation",
-    "line": 794,
+    "line": 798,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -66529,7 +66724,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Uncertainty and unknown representation",
-    "line": 795,
+    "line": 799,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -66591,7 +66786,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Uncertainty and unknown representation > Unknown Person",
-    "line": 807,
+    "line": 811,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -66653,7 +66848,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Uncertainty and unknown representation > Unknown Person",
-    "line": 808,
+    "line": 812,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -66715,7 +66910,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Uncertainty and unknown representation > Unknown Person",
-    "line": 812,
+    "line": 816,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -66777,7 +66972,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Uncertainty and unknown representation > Unknown Person",
-    "line": 813,
+    "line": 817,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -66839,7 +67034,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Uncertainty and unknown representation > Unknown Person",
-    "line": 814,
+    "line": 818,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -66901,7 +67096,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Uncertainty and unknown representation > Unknown Person",
-    "line": 815,
+    "line": 819,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -66963,7 +67158,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Uncertainty and unknown representation > Unknown Person",
-    "line": 816,
+    "line": 820,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -67025,7 +67220,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 822,
+    "line": 826,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -67087,7 +67282,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 826,
+    "line": 830,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -67149,7 +67344,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 827,
+    "line": 831,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -67211,7 +67406,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 828,
+    "line": 832,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -67273,7 +67468,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 829,
+    "line": 833,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -67335,7 +67530,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 830,
+    "line": 834,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -67397,7 +67592,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 831,
+    "line": 835,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -67459,7 +67654,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 832,
+    "line": 836,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -67521,7 +67716,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Failure and degradation behavior > Prohibited fusion behaviour",
-    "line": 836,
+    "line": 840,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -67583,7 +67778,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Failure and degradation behavior > Prohibited fusion behaviour",
-    "line": 837,
+    "line": 841,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -67645,7 +67840,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Failure and degradation behavior > Prohibited fusion behaviour",
-    "line": 838,
+    "line": 842,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -67707,7 +67902,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Failure and degradation behavior > Prohibited fusion behaviour",
-    "line": 839,
+    "line": 843,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -67769,7 +67964,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Failure and degradation behavior > Prohibited fusion behaviour",
-    "line": 840,
+    "line": 844,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -67831,7 +68026,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Failure and degradation behavior > Prohibited fusion behaviour",
-    "line": 841,
+    "line": 845,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -67893,7 +68088,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Failure and degradation behavior > Prohibited fusion behaviour",
-    "line": 842,
+    "line": 846,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -67955,7 +68150,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Privacy constraints",
-    "line": 848,
+    "line": 852,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -68017,7 +68212,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Privacy constraints",
-    "line": 851,
+    "line": 855,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -68079,7 +68274,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Privacy constraints",
-    "line": 852,
+    "line": 856,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -68141,7 +68336,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Privacy constraints",
-    "line": 855,
+    "line": 859,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -68203,7 +68398,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Privacy constraints",
-    "line": 856,
+    "line": 860,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -68265,7 +68460,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Privacy constraints",
-    "line": 857,
+    "line": 861,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -68327,7 +68522,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Explainability contributions",
-    "line": 868,
+    "line": 872,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -86499,6 +86694,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -86588,6 +86784,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -86677,6 +86874,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -86767,6 +86965,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -86863,6 +87062,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -86953,6 +87153,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -87047,6 +87248,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -87138,6 +87340,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -87227,6 +87430,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -87317,6 +87521,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -87428,6 +87633,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -87530,6 +87736,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -87699,6 +87906,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -87800,6 +88008,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -87900,6 +88109,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -96241,7 +96451,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -96336,7 +96547,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -96430,7 +96642,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -109942,7 +110155,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -110037,7 +110251,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -110131,7 +110346,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -110225,7 +110441,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -110320,7 +110537,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -110414,7 +110632,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -110509,7 +110728,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -110604,7 +110824,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -110699,7 +110920,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -110793,7 +111015,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -110888,7 +111111,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -110985,7 +111209,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -111065,7 +111290,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -111146,7 +111372,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -111228,7 +111455,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -111310,7 +111538,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -111393,7 +111622,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -111474,7 +111704,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -122700,7 +122931,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -122852,7 +123084,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -123002,7 +123235,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -123083,7 +123317,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -123235,7 +123470,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -123386,7 +123622,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -123467,7 +123704,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -123549,7 +123787,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -123630,7 +123869,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -123711,7 +123951,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -123792,7 +124033,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -123873,7 +124115,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -123954,7 +124197,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -124036,7 +124280,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -124120,7 +124365,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -124201,7 +124447,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -124283,7 +124530,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -124366,7 +124614,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -124447,7 +124696,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -124530,7 +124780,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -124614,7 +124865,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -124697,7 +124949,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -124779,7 +125032,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -124860,7 +125114,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -124941,7 +125196,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -125931,6 +126187,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -126021,6 +126278,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -126111,6 +126369,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -126202,6 +126461,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -126291,6 +126551,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -126380,6 +126641,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -126471,6 +126733,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -126564,6 +126827,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -126653,6 +126917,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -126742,6 +127007,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -128910,7 +129176,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -129011,7 +129278,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -129106,7 +129374,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -142831,7 +143100,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What a voice evidence provider may and may not return",
-    "line": 147,
+    "line": 151,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -142908,7 +143177,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -142932,7 +143202,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What a voice evidence provider may and may not return",
-    "line": 148,
+    "line": 152,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -143008,7 +143278,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -143032,7 +143303,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What a voice evidence provider may and may not return",
-    "line": 149,
+    "line": 153,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -143108,7 +143379,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -143132,7 +143404,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What a voice evidence provider may and may not return",
-    "line": 150,
+    "line": 154,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -143208,7 +143480,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -143232,7 +143505,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > What a voice evidence provider may and may not return",
-    "line": 151,
+    "line": 155,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -143306,7 +143579,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -143330,7 +143604,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Responsibility boundary",
-    "line": 202,
+    "line": 206,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -143404,7 +143678,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -143428,7 +143703,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Responsibility boundary",
-    "line": 203,
+    "line": 207,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -143504,7 +143779,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -143528,7 +143804,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Responsibility boundary",
-    "line": 204,
+    "line": 208,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -143602,7 +143878,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -143626,7 +143903,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Responsibility boundary",
-    "line": 205,
+    "line": 209,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -143700,7 +143977,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -143724,7 +144002,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Responsibility boundary",
-    "line": 206,
+    "line": 210,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -143798,7 +144076,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -143822,7 +144101,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Responsibility boundary",
-    "line": 207,
+    "line": 211,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -143896,7 +144175,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -143920,7 +144200,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Responsibility boundary",
-    "line": 208,
+    "line": 212,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -143994,7 +144274,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -144018,7 +144299,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Responsibility boundary",
-    "line": 209,
+    "line": 213,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -144092,7 +144373,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -144116,7 +144398,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Responsibility boundary",
-    "line": 210,
+    "line": 214,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -144190,7 +144472,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -147248,7 +147531,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -147330,7 +147614,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -147414,7 +147699,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -147499,7 +147785,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -147581,7 +147868,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -152580,6 +152868,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -152668,6 +152957,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -152756,6 +153046,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -152844,6 +153135,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -152932,6 +153224,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -153020,6 +153313,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -153108,6 +153402,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -153218,6 +153513,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -153314,6 +153610,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -153402,6 +153699,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -153502,6 +153800,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -153599,6 +153898,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "DEFINITION GAP",
@@ -153687,6 +153987,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -153775,6 +154076,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -153863,6 +154165,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -153965,6 +154268,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -154053,6 +154357,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -154141,6 +154446,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -154231,6 +154537,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -154323,6 +154630,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -166027,6 +166335,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -166121,6 +166430,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -166218,6 +166528,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -166313,6 +166624,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -166409,6 +166721,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -166501,6 +166814,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -166592,6 +166906,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -166689,6 +167004,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -166778,6 +167094,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -166870,6 +167187,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -166962,6 +167280,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -167056,6 +167375,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -167149,6 +167469,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -167242,6 +167563,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -167353,6 +167675,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -167463,6 +167786,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -167569,6 +167893,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -167676,6 +168001,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -167781,6 +168107,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -167890,6 +168217,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -168204,6 +168532,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -168933,6 +169262,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -169324,6 +169654,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -171462,6 +171793,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -171552,6 +171884,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -171642,6 +171975,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -171730,6 +172064,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -171758,7 +172093,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Participation and consent > Voice Identity consent disclosure (DL-240)",
-    "line": 96,
+    "line": 100,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -171818,6 +172153,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -173063,6 +173399,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -175561,6 +175898,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -180196,6 +180534,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -180292,6 +180631,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -180388,6 +180728,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -180416,7 +180757,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Participation and consent > Voice Identity consent disclosure (DL-240)",
-    "line": 94,
+    "line": 98,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -180477,6 +180818,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -180639,6 +180981,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -180728,6 +181071,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -180756,7 +181100,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Participation and consent > Voice Identity consent disclosure (DL-240)",
-    "line": 90,
+    "line": 94,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -180817,6 +181161,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -180845,7 +181190,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Participation and consent > Voice Identity consent disclosure (DL-240)",
-    "line": 92,
+    "line": 96,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -180906,6 +181251,7 @@
     "DL-262",
     "DL-263",
     "DL-264",
+    "DL-265",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -180934,7 +181280,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract B — Enrollment",
-    "line": 356,
+    "line": 360,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -181003,7 +181349,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -181027,7 +181374,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract B — Enrollment",
-    "line": 357,
+    "line": 361,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -181096,7 +181443,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -181120,7 +181468,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Contract B — Enrollment",
-    "line": 358,
+    "line": 362,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -181187,7 +181535,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -181211,7 +181560,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/identity-contract.md",
     "section": "Evidence sources > Voice Evidence App boundary — four contracts (Phase 1, #161) > Field vocabulary",
-    "line": 607,
+    "line": 611,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -181280,13 +181629,194 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
     "responsibilities": [
      "FR-07"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Voice Identity consent must end when the App reports neither a Voiceprint nor an unfinished Voice Enrollment for the Person, and enrolling must then start over with consent (DL-265).",
+   "feature": "CAP-021",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/identity-contract.md",
+    "section": "Participation and consent > Voice Identity consent disclosure (DL-240)",
+    "line": 90,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/identity-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "dda93ec90e031275",
+   "id": "BW-REQ-2477",
+   "status": "ACTIVE",
+   "title": "Voice Identity consent must end when the App reports neither a Voiceprint nor an unfinished Voice Enrollmen...",
+   "function": "BW-FN-04",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-FND",
+   "decisions": [
+    "DL-240",
+    "DL-265"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [
+    225
+   ],
+   "work_packages": [
+    "WP-21"
+   ],
+   "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "implementation": {
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-230",
+    "DL-231",
+    "DL-232",
+    "DL-233",
+    "DL-234",
+    "DL-235",
+    "DL-237",
+    "DL-239",
+    "DL-240",
+    "DL-241",
+    "DL-244",
+    "DL-245",
+    "DL-254",
+    "DL-262",
+    "DL-263",
+    "DL-264",
+    "DL-265",
+    "DL-56"
+   ],
+   "requirement_class": "CONFIRMED REQUIREMENT",
+   "architecture": {
+    "responsibility": "FR-04",
+    "responsibilities": [
+     "FR-04",
+     "FR-01",
+     "FR-02",
+     "FR-07",
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Consent must not be ended while the App or its storage is unavailable, or less than a day after it was given (DL-265).",
+   "feature": "CAP-021",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/identity-contract.md",
+    "section": "Participation and consent > Voice Identity consent disclosure (DL-240)",
+    "line": 92,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/identity-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "7053a0cb25965dce",
+   "id": "BW-REQ-2478",
+   "status": "ACTIVE",
+   "title": "Consent must not be ended while the App or its storage is unavailable, or less than a day after it was give...",
+   "function": "BW-FN-04",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-FND",
+   "decisions": [
+    "DL-240",
+    "DL-265"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [
+    225
+   ],
+   "work_packages": [
+    "WP-21"
+   ],
+   "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "implementation": {
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-230",
+    "DL-231",
+    "DL-232",
+    "DL-233",
+    "DL-234",
+    "DL-235",
+    "DL-237",
+    "DL-239",
+    "DL-240",
+    "DL-241",
+    "DL-244",
+    "DL-245",
+    "DL-254",
+    "DL-262",
+    "DL-263",
+    "DL-264",
+    "DL-265",
+    "DL-56"
+   ],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-04",
+    "responsibilities": [
+     "FR-04",
+     "FR-01",
+     "FR-02",
+     "FR-07",
+     "FR-08"
     ],
     "role": "R1 home",
     "coverage": "HOME",

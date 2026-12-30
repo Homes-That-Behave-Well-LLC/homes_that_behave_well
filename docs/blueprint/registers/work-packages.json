@@ -1645,7 +1645,8 @@
     "DL-254",
     "DL-262",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "scope": "#225",
    "tests": "Consent lifecycle tests",
@@ -1817,7 +1818,8 @@
     "DL-245",
     "DL-255",
     "DL-263",
-    "DL-264"
+    "DL-264",
+    "DL-265"
    ],
    "scope": "#163",
    "tests": "App and Core tests",

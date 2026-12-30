@@ -1329,7 +1329,7 @@ export const STRINGS = Object.freeze({
       resume: "Continue Voice Enrollment",
       // An unfinished enrollment (DL-264).
       savedPhrases: (n) => `${n} of 10 phrases recorded.`,
-      savedUntil: (date) => `If this isn't finished by ${date}, the recordings are deleted.`,
+      savedUntil: (date) => `If this isn't finished by ${date}, the recordings are deleted and the consent ends.`,
       delete: "Delete",
       profile: "Voice profile",
       status: Object.freeze({
@@ -1398,6 +1398,11 @@ export const STRINGS = Object.freeze({
         // An administrator removed BehavesWell Setup (DL-244): not the Person's own choice.
         decidedByAdministrator: (when) =>
           `Withdrawn when an administrator removed BehavesWell Setup${when ? `, ${when}` : ""}.`,
+        // Nothing was left to consent to, so enrolling starts over (DL-265).
+        ended: "Ended.",
+        endedUnused: (when) =>
+          "There's no voiceprint and no unfinished enrollment, so the consent ended. Voice " +
+          `Enrollment asks for it again${when ? `. Recorded ${when}` : ""}.`,
         // Withdrawn again after a restore, because it was withdrawn after the backup (DL-190).
         decidedByRestoreCheck: (when) =>
           "A backup was restored. Your withdrawal still stands, so there's nothing you need to " +
@@ -1559,7 +1564,7 @@ export const STRINGS = Object.freeze({
     resumable:
       "You don't have to record all ten at once. Each phrase is saved when you select Next, and " +
       "Finish later keeps your place. If the ten aren't finished within 30 days of the first one, " +
-      "the recordings are deleted.",
+      "the recordings are deleted and the consent ends.",
     oneSitting: "Record all ten in one sitting: nothing is saved until the voice profile is created.",
     finishLater: "Finish later",
     saving: "Saving the phrase…",

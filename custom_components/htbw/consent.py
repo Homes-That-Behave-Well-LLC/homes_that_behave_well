@@ -66,6 +66,9 @@ SURFACE_SETUP_RESET = "person_setup_reset"
 # Withdrawn again after a restore: the withdrawal came after the backup (DL-190).
 BASIS_RESTORE_CHECK = "restore_check"
 SURFACE_RESTORE_CHECK = "restore_check"
+# Ended because there is no Voiceprint and no unfinished enrollment to consent to (DL-265).
+BASIS_NOT_ENROLLED = "not_enrolled"
+SURFACE_VOICE_ENROLLMENT = "voice_enrollment"
 
 
 class ConsentState(StrEnum):
@@ -260,8 +263,8 @@ def apply_decision(
         "authority": dict(authority) if authority is not None else None,
     }
     if basis not in (BASIS_SELF, BASIS_CARETAKER):
-        # A Person deleted in Home Assistant, or an administrator's reset: neither the
-        # Person nor a caretaker acted.
+        # A Person deleted in Home Assistant, an administrator's reset, or an enrollment
+        # with nothing left: neither the Person nor a caretaker acted.
         event["acting"] = basis
     section = content.setdefault(SECTION_CONSENT, {})
     if existing is None:
