@@ -69,7 +69,7 @@ independently. **Runtime** files are the copies a shipped component loads.
 | `framework/stacks/*-{solid,outlined}.svg` | Derived | Full, partial (nonconsecutive) and pair stacks; composability, not dependency or state |
 | `subjects/{people,places,places-small,assets}.svg` | Master | Subject navigation icons (People reuses Home Assistant `mdiAccount`; Assets B2) |
 | `subjects/derived/*-mono.svg` | Derived | Single-ink variants for monochrome and high contrast |
-| `products/voice-evidence.svg` | Master | Voice Evidence product mark A (canon copy; the App's own icon is unchanged) |
+| `products/voice-evidence.svg` | Master | Voice Evidence product mark A (the App's `icon.png` is derived from it, #228) |
 | `products/extended-intelligence.svg` | Master | Extended Intelligence product mark A (canon copy for transfer to its repository) |
 | `products/explainability.svg` | Master | Explainability product mark A, Evidence and Causality (DL-186). Canon only: not a runtime asset until the Explainability App is authorized |
 | `wordmark/behaveswell.svg` | Master | BehavesWell master wordmark, outlined Barlow (Regular + SemiBold) |
@@ -80,6 +80,7 @@ independently. **Runtime** files are the copies a shipped component loads.
 | `png/wordmark/{wordmark}-{light,dark}-h{32,64,128}.png` | Derived | 12 wordmark exports by height |
 | `validation/board-*.png`, `validation/validation.txt` | Evidence | Five validation boards and the numeric build report |
 | `../../custom_components/htbw/brand/{,dark_}logo{,@2x}.png` | Runtime (derived) | Home Assistant brand logo: BehavesWell Core wordmark |
+| `../../apps/htbw_voice_evidence/icon.png` | Runtime (derived) | Voice Evidence App icon, 128 px: mark A on a light disc, because an App has one icon for light and dark themes (#228). First exported from an Edge screenshot at 1024 px, scaled with Pillow |
 
 The integration's `icon.png` and `dark_icon.png` remain the transitional icon and are not generated here.
 

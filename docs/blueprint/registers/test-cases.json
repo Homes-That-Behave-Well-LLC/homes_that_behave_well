@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1457,
+  "cases": 1458,
   "cited": 211,
-  "file_level_only": 1246
+  "file_level_only": 1247
  },
  "entries": [
   {
@@ -22397,6 +22397,29 @@
    "test_level": "App unit (pytest)"
   },
   {
+   "id": "apps/htbw_voice_evidence/tests/test_packaging.py::test_app_icon_is_a_square_png_home_assistant_can_show",
+   "file": "apps/htbw_voice_evidence/tests/test_packaging.py",
+   "runner": "pytest",
+   "behaviour": "test_app_icon_is_a_square_png_home_assistant_can_show",
+   "cites": [],
+   "components": [
+    "CMP-VE"
+   ],
+   "capabilities": [
+    "CAP-032"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "App unit (pytest)"
+  },
+  {
    "id": "apps/htbw_voice_evidence/tests/test_packaging.py::test_translation_states_htbw_management",
    "file": "apps/htbw_voice_evidence/tests/test_packaging.py",
    "runner": "pytest",
@@ -32566,6 +32589,6 @@
  "requirement_counts": {
   "REQUIREMENT": 365,
   "UNRESOLVED": 459,
-  "FEATURE-LEVEL ONLY": 633
+  "FEATURE-LEVEL ONLY": 634
  }
 }

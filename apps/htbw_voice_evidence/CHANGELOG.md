@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1
+
+- **App icon** (issue #228): Home Assistant shows the approved BehavesWell Voice Evidence mark instead
+  of the generic puzzle piece. It is on a light disc so it can be seen on light and dark themes.
+  Nothing else changed.
+
 ## 0.5.0
 
 - **Household accuracy test** (issue #164, DL-270), for people who have a Voiceprint and agreed to
