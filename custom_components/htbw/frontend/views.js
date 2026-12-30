@@ -32,7 +32,7 @@ import {
   renderPersonOverview,
   renderPersonSetup,
 } from "./people.js";
-import { SUBJECT_DESTINATIONS, breadcrumbs } from "./routes.js";
+import { SUBJECT_DESTINATIONS, breadcrumbs, buildPath } from "./routes.js";
 import { renderSettings } from "./settings.js";
 import { STRINGS } from "./strings.js";
 import { INITIAL } from "./view-state.js";
@@ -97,6 +97,14 @@ function renderBreadcrumbs(crumbs) {
   )}</ol></nav>`;
 }
 
+// For administrators only, as the backend decides (DL-272): capabilities wait for a review.
+function reviewNotice(appState) {
+  const count = appState.status === "ready" ? (appState.data.new_capabilities ?? 0) : 0;
+  return count
+    ? html`<p class="notice warning-box" data-capabilities-to-review>${STRINGS.capabilitiesToReview(count)} <a href="${buildPath({ destination: "settings" })}" data-nav>${STRINGS.reviewCapabilities}</a></p>`
+    : "";
+}
+
 export function renderHome(appState) {
   const layers = stackOrder().map(
     (layer) =>
@@ -109,7 +117,7 @@ export function renderHome(appState) {
   const version = appState.status === "ready" ? appState.data.version : null;
   return html`${heading(STRINGS.destinations.home)}
 <p>${STRINGS.homeIntro}</p>
-<section class="framework" aria-labelledby="framework-title">
+${reviewNotice(appState)}<section class="framework" aria-labelledby="framework-title">
   <h2 id="framework-title">${STRINGS.frameworkTitle}</h2>
   <p>${STRINGS.frameworkIntro}</p>
   <ol class="stack">${layers}</ol>
@@ -210,7 +218,7 @@ export function renderMain(route, appState, context = {}) {
   }
   if (route.destination === "settings") {
     const isAdmin = Boolean(appState.data && appState.data.is_admin);
-    return html`<div class="title-row">${heading(STRINGS.destinations.settings)}</div>${renderSettings(context.data ?? INITIAL, { isAdmin, settings: context.settings ?? null, form: context.form ?? null, trust: context.trust ?? null, levels: context.levels ?? null })}`;
+    return html`<div class="title-row">${heading(STRINGS.destinations.settings)}</div>${renderSettings(context.data ?? INITIAL, { isAdmin, settings: context.settings ?? null, form: context.form ?? null, trust: context.trust ?? null, levels: context.levels ?? null, collapsed: context.collapsed })}`;
   }
   if (route.subjectId !== null) {
     return renderSubject(route);

@@ -483,10 +483,12 @@ class _Speech:
         return self.voices or None
 
 
-async def test_a_preferred_voice_is_one_home_assistant_offers_and_is_never_replaced(
+async def test_a_preferred_voice_is_one_the_ai_source_offers_and_is_never_replaced(
     hass: HomeAssistant, client: Any, ai: MockConfigEntry, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """BW-REQ-2365: live voices in the Home's language; a missing one is kept, not substituted.
+    """BW-REQ-2365; verifies BW-REQ-2502: only the AI source's; a missing one is kept.
+
+    Only the voices of the AI source chosen in Core Settings are offered (DL-272).
 
     Home Assistant's text-to-speech package is not installed in the test environment, so its
     engine lookup is stood in for here; the entities and registry are Home Assistant's own.
@@ -495,11 +497,14 @@ async def test_a_preferred_voice_is_one_home_assistant_offers_and_is_never_repla
     engines = {
         "Local": _Speech(["en-US", "de"], ("amy", "Amy"), ("joe", "Joe")),
         "Simple": _Speech(["en"]),
+        "Elsewhere": _Speech(["en"], ("eve", "Eve")),
         "German": _Speech(["de"], ("uwe", "Uwe")),
     }
     by_entity = {}
     for name, engine in engines.items():
-        entity = er.async_get(hass).async_get_or_create("tts", "synthetic", name)
+        entity = er.async_get(hass).async_get_or_create(
+            "tts", "synthetic", name, config_entry=None if name == "Elsewhere" else ai
+        )
         hass.states.async_set(entity.entity_id, "unknown", {"friendly_name": name})
         by_entity[entity.entity_id] = engine
     module = ModuleType("homeassistant.components.tts")

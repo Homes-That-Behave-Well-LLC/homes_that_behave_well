@@ -2010,7 +2010,8 @@
     "DL-259",
     "DL-260",
     "DL-261",
-    "DL-262"
+    "DL-262",
+    "DL-272"
    ],
    "scope": "DL-34, DL-57, DL-126",
    "tests": "Policy precedence tests",
@@ -2217,7 +2218,8 @@
     "commit": "Recorded in the #225 progress checkpoint (Core 0.16.0)",
     "backend": "custom_components/htbw/household_roles.py (role registry in the htbw.household roles section: seeded Household and Guest, stable role~ ids, add, rename, retire with history, refused while assigned); function_permissions.py (view and control roles per Home Assistant domain in htbw.trust with history; catalog from enabled entity-registry entries, rebuilt on the registry's update event; evaluate_function: resolved Person by own role only, Unknown under the Guest role, retired, unknown or unavailable permits nothing, unreadable fails closed); role_settings.py (admin-only view and one validated save: permissions written first, then roles; a partial failure is reported); websocket htbw/settings/roles/get and htbw/settings/roles/save (require_admin); DL-237: vocabulary.py CATALOG (one capability catalog with category, view and control applicability; Room Vocabulary is its room_vocabulary view); capability_catalog.py (live view from the entity registry, stored snapshot in htbw.household written only by Refresh, effective operations = stored and available now, BehavesWell capabilities pass through); function_permissions keyed by catalog identifier, legacy domain keys read and moved; evaluate_function gives a Person with no role the Guest role; websocket htbw/settings/capabilities/refresh (require_admin); DL-238: stores.py htbw.truth (C5 governed Store, operational records); posture_control.py current Room Posture in htbw.truth with history, checked at each read, Merged Place synchronization (one commit to every Area, the household's choice where Areas differ, members changed only through the Merged Place), effective_posture for devices; websocket htbw/places/postures/setup posture_id",
     "frontend": "custom_components/htbw/frontend/settings.js (Roles and Function permissions cards, one Save under unsaved-changes.js, removing a role asks first from Save and from Save and leave); views.js Settings destination; people.js Guest treatment; DL-237: settings.js Function permissions as Can view and Can control cards grouped by category with Not applicable, one Save and Cancel, Refresh Capabilities; Roles card Eligible as caretaker; DL-238: places.js Merged Place Room Postures card (each Area's posture, the Shared posture choice before Save), Overview notes for a posture not restored, Areas that differ and unavailable operational records",
-    "tests": "tests/components/htbw/test_household_roles.py; tests/frontend/settings.test.mjs; tests/frontend/people-panel.test.mjs (Settings); tests/components/htbw/test_capability_catalog.py; DL-238: tests/components/htbw/test_room_postures.py (restart, invalid stored posture, unsaved and unavailable writes, Merged Place synchronization, Unmerge); tests/frontend/places.test.mjs, tests/frontend/place-overview.test.mjs"
+    "tests": "tests/components/htbw/test_household_roles.py; tests/frontend/settings.test.mjs; tests/frontend/people-panel.test.mjs (Settings); tests/components/htbw/test_capability_catalog.py; DL-238: tests/components/htbw/test_room_postures.py (restart, invalid stored posture, unsaved and unavailable writes, Merged Place synchronization, Unmerge); tests/frontend/places.test.mjs, tests/frontend/place-overview.test.mjs",
+    "capability_review": "DL-272 (Core 0.21.0): capability_review.py (keeps the catalog current), placement.py (New), role_settings.py (accepting suggestions, what is still set up elsewhere, who provides it), frontend/settings.js (Framework sections, card order, review, filter); tests/components/htbw/test_starting_permissions.py, test_placement_choice.py; tests/frontend/settings.test.mjs"
    },
    "deviations": [
     {
@@ -2305,7 +2307,8 @@
     "DL-247",
     "DL-248",
     "DL-262",
-    "DL-264"
+    "DL-264",
+    "DL-272"
    ],
    "scope": "DL-139",
    "tests": "Association tests",
@@ -3651,7 +3654,8 @@
     "DL-242",
     "DL-243",
     "DL-262",
-    "DL-264"
+    "DL-264",
+    "DL-272"
    ],
    "scope": "#223",
    "tests": "Authorization tests",

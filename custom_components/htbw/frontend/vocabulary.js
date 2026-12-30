@@ -285,7 +285,8 @@ export function capabilityLabel(id, place = null) {
 }
 
 // True for a saved group whose capability is no longer a Room capability, such as one that
-// now follows the Person (DL-242): it is kept, inactive, until the household removes it.
+// now follows the Person (DL-242). It is kept and not shown here: Core Settings decides what is
+// available, and the capability's card there says where it is still set up (DL-272).
 export function capabilityRetired(place, group) {
   const ids = place.capability_ids;
   return Boolean(ids && group?.capability && !ids.includes(group.capability));
@@ -448,8 +449,7 @@ function capabilityField(place, group, index, disabled) {
       html`<option value="${capability}" ${capability === group.capability ? html`selected` : ""}>${capabilityLabel(capability, place)}</option>`,
   )}</select>`;
   const empty = choices.length ? "" : html`<p class="subject-meta">${words(place).noCapabilities}</p>`;
-  const retired = capabilityRetired(place, group) ? html`<p class="subject-meta" data-capability-retired>${words(place).capabilityNotRoom}</p>` : "";
-  return html`<div class="field-row"><label for="group-capability-${index}">${words(place).capability}</label>${select}${empty}${retired}</div>`;
+  return html`<div class="field-row"><label for="group-capability-${index}">${words(place).capability}</label>${select}${empty}</div>`;
 }
 
 // Optional discovery filter (Owner decision, #226): any chosen Label matches (OR). It is
@@ -520,7 +520,7 @@ function groupEditor(place, groups, index, form, disabled) {
     group.capability === "lighting" && group.targets.some((id) => onOffOnly(targetInfo(place, id)))
       ? html`<p class="notice">${words(place).onOffDisclosure}</p>`
       : "";
-  return html`<form class="group" data-form="group" data-group="${index}" novalidate aria-labelledby="group-title-${index}"><h4 class="group-title" id="group-title-${index}">${title}</h4>
+  return html`<form class="group" data-form="group" data-group="${index}" novalidate aria-labelledby="group-title-${index}"><h4 class="group-title banner" id="group-title-${index}"><span>${title}</span>${group.capability ? html`<span class="banner-meta">${capabilityLabel(group.capability, place)}</span>` : ""}</h4>
 ${capabilityField(place, group, index, disabled)}
 <div class="field-row"><label for="group-name-${index}">${words(place).whatCalledThis}</label><input id="group-name-${index}" type="text" autocomplete="off" data-group-name="${index}" value="${group.name}" ${disabled}></div>
 ${labelFilter(place, group, index, disabled)}
@@ -556,7 +556,7 @@ function cardFeedbackFor(form, card) {
 export function renderVocabularyEditor(place, form, groups, disabled) {
   return html`<section class="vocabulary" aria-labelledby="vocabulary-title"><h3 id="vocabulary-title">${words(place).vocabularyTitle}</h3>
 <p class="notice">${words(place).vocabularyIntro}</p>
-${groups.map((_, index) => groupEditor(place, groups, index, form, disabled))}
+${groups.map((group, index) => (group.saved && capabilityRetired(place, group) ? "" : groupEditor(place, groups, index, form, disabled)))}
 <p><button type="button" class="button filled pill-add" data-action="add-group" ${disabled}>${mdiIcon("plus", 18)}<span>${words(place).addGroup}</span></button></p>
 <p class="subject-meta">${words(place).notChoosable}</p></section>`;
 }
@@ -577,10 +577,11 @@ export function renderVocabularyView(place, isAdmin) {
   if (!isAdmin || !place.vocabulary) {
     return "";
   }
-  if (!place.vocabulary.length) {
+  const shown = place.vocabulary.filter((group) => !capabilityRetired(place, group));
+  if (!shown.length) {
     return html`<section class="vocabulary" aria-labelledby="vocabulary-title">${header}<p class="subject-meta">${STRINGS.places.vocabularyNone}</p></section>`;
   }
-  return html`<section class="vocabulary" aria-labelledby="vocabulary-title">${header}<dl class="functions">${place.vocabulary.map(
+  return html`<section class="vocabulary" aria-labelledby="vocabulary-title">${header}<dl class="functions">${shown.map(
     (group) =>
       html`<div><dt>${group.name} <span class="subject-meta">${capabilityLabel(group.capability, place)}</span></dt><dd><ul class="references">${group.targets.map(
         (target) => html`<li>${targetText(target)}</li>`,

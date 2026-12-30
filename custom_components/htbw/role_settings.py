@@ -35,15 +35,17 @@ mechanism). A save is checked in full first. Then the permissions are written to
 from __future__ import annotations
 
 import copy
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from typing import Any
 
 from homeassistant.auth.models import User
 from homeassistant.core import HomeAssistant
+from homeassistant.loader import Integration, async_get_integrations
 
 from .capability_catalog import (
     CatalogEntry,
+    RefreshResult,
     apply_refresh,
     async_capability_names,
     build_live,
@@ -63,7 +65,7 @@ from .function_permissions import (
     function_permissions,
     starting_permissions,
 )
-from .home_resources import ai_source_view, home_resources
+from .home_resources import NamedResources, ai_source_view, home_resources
 from .household_energy import energy_view
 from .household_roles import (
     GUEST_ROLE,
@@ -76,10 +78,10 @@ from .household_roles import (
 from .models import HTBWConfigEntry
 from .people import person_names
 from .permission_impact import async_require_confirmation
-from .person_connections import connected_resources
+from .person_connections import connected_resources, connections
 from .person_lifecycle import async_commit_household, trust_content
 from .person_setup import NO_SETUP, PersonSetupError, household_content, people_setup
-from .placement import apply_placements, placements
+from .placement import PLACE_NEW, apply_placements, mark_new, placements
 from .posture_control import (
     household_catalog,
     live_capabilities,
@@ -102,8 +104,8 @@ from .security_levels import (
     security_levels,
     voice_available,
 )
-from .subjects import owner_setup
-from .vocabulary import CATALOG, capability_definition
+from .subjects import owner_setup, places_holding
+from .vocabulary import CATALOG, SCOPE_PERSON, capability_definition
 
 ERR_NOT_ADMIN = "not_authorized"
 ERR_INVALID = "invalid_settings"
@@ -151,9 +153,18 @@ async def async_settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> di
     )
     if home:
         home["capability_names"] = names
+    found = await async_get_integrations(hass, {s for f in functions for s in f["sources"]})
     for function in functions:
         if function["function"] in names:
             function["name"] = names[function["function"]]
+        # The integration's own name; its identifier once Home Assistant no longer has it.
+        function["providers"] = sorted(
+            (
+                item.name if isinstance(item := found.get(source), Integration) else source
+                for source in function["sources"]
+            ),
+            key=str.casefold,
+        )
     return view
 
 
@@ -203,6 +214,10 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
     ]
     in_use = postures_in_use(entry)
     active = {r.role_id for r in roles}
+    new = _new_capabilities(placed, stored, live)
+    # What each new capability starts with: shown now, in effect once it is chosen (DL-272).
+    starts = _starts(trust, live, new) if trust is not None else {}
+    leftovers = _leftovers(hass, entry, placed, home, vocabulary, trust, names)
     pending = differences(
         {c: s for c, s in recorded.items() if not is_behaveswell(c)},
         {c: e for c, e in live.items() if not is_behaveswell(c)},
@@ -282,7 +297,7 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
             "refresh_suggested": refreshed is None
             or bool(pending.new or pending.returned or pending.unavailable or pending.changed)
             # A capability here has no permission yet: a Refresh gives it its start (DL-251).
-            or (trust is not None and bool(starting_permissions(trust, _operations(live)))),
+            or (trust is not None and bool(_starts(trust, live, set(live) - new))),
         },
         "functions": [
             {
@@ -290,7 +305,10 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
                 **_meta(function),
                 # What BehavesWell suggests, and the household's own choice if any (DL-247).
                 "scopes": list(_scopes(function)),
-                "place": placed.get(function),
+                "place": placed.get(function) if function not in new else None,
+                "new": function in new,
+                # Set up while it belonged there, and kept: not used now (DL-272).
+                "still_set_up_in": leftovers.get(function, []),
                 "applies": _applies(function),
                 "available": function in catalog,
                 "confirm": _confirm(function),
@@ -300,7 +318,11 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
                 **{
                     op: [
                         r
-                        for r in stored.get(function, FunctionPermission(function)).roles(op)
+                        for r in (
+                            starts[function][op]
+                            if function in starts
+                            else stored.get(function, FunctionPermission(function)).roles(op)
+                        )
                         if r in active
                     ]
                     for op in OPERATIONS
@@ -340,6 +362,7 @@ async def async_save_settings(
     eligibility: Mapping[str, bool] | None = None,
     placed: Mapping[str, str | None] | None = None,
     confirms: Mapping[str, Mapping[str, bool | None]] | None = None,
+    accept: list[str] | None = None,
     confirmed: str | None = None,
 ) -> None:
     """Save role and function permission changes (administrators only).
@@ -348,6 +371,9 @@ async def async_save_settings(
     ``permissions`` and ``eligibility`` (caretaker eligibility, DL-237) may name those
     keys. ``placed`` is where capabilities belong, None going back to what is suggested
     (DL-247), and ``confirms`` whether who asks is confirmed, likewise (DL-259).
+    ``accept`` names new capabilities to take as suggested; one that is no longer new is left
+    alone. Whatever new capability the save names also gets its starting permissions, except
+    where the save chooses others (DL-272).
     Raises ``SettingsError``, or ``AccessReviewRequired`` when the save removes access
     somebody has now and ``confirmed`` does not name that review.
     """
@@ -365,11 +391,18 @@ async def async_save_settings(
     household = household_content(entry)
     if stores is None or household is None:
         raise SettingsError(ERR_UNAVAILABLE)
+    trust = _trust(entry)
+    live = live_capabilities(entry)
     try:
         registry = role_registry(household)
         assigned = _assigned(household)
+        new = _new_capabilities(
+            placements(household), function_permissions(trust) if trust is not None else {}, live
+        )
     except ValueError as err:
         raise SettingsError(ERR_UNAVAILABLE) from err
+    accepted = new & set(accept or ())
+    placed |= {f: None for f in accepted if not is_behaveswell(f) and f not in placed}
     ids = {key: new_role_id() for key in adds}
     new_roles = {ids[key]: name for key, name in adds.items()}
 
@@ -384,6 +417,11 @@ async def async_save_settings(
         function: {op: [_role_id(r) for r in chosen] for op, chosen in operations.items()}
         for function, operations in permissions.items()
     }
+    if trust is not None:
+        for function, start in _starts(
+            trust, live, new & {*placed, *permissions, *accepted}
+        ).items():
+            changes[function] = {**start, **changes.get(function, {})}
     eligible = {_role_id(ref): value for ref, value in eligibility.items()}
     retiring = list(dict.fromkeys(retires))
     allowed = {r.role_id for r in registry.values() if r.active and r.role_id not in retiring}
@@ -409,7 +447,6 @@ async def async_save_settings(
     except ValueError as err:
         raise SettingsError(ERR_INVALID) from err
     role_change = bool(new_roles or renames or retiring or eligible)
-    trust = _trust(entry)
     if (changes or retiring or confirms) and trust is None:
         raise SettingsError(ERR_PERMISSIONS_NOT_SAVED)
     changed_trust = _copy(trust or {})
@@ -533,32 +570,15 @@ async def async_refresh_capabilities(
     """Refresh Capabilities (administrators only; DL-237): reconcile the catalog's record.
 
     Reads Home Assistant's entity registry now, records what is new, returned, no longer
-    available or changed, and returns those lists. Then each capability with no saved
-    permission is given its start, the Household role (DL-251), and those are returned as
-    ``started``; a saved permission is never touched. The record is written first, so if the
-    permissions cannot be saved nobody gains anything and refreshing again completes it.
-    Raises ``SettingsError``.
+    available or changed, and returns those lists. What is new waits for an administrator to
+    choose where it belongs (DL-272). A capability recorded before that with no saved permission
+    is given its start, the Household role (DL-251), and those are returned as ``started``; a
+    saved permission is never touched. The record is written first, so if the permissions cannot
+    be saved nobody gains anything and refreshing again completes it. Raises ``SettingsError``.
     """
     _require_admin(user)
-    household = household_content(entry)
-    if entry.runtime_data.stores is None or household is None:
-        raise SettingsError(ERR_UNAVAILABLE)
-    entry.runtime_data.capabilities = build_live(hass)
-    live = {c: e for c, e in live_capabilities(entry).items() if not is_behaveswell(c)}
-    at = datetime.now(UTC).isoformat()
-    try:
-        apply_refresh(_copy(household), live=live, actor=user.id, at=at)
-    except ValueError as err:
-        raise SettingsError(ERR_UNAVAILABLE) from err
-    try:
-        result = await async_commit_household(
-            hass,
-            entry,
-            lambda content: apply_refresh(content, live=live, actor=user.id, at=at),
-        )
-    except (PersonSetupError, ValueError) as err:
-        raise SettingsError(ERR_CATALOG_NOT_SAVED) from err
-    started = await _start_permissions(hass, entry, user, at)
+    result = await async_reconcile_catalog(hass, entry, actor=user.id)
+    started = await _start_permissions(hass, entry, user, datetime.now(UTC).isoformat())
     return {
         "new": list(result.new),
         "returned": list(result.returned),
@@ -566,6 +586,118 @@ async def async_refresh_capabilities(
         "changed": list(result.changed),
         "started": started,
     }
+
+
+async def async_reconcile_catalog(
+    hass: HomeAssistant, entry: HTBWConfigEntry, *, actor: str, only_changes: bool = False
+) -> RefreshResult:
+    """Bring the catalog's record up to date with Home Assistant (DL-237, DL-272).
+
+    What is new is marked for review, unless the household already chose a place or a
+    permission for it. ``only_changes`` writes nothing when nothing differs. Permits nobody
+    anything. Raises ``SettingsError``.
+    """
+    household = household_content(entry)
+    if entry.runtime_data.stores is None or household is None:
+        raise SettingsError(ERR_UNAVAILABLE)
+    entry.runtime_data.capabilities = build_live(hass)
+    live = {c: e for c, e in live_capabilities(entry).items() if not is_behaveswell(c)}
+    at = datetime.now(UTC).isoformat()
+
+    def _reconcile(content: dict[str, Any], decided: set[str]) -> RefreshResult:
+        result = apply_refresh(content, live=live, actor=actor, at=at)
+        mark_new(content, set(result.new) - decided, actor=actor, at=at)
+        return result
+
+    try:
+        trust = _trust(entry)
+        decided = set(function_permissions(trust)) if trust is not None else set()
+        found = _reconcile(_copy(household), decided)
+    except ValueError as err:
+        raise SettingsError(ERR_UNAVAILABLE) from err
+    if only_changes and not (found.new or found.returned or found.unavailable or found.changed):
+        return found
+    try:
+        result: RefreshResult = await async_commit_household(
+            hass, entry, lambda content: _reconcile(content, decided)
+        )
+    except (PersonSetupError, ValueError) as err:
+        raise SettingsError(ERR_CATALOG_NOT_SAVED) from err
+    return result
+
+
+def new_capability_count(entry: HTBWConfigEntry) -> int:
+    """How many capabilities wait for an administrator's review; 0 when it can't be read."""
+    household, trust = household_content(entry), _trust(entry)
+    if household is None or trust is None:
+        return 0
+    try:
+        return len(
+            _new_capabilities(
+                placements(household), function_permissions(trust), live_capabilities(entry)
+            )
+        )
+    except ValueError:
+        return 0
+
+
+def _new_capabilities(
+    placed: Mapping[str, str],
+    stored: Mapping[str, FunctionPermission],
+    live: Mapping[str, CatalogEntry],
+) -> set[str]:
+    """What nobody has reviewed yet (DL-272).
+
+    BehavesWell's own capabilities have no place to choose, so one is new until a permission
+    is saved for it.
+    """
+    return {c for c, place in placed.items() if place == PLACE_NEW} | {
+        c for c in live if is_behaveswell(c) and c not in stored
+    }
+
+
+def _starts(
+    trust: Mapping[str, Any], live: Mapping[str, CatalogEntry], functions: set[str]
+) -> dict[str, dict[str, list[str]]]:
+    """The starting permissions of these capabilities; none while a restore is reviewed."""
+    if under_review(trust):
+        return {}
+    return starting_permissions(
+        trust, {c: ops for c, ops in _operations(live).items() if c in functions}
+    )
+
+
+def _leftovers(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    placed: Mapping[str, str],
+    home: Mapping[str, Any],
+    vocabulary: Sequence[NamedResources],
+    trust: Mapping[str, Any] | None,
+    names: Mapping[str, str],
+) -> dict[str, list[dict[str, str]]]:
+    """Where a capability is still set up although it no longer belongs there (DL-272).
+
+    Kept, never used and shown on none of those pages, so its card says where it is.
+    """
+    found: dict[str, list[dict[str, str]]] = {
+        capability: [{"kind": "place", "name": name} for name in places]
+        for capability, places in places_holding(hass, entry, placed).items()
+    }
+    belongs = set(home.get("capability_ids", []))
+    for capability in dict.fromkeys(g.capability for g in vocabulary):
+        if capability not in belongs:
+            found.setdefault(capability, []).append({"kind": "home", "name": ""})
+    people: dict[str, set[str]] = {}
+    for connection in connections(trust) if trust is not None else ():
+        if connection.active and placed.get(connection.capability, SCOPE_PERSON) != SCOPE_PERSON:
+            people.setdefault(connection.capability, set()).add(connection.person_id)
+    for capability, held in people.items():
+        found.setdefault(capability, []).extend(
+            {"kind": "person", "name": name}
+            for name in sorted((names[p] for p in held if p in names), key=str.casefold)
+        )
+    return found
 
 
 def _operations(live: Mapping[str, CatalogEntry]) -> dict[str, frozenset[str]]:
@@ -581,7 +713,14 @@ async def _start_permissions(
     # While a restore is being reviewed, nothing starts with a permission (DL-251).
     if stores is None or trust is None or under_review(trust):
         return []
-    available = _operations(live_capabilities(entry))
+    live = live_capabilities(entry)
+    try:
+        new = _new_capabilities(
+            placements(household_content(entry) or {}), function_permissions(trust), live
+        )
+    except ValueError as err:
+        raise SettingsError(ERR_START_NOT_SAVED) from err
+    available = {c: ops for c, ops in _operations(live).items() if c not in new}
     roles = [r.role_id for r in active_roles(household_content(entry) or {})]
     started: list[str] = []
 

@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1509,
-  "cited": 217,
-  "file_level_only": 1292
+  "cases": 1515,
+  "cited": 220,
+  "file_level_only": 1295
  },
  "entries": [
   {
@@ -3085,11 +3085,13 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_conversation_agents.py::test_a_preferred_voice_is_one_home_assistant_offers_and_is_never_replaced",
+   "id": "tests/components/htbw/test_conversation_agents.py::test_a_preferred_voice_is_one_the_ai_source_offers_and_is_never_replaced",
    "file": "tests/components/htbw/test_conversation_agents.py",
    "runner": "pytest",
-   "behaviour": "BW-REQ-2365: live voices in the Home's language; a missing one is kept, not substituted.",
-   "cites": [],
+   "behaviour": "BW-REQ-2365; verifies BW-REQ-2502: only the AI source's; a missing one is kept.",
+   "cites": [
+    "DL-272"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -3098,7 +3100,8 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [
-    "BW-REQ-2365"
+    "BW-REQ-2365",
+    "BW-REQ-2502"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -15647,19 +15650,64 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_starting_permissions.py::test_a_refresh_starts_what_has_no_permission_and_says_so",
+   "id": "tests/components/htbw/test_starting_permissions.py::test_what_is_new_waits_for_a_review_and_is_used_nowhere",
    "file": "tests/components/htbw/test_starting_permissions.py",
    "runner": "pytest",
-   "behaviour": "Saved with its evidence, reported once, and later choices stay the household's.",
+   "behaviour": "Verifies BW-REQ-2497, BW-REQ-2501: shown with its start, permitting nothing, until chosen.",
    "cites": [],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
-   "requirement_link": "UNRESOLVED",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-2497",
+    "BW-REQ-2501"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_starting_permissions.py::test_accepting_takes_exactly_what_was_seen_as_suggested",
+   "file": "tests/components/htbw/test_starting_permissions.py",
+   "runner": "pytest",
+   "behaviour": "Verifies BW-REQ-2498: what appeared since stays new; what was chosen stays as it is.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2498"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_starting_permissions.py::test_home_assistants_changes_are_recorded_without_anyone_asking",
+   "file": "tests/components/htbw/test_starting_permissions.py",
+   "runner": "pytest",
+   "behaviour": "Verifies BW-REQ-2496: found after it settles, marked new, and granted to nobody.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2496"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -15669,7 +15717,7 @@
    "id": "tests/components/htbw/test_starting_permissions.py::test_nobody_gains_anything_when_the_start_cannot_be_saved",
    "file": "tests/components/htbw/test_starting_permissions.py",
    "runner": "pytest",
-   "behaviour": "The failure is reported, nothing is permitted, and refreshing again finishes it.",
+   "behaviour": "The failure is reported, it stays new, and accepting again finishes it.",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -15688,18 +15736,39 @@
    "id": "tests/components/htbw/test_starting_permissions.py::test_nothing_starts_while_a_restore_is_being_reviewed",
    "file": "tests/components/htbw/test_starting_permissions.py",
    "runner": "pytest",
-   "behaviour": "DL-251 clause 3 (e): a restored record never regains access through a Refresh.",
-   "cites": [
-    "DL-251"
-   ],
+   "behaviour": "Verifies BW-REQ-2499: a review during a restore gives no access; a Refresh later does.",
+   "cites": [],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
-   "requirement_link": "UNRESOLVED",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-2499"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_starting_permissions.py::test_a_capability_moved_away_says_where_it_is_still_set_up",
+   "file": "tests/components/htbw/test_starting_permissions.py",
+   "runner": "pytest",
+   "behaviour": "Verifies BW-REQ-2500: the setup is kept and named on the card, and only while unused.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2500"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -26315,6 +26384,48 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/people-panel.test.mjs::DL-272: Personal Concierge shows only what applies: nothing without AI Conversation, no voice without voices",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "DL-272: Personal Concierge shows only what applies: nothing without AI Conversation, no voice without voices",
+   "cites": [
+    "DL-272"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people-panel.test.mjs::DL-272: Accept all suggestions sends exactly what is new, keeps unsaved input, and a filter shows what is new",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "DL-272: Accept all suggestions sends exactly what is new, keeps unsaved input, and a filter shows what is new",
+   "cites": [
+    "DL-272"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/people-panel.test.mjs::BW-REQ-2396: Guest has a Persona and no Minor instructions; leaving with one unsaved asks first",
    "file": "tests/frontend/people-panel.test.mjs",
    "runner": "node:test",
@@ -26507,10 +26618,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/people-panel.test.mjs::BW-REQ-2342: with no permission nothing is offered; what is kept is said to be unused; a Minor is told why",
+   "id": "tests/frontend/people-panel.test.mjs::BW-REQ-2342: with no permission nothing is offered and what is kept isn't shown; a Minor is told why",
    "file": "tests/frontend/people-panel.test.mjs",
    "runner": "node:test",
-   "behaviour": "BW-REQ-2342: with no permission nothing is offered; what is kept is said to be unused; a Minor is told why",
+   "behaviour": "BW-REQ-2342: with no permission nothing is offered and what is kept isn't shown; a Minor is told why",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -31728,12 +31839,12 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/settings.test.mjs::Refresh Capabilities: when it last ran, whether to run it, and what it found; it says where a capability starts (DL-251)",
+   "id": "tests/frontend/settings.test.mjs::Refresh Capabilities: the list keeps itself current, when it was updated, and what a refresh found (DL-272)",
    "file": "tests/frontend/settings.test.mjs",
    "runner": "node:test",
-   "behaviour": "Refresh Capabilities: when it last ran, whether to run it, and what it found; it says where a capability starts (DL-251)",
+   "behaviour": "Refresh Capabilities: the list keeps itself current, when it was updated, and what a refresh found (DL-272)",
    "cites": [
-    "DL-251"
+    "DL-272"
    ],
    "components": [],
    "capabilities": [],
@@ -31937,12 +32048,34 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/settings.test.mjs::DL-259: Confirm person is on each capability's card for each operation, and only what changed is sent",
+   "id": "tests/frontend/settings.test.mjs::DL-259, DL-272: Confirm who is asking is above the roles for each operation, and only what changed is sent",
    "file": "tests/frontend/settings.test.mjs",
    "runner": "node:test",
-   "behaviour": "DL-259: Confirm person is on each capability's card for each operation, and only what changed is sent",
+   "behaviour": "DL-259, DL-272: Confirm who is asking is above the roles for each operation, and only what changed is sent",
    "cites": [
-    "DL-259"
+    "DL-259",
+    "DL-272"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/settings.test.mjs::DL-272: what is new is marked, counted and used nowhere until it is chosen; filters and what is still set up",
+   "file": "tests/frontend/settings.test.mjs",
+   "runner": "node:test",
+   "behaviour": "DL-272: what is new is marked, counted and used nowhere until it is chosen; filters and what is still set up",
+   "cites": [
+    "DL-272"
    ],
    "components": [],
    "capabilities": [],
@@ -33587,8 +33720,8 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 369,
-  "UNRESOLVED": 504,
+  "REQUIREMENT": 374,
+  "UNRESOLVED": 505,
   "FEATURE-LEVEL ONLY": 636
  }
 }

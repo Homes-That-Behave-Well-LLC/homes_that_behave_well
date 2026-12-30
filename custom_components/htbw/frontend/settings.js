@@ -13,6 +13,7 @@
 // card holding a card for each capability, saved and cancelled together (DL-237, DL-249). Refresh Capabilities is
 // an administrator's intentional reconciliation with Home Assistant; it changes nothing saved.
 
+import { frameworkSections } from "./framework-section.js";
 import { html } from "./html.js";
 import { securityLevelsCard } from "./security-levels.js";
 import { loading, overviewCard, retryBlock } from "./places.js";
@@ -149,7 +150,23 @@ export function shownPermission(view, draft, fn, op) {
 // Where a capability belongs (DL-247): the household's own choice, unsaved first, or "" for
 // what BehavesWell suggests.
 export function shownPlace(fn, draft) {
-  return (draft && draft[fn.function] ? draft[fn.function].place : undefined) ?? fn.place ?? "";
+  return (draft && draft[fn.function] ? draft[fn.function].place : undefined) ?? savedPlace(fn);
+}
+
+// "new" until an administrator chooses (DL-272); the backend never takes it as a choice.
+function savedPlace(fn) {
+  return fn.new && !fn.behaveswell ? "new" : (fn.place ?? "");
+}
+
+// How a card is marked: new, in use or ignored, as saved (DL-272).
+export function capabilityState(fn) {
+  return fn.new ? "new" : fn.place === "ignore" ? "ignored" : "used";
+}
+
+export const CAPABILITY_FILTERS = Object.freeze(["all", "new", "used", "ignored"]);
+
+export function newCapabilities(view) {
+  return (view?.functions ?? []).filter((fn) => fn.new).map((fn) => fn.function);
 }
 
 // Whether who asks is confirmed (DL-259): the unsaved choice, else what is in effect.
@@ -177,7 +194,7 @@ export function permissionsPayload(view, draft) {
   const allowed = new Set(permissionRoles(view).map((r) => r.role_id));
   for (const [fn, ops] of Object.entries(draft)) {
     const stored = (view.functions ?? []).find((f) => f.function === fn) ?? { view: [], control: [] };
-    if (ops.place !== undefined && ops.place !== (stored.place ?? "")) {
+    if (ops.place !== undefined && ops.place !== savedPlace(stored)) {
       payload.placements[fn] = ops.place || null;
     }
     const confirms = confirmChanges({ ...stored, function: fn }, draft);
@@ -369,38 +386,52 @@ function applies(fn, op) {
   return fn.applies ? Boolean(fn.applies[op]) : true;
 }
 
-// The capability's title, which opens its information popover (DL-240, DL-249): a native
+// Who provides the capability: Home Assistant's integrations by name, or BehavesWell itself.
+function providedBy(fn) {
+  const H = S.help;
+  if (fn.behaveswell && fn.function !== "household_energy") {
+    return fn.available ? H.behavesWell : H.unavailable(H.behavesWell);
+  }
+  const names = (fn.providers ?? fn.sources ?? []).join(", ");
+  return fn.available ? names : H.unavailable(names);
+}
+
+// Where the household changes it: only the pages it belongs to (DL-272).
+function whereToChange(fn) {
+  const H = S.help;
+  if (fn.function === "household_energy") {
+    return [H.whereEnergy];
+  }
+  if (fn.behaveswell) {
+    return [H.wherePosture];
+  }
+  if (fn.place === "ignore") {
+    return [H.whereIgnored];
+  }
+  const scopes = fn.place ? [fn.place] : (fn.scopes ?? []);
+  return ["home", "place", "person"].filter((scope) => scopes.includes(scope)).map((scope) => H.whereScopes[scope]);
+}
+
+// The capability's title in its banner, which opens its information (DL-240, DL-249): a native
 // disclosure, keyboard and screen-reader operable and never hover-only, marked by the i
-// icon. It explains each setting in the card, says only what the view already holds and offers no
-// control, so it can't reveal or change anything.
-function capabilityTitle(fn, view, heading) {
+// icon. It explains the card in the card's own order (DL-272) and offers no control, so it
+// can't reveal or change anything.
+function capabilityTitle(fn, heading) {
   const H = S.help;
   const name = functionName(fn);
-  const own = Boolean(fn.behaveswell);
-  const energy = fn.function === "household_energy";
   const op = (key) => (applies(fn, key) ? (key === "view" ? H.viewPermits : H.controlPermits) : H.notApplicable);
-  const sources = (fn.sources ?? []).filter((s) => !own);
-  const places = view.posture_places ?? [];
-  const now = [
-    fn.available ? H.availableNow : H.unavailableNow,
-    energy ? "" : own ? (places.length ? H.usedBy(places) : H.usedByNone) : sources.length ? H.providedBy(sources) : "",
-  ].filter(Boolean).join(" ");
-  const scopes = fn.place ? [fn.place] : fn.scopes ?? [];
-  const placed = fn.place ? fn.place === "place" : fn.room_vocabulary || (fn.derived && scopes.includes("place"));
-  const where = [H.whereRoles, energy ? H.whereEnergy : own ? H.wherePosture : placed ? H.whereVocabulary : "", !own && !fn.derived && scopes.includes("home") ? H.whereHome : "", scopes.includes("person") ? H.wherePerson : "", own ? "" : H.whereIntegration]
-    .filter(Boolean)
-    .map((w) => html`<li>${w}</li>`);
+  const places = H.places.map(([place, text]) => html`<li><strong>${place}</strong>: ${text}</li>`);
   const rows = [
     [H.what, H.descriptions[fn.function] ?? name],
-    [H.when, energy ? H.whenEnergy : own ? H.whenBehavesWell : H.whenHomeAssistant],
-    ...(own ? [] : [[S.place.label, H.belongsTo]]),
+    [H.provided, providedBy(fn)],
+    ...(fn.behaveswell ? [] : [[S.place.label, html`${H.belongsTo}<ul>${places}</ul>`]]),
+    ...(confirmOperations(fn).length ? [[S.confirm.label, H.confirm]] : []),
     [H.view, op("view")],
     [H.control, op("control")],
-    ...(Object.keys(fn.confirm ?? {}).length ? [[S.confirm.label, H.confirm]] : []),
     [H.notAuthorized, H.notAuthorizedText],
-    [H.now, now],
+    [H.where, html`<ul>${whereToChange(fn).map((w) => html`<li>${w}</li>`)}</ul>`],
   ].map(([term, value]) => html`<dt>${term}</dt><dd>${value}</dd>`);
-  return html`<details class="function-help" data-function-help="${fn.function}"><summary title="${H.summaryFor(name)}">${heading}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${INFO_PATH}"/></svg><span class="visually-hidden">${H.summary}</span></summary><dl class="function-help-list">${rows}<dt>${H.where}</dt><dd><ul>${where}</ul></dd></dl></details>`;
+  return html`<details class="function-help" data-function-help="${fn.function}"><summary class="banner" title="${H.summaryFor(name)}">${heading}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${INFO_PATH}"/></svg><span class="visually-hidden">${H.summary}</span></summary><dl class="function-help-list">${rows}</dl></details>`;
 }
 
 // Where the capability belongs (DL-247). Room Posture has none: Place Setup decides which Places
@@ -412,25 +443,35 @@ function placeField(fn, draft, busy, editable) {
   }
   const chosen = shownPlace(fn, draft);
   const id = `settings-place-${domId(fn.function)}`;
+  const fresh = fn.new ? html`<option value="new"${chosen === "new" ? html` selected` : ""}>${P.names.new}</option>` : "";
   const options = ["home", "person", "place", "ignore"].map((p) => html`<option value="${p}"${p === chosen ? html` selected` : ""}>${P.names[p]}</option>`);
-  return html`<p class="settings-place"><label for="${id}">${P.label}</label> <select id="${id}" class="care-select" data-settings-place="${fn.function}" aria-label="${P.labelFor(functionName(fn))}"${busy || !editable ? html` disabled` : ""}><option value=""${chosen ? "" : html` selected`}>${P.suggested((fn.scopes ?? []).map((scope) => P.names[scope]))}</option>${options}</select></p>`;
+  return html`<p class="settings-place"><label for="${id}">${P.label}</label> <select id="${id}" class="care-select" data-settings-place="${fn.function}" aria-label="${P.labelFor(functionName(fn))}"${busy || !editable ? html` disabled` : ""}>${fresh}<option value=""${chosen ? "" : html` selected`}>${P.suggested((fn.scopes ?? []).map((scope) => P.names[scope]))}</option>${options}</select></p>`;
 }
 
 function domId(value) {
   return value.replace(/[^A-Za-z0-9_-]/g, "_");
 }
 
-// Confirm person (DL-259): each of these then asks how sure to be, where it is set up. Absent
-// without a voice assistant.
-function confirmField(fn, op, draft, disabled) {
-  const held = fn.confirm?.[op];
-  if (!held) {
+// Confirm who is asking (DL-259, DL-272): a condition of its own, above the roles and never one of
+// them. Each operation ticked then asks how sure to be, where it is set up. Absent without a
+// voice assistant.
+function confirmOperations(fn) {
+  return OPERATIONS.filter((op) => fn.confirm?.[op] && applies(fn, op));
+}
+
+function confirmFields(fn, draft, disabled) {
+  const operations = confirmOperations(fn);
+  if (!operations.length) {
     return "";
   }
-  const on = shownConfirm(fn, op, draft);
-  const id = `settings-confirm-${domId(fn.function)}-${op}`;
-  const note = on === held.suggested ? "" : html`<p class="${on ? "subject-meta" : "notice"}" id="${id}-note" data-confirm-note>${S.confirm.suggested(held.suggested)}</p>`;
-  return html`<label class="care-permission settings-confirm" for="${id}"><input type="checkbox" id="${id}" data-settings-confirm="${fn.function}" data-operation="${op}" aria-label="${S.confirm.labelFor(S[op], functionName(fn))}"${note ? html` aria-describedby="${id}-note"` : ""}${on ? html` checked` : ""}${disabled ? html` disabled` : ""}> ${S.confirm.label}</label>${note}`;
+  const boxes = operations.map((op) => {
+    const held = fn.confirm[op];
+    const on = shownConfirm(fn, op, draft);
+    const id = `settings-confirm-${domId(fn.function)}-${op}`;
+    const note = on === held.suggested ? "" : html`<p class="${on ? "subject-meta" : "notice"}" id="${id}-note" data-confirm-note>${S.confirm.suggested(held.suggested)}</p>`;
+    return html`<div class="settings-operation"><label class="care-permission settings-confirm" for="${id}"><input type="checkbox" id="${id}" data-settings-confirm="${fn.function}" data-operation="${op}" aria-label="${S.confirm.labelFor(S.confirm[op], functionName(fn))}"${note ? html` aria-describedby="${id}-note"` : ""}${on ? html` checked` : ""}${disabled ? html` disabled` : ""}> ${S.confirm[op]}</label>${note}</div>`;
+  });
+  return html`<fieldset class="care-choices settings-confirms"><legend class="settings-operation-name">${S.confirm.label}</legend><div class="settings-operations">${boxes}</div></fieldset>`;
 }
 
 // The roles one operation of a capability is allowed to, or Not applicable when the capability
@@ -439,7 +480,7 @@ function confirmField(fn, op, draft, disabled) {
 function operationField(fn, op, view, draft, roles, busy, editable) {
   const name = functionName(fn);
   if (!applies(fn, op)) {
-    return html`<div class="settings-operation" data-operation="${op}"><p class="settings-operation-name">${S[op]}</p><p class="subject-meta" data-not-applicable aria-label="${S.notApplicableFor(S[op], name)}">${S.notApplicable}</p></div>`;
+    return html`<div class="settings-operation" data-operation="${op}"><p class="settings-operation-name banner light">${S[op]}</p><p class="subject-meta" data-not-applicable aria-label="${S.notApplicableFor(S[op], name)}">${S.notApplicable}</p></div>`;
   }
   const chosen = shownPermission(view, draft, fn.function, op);
   const boxes = roles.map((role) => {
@@ -447,32 +488,57 @@ function operationField(fn, op, view, draft, roles, busy, editable) {
     const roleShown = settingsRoleName(role);
     return html`<label class="care-permission" for="${id}"><input type="checkbox" id="${id}" data-settings-permission="${fn.function}" data-operation="${op}" data-role-id="${role.role_id}" aria-label="${S.permissionFor(S[op], name, roleShown)}"${chosen.includes(role.role_id) ? html` checked` : ""}${busy || !editable ? html` disabled` : ""}> ${roleShown}</label>`;
   });
-  return html`<fieldset class="care-choices settings-operation" data-operation="${op}"><legend class="settings-operation-name">${S[op]}</legend>${boxes}${confirmField(fn, op, draft, busy || !editable)}</fieldset>`;
+  return html`<fieldset class="care-choices settings-operation" data-operation="${op}"><legend class="settings-operation-name banner light">${S[op]}</legend>${boxes}</fieldset>`;
 }
 
-// One capability's own card (DL-249): its name, with what it is, and where it belongs; then,
-// always last, who may view and who may control it. Learned behavior goes above the permissions when it
-// is built (DL-248). An ignored capability keeps its permissions but has nothing to set.
+// One capability's own card (DL-249), in the order DL-272 gives: its name with what it is, who
+// provides it, where it belongs, whether who asks is confirmed, then who may view and who may
+// control it. Learned behavior goes below where it belongs when it is built (DL-248). An ignored
+// capability keeps its permissions but has nothing to set.
 function capabilityCard(fn, view, draft, roles, busy, editable) {
   const id = `settings-capability-${domId(fn.function)}`;
-  const ignored = shownPlace(fn, draft) === "ignore";
+  const place = shownPlace(fn, draft);
   const heading = html`<h4 id="${id}" class="care-heading">${functionName(fn)}</h4>`;
-  const body = ignored
-    ? html`<p class="subject-meta">${S.place.ignored}</p>`
-    : html`${fn.available ? "" : html`<p class="subject-meta" data-function-unavailable>${S.unavailableFunction}</p>`}<div class="settings-operations">${OPERATIONS.map((op) => operationField(fn, op, view, draft, roles, busy, editable))}</div>`;
-  return html`<li class="settings-capability" data-function="${fn.function}" data-available="${String(Boolean(fn.available))}"${ignored ? html` data-ignored` : ""}><section aria-labelledby="${id}">${capabilityTitle(fn, view, heading)}${placeField(fn, draft, busy, editable)}${body}</section></li>`;
+  const left = fn.still_set_up_in ?? [];
+  const notes = html`<p class="subject-meta" data-provided-by${fn.available ? "" : html` data-function-unavailable`}>${fn.available ? S.help.providedBy(providedBy(fn)) : providedBy(fn)}</p>${fn.new ? html`<p class="subject-meta" data-capability-new>${fn.behaveswell ? S.review.ownHint : S.review.hint}</p>` : ""}`;
+  const leftover = left.length ? html`<p class="notice" data-still-set-up>${S.place.stillSetUp(left.map((o) => (o.kind === "home" ? S.place.names.home : o.name)))}</p>` : "";
+  const body =
+    place === "ignore"
+      ? html`<p class="subject-meta">${S.place.ignored}</p>`
+      : html`${confirmFields(fn, draft, busy || !editable)}<div class="settings-operations">${OPERATIONS.map((op) => operationField(fn, op, view, draft, roles, busy, editable))}</div>`;
+  return html`<li class="settings-capability" data-function="${fn.function}" data-state="${capabilityState(fn)}" data-available="${String(Boolean(fn.available))}"${place === "ignore" ? html` data-ignored` : ""}><section aria-labelledby="${id}">${capabilityTitle(fn, heading)}${notes}${placeField(fn, draft, busy, editable)}${leftover}${body}</section></li>`;
 }
 
-// Refresh Capabilities: when it last ran, whether Home Assistant has changed since, and what
-// the last refresh found. Refreshing starts a capability that has no permissions yet with the
-// Household role (DL-251) and changes nothing saved.
+// What is new, and the two ways to review it (DL-272). Nothing new is used until then.
+function reviewBlock(view, settings, busy) {
+  const fresh = newCapabilities(view).length;
+  const accepted = settings && settings.saved === "accept" ? html`<p class="success" role="status" tabindex="-1" data-capabilities-accepted>${S.review.accepted}</p>` : "";
+  if (!fresh) {
+    return accepted;
+  }
+  const R = S.review;
+  const first = fresh === (view.functions ?? []).length;
+  return html`${accepted}<div class="settings-review" data-capabilities-new="${fresh}"><p class="settings-operation-name">${first ? R.found(fresh) : R.added(fresh)}</p><p>${R.explain}</p><p class="care-actions"><button type="button" class="button accent" data-action="settings-accept" data-card="permissions"${busy ? html` disabled` : ""}>${R.accept}</button> <button type="button" class="button outlined" data-action="settings-filter" data-card="permissions" data-filter="new"${busy ? html` disabled` : ""}>${first ? R.reviewFirst : R.reviewNew}</button></p></div>`;
+}
+
+// Which cards the list shows (DL-272). It hides nothing that is unsaved from Save or Cancel.
+function filterBlock(functions, filter) {
+  const count = (key) => (key === "all" ? functions.length : functions.filter((fn) => capabilityState(fn) === key).length);
+  const buttons = CAPABILITY_FILTERS.map(
+    (key) => html`<button type="button" class="button ${key === filter ? "filled" : "outlined"}" data-action="settings-filter" data-card="permissions" data-filter="${key}" aria-pressed="${key === filter ? "true" : "false"}">${S.filter[key]} (${count(key)})</button>`,
+  );
+  return html`<div class="settings-filter" role="group" aria-label="${S.filter.label}">${buttons}</div>`;
+}
+
+// The list keeps itself current (DL-272); Refresh Capabilities checks at once, says what it found,
+// and changes nothing saved.
 function refreshBlock(view, settings, busy) {
   const catalog = view.catalog ?? {};
   const when = catalog.refreshed_at ? S.refreshedAt(new Date(catalog.refreshed_at).toLocaleString()) : S.neverRefreshed;
   const suggested = catalog.refresh_suggested ? html`<p class="notice" data-refresh-suggested>${S.refreshSuggested}</p>` : "";
   const refreshing = settings && settings.pending === "refresh" ? html`<p role="status" class="subject-meta">${S.refreshing}</p>` : "";
   const result = settings && settings.refreshed ? refreshResult(settings.refreshed, view) : "";
-  return html`<div class="settings-refresh" data-settings-refresh><p class="subject-meta">${when} ${S.refreshStart(householdName(view))}</p>${suggested}${refreshing}${result}<p><button type="button" class="button outlined" data-action="settings-refresh" data-card="permissions" aria-label="${S.refreshLabel}"${busy ? html` disabled` : ""}>${S.refresh}</button></p></div>`;
+  return html`<div class="settings-refresh" data-settings-refresh><p class="subject-meta">${S.refreshAutomatic} ${when}</p>${suggested}${refreshing}${result}<p><button type="button" class="button outlined" data-action="settings-refresh" data-card="permissions" aria-label="${S.refreshLabel}"${busy ? html` disabled` : ""}>${S.refresh}</button></p></div>`;
 }
 
 function householdName(view) {
@@ -506,8 +572,10 @@ function functionsCard(view, drafts, settings) {
   } else if (!functions.length) {
     body = html`<p class="subject-meta" data-no-functions>${S.noFunctions}</p>`;
   } else {
-    const cards = sortedFunctions(functions).map((fn) => capabilityCard(fn, view, drafts.permissions, roles, busy, editable));
-    body = html`<ul class="settings-capabilities">${cards}</ul><p class="subject-meta">${S.permissionsRolesNote}</p>${cardFooter(view, drafts, "permissions", settings, S.savePermissionsLabel)}`;
+    const filter = CAPABILITY_FILTERS.includes(settings?.filter) ? settings.filter : "all";
+    const listed = sortedFunctions(functions).filter((fn) => filter === "all" || capabilityState(fn) === filter);
+    const cards = listed.map((fn) => capabilityCard(fn, view, drafts.permissions, roles, busy, editable));
+    body = html`${reviewBlock(view, settings, busy)}${filterBlock(functions, filter)}${cards.length ? html`<ul class="settings-capabilities">${cards}</ul>` : html`<p class="subject-meta" data-filter-empty>${S.filter.none}</p>`}<p class="subject-meta">${S.permissionsRolesNote}</p>${cardFooter(view, drafts, "permissions", settings, S.savePermissionsLabel)}`;
   }
   return overviewCard("settings-functions-title", S.functionsTitle, S.functionsIntro, html`${refreshBlock(view, settings, busy)}${body}`);
 }
@@ -548,7 +616,7 @@ function posturesCard(view, drafts, settings) {
 // The Settings page. `state` is the page's data state; `settings` the drafts and save state:
 // { draft: { ai_source, roles, permissions, postures }, pending: card | null, error: { card, code } | null,
 //   saved: card | null }; `form` the Home vocabulary's workspace, as a Place's Setup has.
-export function renderSettings(state, { isAdmin, settings, form = null, trust = null, levels = null }) {
+export function renderSettings(state, { isAdmin, settings, form = null, trust = null, levels = null, collapsed = new Set() }) {
   if (!isAdmin) {
     return html`<p class="notice" data-settings-admin-only>${S.adminOnly}</p>`;
   }
@@ -563,5 +631,15 @@ export function renderSettings(state, { isAdmin, settings, form = null, trust = 
     return html`<p class="notice" data-settings-unavailable>${S.unavailable}</p>`;
   }
   const drafts = settings && settings.draft ? settings.draft : emptySettingsDraft();
-  return html`<section class="room setup settings" aria-label="${S.title}"><p class="subject-meta">${S.intro}</p>${homeCard(view, form)}${securityLevelsCard(trust, levels, { editable: true })}${energyCard(view)}${sourceCard(view, drafts, settings)}${rolesCard(view, drafts, settings)}${functionsCard(view, drafts, settings)}${posturesCard(view, drafts, settings)}</section>`;
+  // By the Framework, as Places and People are (DL-239, DL-272): only the stages that hold something.
+  const sections = frameworkSections(
+    "settings",
+    {
+      "operational-trust": html`${securityLevelsCard(trust, levels, { editable: true })}${rolesCard(view, drafts, settings)}${functionsCard(view, drafts, settings)}`,
+      truth: energyCard(view),
+      foundation: html`${homeCard(view, form)}${sourceCard(view, drafts, settings)}${posturesCard(view, drafts, settings)}`,
+    },
+    collapsed,
+  );
+  return html`<section class="room setup settings" aria-label="${S.title}"><p class="subject-meta">${S.intro}</p>${sections}</section>`;
 }

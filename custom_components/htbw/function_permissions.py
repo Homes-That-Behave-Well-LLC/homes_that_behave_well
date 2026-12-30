@@ -64,7 +64,7 @@ from typing import Any
 
 from .capability_catalog import PERMISSION_CAPABILITIES, is_capability
 from .household_roles import GUEST_ROLE, HOUSEHOLD_ROLE, role_registry
-from .placement import PLACE_IGNORE, placements
+from .placement import PLACE_IGNORE, PLACE_NEW, placements
 from .restore_state import FUNCTION_RECORD_PREFIX, paused
 
 SECTION_FUNCTION_PERMISSIONS = "function_permissions"
@@ -212,8 +212,6 @@ def apply_function_permissions(
         ]
         if function in current and (tuple(view), tuple(control)) == (held.view, held.control):
             continue
-        if function not in current and not view and not control:
-            continue
         stored = copy.deepcopy(section.get(function, {"history": []}))
         stored[OPERATION_VIEW] = view
         stored[OPERATION_CONTROL] = control
@@ -238,6 +236,8 @@ class FunctionOutcome(StrEnum):
     NO_ROLE = "no_role"
     FUNCTION_UNAVAILABLE = "function_unavailable"
     FUNCTION_IGNORED = "function_ignored"
+    # Added by BehavesWell and not reviewed by an administrator yet (DL-272).
+    FUNCTION_NEW = "function_new"
     NOT_APPLICABLE = "not_applicable"
     CONFIGURATION_UNAVAILABLE = "configuration_unavailable"
     # Paused after a restored backup, until an administrator decides (DL-190).
@@ -296,7 +296,7 @@ def evaluate_function(
     try:
         registry = role_registry(household)
         permissions = function_permissions(trust)
-        ignored = placements(household).get(function) == PLACE_IGNORE
+        place = placements(household).get(function)
         role_id = GUEST_ROLE
         if resolved_person_id is not None:
             setup = people_setup(household).get(resolved_person_id)
@@ -304,8 +304,10 @@ def evaluate_function(
                 role_id = setup.household_role
     except ValueError:
         return _decide(FunctionOutcome.CONFIGURATION_UNAVAILABLE, None)
-    if ignored:
+    if place == PLACE_IGNORE:
         return _decide(FunctionOutcome.FUNCTION_IGNORED, role_id)
+    if place == PLACE_NEW:
+        return _decide(FunctionOutcome.FUNCTION_NEW, role_id)
     if catalog is None or function not in catalog:
         return _decide(FunctionOutcome.FUNCTION_UNAVAILABLE, role_id)
     if operation not in set(catalog[function]):

@@ -3,7 +3,7 @@
 // whether they must also approve on their own phone or tablet. One card for all four.
 // Pure functions from the backend's view and the unsaved input to escaped markup.
 //
-// Only what a capability's Confirm person covers is here, so with none there is no card. An
+// Only what a capability's Confirm who is asking covers is here, so with none there is no card. An
 // administrator chooses, enforced by the backend; the Person themselves sees the level.
 
 import { html } from "./html.js";
@@ -77,7 +77,7 @@ function levelField(entry, index, operation, draft, { editable, busy }) {
   const held = entry.levels[operation];
   const level = shownLevel(entry, operation, draft);
   if (!editable) {
-    return html`<div class="field-row"><span>${L[operation]}</span><span class="setup-value" data-security-level="${level}">${levelText(level)}</span></div>`;
+    return html`<div class="settings-operation" data-operation="${operation}"><p class="settings-operation-name banner light">${L[operation]}</p><p><span class="subject-meta">${L.sure}:</span> <span class="setup-value" data-security-level="${level}">${levelText(level)}</span></p></div>`;
   }
   const { sure, approval } = splitLevel(level);
   const id = `security-level-${index}-${operation}`;
@@ -87,7 +87,7 @@ function levelField(entry, index, operation, draft, { editable, busy }) {
     level === held.suggested
       ? ""
       : html`<p class="${lessStrict(level, held.suggested) ? "notice" : "subject-meta"}" id="${id}-note" data-level-note>${lessStrict(level, held.suggested) ? L.lower(levelText(held.suggested)) : L.suggested(levelText(held.suggested))}</p>`;
-  return html`<div class="field-row"><label for="${id}">${L[operation]}</label><select id="${id}" class="care-select" data-security-level aria-label="${L.levelFor(L[operation], entryName(entry))}" ${about}>${options}</select></div><label class="care-permission" for="${id}-approval"><input type="checkbox" id="${id}-approval" data-security-approval aria-label="${L.approvalFor(L[operation], entryName(entry))}" ${about}${approval ? html` checked` : ""}> ${L.approval}</label>${note}`;
+  return html`<div class="settings-operation" data-operation="${operation}"><p class="settings-operation-name banner light">${L[operation]}</p><div class="field-row"><label for="${id}">${L.sure}</label><select id="${id}" class="care-select" data-security-level aria-label="${L.levelFor(L[operation], entryName(entry))}" ${about}>${options}</select></div><label class="care-permission" for="${id}-approval"><input type="checkbox" id="${id}-approval" data-security-approval aria-label="${L.approvalFor(L[operation], entryName(entry))}" ${about}${approval ? html` checked` : ""}> ${L.approval}</label>${note}</div>`;
 }
 
 // ``trust``: { entries } as read for this page, null entries when they can't be read. ``state``:
@@ -104,7 +104,7 @@ export function securityLevelsCard(trust, state, { editable }) {
   const { draft = {}, pending = false, error = null, saved = false } = state ?? {};
   const rows = entries.map(
     (entry, index) =>
-      html`<li><h4 class="care-heading">${entryName(entry)}</h4>${entry.name ? html`<p class="subject-meta">${capabilityLabel(entry.capability, trust)}</p>` : ""}${OPERATIONS.filter((op) => entry.levels[op]).map((op) => levelField(entry, index, op, draft, { editable, busy: pending }))}</li>`,
+      html`<li class="settings-capability"><h4 class="care-heading banner"><span>${entryName(entry)}</span>${entry.name ? html`<span class="banner-meta">${capabilityLabel(entry.capability, trust)}</span>` : ""}</h4><div class="settings-operations">${OPERATIONS.filter((op) => entry.levels[op]).map((op) => levelField(entry, index, op, draft, { editable, busy: pending }))}</div></li>`,
   );
   const list = html`<ul class="security-levels" data-security-levels>${rows}</ul><p class="notice">${L.later}</p>`;
   if (!editable) {

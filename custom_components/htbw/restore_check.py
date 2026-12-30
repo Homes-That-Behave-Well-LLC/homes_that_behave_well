@@ -191,7 +191,8 @@ def changed_levels(
     shared: Iterable[NamedResources] = (),
 ) -> dict[LevelKey, str]:
     """Of the choices made after the backup, those the restore really put back to another one:
-    Confirm person for a capability, and the level of one thing. ``shared`` is what Rooms have.
+    Confirm who is asking for a capability, and the level of one thing. ``shared`` is what Rooms
+    have.
 
     A device or service nobody has set up any longer, or whose connection the check ends
     (``ended``), has no level to tell about. Raises ``ValueError`` for malformed records.

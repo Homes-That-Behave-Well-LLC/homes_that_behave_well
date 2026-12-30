@@ -91,7 +91,7 @@ import {
 import { applySectionState } from "./framework-section.js";
 import { currentPerspective } from "./navigation.js";
 import { GUEST_ID, careDirty, draftOperations, emptyCareDraft, personPath, setupChanges } from "./people.js";
-import { SETTINGS_CARDS, addItem, homePlace, cardDirty, cardPayload, emptyCardDraft, emptySettingsDraft, removingNames, shownEligible, shownPermission } from "./settings.js";
+import { SETTINGS_CARDS, addItem, homePlace, cardDirty, cardPayload, emptyCardDraft, emptySettingsDraft, newCapabilities, removingNames, shownEligible, shownPermission } from "./settings.js";
 import { parseRoute } from "./routes.js";
 import { STRINGS } from "./strings.js";
 import { UnsavedChangesGuard, domDialog, saveActionClass } from "./unsaved-changes.js";
@@ -265,13 +265,32 @@ dl.functions dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 .settings-capabilities { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 16px; align-items: start; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
 .settings-capability { min-width: 0; border: 1px solid var(--divider-color); border-radius: var(--ha-card-border-radius, 12px); padding: 12px 16px; overflow-wrap: anywhere; }
 .settings-capability h4 { margin: 0 0 8px; }
+/* Banners (DL-272): a tint of the theme's own colour behind a card's title, lighter behind a
+   heading inside it. Text keeps the theme's text colour, so both themes stay readable. */
+.banner, .card-head, .setup-card > .card-title {
+  box-sizing: border-box; padding: 8px 12px; border-radius: 8px; color: var(--primary-text-color);
+  background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.2);
+}
+.card-head, .setup-card > .card-title { margin: 0 0 8px; }
+.banner.light, .setup-card section.vocabulary > h3 {
+  box-sizing: border-box; padding: 4px 12px; border-radius: 8px; background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.09);
+}
+h4.banner { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; margin: 0 0 8px; }
+.banner-meta { color: var(--secondary-text-color); font-size: 14px; font-weight: 400; }
+[data-state="new"] .function-help > .banner { background: rgba(var(--rgb-success-color, 67, 160, 71), 0.28); }
+[data-state="ignored"] .function-help > .banner { background: rgba(127, 127, 127, 0.18); }
+.settings-review { margin: 0 0 16px; padding: 12px 16px; border: 1px solid var(--success-color, #43a047); border-radius: var(--ha-card-border-radius, 12px); }
+.settings-review p { margin: 0 0 8px; }
+.settings-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.settings-confirms { margin: 0 0 12px; }
 .settings-place { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 12px; }
 .settings-place select { max-width: 100%; }
 .settings-operations { display: grid; gap: 8px 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .settings-operation { min-width: 0; }
 .settings-operation-name { margin: 0; padding: 0; font-weight: 500; }
+.settings-operation-name.banner { width: 100%; padding: 4px 12px; margin: 0 0 4px; }
 .function-help { margin: 0 0 8px; }
-.function-help > summary { cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 36px; width: fit-content; max-width: 100%; list-style: none; position: relative; }
+.function-help > summary { cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 40px; list-style: none; position: relative; }
 .function-help > summary::-webkit-details-marker { display: none; }
 .function-help > summary h4 { margin: 0; min-width: 0; }
 .function-help > summary svg { width: 20px; height: 20px; flex: none; fill: var(--primary-color); }
@@ -374,7 +393,8 @@ section.vocabulary { max-width: 720px; }
 .role-status { margin: 4px 0 0; font-size: 14px; }
 .concierge-field { margin: 0 0 16px; }
 .concierge-voice { max-width: 100%; }
-.security-levels { list-style: none; margin: 0; padding: 0; }
+.security-levels { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+@media (max-width: 600px) { .security-levels .settings-operations { grid-template-columns: minmax(0, 1fr); } }
 .concierge-text { width: 100%; box-sizing: border-box; min-height: 120px; resize: vertical; padding: 8px 12px; font: inherit; line-height: 1.5; color: var(--primary-text-color); background: var(--card-background-color); border: 1px solid var(--divider-color); border-radius: 4px; }
 .concierge-text:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
 /* Room Setup (#226): the page heading, then one card per part, each with its own heading,
@@ -383,6 +403,7 @@ section.vocabulary { max-width: 720px; }
   text-transform: uppercase; letter-spacing: 0.06em; font-weight: 500;
 }
 .setup-title { margin: 8px 0 4px; font-size: 18px; }
+.setup-card .card-head .card-title { margin: 0; }
 .card-intro { margin: 0 0 12px; color: var(--secondary-text-color); }
 .setup-card {
   display: block; box-sizing: border-box; max-width: 720px; margin: 0 0 16px; padding: 12px 16px;
@@ -500,7 +521,7 @@ section.vocabulary { max-width: 720px; }
 .button.plain.danger:hover:not(:disabled) { background: var(--ha-color-fill-danger-quiet-hover, rgba(219, 68, 55, 0.1)); }
 .button:disabled {
   opacity: 1; cursor: default;
-  color: var(--ha-color-on-disabled-loud, var(--disabled-text-color, #8c8c8c));
+  color: var(--secondary-text-color); /* Readable while inactive (DL-272). */
   background: var(--ha-color-fill-disabled-loud-resting, var(--disabled-color, rgba(128, 128, 128, 0.2)));
 }
 .button.plain:disabled, .button.outlined:disabled { background: none; }
@@ -652,6 +673,7 @@ class HtbwPanel extends HTMLElement {
     // Framework sections collapsed on Place and Person pages (DL-239), by page kind and
     // layer. Held only while the panel is open: nothing is stored.
     this._collapsed = new Set();
+    this._settingsFilter = null;
     // Core Settings input and its save state (DL-235).
     this._settings = null;
     // A Room Posture change in progress on the Overview, or its outcome (DL-236).
@@ -1399,7 +1421,7 @@ class HtbwPanel extends HTMLElement {
       reset: this._reset,
       concierge: this._concierge && this._concierge.key === this._data.key ? this._concierge : null,
       connections: this._connections && this._connections.key === this._data.key ? this._connections : null,
-      settings: this._settings,
+      settings: this._settings || this._settingsFilter ? { ...(this._settings ?? {}), filter: this._settingsFilter } : null,
       trust: this._trust && this._trust.key === this._data.key ? this._trust : null,
       levels: this._levels,
       collapsed: this._collapsed,
@@ -2205,6 +2227,16 @@ class HtbwPanel extends HTMLElement {
       this._refreshCapabilities().then(() => this._focusQuietly('[data-action="settings-refresh"]', "#settings-functions-title"));
       return;
     }
+    if (kind === "settings-filter") {
+      this._settingsFilter = action.dataset.filter;
+      this._render();
+      this._focus(`.settings-filter [data-filter="${this._settingsFilter}"]`);
+      return;
+    }
+    if (kind === "settings-accept") {
+      this._acceptCapabilities().then((saved) => this._focusQuietly(saved ? "[data-capabilities-accepted]" : '[data-settings-error="permissions"]', "#settings-functions-title"));
+      return;
+    }
     if (kind === "settings-cancel") {
       // Discards only this card's unsaved input (DL-237).
       this._setSettingsDraft(card, emptyCardDraft(card));
@@ -2352,6 +2384,31 @@ class HtbwPanel extends HTMLElement {
     this._render();
   }
 
+  // Accept all suggestions (DL-272): exactly the new capabilities this page shows. What is unsaved
+  // on this page stays unsaved.
+  async _acceptCapabilities() {
+    const accept = newCapabilities(this._settingsView());
+    this._settings = { ...(this._settings ?? {}), draft: this._settingsDrafts(), pending: "permissions", error: null, saved: null };
+    this._render();
+    try {
+      const view = await this._reviewed((confirmed) => saveSettings(this._hass, { adds: {}, renames: {}, retires: [], permissions: {}, accept }, confirmed));
+      this._settings = { ...this._settings, pending: null, saved: "accept", refreshed: null };
+      this._settingsFilter = null;
+      if (this._data.key === "settings") {
+        this._data = { key: "settings", state: { ...this._data.state, status: "ready", data: view } };
+        this._loadTrust();
+      }
+      this._load();
+      this._render();
+      return true;
+    } catch (err) {
+      const declined = err && err.code === REVIEW_DECLINED;
+      this._settings = { ...this._settings, pending: null, error: declined ? null : { card: "permissions", code: (err && err.code) || "unknown" } };
+      this._render();
+      return false;
+    }
+  }
+
   // One card's save path, for its Save button and for Save when leaving: asks first when it
   // removes a role or a posture, then saves only that card's changes. True only when that
   // card was saved; every other card keeps its own input.
@@ -2384,6 +2441,9 @@ class HtbwPanel extends HTMLElement {
       if (this._data.key === "settings") {
         this._data = { key: "settings", state: { ...this._data.state, status: "ready", data: saved } };
         this._loadTrust();
+      }
+      if (card === "permissions") {
+        this._load(); // The main page's count of what waits for a review.
       }
       this._render();
       return true;

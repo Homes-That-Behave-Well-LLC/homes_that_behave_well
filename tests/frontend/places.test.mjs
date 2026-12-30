@@ -1182,13 +1182,14 @@ test("Merge and Unmerge form actions use Home Assistant's button styling in ever
   assert.equal(panelButton["font-weight"], modalButton["font-weight"]);
   assert.equal(panelButton.padding, "0 var(--ha-space-4, 16px)");
   assert.equal(modalButton.padding, "0 16px");
-  // Accent and plain change only colour; hover, disabled and focus follow the modal.
+  // Accent and plain change only colour; hover and focus follow the modal; a
+  // disabled one stays readable (DL-272).
   for (const selector of [".button.accent", ".button.plain"]) {
     assert.ok(!/radius|height|padding|font/.test(rule(css, selector)), `${selector} keeps .button geometry`);
   }
   assert.equal(rule(css, ".button.plain:hover:not(:disabled)"), rule(modal, ".button.plain:hover:not(:disabled)"));
   assert.equal(rule(css, ".button.accent:hover:not(:disabled)"), rule(modal, ".button.accent:hover:not(:disabled)"));
-  assert.match(rule(css, ".button:disabled"), /color: var\(--ha-color-on-disabled-loud, var\(--disabled-text-color, #8c8c8c\)\);/);
+  assert.match(rule(css, ".button:disabled"), /color: var\(--secondary-text-color\);/);
   assert.match(css, /\.button\.plain:disabled, \.button\.outlined:disabled \{ background: none; \}/);
   assert.match(css, /\.button:focus-visible, \.icon-button:focus-visible \{\n {2}outline: 2px solid var\(--ha-color-focus, var\(--primary-color\)\);/);
   // Light, dark and custom themes: colours come only from theme variables.
@@ -1260,7 +1261,7 @@ test("vocabulary editor: global capability, what you call this, devices, and a s
   assert.match(view, /<div class="room-form setup-card">\n<section class="vocabulary" aria-labelledby="vocabulary-title"><h3 id="vocabulary-title">Devices &amp; Capabilities<\/h3>/);
   // Each vocabulary card is its own form (DL-172), read in the Owner's order: Capability,
   // then what the household calls it.
-  assert.match(view, /<form class="group" data-form="group" data-group="0" novalidate aria-labelledby="group-title-0"><h4 class="group-title" id="group-title-0">Lights<\/h4>\n<div class="field-row"><label for="group-capability-0">Capability<\/label><select[\s\S]*?<\/select><\/div>\n<div class="field-row"><label for="group-name-0">What do you call this\?<\/label><input id="group-name-0" type="text" autocomplete="off" data-group-name="0" value="Lights"/);
+  assert.match(view, /<form class="group" data-form="group" data-group="0" novalidate aria-labelledby="group-title-0"><h4 class="group-title banner" id="group-title-0"><span>Lights<\/span><span class="banner-meta">Lighting<\/span><\/h4>\n<div class="field-row"><label for="group-capability-0">Capability<\/label><select[\s\S]*?<\/select><\/div>\n<div class="field-row"><label for="group-name-0">What do you call this\?<\/label><input id="group-name-0" type="text" autocomplete="off" data-group-name="0" value="Lights"/);
   // The Capability dropdown is global (Owner decisions B and C, DL-170): Climate's only
   // thermostat is outside the merged Areas, yet it is offered, and there is no Show all
   // beside the dropdown. Weather has nothing anywhere: never offered.
@@ -1295,7 +1296,7 @@ test("vocabulary editor: global capability, what you call this, devices, and a s
   const blank = renderPlaceFoundation(ready(MERGED_PLACE), {
     isAdmin: true, form: { ...form, groups: [{ name: "", capability: "", targets: [] }], error: { card: "vocabulary", code: "group:name:1" } }, notice: null,
   }).value;
-  assert.match(blank, /<h4 class="group-title" id="group-title-0">New vocabulary<\/h4>/);
+  assert.match(blank, /<h4 class="group-title banner" id="group-title-0"><span>New vocabulary<\/span><\/h4>/);
   assert.match(blank, /Choose a capability to list its devices and entities\./);
   assert.match(blank, /role="alert" class="form-error" id="vocabulary-feedback" tabindex="-1">Vocabulary 1: enter what you call it\./);
 });

@@ -129,7 +129,12 @@ async def test_app_info_reports_version_admin_and_own_person(
     response = await client.receive_json()
     assert response["success"]
     version = (await async_get_integration(hass, DOMAIN)).version
-    assert response["result"] == {"version": version, "is_admin": True, "person_id": "alex"}
+    assert response["result"] == {
+        "version": version,
+        "is_admin": True,
+        "person_id": "alex",
+        "new_capabilities": 0,  # An administrator's alone (DL-272).
+    }
     # Minimization (O3): no other user's identifiers are ever returned.
     assert "another-user-id" not in str(response)
 

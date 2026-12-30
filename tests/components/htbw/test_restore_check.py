@@ -396,7 +396,7 @@ async def test_confirm_person_the_restore_put_back_is_listed(
     await home.restore(copied)
     (listed,) = await _changes(home)
     state = "on" if at_backup is None else "off"
-    assert f"Calendar: Confirm person is {state} again for viewing it" in listed
+    assert f"Calendar: Confirm who is asking is {state} again for viewing it" in listed
 
 
 async def test_a_rooms_and_guests_levels_the_restore_put_back_are_listed(home: Home) -> None:

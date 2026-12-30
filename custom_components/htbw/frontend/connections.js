@@ -48,7 +48,7 @@ export function connectionsCard(state, form, person) {
     return card(html`<p class="subject-meta" data-connections-private>${C.noAccess(name)}</p>`);
   }
   const W = wordsFor(state.view, name);
-  if (!place.vocabulary.length && !place.capability_ids.length) {
+  if (!place.capability_ids.length) {
     return card(html`<p class="subject-meta" data-connections-not-permitted>${W.noneOffered}</p>`, W.intro);
   }
   return card(html`${form ? ownerVocabulary(place, form) : ""}<p class="notice">${C.disclosure}</p>`, W.intro);

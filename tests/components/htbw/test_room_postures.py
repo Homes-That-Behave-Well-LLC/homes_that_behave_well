@@ -257,7 +257,8 @@ async def test_a_place_takes_part_only_when_setup_says_so_and_nothing_else_chang
     after = _record_data(entry, den)
     assert after == {**before, CONF_ROOM_POSTURES: True}
     assert _content(entry, STORE_TRUST) == trust_before
-    # Room Posture is now an available function; nobody may use it until roles are chosen.
+    # Room Posture is now an available function, new until an administrator saves who may use
+    # it (DL-272): what it would start with is shown, and nobody may use it yet.
     view = (await _call(client, {"type": COMMAND_SETTINGS_ROLES_GET}))["result"]
     (function,) = [f for f in view["functions"] if f["function"] == FUNCTION_ROOM_POSTURE]
     assert function == {
@@ -273,8 +274,11 @@ async def test_a_place_takes_part_only_when_setup_says_so_and_nothing_else_chang
         "derived": False,
         "scopes": ["place"],
         "place": None,
-        "view": [],
-        "control": [],
+        "new": True,
+        "still_set_up_in": [],
+        "providers": ["BehavesWell Core"],
+        "view": ["household"],
+        "control": ["household"],
     }
     assert view["posture_places"] == ["Den"]
     posture = await _posture(client, den)

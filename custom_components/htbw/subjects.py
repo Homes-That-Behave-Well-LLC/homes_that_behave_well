@@ -35,6 +35,7 @@ from .commissioning import (
     Holder,
     MergedPlace,
     commissioning_counts,
+    household_records,
     load_holder,
     merged_by_area,
     merged_floor,
@@ -112,6 +113,29 @@ def household_placements(entry: HTBWConfigEntry) -> dict[str, str]:
 def _room_groups(groups: list[VocabularyGroup], placed: Mapping[str, str]) -> list[VocabularyGroup]:
     """The groups a Room uses: not one the household placed elsewhere or ignores (DL-247)."""
     return [g for g in groups if placed.get(g.capability, SCOPE_PLACE) == SCOPE_PLACE]
+
+
+def places_holding(
+    hass: HomeAssistant, entry: HTBWConfigEntry, placed: Mapping[str, str]
+) -> dict[str, list[str]]:
+    """The Places that still have a capability set up that no Room has any more (DL-272).
+
+    By capability, the Places' names. A Place whose stored data can't be read is left out.
+    """
+    used = {*CAPABILITIES, *room_capabilities(hass, placed)[0]}
+    used -= {c for c, place in placed.items() if place != SCOPE_PLACE}
+    areas = ar.async_get(hass)
+    found: dict[str, set[str]] = {}
+    for record in household_records(entry):
+        try:
+            groups = load_holder(record.key, record).groups
+        except KeyError, TypeError, ValueError:
+            continue
+        area = areas.async_get_area(record.key)
+        for group in groups:
+            if group.capability not in used:
+                found.setdefault(group.capability, set()).add(area.name if area else record.title)
+    return {c: sorted(names, key=str.casefold) for c, names in found.items()}
 
 
 def room_for_area(entry: HTBWConfigEntry, area_id: str) -> PlaceRecord | None:

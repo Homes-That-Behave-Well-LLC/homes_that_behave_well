@@ -346,19 +346,32 @@ role, Posture or caretaker removal), and moves only after all succeed.
 
 **One card for each capability (DL-249).** Core Settings' Capability settings and permissions card holds one card for each
 capability, in one alphabetical list by name with no category groups (DL-242), as many across as fit. Each
-card gives, from the top, the capability's name with its information popover, and where it belongs (DL-247); then, when
-learned behavior is built, its checkbox and learning time (DL-248); and always last the permissions, **Can
-view** beside **Can control** with the roles for each. Where an
+card gives, from the top (DL-272), the capability's bannered name with its information, the integration that
+provides it, and where it belongs (DL-247); then, when learned behavior is built, its checkbox and learning
+time (DL-248); then *Confirm who is asking*, to view and to control, apart from the roles; and always last the
+permissions, **Can view** beside **Can control**, each bannered, with the roles for each. The information
+follows the same order. Where an
 operation does not apply the card says *Not applicable* instead of a checkbox. Every checkbox's accessible
 name gives the capability, the role and the operation. The outer card owns the one Save and Cancel; the
 capability cards have none.
-*Refresh Capabilities*, for administrators only, sits on the same card and reports what it found, naming
-each capability it started with the Household role (DL-251); it never changes a saved choice.
+*Refresh Capabilities*, for administrators only, sits on the same card and reports what it found; it never
+changes a saved choice. New capabilities are counted at the top with *Accept all suggestions* and *Review first*,
+and on the main page for administrators. Filters show all, new, in use or ignored (DL-272).
+
+**Banners (DL-272).** A card's title has a tinted band (`.card-head`, `.banner`); a heading inside a card has a
+lighter one (`.banner.light`). The tint is the theme's own primary colour, so text keeps the theme's text
+colour. A capability's band is green when new and grey when ignored; *Belongs to* says the same in words, so
+colour is never the only signal. Framework section headings have none. Rooms, the Home, People and Guest use the
+same bands.
+
+**Only what is available (DL-272).** Places and People show only what Core Settings makes available there. What
+isn't available is neither shown nor explained; a device that is only offline is still shown, as unavailable. An
+inactive button keeps readable text.
 
 **One vocabulary editor (DL-247).** What belongs to a Room, to the Home and to a Person are set up with the
 same editor (`vocabulary.js`): one card for each entry with its capability, *What do you call this?*, the
 optional Label filter and the devices or services, each entry with its own Save and Delete. The Home's is
-the first card of Core Settings. It has no *Show all*, because everything it offers belongs to the Home. The
+under Foundation in Core Settings, whose cards follow the Framework (DL-272). It has no *Show all*, because everything it offers belongs to the Home. The
 Home's AI source is a separate card with one choice. A Person's is under Foundation in Person Setup, for that
 Person, their caretakers and administrators only (DL-262); it has no *Show all* either. Somebody with a caretaker sees
 their own as a plain list, with nothing to change (DL-264).

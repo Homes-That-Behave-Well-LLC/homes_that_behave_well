@@ -1557,7 +1557,7 @@
    "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
   },
   {
-   "test": "tests/frontend/settings.test.mjs::Refresh Capabilities: when it last ran, whether to run it, and what it found; it says where a capability starts (DL-251)",
+   "test": "tests/frontend/settings.test.mjs::Refresh Capabilities: the list keeps itself current, when it was updated, and what a refresh found (DL-272)",
    "requirements": [
     "BW-REQ-2332"
    ],

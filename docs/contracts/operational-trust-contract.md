@@ -140,17 +140,17 @@ mechanism above Verbal, and **DL-40**'s `Unavailable` outcome governs unchanged.
 
 **Confirming who asks by voice** (**DL-257** to **DL-261**). For voice requests this replaces the
 table's confirmation column: evidence is enough or the person approves on their own device, and no class
-asks for a spoken confirmation. A capability's Confirm person choice decides whether the question is asked;
+asks for a spoken confirmation. A capability's Confirm who is asking choice decides whether the question is asked;
 the level belongs to each thing protected. All of it applies to voice requests only:
 
-- Each operation on a capability must have a Confirm person choice, on or off, starting where BehavesWell suggests, and an administrator must be able to change it.
-- Where Confirm person is on, everything of that capability set up for the Home, a Room, a Person or Guest must show in Operational Trust how sure to be who asks (None, Low, Moderate, High or Very High) and whether a 2nd approval is needed.
-- Where Confirm person is off, a voice request must need only the role permission.
+- Each operation on a capability must have a Confirm who is asking choice, on or off, starting where BehavesWell suggests, and an administrator must be able to change it.
+- Where Confirm who is asking is on, everything of that capability set up for the Home, a Room, a Person or Guest must show in Operational Trust how sure to be who asks (None, Low, Moderate, High or Very High) and whether a 2nd approval is needed.
+- Where Confirm who is asking is off, a voice request must need only the role permission.
 - Evidence that reaches the level must be enough by itself, with nothing more asked.
 - When the evidence falls short of the level, or a 2nd approval is needed, the requesting Person must approve on their own device, and one approval must cover both.
 - With nobody known, a request for a Person's own item must ask that Person to approve, and a request for a shared one must be refused without guessing who asked.
 - A Person signed in to Home Assistant must not be asked for a further confirmation to view or operate what their role permits.
-- Confirm person and the levels must be offered only while Home Assistant has a voice assistant, and choosing a less strict one than suggested must say so.
+- Confirm who is asking and the levels must be offered only while Home Assistant has a voice assistant, and choosing a less strict one than suggested must say so.
 - No security level may open one Person's private items to another Person, or lower what permission changes, voice consent and enrollment need.
 - Voice policy must be its own section, apart from security levels: who can hear an answer, messages the home starts, interruptions and when a name is spoken aloud.
 
@@ -160,9 +160,9 @@ the level belongs to each thing protected. All of it applies to voice requests o
 - Each Person must be able to choose which of their registered devices may approve, so that a shared device does not count.
 - Approval on a device must never raise the Identity band, and must not count as a verified mechanism until it has passed a test on real devices.
 - Asking by voice who is home or in a Room must need the same identity level and approval on a device as a security operation; whether somebody is there must need only the role permission.
-- Temperature, humidity, air quality, air pressure, light level, noise and battery readings must start with Confirm person off.
+- Temperature, humidity, air quality, air pressure, light level, noise and battery readings must start with Confirm who is asking off.
 - Operating a water or gas valve or a water heater must start at a Moderate identity level, without a 2nd approval.
-- Viewing or changing a Room Posture must start with Confirm person off.
+- Viewing or changing a Room Posture must start with Confirm who is asking off.
 - Controlling a siren or a lawn mower by voice must start at a Very High identity level with a 2nd approval on.
 
 **Override model:** Capability Default (the capability declares its Risk Class) → HTBW Default (the

@@ -95,7 +95,8 @@ async def test_ignoring_asks_first_when_access_is_lost_and_permits_nothing(
     _light(hass)
     await _ok(client, {"type": COMMAND_SETTINGS_CAPABILITIES_REFRESH})
     either = {"view": ["household", "guest"], "control": ["household"]}
-    await _ok(client, {"type": COMMAND_SETTINGS_ROLES_SAVE, "permissions": {"lighting": either}})
+    save = {"permissions": {"lighting": either}, "placements": {"lighting": None}}
+    await _ok(client, {"type": COMMAND_SETTINGS_ROLES_SAVE, **save})
 
     def _guest() -> FunctionOutcome:
         return evaluate_function(

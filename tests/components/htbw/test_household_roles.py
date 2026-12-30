@@ -340,10 +340,11 @@ async def test_core_settings_manages_roles_and_function_permissions(
         "returned": [],
         "unavailable": [],
         "changed": [],
-        "started": ["lighting"],
+        "started": [],
     }
     view = refreshed["result"]
-    # Only capabilities Home Assistant has, with an enabled entity; Household alone permitted.
+    # Only capabilities Home Assistant has, with an enabled entity. It is new: what it would
+    # start with is shown, and nothing is in effect until it is reviewed (DL-272).
     assert view["functions"] == [
         {
             "function": "lighting",
@@ -357,6 +358,9 @@ async def test_core_settings_manages_roles_and_function_permissions(
             "derived": False,
             "scopes": ["place"],
             "place": None,
+            "new": True,
+            "still_set_up_in": [],
+            "providers": ["synthetic"],
             "view": ["household"],
             "control": ["household"],
         }
@@ -365,6 +369,7 @@ async def test_core_settings_manages_roles_and_function_permissions(
 
     saved = await _save(
         client,
+        placements={"lighting": None},
         adds={"new:1": "Resident"},
         renames={"household": "Family"},
         permissions={"lighting": {"view": ["household", "new:1", "guest"], "control": ["new:1"]}},
@@ -402,8 +407,8 @@ async def test_core_settings_manages_roles_and_function_permissions(
         k: v for k, v in places_before.items() if k != "people"
     }
 
-    # A capability Home Assistant gains later is not recorded until a Refresh, which then
-    # starts it with the Household role alone (DL-251).
+    # A capability Home Assistant gains later is new once recorded, and shows the start it
+    # would have: the Household role alone (DL-251, DL-272).
     registry.async_get_or_create("media_player", "synthetic", "music")
     await hass.async_block_till_done()
     view = (await _ws(client, {"type": COMMAND_SETTINGS_ROLES_GET}))["result"]
@@ -417,7 +422,7 @@ async def test_core_settings_manages_roles_and_function_permissions(
         ["household"],
         ["household"],
     )
-    assert view["refresh"]["started"] == ["media"], "lighting was already chosen"
+    assert music["new"] is True and view["refresh"]["started"] == []
     # One Home Assistant no longer has keeps its roles and is unavailable at once, before
     # any Refresh; a Refresh records it as unavailable.
     registry.async_remove("light.synthetic_overhead")

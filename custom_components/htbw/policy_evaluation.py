@@ -89,6 +89,7 @@ class Reason(StrEnum):
 
     NOT_PERMITTED = "not_permitted"
     IGNORED = "ignored"
+    NOT_REVIEWED = "not_reviewed"
     RESTORE_REVIEW = "restore_review"
     CONFIGURATION_UNAVAILABLE = "configuration_unavailable"
     ANOTHER_PERSONS = "another_persons"
@@ -197,6 +198,7 @@ _ROLE_RULINGS: dict[FunctionOutcome, tuple[Outcome, Reason | None]] = {
     FunctionOutcome.NOT_PERMITTED: (Outcome.PROHIBITED, Reason.NOT_PERMITTED),
     FunctionOutcome.NO_ROLE: (Outcome.PROHIBITED, Reason.NOT_PERMITTED),
     FunctionOutcome.FUNCTION_IGNORED: (Outcome.PROHIBITED, Reason.IGNORED),
+    FunctionOutcome.FUNCTION_NEW: (Outcome.PROHIBITED, Reason.NOT_REVIEWED),
     FunctionOutcome.RESTORE_REVIEW: (Outcome.UNDECIDABLE, Reason.RESTORE_REVIEW),
 }
 

@@ -48,6 +48,7 @@ from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.typing import ConfigType
 
 from .capability_catalog import async_track_capabilities
+from .capability_review import async_track_new_capabilities
 from .const import (
     DOMAIN,
     HOUSEHOLD_ENTRY_VERSION,
@@ -213,9 +214,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
     # A tracker no longer on its Person in Home Assistant stops being evidence of them (DL-271).
     await async_reconcile_trackers(hass, entry)
     async_track_trackers(hass, entry)
-    # The live capability view (DL-237), kept current by Home Assistant's registries; only an
-    # administrator's Refresh Capabilities records what the household has.
+    # The live capability view (DL-237), kept current by Home Assistant's registries. What is
+    # new is recorded by itself and used only once an administrator has reviewed it (DL-272).
     await async_track_capabilities(hass, entry)
+    async_track_new_capabilities(hass, entry)
     # The meters chosen for Home Assistant's Energy dashboard, read-only (DL-252).
     runtime_data.energy = await async_energy_manager(hass)
 

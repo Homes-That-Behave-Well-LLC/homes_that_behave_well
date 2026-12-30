@@ -105,6 +105,9 @@ export const STRINGS = Object.freeze({
     places: "Selected place",
     assets: "Selected asset",
   }),
+  // On the main page, for administrators (DL-272).
+  capabilitiesToReview: (n) => `${n} new ${n === 1 ? "capability" : "capabilities"} to review.`,
+  reviewCapabilities: "Review in Settings",
   homeIntro: "Choose People, Places or Assets to work with a part of your home.",
   frameworkTitle: "The BehavesWell Framework",
   frameworkIntro:
@@ -248,9 +251,6 @@ export const STRINGS = Object.freeze({
     chooseCapability: "Choose…",
     whatCalledThis: "What do you call this?",
     noCapabilities: "No configured Home Assistant integration offers a capability yet.",
-    capabilityNotRoom:
-      "This capability no longer belongs to a Room, so this Place doesn't use " +
-      "it. It's kept until you remove it.",
     labelFilter: "Filter by Labels",
     labelFilterHint:
       "Optional. Shows devices and entities with any chosen Label. It only narrows the list " +
@@ -545,20 +545,21 @@ export const STRINGS = Object.freeze({
     intro: "How sure BehavesWell must be who is asking by voice before it uses each of these. The role's permission still applies.",
     help:
       "When the evidence in the room, such as a watch, a phone and a voiceprint, is enough, nothing more is asked. When " +
-      "it isn't, the person approves on their own phone or tablet. With 2nd approval, they always do. Someone signed in to " +
+      "it isn't, the person approves in the Home Assistant app on their own phone or tablet. With 2nd approval, they always do. Someone signed in to " +
       "the app is already known, so none of this applies to them.",
     levelsHelp:
       "None accepts anyone whose role allows it. From Low to Very high, the evidence of who is asking must be stronger, " +
-      "so the higher the level, the more often their phone is asked.",
+      "so the higher the level, the more often the person is asked to approve in the app.",
     later: "Voice requests don't use these yet: they take effect in a later update.",
     administrators: "You can see these, but not change them.",
     unavailable: "These can't be read right now.",
-    view: "How sure, to view",
-    control: "How sure, to change or control",
-    levelFor: (operation, name) => `${operation}, ${name}`,
+    view: "To view",
+    control: "To control",
+    sure: "How sure",
+    levelFor: (operation, name) => `How sure. ${operation}, ${name}`,
     levels: Object.freeze({ none: "None", low: "Low", moderate: "Moderate", high: "High", very_high: "Very high" }),
-    approval: "2nd approval on their phone",
-    approvalFor: (operation, name) => `2nd approval on their phone. ${operation}, ${name}`,
+    approval: "2nd approval in the Home Assistant app",
+    approvalFor: (operation, name) => `2nd approval in the Home Assistant app. ${operation}, ${name}`,
     withApproval: (level) => `${level}, with 2nd approval`,
     suggested: (level) => `Suggested: ${level}.`,
     lower: (level) => `Less strict than suggested. Suggested: ${level}.`,
@@ -614,7 +615,6 @@ export const STRINGS = Object.freeze({
       words: Object.freeze({
         vocabularyTitle: "Home vocabulary",
         vocabularyIntro: "Choose a capability, say what your household calls it, then choose the devices or services that answer to that name.",
-        capabilityNotRoom: "This capability no longer belongs to the Home, so the Home doesn't use it. It's kept until you remove it.",
         noCapabilities: "Home Assistant has nothing that belongs to the whole Home yet.",
         noneHere: "Nothing with this capability can be chosen for the Home.",
         noMoreHere: "Nothing else with this capability can be chosen for the Home.",
@@ -660,30 +660,57 @@ export const STRINGS = Object.freeze({
     place: Object.freeze({
       label: "Belongs to",
       labelFor: (fn) => `Where ${fn} belongs`,
-      names: Object.freeze({ home: "Home", person: "Person", place: "Room", ignore: "Ignore" }),
+      names: Object.freeze({ home: "Home", person: "Person", place: "Room", ignore: "Ignore", new: "New" }),
       suggested: (places) => (places.length ? `Suggested (${places.join(", ")})` : "Suggested"),
-      ignored: "Ignored: BehavesWell doesn't offer or use it. Its permissions are kept and count again if you choose another place.",
+      ignored: "Ignored: BehavesWell doesn't use this capability. Your permissions are kept in case you change your mind.",
+      stillSetUp: (names) =>
+        `Still set up in ${names.join(", ")}, not used. It's kept: choose where it was to use it again, or to delete it there.`,
     }),
     // Whether who asks by voice is confirmed (DL-259).
     confirm: Object.freeze({
-      label: "Confirm person",
-      labelFor: (operation, fn) => `Confirm person. ${operation}, ${fn}`,
+      label: "Confirm who is asking",
+      view: "To view",
+      control: "To control",
+      labelFor: (operation, fn) => `Confirm who is asking. ${operation}, ${fn}`,
       suggested: (on) => (on ? "Suggested: on. Anyone whose role allows it can ask, however unsure BehavesWell is." : "Suggested: off."),
     }),
-    noFunctions: "No capabilities are recorded yet. Choose Refresh Capabilities to find them.",
+    // What is new and its review (DL-272).
+    review: Object.freeze({
+      found: (n) => `${n} ${n === 1 ? "capability" : "capabilities"} found`,
+      added: (n) => `${n} new ${n === 1 ? "capability" : "capabilities"} to review`,
+      explain:
+        "BehavesWell has suggested where each one belongs and who can use it. Nothing new is used until you accept " +
+        "that or choose for yourself. You can change any of it later.",
+      accept: "Accept all suggestions",
+      reviewFirst: "Review first",
+      reviewNew: "Show the new ones",
+      accepted: "Suggestions accepted.",
+      hint: "New: not used until you choose where it belongs and save. The roles ticked are suggestions.",
+      ownHint: "New: not used until you save who can use it, or accept all suggestions. The roles ticked are suggestions.",
+    }),
+    filter: Object.freeze({
+      label: "Show capabilities",
+      all: "All",
+      new: "New",
+      used: "In use",
+      ignored: "Ignored",
+      none: "No capabilities to show here.",
+    }),
+    noFunctions: "No capabilities are recorded yet. BehavesWell adds them shortly after Home Assistant starts.",
     permissionsUnavailable: "Capability permissions can't be read right now, so none are in effect.",
-    unavailableFunction: "Not available now: kept, but not in effect",
     // Information popover for each function (DL-240): what it is, when it is available, what
     // each operation permits and doesn't, what provides it now and where it is set up.
     help: Object.freeze({
       summary: "About",
       summaryFor: (fn) => `About ${fn}`,
-      what: "What it does",
-      when: "When it's available",
+      what: "What it is",
+      provided: "Provided by",
+      providedBy: (names) => `Provided by ${names}`,
+      behavesWell: "BehavesWell",
+      unavailable: (names) => (names ? `Not available now. Previously provided by ${names}.` : "Not available now."),
       view: "Can view",
       control: "Can control",
       notAuthorized: "What it doesn't authorize",
-      now: "Right now",
       where: "Where to change it",
       descriptions: Object.freeze({
         lighting: "Turns lights on and off and sets their brightness and colour.",
@@ -777,44 +804,38 @@ export const STRINGS = Object.freeze({
         room_posture: "A Place's current Room Posture, such as Night, which later household behaviour follows.",
 
       }),
-      whenHomeAssistant:
-        "When a Home Assistant integration provides it and Refresh Capabilities has recorded " +
-        "it. It starts with the household's own role able to view and control it (locks, alarm " +
-        "panels, doors and gates: view only), and no other role until you choose one.",
-      whenEnergy: "While Home Assistant's Energy dashboard has at least one meter.",
-      whereEnergy: "The meters: Home Assistant's Energy dashboard settings. BehavesWell never changes them.",
-      whenBehavesWell: "While at least one Place uses Room Postures (Place Setup).",
-      belongsTo:
-        "Which page sets it up. Home: once for the whole house, in Settings. Person: in each " +
-        "Person's Setup. Room: in each Place's Setup. Ignore: BehavesWell doesn't offer or use it, and " +
-        "its permissions are kept. Suggested is BehavesWell's own starting point, from the kind of " +
-        "integration that provides it. Choosing a place gives nobody access.",
+      belongsTo: "Choose where to make this capability available.",
+      places: Object.freeze([
+        Object.freeze(["Home", "Available to the entire home."]),
+        Object.freeze(["Room", "Available in a specific room."]),
+        Object.freeze(["Person", "For one person, anywhere in the home."]),
+        Object.freeze([
+          "Ignore",
+          "The integration is installed in Home Assistant, but you don't want BehavesWell to use this capability. " +
+            "Your permissions are kept in case you change your mind.",
+        ]),
+        Object.freeze(["Suggested", "Where BehavesWell Core recommends it be made available."]),
+      ]),
       confirm:
-        "Whether BehavesWell checks who is asking by voice. When it's ticked, each of these asks how sure to be, and " +
-        "about a 2nd approval, where it is set up: Core Settings, the Room, the Person or Guest. When it isn't, the role's " +
-        "permission is enough. Someone signed in to the app is already known. Voice requests don't use it yet.",
-      viewPermits: "Seeing its state and readings in BehavesWell Core.",
-      controlPermits: "Operating it through BehavesWell Core. Operational Trust checks every request.",
-      notApplicable: "Not applicable: it can't be done with this capability.",
+        "Lets you set how certain BehavesWell must be that a person is who they claim to be. Typically used for a " +
+        "person's own services, or critical actions such as disarming an alarm. You can also require a 2nd approval. " +
+        "When it's off, the role's permission is enough. This applies to voice requests; someone signed in to the app " +
+        "is already known.",
+      viewPermits: "Allows the integration's information to be shared.",
+      controlPermits: "Allows people to interact with the integration.",
+      notApplicable: "Not applicable",
       notAuthorizedText:
         "No access to another Person's private information, and no change to Home Assistant's " +
         "own permissions. It doesn't put the capability in any Place or Person: their Setup does that. " +
         "Operational Trust checks every request, and identity checks and confirmations still apply.",
-      availableNow: "Available now.",
-      unavailableNow:
-        "Not available now. Its permissions are kept, but permit nothing until Home Assistant " +
-        "provides it again.",
-      providedBy: (sources) => `Provided now by: ${sources.join(", ")}.`,
-      usedBy: (places) => `Used now by: ${places.join(", ")}.`,
-      usedByNone: "No Place uses it yet.",
-      whereRoles: "The roles that may use it: here, under Can view and Can control.",
-      whereVocabulary: "The Places it serves: each Place's Place Setup, under Devices & Capabilities.",
-      whereHome: "It serves the whole Home: choose it on this page, under Home.",
-      wherePerson: "It follows each Person rather than a Room: it's set up for a Person, not a Place.",
-      wherePosture:
-        "Which Places use it: each Place's Place Setup. The postures to choose from: the " +
-        "Room Postures card below.",
-      whereIntegration: "What provides it: Home Assistant's Settings, Devices & services.",
+      whereScopes: Object.freeze({
+        home: "Core Settings, on this page",
+        place: "Places: each Place's Setup",
+        person: "People: each Person's Setup",
+      }),
+      whereEnergy: "Home Assistant's Energy dashboard settings. BehavesWell never changes the meters.",
+      wherePosture: "Places: each Place's Setup decides whether it uses Room Postures. The postures are on this page.",
+      whereIgnored: "Nowhere while it's ignored. Choose another place on this card to use it.",
     }),
     notApplicable: "Not applicable",
     notApplicableFor: (op, fn) => `${op} doesn't apply to ${fn}`,
@@ -833,14 +854,10 @@ export const STRINGS = Object.freeze({
     refresh: "Refresh Capabilities",
     refreshLabel: "Refresh Capabilities from Home Assistant",
     refreshing: "Refreshing…",
-    refreshedAt: (when) => `Capabilities last refreshed ${when}.`,
-    neverRefreshed: "Capabilities haven't been refreshed yet.",
-    refreshSuggested: "Home Assistant has changed since the last refresh. Refresh Capabilities to review it.",
-    // Where a capability starts (DL-251); the role is named as the household named it.
-    refreshStart: (role) =>
-      `When you refresh, the ${role} role can view and control anything that has no permissions yet, ` +
-      "except that locks, alarm panels, doors and gates start with view only. Other roles start with nothing, and " +
-      "what you've saved never changes.",
+    refreshedAt: (when) => `Last updated ${when}.`,
+    refreshAutomatic: "BehavesWell keeps this list up to date with Home Assistant.",
+    neverRefreshed: "It hasn't been updated yet.",
+    refreshSuggested: "Home Assistant has changed. The list updates in a moment, or choose Refresh Capabilities.",
     refreshResult: (r) => {
       const parts = [];
       if (r.new.length) parts.push(`${r.new.length} new`);
@@ -850,7 +867,7 @@ export const STRINGS = Object.freeze({
       return parts.length ? `Refreshed: ${parts.join(", ")}.` : "Refreshed: nothing changed.";
     },
     refreshResultNames: (label, names) => `${label}: ${names.join(", ")}`,
-    refreshNew: "New",
+    refreshNew: "New, waiting for your review",
     refreshStarted: (role) => `Now permitted for ${role} (locks, alarm panels, doors and gates: view only)`,
     refreshReturned: "Available again, with the roles it had",
     refreshUnavailable: "No longer available: kept, not in effect",
@@ -1147,7 +1164,6 @@ export const STRINGS = Object.freeze({
       intro: "How the home's AI talks with this Person. The AI source itself is chosen once for the Home, in Settings.",
       guestIntro:
         "How the home's AI talks with someone it hasn't identified. The AI source itself is chosen once for the Home, in Settings.",
-      loading: "Loading…",
       unavailable: "These settings can't be read right now.",
       fields: Object.freeze({
         persona: Object.freeze({
@@ -1162,11 +1178,10 @@ export const STRINGS = Object.freeze({
       }),
       voice: Object.freeze({
         label: "Preferred voice",
-        help: "The voice the home answers in. It isn't used yet: that arrives with voice in a later update.",
+        help: "The voice the home answers in. Not used yet.",
         none: "No preference",
         only: "Its only voice",
         missing: (name) => (name ? `${name} (no longer available)` : "The chosen voice is no longer available"),
-        empty: "Home Assistant has no text-to-speech voices in the Home's language.",
       }),
       restore: "Restore Suggested Default",
       restoreLabel: (field) => `Restore Suggested Default: ${field}`,
@@ -1179,7 +1194,6 @@ export const STRINGS = Object.freeze({
       saved: "Saved.",
       working: "Saving…",
       agentTitle: "Conversation agent",
-      later: "Voice doesn't use this conversation agent yet. That arrives in a later update.",
       apply: "Apply again",
       status: Object.freeze({
         ready: (source) => `Ready in ${source}, with these instructions and no control of Home Assistant.`,
@@ -1261,8 +1275,6 @@ export const STRINGS = Object.freeze({
         words: Object.freeze({
           ...PERSONAL_WORDS,
           vocabularyIntro: "Choose a capability, say what you call it, then choose the devices or services that answer to that name.",
-          capabilityNotRoom:
-            "Your role no longer allows this capability, or it no longer belongs to People, so it isn't used. It's kept until you remove it.",
         }),
       }),
       other: (name) =>
@@ -1276,7 +1288,6 @@ export const STRINGS = Object.freeze({
           words: Object.freeze({
             ...PERSONAL_WORDS,
             vocabularyIntro: `Choose a capability, say what ${name} calls it, then choose the devices or services that answer to that name.`,
-            capabilityNotRoom: `${name}'s role no longer allows this capability, or it no longer belongs to People, so it isn't used. It's kept until it's removed.`,
           }),
         }),
       loading: "Loading…",

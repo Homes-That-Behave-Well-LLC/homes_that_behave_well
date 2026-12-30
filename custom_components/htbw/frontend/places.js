@@ -19,6 +19,7 @@ import { STRINGS } from "./strings.js";
 import { SAVE_STATE, saveActionClass, saveState } from "./unsaved-changes.js";
 import {
   capabilityLabel,
+  capabilityRetired,
   groupDirty,
   renderVocabularyEditor,
   renderVocabularyView,
@@ -1222,10 +1223,10 @@ function vocabularyOverview(place, isAdmin, setupPath, canChange) {
   if (!isAdmin || !place.vocabulary) {
     const counts = place.commissioning;
     body = html`${counts ? html`<p class="setup-value">${STRINGS.places.vocabularyCount(counts.vocabulary)}</p>` : ""}<p class="subject-meta">${STRINGS.overview.vocabularyUser}</p>`;
-  } else if (!place.vocabulary.length) {
+  } else if (!place.vocabulary.some((group) => !capabilityRetired(place, group))) {
     body = html`<p class="subject-meta">${STRINGS.places.vocabularyNone}</p>`;
   } else {
-    body = html`<dl class="setup-rows vocabulary-terms">${place.vocabulary.map(
+    body = html`<dl class="setup-rows vocabulary-terms">${place.vocabulary.filter((group) => !capabilityRetired(place, group)).map(
       (group) =>
         html`<div class="setup-row"><dt><span>${group.name}</span></dt><dd><span class="status">${capabilityLabel(group.capability, place)}</span><ul class="references">${group.targets.map(
           (target) => html`<li>${targetText(target)}</li>`,

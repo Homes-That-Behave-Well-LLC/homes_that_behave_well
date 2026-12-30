@@ -23,7 +23,11 @@ configuration in ``htbw.household``:
 .. code-block:: text
 
     {"capability_placement": {"<capability id>": {
-        "place": "home" | "person" | "place" | "ignore", "changed": {"at", "actor"}}}}
+        "place": "home" | "person" | "place" | "ignore" | "new", "changed": {"at", "actor"}}}}
+
+``new`` is BehavesWell's own mark on a capability it added to the catalog and nobody has
+reviewed (DL-272): used nowhere, permitting nothing, until an administrator chooses where it
+belongs. Nobody can choose ``new``.
 
 An ignored capability is offered nowhere and permits nothing; its permissions are kept and
 count again once it is no longer ignored (``function_permissions.evaluate_function``).
@@ -31,7 +35,7 @@ count again once it is no longer ignored (``function_permissions.evaluate_functi
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
 from homeassistant.core import HomeAssistant
@@ -51,6 +55,9 @@ _TYPE_SERVICE = "service"
 SECTION_PLACEMENT = "capability_placement"
 PLACE_IGNORE = "ignore"
 PLACE_CHOICES = (SCOPE_HOME, SCOPE_PERSON, SCOPE_PLACE, PLACE_IGNORE)
+PLACE_NEW = "new"
+# Neither is offered anywhere or permits anything.
+PLACES_UNUSED = frozenset({PLACE_IGNORE, PLACE_NEW})
 
 # Home Assistant's top-level integration categories (DL-246 clause 1). ``None``: what the
 # integration provides decides. A subcategory is listed only where it differs from its parent.
@@ -145,7 +152,7 @@ def placements(content: Mapping[str, Any]) -> dict[str, str]:
             or not capability
             or not isinstance(held, dict)
             or set(held) != {"place", "changed"}
-            or held["place"] not in PLACE_CHOICES
+            or held["place"] not in (*PLACE_CHOICES, PLACE_NEW)
             or not isinstance(held["changed"], dict)
             or set(held["changed"]) != {"at", "actor"}
             or not all(isinstance(v, str) and v for v in held["changed"].values())
@@ -168,6 +175,16 @@ def apply_placements(
             section.pop(capability, None)
         elif current.get(capability) != place:
             section[capability] = {"place": place, "changed": {"at": at, "actor": actor}}
+    content[SECTION_PLACEMENT] = section
+
+
+def mark_new(content: dict[str, Any], capabilities: Iterable[str], *, actor: str, at: str) -> None:
+    """Mark capabilities nobody has reviewed; one with a choice already keeps it (DL-272)."""
+    current = placements(content)
+    section: dict[str, Any] = dict(content.get(SECTION_PLACEMENT, {}))
+    for capability in capabilities:
+        if capability not in current:
+            section[capability] = {"place": PLACE_NEW, "changed": {"at": at, "actor": actor}}
     content[SECTION_PLACEMENT] = section
 
 

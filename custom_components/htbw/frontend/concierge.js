@@ -48,7 +48,8 @@ function voiceChosen(view, draft) {
 
 // The voices Home Assistant offers in the Home's language, grouped by what speaks them.
 function voiceField(view, draft, busy) {
-  if (!view.voice) {
+  // Only the AI source's own voices are offered (DL-272); with none there is nothing to choose.
+  if (!view.voice || !view.voice.choices.length) {
     return "";
   }
   const V = C.voice;
@@ -58,10 +59,8 @@ function voiceField(view, draft, busy) {
   const engines = [...new Set(choices.filter((c) => c.available).map((c) => c.engine))];
   const groups = engines.map((engine) => html`<optgroup label="${engine}">${choices.filter((c) => c.available && c.engine === engine).map(option)}</optgroup>`);
   const missing = choices.filter((c) => !c.available).map(option);
-  const control = choices.length
-    ? html`<select id="concierge-voice" class="care-select concierge-voice" data-concierge-voice aria-describedby="concierge-voice-help"${busy ? html` disabled` : ""}><option value=""${chosen ? "" : html` selected`}>${V.none}</option>${missing}${groups}</select>`
-    : html`<p class="subject-meta" data-concierge-no-voices>${V.empty}</p>`;
-  return html`<div class="concierge-field">${choices.length ? html`<label class="care-heading" for="concierge-voice">${V.label}</label>` : html`<h3 class="care-heading">${V.label}</h3>`}<p class="subject-meta" id="concierge-voice-help">${V.help}</p>${control}</div>`;
+  const control = html`<select id="concierge-voice" class="care-select concierge-voice" data-concierge-voice aria-describedby="concierge-voice-help"${busy ? html` disabled` : ""}><option value=""${chosen ? "" : html` selected`}>${V.none}</option>${missing}${groups}</select>`;
+  return html`<div class="concierge-field"><label class="care-heading" for="concierge-voice">${V.label}</label><p class="subject-meta" id="concierge-voice-help">${V.help}</p>${control}</div>`;
 }
 
 export function conciergeDirty(view, draft) {
@@ -79,21 +78,27 @@ function textField(view, draft, field, busy) {
 ${text}</textarea><p><button type="button" class="button plain" data-action="concierge-restore" data-field="${field}" aria-label="${C.restoreLabel(F.label)}"${busy || text.trim() === view[`default_${field}`] ? html` disabled` : ""}>${C.restore}</button></p></div>`;
 }
 
+// The conversation agent, only while something about it needs attention (DL-272).
 function agentStatus(view, busy) {
   const { status, source, problem } = view.agent;
+  if (status === "ready" && !problem) {
+    return "";
+  }
   const text = C.status[status] ?? C.status.unknown;
   const apply = APPLICABLE.has(status)
     ? html`<p><button type="button" class="button outlined" data-action="concierge-apply"${busy ? html` disabled` : ""}>${C.apply}</button></p>`
     : "";
-  return html`<h3 class="care-heading">${C.agentTitle}</h3><p data-concierge-status="${status}">${typeof text === "function" ? text(source) : text}</p>${problem ? html`<p class="notice warning-box" data-concierge-problem="${problem}">${C.problems[problem] ?? C.problems.provider_failed}</p>` : ""}${apply}<p class="subject-meta">${C.later}</p>`;
+  return html`<h3 class="care-heading">${C.agentTitle}</h3><p data-concierge-status="${status}">${typeof text === "function" ? text(source) : text}</p>${problem ? html`<p class="notice warning-box" data-concierge-problem="${problem}">${C.problems[problem] ?? C.problems.provider_failed}</p>` : ""}${apply}`;
 }
 
 // ``state``: { view, failed, draft, pending, error, saved } for this Person or Guest.
 export function conciergeCard(state, { guest = false } = {}) {
   const title = "concierge-title";
   const intro = guest ? C.guestIntro : C.intro;
-  if (!state || (!state.view && !state.failed)) {
-    return overviewCard(title, C.title, intro, html`<p role="status" class="subject-meta">${C.loading}</p>`);
+  // Nothing until it is known to apply, and nothing while the role can't use AI Conversation: the
+  // saved text is kept (DL-272).
+  if (!state || (!state.view && !state.failed) || state.view?.agent?.status === "not_permitted") {
+    return "";
   }
   if (!state.view || !state.view.available) {
     return overviewCard(title, C.title, intro, html`<p class="notice" data-concierge-unavailable>${C.unavailable}</p>`);

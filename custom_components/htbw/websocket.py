@@ -100,6 +100,7 @@ from .role_settings import (
     async_save_postures,
     async_save_settings,
     async_settings_view,
+    new_capability_count,
 )
 from .room_config import unsupported_assignments, validate_selections
 from .security_levels import SecurityLevelError
@@ -242,16 +243,19 @@ async def async_integration_version(hass: HomeAssistant) -> str:
 async def ws_app_info(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """Return the version, the caller's admin status, and the caller's own Person."""
+    """Return the version, the caller's admin status, and the caller's own Person.
+
+    An administrator is also told how many capabilities wait for a review (DL-272).
+    """
     user = connection.user
-    connection.send_result(
-        msg["id"],
-        {
-            "version": await async_integration_version(hass),
-            "is_admin": user.is_admin,
-            "person_id": linked_person_id(hass, user),
-        },
-    )
+    info: dict[str, Any] = {
+        "version": await async_integration_version(hass),
+        "is_admin": user.is_admin,
+        "person_id": linked_person_id(hass, user),
+    }
+    if user.is_admin and (entry := household_entry(hass)) is not None:
+        info["new_capabilities"] = new_capability_count(entry)
+    connection.send_result(msg["id"], info)
 
 
 @websocket_api.websocket_command({probatio.Required("type"): COMMAND_PLACES_LIST})
@@ -1164,6 +1168,8 @@ async def ws_settings_roles_get(
         },
         # Whether who asks is confirmed; null goes back to what is suggested (DL-259).
         probatio.Optional("confirms", default=dict): {str: {str: probatio.Any(bool, None)}},
+        # New capabilities taken as suggested: exactly those the administrator saw (DL-272).
+        probatio.Optional("accept", default=list): [str],
         # The access review the administrator confirmed (DL-239 clause 8).
         probatio.Optional("confirmed_review"): str,
     }
@@ -1193,6 +1199,7 @@ async def ws_settings_roles_save(
             eligibility=msg["eligibility"],
             placed=msg["placements"],
             confirms=msg["confirms"],
+            accept=msg["accept"],
             confirmed=msg.get("confirmed_review"),
         )
     except AccessReviewRequired as err:
@@ -1455,8 +1462,8 @@ async def ws_settings_capabilities_refresh(
 ) -> None:
     """Refresh Capabilities (administrators; DL-237): what changed, and the settings again.
 
-    Administrators only, enforced again in ``role_settings``. A capability with no saved
-    permission starts with the Household role (DL-251); no saved permission changes.
+    Administrators only, enforced again in ``role_settings``. What is new waits for a review
+    (DL-272); no saved permission changes.
     """
     if (entry := household_entry(hass)) is None:
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")

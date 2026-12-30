@@ -3,7 +3,7 @@ DL-39, DL-40, DL-76, DL-248, DL-257 to DL-260).
 
 Two choices, each made in one place:
 
-- **Confirm person**, on a capability's card, for viewing and for controlling. Off, the role's
+- **Confirm who is asking**, on a capability's card, to view and to control. Off, the role's
   permission is enough. On, everything of that capability asks the Operational Trust question.
 - **The level**, where each thing is set up: the Home, a Room, a Person or Guest. It is how sure
   to be who is asking, as the Required Identity Band (``none``, ``low``, ``moderate``, ``high`` or
@@ -152,7 +152,7 @@ def voice_available(capabilities: Collection[str]) -> bool:
 
 
 def capability_key(capability: str) -> str:
-    """What a capability's Confirm person choice is kept under."""
+    """What a capability's Confirm who is asking choice is kept under."""
     return f"{_CAPABILITY_PREFIX}{capability}"
 
 
@@ -202,7 +202,7 @@ def operation_risk(capability: str, operation: str) -> str:
 
 
 def switch(on: bool) -> str:
-    """How a Confirm person choice is kept."""
+    """How a Confirm who is asking choice is kept."""
     return CONFIRM_ON if on else CONFIRM_OFF
 
 
@@ -293,7 +293,7 @@ def levels_view(
 
 
 def confirm_view(content: Mapping[str, Any], capability: str) -> dict[str, dict[str, bool]]:
-    """A capability's Confirm person choice for each operation, and what is suggested."""
+    """A capability's Confirm who is asking choice for each operation, and what is suggested."""
     return {
         operation: {
             "on": confirms(content, capability, operation),
@@ -372,7 +372,7 @@ def apply_confirms(
     actor: str,
     at: str,
 ) -> None:
-    """Set Confirm person for capabilities; None goes back to what is suggested."""
+    """Set Confirm who is asking for capabilities; None goes back to what is suggested."""
     chosen = {
         c: {op: None if on is None else switch(on) for op, on in ops.items()}
         for c, ops in changes.items()

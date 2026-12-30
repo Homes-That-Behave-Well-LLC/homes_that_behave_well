@@ -31,6 +31,7 @@ from custom_components.htbw.posture_control import household_catalog
 from custom_components.htbw.websocket import (
     COMMAND_SETTINGS_CAPABILITIES_REFRESH,
     COMMAND_SETTINGS_ROLES_GET,
+    COMMAND_SETTINGS_ROLES_SAVE,
 )
 
 from .test_conversation_agents import _ok, ai  # noqa: F401
@@ -183,7 +184,10 @@ async def test_the_home_views_its_meters_and_nobody_operates_them(
 
     with patch.object(energy_data.EnergyManager, "async_update") as update:
         refreshed = await _ok(client, {"type": COMMAND_SETTINGS_CAPABILITIES_REFRESH})
-    assert FUNCTION_HOUSEHOLD_ENERGY in refreshed["refresh"]["started"]
+        assert FUNCTION_HOUSEHOLD_ENERGY not in refreshed["refresh"]["started"], "new (DL-272)"
+        assert _decide("view") is FunctionOutcome.NOT_PERMITTED
+        accept = {"type": COMMAND_SETTINGS_ROLES_SAVE, "accept": [FUNCTION_HOUSEHOLD_ENERGY]}
+        refreshed = await _ok(client, accept)
     assert _decide("view") is FunctionOutcome.ROLE_PERMITS
     assert _decide("view", None) is FunctionOutcome.NOT_PERMITTED, "Guest starts with nothing"
     assert _decide("control") is FunctionOutcome.NOT_APPLICABLE

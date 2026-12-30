@@ -2059,6 +2059,8 @@ bringing the total to 186: `../models/communication.md` and
 
 **Revised 2026-12-29 (trackers that may help recognize a Person, DL-271; WP-21, WP-23; Issues #225 and #247).** No new Markdown file. `decision-ledger.md` records DL-271; `../contracts/identity-contract.md` states the rules. `../blueprint/release-1-implementation-baseline.md` is version 0.72.0.
 
+**Revised 2026-12-30 (Core Settings decides what is available and new capabilities wait for a review, DL-272; WP-24, WP-25, WP-83; Issue #251).** No new Markdown file. `decision-ledger.md` records DL-272; `../contracts/foundation-contract.md` and `../contracts/operational-trust-contract.md` state the rules; `../patterns/ui-patterns.md` the presentation. `../blueprint/release-1-implementation-baseline.md` is version 0.73.0.
+
 ---
 
 ## Related documents

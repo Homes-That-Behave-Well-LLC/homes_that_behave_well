@@ -437,9 +437,11 @@ def _status(hass: HomeAssistant, entry: HTBWConfigEntry, key: str) -> str:
     return STATUS_READY
 
 
-def _voice_view(hass: HomeAssistant, held: Mapping[str, str] | None) -> dict[str, Any]:
-    """The preferred voice and what Home Assistant offers; a missing one stays, unavailable."""
-    offered = offered_voices(hass)
+def _voice_view(
+    hass: HomeAssistant, held: Mapping[str, str] | None, source: str | None
+) -> dict[str, Any]:
+    """The preferred voice and what the AI source offers; a missing one stays, unavailable."""
+    offered = offered_voices(hass, source)
     choices = [
         {"id": key, "engine": v["engine"], "name": v["name"], "available": True}
         for key, v in offered.items()
@@ -479,7 +481,7 @@ def concierge_view(
         "minor_locked": person_id is not None and minor_acting_alone(hass, entry, user, person_id),
         "minor_instructions": profile.minor_instructions or DEFAULT_MINOR_INSTRUCTIONS,
         "default_minor_instructions": DEFAULT_MINOR_INSTRUCTIONS,
-        "voice": _voice_view(hass, profile.voice),
+        "voice": _voice_view(hass, profile.voice, source),
         "agent": {
             "status": status,
             "source": provider.title if provider else None,
@@ -531,7 +533,11 @@ async def async_save_concierge(
     if changes or not apply:
         stored: dict[str, Any] = dict(changes)
         if (chosen := changes.get("voice")) is not None:
-            if (offer := offered_voices(hass).get(chosen)) is None:
+            try:
+                source = _source(household_content(entry) or {})
+            except ValueError as err:
+                raise ConciergeError(ERR_NOT_SAVED) from err
+            if (offer := offered_voices(hass, source).get(chosen)) is None:
                 raise ConciergeError(ERR_VOICE)
             stored["voice"] = offer["stored"]
         at = dt_util.utcnow().isoformat()

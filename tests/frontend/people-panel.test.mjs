@@ -799,7 +799,7 @@ test("Settings: Refresh Capabilities shows what it found and what it started, an
   await settle();
   assert.deepEqual(settingsCalls(ha).map((c) => c.type).filter((t) => t.endsWith("/refresh")), ["htbw/settings/capabilities/refresh"]);
   assert.equal(settingsSaves(ha).length, 0, "a refresh saves no card");
-  assert.match(html(), /data-refresh-result><p class="success">Refreshed: 1 new\.<\/p><ul class="care-list"><li>New: Lock<\/li><li>Now permitted for Household \(locks, alarm panels, doors and gates: view only\): Lock<\/li>/);
+  assert.match(html(), /data-refresh-result><p class="success">Refreshed: 1 new\.<\/p><ul class="care-list"><li>New, waiting for your review: Lock<\/li><li>Now permitted for Household \(locks, alarm panels, doors and gates: view only\): Lock<\/li>/);
   assert.match(html(), /<li class="settings-capability" data-function="lock"/);
   const ticked = [...html().matchAll(/data-settings-permission="lock" data-operation="(\w+)" data-role-id="([^"]+)"[^>]*checked/g)].map((m) => [m[1], m[2]]);
   assert.deepEqual(ticked, [["view", "household"]], "DL-251: only Household, and a lock with view only");
@@ -944,7 +944,7 @@ test("BW-REQ-2398, BW-REQ-2405: a Persona is unsaved until Save, says where it g
   assert.match(html(), /<label class="care-heading" for="concierge-persona" title="Think of this as your personal Concierge&#39;s job description\.">Persona<\/label>/);
   assert.match(html(), /id="concierge-disclosure">The text above is sent to your AI provider with each question, and Home Assistant administrators can read it\./);
   assert.match(html(), /data-concierge-text="minor_instructions"/);
-  assert.match(html(), /data-concierge-status="ready">Ready in OpenAI/);
+  assert.ok(!html().includes("data-concierge-status"), "DL-272: an agent that is ready needs no attention");
   type(panel, "persona", "Be formal.");
   assert.equal(conciergeSaves(ha).length, 0, "typing sends nothing");
   assert.equal(panel._conciergeSource.isDirty(), true);
@@ -960,6 +960,42 @@ test("BW-REQ-2398, BW-REQ-2405: a Persona is unsaved until Save, says where it g
   press(panel, "save");
   await settle();
   assert.deepEqual(conciergeSaves(ha)[1].changes, { persona: null });
+});
+
+test("DL-272: Personal Concierge shows only what applies: nothing without AI Conversation, no voice without voices", async () => {
+  const none = await withConcierge("/people/alex/setup", { view: { agent: { status: "not_permitted", source: null, problem: null } } });
+  assert.ok(!none.html().includes("concierge-title"));
+  const silent = await withConcierge("/people/alex/setup", { view: { voice: { chosen: null, choices: [] } } });
+  assert.match(silent.html(), /data-concierge-text="persona"/);
+  assert.ok(!silent.html().includes('id="concierge-voice"'));
+});
+
+test("DL-272: Accept all suggestions sends exactly what is new, keeps unsaved input, and a filter shows what is new", async () => {
+  const { ha, panel, html } = await withSettings();
+  ha.settings.functions = [
+    { ...ha.settings.functions[0], new: false },
+    { function: "lock", category: "devices", scopes: ["place"], new: true, applies: { view: true, control: true }, available: true, view: ["household"], control: [] },
+  ];
+  click(panel, { tag: "button", "data-action": "settings-refresh", "data-card": "permissions" });
+  await settle();
+  ha.settings.functions = ha.settings.functions.slice(0, 2);
+  panel._data = { key: "settings", state: { ...panel._data.state, data: structuredClone(ha.settings) } };
+  panel._settings = { ...panel._settings, refreshed: null };
+  rename(panel, "roles", "guest", "Visitor");
+  click(panel, { tag: "button", "data-action": "settings-filter", "data-card": "permissions", "data-filter": "new" });
+  assert.match(html(), /class="settings-capability" data-function="lock"/);
+  assert.ok(!html().includes('class="settings-capability" data-function="lighting"'));
+  assert.equal(settingsSaves(ha).length, 0, "a filter saves nothing");
+  click(panel, { tag: "button", "data-action": "settings-accept", "data-card": "permissions" });
+  await settle();
+  assert.deepEqual(settingsSaves(ha), [{ type: "htbw/settings/roles/save", adds: {}, renames: {}, retires: [], permissions: {}, eligibility: {}, accept: ["lock"] }]);
+  assert.match(html(), /data-capabilities-accepted>Suggestions accepted\./);
+  assert.match(html(), /data-function="lighting"/, "the whole list again");
+  assert.equal(panel._settingsSources.roles.isDirty(), true, "another card's input stays unsaved");
+  const refused = await withSettings({ fail: "not_authorized" });
+  click(refused.panel, { tag: "button", "data-action": "settings-accept", "data-card": "permissions" });
+  await settle();
+  assert.match(refused.html(), /data-settings-error="permissions">Only an administrator/);
 });
 
 test("BW-REQ-2396: Guest has a Persona and no Minor instructions; leaving with one unsaved asks first", async () => {
@@ -997,7 +1033,7 @@ test("BW-REQ-2402: an agent changed in Home Assistant is shown, and only Apply a
   press(panel, "apply");
   await settle();
   assert.deepEqual(conciergeSaves(ha), [{ type: "htbw/concierge/save", person_id: "alex", changes: {}, apply: true }]);
-  assert.match(html(), /data-concierge-status="ready"/);
+  assert.ok(!html().includes("data-concierge-status"), "applied: nothing left to fix");
   assert.ok(!html().includes('data-action="concierge-apply"'));
   assert.equal(panel._conciergeSource.isDirty(), true, "words still being typed are kept");
 });
@@ -1162,12 +1198,13 @@ test("leaving with an unsaved personal entry asks first, and a refused save keep
   assert.equal(panel._setupSource.isDirty(), false);
 });
 
-test("BW-REQ-2342: with no permission nothing is offered; what is kept is said to be unused; a Minor is told why", async () => {
+test("BW-REQ-2342: with no permission nothing is offered and what is kept isn't shown; a Minor is told why", async () => {
   const nothing = { capabilities: {}, capability_ids: [] };
   const none = await withConnections("/people/alex/setup", { view: { ...nothing, vocabulary: [] } });
   assert.match(none.html(), /data-connections-not-permitted>There is nothing you can set up yet/);
   const lost = await withConnections("/people/alex/setup", { view: nothing });
-  assert.match(lost.html(), /data-capability-retired>Your role no longer allows this capability/);
+  assert.match(lost.html(), /data-connections-not-permitted>There is nothing you can set up yet/);
+  assert.ok(!lost.html().includes('data-form="group"'), "DL-272: a capability that isn't available isn't shown");
   const minor = await withConnections("/people/alex/setup", { view: { capabilities: {}, capability_ids: ["calendar"], caretaker_managed: true } });
   assert.match(minor.html(), /data-connections-managed>A caretaker or an administrator sets these up for you\./);
   assert.match(minor.html(), /<dt>Work /, "what is theirs is still shown");
@@ -1362,7 +1399,7 @@ test("BW-REQ-2421: an administrator chooses how sure to be, and a 2nd approval, 
   const { ha, panel, html } = await withTrust("/people/alex/setup");
   assert.match(html(), /data-framework-section="operational-trust"/);
   assert.match(html(), /Work &lt;b&gt;/);
-  assert.match(html(), /<h4 class="care-heading">AI Conversation<\/h4>/);
+  assert.match(html(), /<h4 class="care-heading banner"><span>AI Conversation<\/span><\/h4>/);
   assert.match(html(), /Voice requests don&#39;t use these yet/);
   assert.match(html(), /data-level-note>Suggested: Moderate\./);
   // DL-260: the established identity levels, by their own names.

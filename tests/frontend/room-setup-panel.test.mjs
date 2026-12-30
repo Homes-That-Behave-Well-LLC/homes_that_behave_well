@@ -136,7 +136,7 @@ function den(vocabulary = []) {
     current: structuredClone(CURRENT),
     capability_kinds: { media: "entity", lighting: "entity", interface: "device" },
     capabilities: { lighting: [{ id: "light.den_lamp", label: "Den lamp", in_area: true, exists: true, available: true }] },
-    capability_ids: ["lighting"],
+    capability_ids: ["lighting", "media"],
     labels: [],
     vocabulary,
     interaction: {
@@ -265,7 +265,7 @@ test("A vocabulary card's Save stays on the Place's Room Setup and keeps the oth
   assert.deepEqual(panel._form.environment, { temperature: "sensor.den_t2" }, "the Environment choice is kept");
   assert.match(html(), /Room Setup/);
   assert.match(html(), /id="group-0-feedback" tabindex="-1">Saved\./);
-  assert.match(html(), /<h4 class="group-title" id="group-title-\d">Lamps<\/h4>/, "the saved vocabulary is shown");
+  assert.match(html(), /<h4 class="group-title banner" id="group-title-\d"><span>Lamps<\/span>/, "the saved vocabulary is shown");
   assert.match(html(), /data-action="save-environment"/, "the other card still offers its own Save");
   assert.ok(!html().includes(`class="place-grid"`), "never the Places card list");
 });
@@ -318,18 +318,18 @@ test("Room Interaction and Room Environment save only their own changes, then hi
 
 test("Remove Vocabulary writes the deletion at once, then removes the group and stays", async () => {
   const { ha, panel, html } = await openDen({ vocabulary: [...LAMPS, SPEAKERS] });
-  assert.match(html(), /<h4 class="group-title" id="group-title-\d">Lamps<\/h4>[\s\S]*<h4 class="group-title" id="group-title-\d">Speakers<\/h4>/);
+  assert.match(html(), /<h4 class="group-title banner" id="group-title-\d"><span>Lamps<\/span>[\s\S]*<h4 class="group-title banner" id="group-title-\d"><span>Speakers<\/span>/);
   panel._removeGroup(0);
   assert.equal(panel._form.pending, "vocabulary", "the write is in flight; the group is still shown");
-  assert.match(html(), /<h4 class="group-title" id="group-title-\d">Lamps<\/h4>/);
+  assert.match(html(), /<h4 class="group-title banner" id="group-title-\d"><span>Lamps<\/span>/);
   await settle();
   const write = ha.calls.find((c) => c.type === "htbw/rooms/update");
   assert.deepEqual(write.vocabulary, [{ name: "Speakers", capability: "media", entity_ids: ["media_player.office_sonos"] }], "the right group, from what is saved");
   assert.deepEqual(write.selections, CURRENT, "every stored reference is kept");
   assert.equal(write.area_id, "den", "the selected Place");
   assert.ok(!("defaults" in write), "no Room Interaction write");
-  assert.ok(!html().includes('>Lamps</h4>'), "removed after the write succeeded");
-  assert.match(html(), /<h4 class="group-title" id="group-title-\d">Speakers<\/h4>/, "the other group stays");
+  assert.ok(!html().includes('<span>Lamps</span>'), "removed after the write succeeded");
+  assert.match(html(), /<h4 class="group-title banner" id="group-title-\d"><span>Speakers<\/span>/, "the other group stays");
   assert.match(html(), /id="vocabulary-feedback" tabindex="-1">Lamps was removed\./);
   assert.equal(navigations, 0);
   assert.equal(panel._data.key, "place:den");
@@ -344,7 +344,7 @@ test("Removing the last group is persisted too", async () => {
   const write = ha.calls.find((c) => c.type === "htbw/rooms/update");
   assert.deepEqual(write.vocabulary, [], "an empty vocabulary is written, not skipped");
   assert.deepEqual(ha.place.vocabulary, []);
-  assert.ok(!html().includes('>Lamps</h4>'));
+  assert.ok(!html().includes('<span>Lamps</span>'));
 });
 
 test("A refused removal keeps the group and shows the reason; never a false success", async () => {
@@ -352,7 +352,7 @@ test("A refused removal keeps the group and shows the reason; never a false succ
   panel._removeGroup(0);
   await settle();
   assert.ok(ha.calls.some((c) => c.type === "htbw/rooms/update"), "the backend was asked");
-  assert.match(html(), /<h4 class="group-title" id="group-title-\d">Lamps<\/h4>/, "still shown: nothing was removed");
+  assert.match(html(), /<h4 class="group-title banner" id="group-title-\d"><span>Lamps<\/span>/, "still shown: nothing was removed");
   assert.ok(!html().includes("was removed"));
   assert.match(html(), /id="vocabulary-feedback" tabindex="-1">Only a Home Assistant administrator can do this\. Nothing was changed\./);
 });
@@ -363,7 +363,7 @@ test("A draft group never saved is dropped without a write", async () => {
   panel._removeGroup(1);
   await settle();
   assert.ok(!ha.calls.some((c) => c.type === "htbw/rooms/update"));
-  assert.match(html(), /<h4 class="group-title" id="group-title-\d">Lamps<\/h4>/);
+  assert.match(html(), /<h4 class="group-title banner" id="group-title-\d"><span>Lamps<\/span>/);
   assert.ok(!html().includes("New vocabulary"));
 });
 
@@ -440,7 +440,7 @@ test("Add vocabulary adds one unsaved card, keeps other edits, and never navigat
   assert.equal(panel._form.groups.length, 2);
   assert.deepEqual(panel._form.groups[1], { name: "", capability: "", targets: [], labels: [] });
   assert.deepEqual(panel._form.environment, { temperature: "sensor.den_t2" }, "other cards' input is kept");
-  assert.match(html(), /id="group-title-1">New vocabulary<\/h4>/);
+  assert.match(html(), /id="group-title-1"><span>New vocabulary<\/span><\/h4>/);
   assert.match(html(), /data-save-group="1" disabled>Save<\/button>/, "a new card starts disabled");
   assert.equal(navigations, 0);
   assert.ok(!ha.calls.some((c) => c.type === "htbw/rooms/update"));

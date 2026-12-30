@@ -34,7 +34,7 @@ from .household_roles import GUEST_ROLE, caretaker_eligible_roles, role_registry
 from .models import HTBWConfigEntry
 from .person_connections import connections
 from .person_setup import NO_SETUP, inactive_reason, people_setup, relationships
-from .placement import PLACE_IGNORE, placements
+from .placement import PLACES_UNUSED, placements
 
 FUNCTION_AI_CONVERSATION = "ai_conversation"
 
@@ -57,7 +57,7 @@ def _role_access(
     }
     chosen = placements(household)
     for function, held in function_permissions(trust).items():
-        if chosen.get(function) == PLACE_IGNORE:
+        if chosen.get(function) in PLACES_UNUSED:
             continue
         for operation in OPERATIONS:
             for role_id in held.roles(operation):
