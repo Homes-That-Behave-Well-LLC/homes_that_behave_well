@@ -6,7 +6,8 @@ Decision 7). There is no fallback: while no branch is attached, biometric storag
 unavailable and nothing biometric is written anywhere.
 
 * ``voiceprints/<person-key>/`` - (A) Voiceprint artifacts: ``record.json`` (metadata and
-  commit point) and the per-recording embedding matrix it references.
+  commit point) and the per-recording embedding matrix it references, with ``accuracy.json``
+  when the Person took the accuracy test (DL-270).
 * ``recordings/incoming/`` - (B) handed-off enrollment recordings awaiting processing.
 * ``recordings/retained/<person-key>/`` - (B) retained enrollment recordings.
 * ``recordings/drafts/<person-key>/`` - (B) phrases saved by an unfinished enrollment, kept only
@@ -53,6 +54,7 @@ from .fsutil import (
 _PERSON_KEY_DOMAIN = b"htbw-voice-evidence/person-id/v1\x00"
 RECORD_FILE = "record.json"
 MANIFEST_FILE = "manifest.json"
+ACCURACY_FILE = "accuracy.json"
 MAX_PERSON_ID_LENGTH = 256
 
 
@@ -341,7 +343,7 @@ class EvidenceStore:
                 continue
             live_keys.add(vp_dir.name)
             for child in list(vp_dir.iterdir()):
-                if child.name not in (RECORD_FILE, record.artifact_file):
+                if child.name not in (RECORD_FILE, ACCURACY_FILE, record.artifact_file):
                     remove_path(child)
                     removed["orphan_artifacts"] += 1
         for retained in list(self.retained_dir.iterdir()):
@@ -491,6 +493,20 @@ class EvidenceStore:
             fsync_dir(vp_dir)
         remove_path(vp_dir)
         return existed
+
+    # Accuracy test (DL-270) ---------------------------------------------------------
+    def read_accuracy(self, person_id: str) -> Any:
+        """The Person's saved test results; None when there are none that can be read."""
+        try:
+            return read_json(self._voiceprint_dir(person_id) / ACCURACY_FILE)
+        except (OSError, ValueError):
+            return None
+
+    def write_accuracy(self, person_id: str, results: dict[str, Any]) -> None:
+        atomic_write_json(self._voiceprint_dir(person_id) / ACCURACY_FILE, results)
+
+    def remove_accuracy(self, person_id: str) -> bool:
+        return remove_path(self._voiceprint_dir(person_id) / ACCURACY_FILE)
 
     # Enrollment recordings ----------------------------------------------------------
     def stage_recordings(self, person_id: str, recordings: Sequence[bytes]) -> StagedRecordings:

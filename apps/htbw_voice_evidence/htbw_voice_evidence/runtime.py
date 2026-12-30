@@ -18,7 +18,7 @@ from typing import Any
 
 from aiohttp import web
 
-from . import const
+from . import accuracy, const
 from .api import create_app
 from .comparison import compare
 from .encoder import (
@@ -61,6 +61,8 @@ from .storage import (
     StorageError,
     StorageUnavailableError,
     VoiceprintAlreadyExistsError,
+    VoiceprintNotFoundError,
+    VoiceprintRecord,
     VoiceprintState,
 )
 from .supervisor import SupervisorClient, SupervisorError
@@ -585,6 +587,7 @@ class EvidenceRuntime:
             "optional_capabilities": [
                 const.CAPABILITY_ENROLLMENT,
                 const.CAPABILITY_ENROLLMENT_RESUME,
+                const.CAPABILITY_ACCURACY_TEST,
                 *(
                     [const.CAPABILITY_COMPARISON]
                     if identity and self._mapper_factory(identity.compatibility_id).calibrated
@@ -735,6 +738,90 @@ class EvidenceRuntime:
             None,
             [{"person_id": key, "match_level": level.value} for key, level in levels.items()],
         )
+
+    def _current_voiceprints(self, compatibility_id: str) -> dict[str, VoiceprintRecord]:
+        return {
+            record.person_id: record
+            for record in self.store.list_voiceprints()
+            if record.state is VoiceprintState.CURRENT
+            and record.compatibility_id == compatibility_id
+        }
+
+    def score_accuracy(
+        self, person_id: str, command: int, distance: str, length: str, pcm: bytes
+    ) -> dict[str, Any]:
+        """Score one command ``person_id`` read for the accuracy test (blocking; DL-270).
+
+        The sample is held in memory only. Answers ``scored`` or why not, never the score.
+        """
+        outcome, reason = self._score_accuracy(person_id, command, distance, length, pcm)
+        log_event(_LOGGER, logging.INFO, "accuracy_sample", outcome=outcome, reason=reason)
+        return {"person_id": person_id, "outcome": outcome, "reason_code": reason}
+
+    def _score_accuracy(
+        self, person_id: str, command: int, distance: str, length: str, pcm: bytes
+    ) -> tuple[str, str | None]:
+        encoder = self._encoder
+        status, reason = self.availability()
+        if encoder is None or self.lifecycle is None or status != "available":
+            return const.OUTCOME_UNAVAILABLE, reason
+        try:
+            current = self._current_voiceprints(encoder.identity.compatibility_id)
+            if person_id not in current:
+                return const.OUTCOME_UNAVAILABLE, const.REASON_NO_CURRENT_VOICEPRINT
+            if not any(pcm):
+                raise EncoderInputError("the sample is silent")
+            own, others = accuracy.score(
+                encoder.embed(pcm),
+                {key: self.store.load_embeddings(record) for key, record in current.items()},
+                person_id,
+            )
+            seconds = len(pcm) / (const.AUDIO_SAMPLE_RATE_HZ * const.AUDIO_SAMPLE_WIDTH_BYTES)
+            self.lifecycle.save_accuracy(
+                current[person_id],
+                accuracy.Trial(command, distance, length, round(seconds, 2), own, others),
+            )
+        except EncoderInputError:
+            return const.OUTCOME_NO_USABLE_OBSERVATION, const.REASON_UNSUPPORTED_SAMPLE
+        except EncoderError:
+            return const.OUTCOME_COMPARISON_FAILED, const.REASON_ENROLLMENT_ENCODER_FAILED
+        except VoiceprintNotFoundError:
+            return const.OUTCOME_UNAVAILABLE, const.REASON_NO_CURRENT_VOICEPRINT
+        except (StorageError, OSError, ValueError):
+            return const.OUTCOME_COMPARISON_FAILED, const.REASON_ENROLLMENT_STORAGE_ERROR
+        return "scored", None
+
+    def accuracy_results(self) -> dict[str, Any]:
+        """What the accuracy test found so far, in counts only (blocking; DL-270)."""
+        encoder = self._encoder
+        status, reason = self.availability()
+        if encoder is None or status != "available":
+            return {"outcome": const.OUTCOME_UNAVAILABLE, "reason_code": reason}
+        active = encoder.identity.compatibility_id
+        people = []
+        for person_id in self._current_voiceprints(active):
+            trials = accuracy.from_json(self.store.read_accuracy(person_id), active)
+            people.append(
+                {
+                    "person_id": person_id,
+                    "read": [{"command": t.command, "distance": t.distance} for t in trials],
+                    "groups": accuracy.summarize(trials),
+                }
+            )
+        return {"outcome": "reported", "reason_code": None, "people": people}
+
+    def delete_accuracy(self, person_id: str) -> dict[str, Any]:
+        """Delete the Person's accuracy test results; their Voiceprint stays (blocking)."""
+        reason: str | None = None
+        if self.lifecycle is None or not self._external_storage_available():
+            reason = const.REASON_EXTERNAL_STORAGE_UNAVAILABLE
+        else:
+            try:
+                self.lifecycle.delete_accuracy(person_id)
+            except (StorageError, OSError):
+                reason = const.REASON_ENROLLMENT_STORAGE_ERROR
+        outcome = "deleted" if reason is None else "delete_failed"
+        return {"person_id": person_id, "outcome": outcome, "reason_code": reason}
 
     def delete_enrollment(self, person_id: str) -> dict[str, Any]:
         """Contract D for one ``person_id`` (blocking; the API runs it off the loop).

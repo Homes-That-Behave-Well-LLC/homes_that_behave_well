@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0
+
+- **Household accuracy test** (issue #164, DL-270), for people who have a Voiceprint and agreed to
+  take part in BehavesWell Core:
+  - `POST /v1/accuracy/samples` scores one command a known person read against every current
+    Voiceprint. The sound is never stored.
+  - `GET /v1/accuracy` reports counts only, separately for near and far and for short and longer
+    commands. No score leaves the App.
+  - Results are kept beside the person's Voiceprint and deleted with it, or on their own with
+    `POST /v1/accuracy/delete`.
+  - Contract A status lists `accuracy_test` in `optional_capabilities`.
+
 ## 0.4.0
 
 - **Voice comparison** (issue #164, Contract C, DL-268): `POST /v1/comparisons` takes one voice sample

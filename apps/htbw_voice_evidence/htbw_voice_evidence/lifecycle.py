@@ -20,6 +20,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from .accuracy import Trial, from_json, to_json, with_trial
 from .const import ENROLLMENT_RECORDING_COUNT
 from .encoder import Encoder, EncoderError, EncoderInputError, validate_embedding
 from .features import AudioContractError, pcm_s16le_to_array
@@ -32,6 +33,7 @@ from .storage import (
     StorageUnavailableError,
     UnsafeBiometricLocationError,
     VoiceprintAlreadyExistsError,
+    VoiceprintNotFoundError,
     VoiceprintRecord,
     VoiceprintState,
     utc_now,
@@ -341,6 +343,21 @@ class VoiceprintLifecycle:
             removed = removed_recordings or removed_incoming or removed_voiceprint or removed_draft
             log_event(_LOGGER, logging.INFO, "enrollment_deleted", removed=removed)
             return removed
+
+    def save_accuracy(self, record: VoiceprintRecord, trial: Trial) -> None:
+        """Keep one accuracy test result, only beside the Voiceprint it was scored against."""
+        with self._lock:
+            self._require_writes_allowed()
+            if self._store.get_voiceprint(record.person_id) != record:
+                raise VoiceprintNotFoundError("the Voiceprint changed during the test")
+            saved = from_json(self._store.read_accuracy(record.person_id), record.compatibility_id)
+            self._store.write_accuracy(
+                record.person_id, to_json(record.compatibility_id, with_trial(saved, trial))
+            )
+
+    def delete_accuracy(self, person_id: str) -> bool:
+        with self._lock:
+            return self._store.remove_accuracy(person_id)
 
     def delete_enrollment_verified(self, person_id: str) -> tuple[str, str | None]:
         """Contract D: delete, then verify. Returns ``(outcome, reason_code)``.

@@ -19,7 +19,8 @@ Contract A status/health, pinned model acquisition and verification, the ONNX sp
 App-owned storage, and the Voiceprint lifecycle mechanics (retention, deletion, and encoder migration
 gated on an HTBW-issued household migration authorization). Version 0.2.0 adds enrollment (Contract B, issue #163), and 0.3.0 lets it be finished later (DL-264).
 Version 0.4.0 adds comparison (Contract C, issue #164). It answers `unavailable` (`uncalibrated`) until
-Match Levels are calibrated from an accuracy test with real voices (DL-268).
+Match Levels are calibrated from an accuracy test with real voices (DL-268). Version 0.5.0 adds the
+App's half of that test (DL-270): it scores commands a known person read and reports counts only.
 
 Household documentation: [DOCS.md](DOCS.md). Model licence: [MODEL_LICENSE.md](MODEL_LICENSE.md).
 

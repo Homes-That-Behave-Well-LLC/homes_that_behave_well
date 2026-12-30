@@ -11,7 +11,8 @@ from typing import TYPE_CHECKING
 
 from aiohttp import web
 
-from .const import ENROLLMENT_MAX_REQUEST_BYTES, MAX_REQUEST_ID_LENGTH
+from .accuracy import DISTANCES, LENGTHS
+from .const import ACCURACY_COMMAND_COUNT, ENROLLMENT_MAX_REQUEST_BYTES, MAX_REQUEST_ID_LENGTH
 from .storage import InvalidPersonIdError, validate_person_id
 
 if TYPE_CHECKING:
@@ -183,6 +184,66 @@ async def handle_comparison(request: web.Request) -> web.Response:
     return web.json_response(result)
 
 
+async def handle_accuracy_sample(request: web.Request) -> web.Response:
+    """Accuracy test, one command (DL-270).
+
+    ``{"person_id", "command", "distance", "length", "voice_sample"}``: who is reading, which
+    command, ``near`` or ``far``, ``short`` or ``longer``, and base64 PCM as in Contract C.
+    BehavesWell Core sends it only for a Person who agreed. Answers ``{"person_id", "outcome",
+    "reason_code"}``, never a score. Sending a command again replaces its result.
+    """
+    try:
+        body = await request.json()
+    except ValueError:
+        return web.json_response({"error": "invalid_request"}, status=400)
+    fields = {"person_id", "command", "distance", "length", "voice_sample"}
+    if not isinstance(body, dict) or set(body) != fields:
+        return web.json_response({"error": "invalid_request"}, status=400)
+    try:
+        validate_person_id(body["person_id"])
+    except InvalidPersonIdError:
+        return web.json_response({"error": "invalid_person_id"}, status=400)
+    decoded = await asyncio.to_thread(_decode_recordings, [body["voice_sample"]])
+    if (
+        type(body["command"]) is not int
+        or not 0 <= body["command"] < ACCURACY_COMMAND_COUNT
+        or body["distance"] not in DISTANCES
+        or body["length"] not in LENGTHS
+        or decoded is None
+    ):
+        return web.json_response({"error": "invalid_request"}, status=400)
+    result = await asyncio.to_thread(
+        request.app[RUNTIME_KEY].score_accuracy,
+        body["person_id"],
+        body["command"],
+        body["distance"],
+        body["length"],
+        decoded[0],
+    )
+    return web.json_response(result)
+
+
+async def handle_accuracy_results(request: web.Request) -> web.Response:
+    """Accuracy test results so far: counts for each Person who took part (DL-270)."""
+    return web.json_response(await asyncio.to_thread(request.app[RUNTIME_KEY].accuracy_results))
+
+
+async def handle_accuracy_delete(request: web.Request) -> web.Response:
+    """Delete one Person's accuracy test results: ``{"person_id"}`` (DL-270)."""
+    try:
+        body = await request.json()
+    except ValueError:
+        return web.json_response({"error": "invalid_request"}, status=400)
+    if not isinstance(body, dict) or set(body) != {"person_id"}:
+        return web.json_response({"error": "invalid_request"}, status=400)
+    try:
+        validate_person_id(body["person_id"])
+    except InvalidPersonIdError:
+        return web.json_response({"error": "invalid_person_id"}, status=400)
+    result = await asyncio.to_thread(request.app[RUNTIME_KEY].delete_accuracy, body["person_id"])
+    return web.json_response(result)
+
+
 async def handle_health(request: web.Request) -> web.Response:
     return web.json_response(request.app[RUNTIME_KEY].health_payload())
 
@@ -198,4 +259,7 @@ def create_app(runtime: EvidenceRuntime) -> web.Application:
     app.router.add_post("/v1/enrollments/recordings", handle_save_recording)
     app.router.add_post("/v1/enrollments/delete", handle_delete_enrollment)
     app.router.add_post("/v1/comparisons", handle_comparison)
+    app.router.add_get("/v1/accuracy", handle_accuracy_results)
+    app.router.add_post("/v1/accuracy/samples", handle_accuracy_sample)
+    app.router.add_post("/v1/accuracy/delete", handle_accuracy_delete)
     return app

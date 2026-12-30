@@ -120,6 +120,8 @@ Owner-approved 2026-12-28.
   say before it starts that the assistant's speech-to-text service also hears the commands (DL-270).
 - The voice accuracy test must keep only its results, never the sound, and must never carry out a command that
   is read for it (DL-270).
+- Voice accuracy test results must be stored only by the App, must leave it only as counts, and must be deleted
+  with the Person's Voiceprint (DL-270).
 - Real Voice Identity enrollment is authorized for implementation when its scheduled milestone is
   reached; this authorizes neither earlier implementation nor Production activation.
 

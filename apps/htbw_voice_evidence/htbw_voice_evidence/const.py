@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Final
 
-APP_VERSION: Final = "0.4.0"
+APP_VERSION: Final = "0.5.0"
 CONTRACT_VERSION: Final = "1.0"
 
 DEFAULT_PORT: Final = 8099
@@ -24,6 +24,10 @@ CAPABILITY_ENROLLMENT: Final = "enrollment"
 CAPABILITY_ENROLLMENT_RESUME: Final = "enrollment_resume"
 # ... and answers Contract C. Reported only once Match Levels are calibrated for the encoder.
 CAPABILITY_COMPARISON: Final = "comparison"
+# ... and scores commands a known Person reads, for the household accuracy test (DL-270).
+CAPABILITY_ACCURACY_TEST: Final = "accuracy_test"
+# How many commands BehavesWell Core has each Person read at each distance.
+ACCURACY_COMMAND_COUNT: Final = 20
 # An unfinished enrollment and everything it saved is deleted after this many days (DL-264).
 DRAFT_MAX_AGE_DAYS: Final = 30
 # Ten recordings of at most 20 s of 16 kHz 16-bit mono PCM, as base64 JSON, fit in this.
