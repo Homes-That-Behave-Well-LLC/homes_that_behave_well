@@ -147,6 +147,21 @@ export function shownPermission(view, draft, fn, op) {
   return stored ? stored[op] ?? [] : [];
 }
 
+// One role ticked or unticked for one operation, as both operations then stand (DL-276): whoever
+// may control may view, so control brings view with it and taking view away takes control too.
+export function withPermission(view, draft, fn, op, roleId, on) {
+  const chosen = { view: new Set(shownPermission(view, draft, fn, "view")), control: new Set(shownPermission(view, draft, fn, "control")) };
+  on ? chosen[op].add(roleId) : chosen[op].delete(roleId);
+  const both = (view.functions ?? []).some((f) => f.function === fn && OPERATIONS.every((o) => applies(f, o)));
+  if (both && op === "control" && on) {
+    chosen.view.add(roleId);
+  }
+  if (both && op === "view" && !on) {
+    chosen.control.delete(roleId);
+  }
+  return Object.fromEntries((both ? OPERATIONS : [op]).map((o) => [o, [...chosen[o]]]));
+}
+
 // Where a capability belongs (DL-247): the household's own choice, unsaved first, or "" for
 // what BehavesWell suggests.
 export function shownPlace(fn, draft) {
@@ -530,6 +545,17 @@ function filterBlock(functions, filter) {
   return html`<div class="settings-filter" role="group" aria-label="${S.filter.label}">${buttons}</div>`;
 }
 
+// The list folds to one line (DL-276) and is open when something is new. What needs an answer
+// stays outside it, and so do Save and Cancel while anything is unsaved.
+export function capabilityListOpen(view, settings) {
+  return settings?.listOpen ?? newCapabilities(view).length > 0;
+}
+
+function listToggle(view, open) {
+  const count = (view.functions ?? []).length;
+  return html`<p class="settings-fold"><button type="button" class="button outlined" data-action="settings-fold" data-card="permissions" aria-expanded="${String(open)}" aria-controls="settings-capability-list">${open ? S.fold.hide : S.fold.show}</button> <span data-capability-count>${S.fold.count(count, newCapabilities(view).length)}</span></p>`;
+}
+
 // The list keeps itself current (DL-272); Refresh Capabilities checks at once, says what it found,
 // and changes nothing saved.
 function refreshBlock(view, settings, busy) {
@@ -575,7 +601,11 @@ function functionsCard(view, drafts, settings) {
     const filter = CAPABILITY_FILTERS.includes(settings?.filter) ? settings.filter : "all";
     const listed = sortedFunctions(functions).filter((fn) => filter === "all" || capabilityState(fn) === filter);
     const cards = listed.map((fn) => capabilityCard(fn, view, drafts.permissions, roles, busy, editable));
-    body = html`${reviewBlock(view, settings, busy)}${filterBlock(functions, filter)}${cards.length ? html`<ul class="settings-capabilities">${cards}</ul>` : html`<p class="subject-meta" data-filter-empty>${S.filter.none}</p>`}<p class="subject-meta">${S.permissionsRolesNote}</p>${cardFooter(view, drafts, "permissions", settings, S.savePermissionsLabel)}`;
+    const open = capabilityListOpen(view, settings);
+    const footer = cardFooter(view, drafts, "permissions", settings, S.savePermissionsLabel);
+    const unsaved = cardDirty(view, drafts, "permissions") || settings?.error?.card === "permissions" || settings?.saved === "permissions";
+    const list = html`${filterBlock(functions, filter)}${cards.length ? html`<ul class="settings-capabilities">${cards}</ul>` : html`<p class="subject-meta" data-filter-empty>${S.filter.none}</p>`}<p class="subject-meta">${S.permissionsRolesNote}</p>`;
+    body = html`${reviewBlock(view, settings, busy)}${listToggle(view, open)}<div id="settings-capability-list"${open ? "" : html` hidden`}>${open ? list : ""}</div>${open || unsaved ? footer : ""}`;
   }
   return overviewCard("settings-functions-title", S.functionsTitle, S.functionsIntro, html`${refreshBlock(view, settings, busy)}${body}`);
 }
@@ -637,7 +667,7 @@ export function renderSettings(state, { isAdmin, settings, form = null, trust = 
     {
       "operational-trust": html`${securityLevelsCard(trust, levels, { editable: true })}${rolesCard(view, drafts, settings)}${functionsCard(view, drafts, settings)}`,
       truth: energyCard(view),
-      foundation: html`${homeCard(view, form)}${sourceCard(view, drafts, settings)}${posturesCard(view, drafts, settings)}`,
+      foundation: html`${sourceCard(view, drafts, settings)}${posturesCard(view, drafts, settings)}${homeCard(view, form)}`,
     },
     collapsed,
   );

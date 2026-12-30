@@ -83,7 +83,14 @@ ENDED_BY_PERSON = "disconnected"
 ENDED_PERSON_REMOVED = "person_removed"
 ENDED_SETUP_RESET = "setup_reset"
 ENDED_RESTORE_CHECK = "restore_check"  # Ended again after a restore (DL-190).
-_ENDED_BASES = (ENDED_BY_PERSON, ENDED_PERSON_REMOVED, ENDED_SETUP_RESET, ENDED_RESTORE_CHECK)
+ENDED_CAPABILITY_MOVED = "capability_moved"  # Its capability now belongs elsewhere (DL-276).
+_ENDED_BASES = (
+    ENDED_BY_PERSON,
+    ENDED_PERSON_REMOVED,
+    ENDED_SETUP_RESET,
+    ENDED_RESTORE_CHECK,
+    ENDED_CAPABILITY_MOVED,
+)
 
 ERR_NOT_AUTHORIZED = "connection_not_authorized"
 ERR_CARETAKER = "connection_caretaker_required"
@@ -307,6 +314,17 @@ def end_for_people(
     _drop_levels(content)
 
 
+def end_for_capabilities(
+    content: dict[str, Any], capabilities: Set[str], *, actor: str, at: str
+) -> None:
+    """End every active connection of these capabilities: they no longer belong to People."""
+    connections(content)
+    for raw in content.get(SECTION_CONNECTIONS, {}).values():
+        if raw["status"] == STATUS_ACTIVE and raw["capability"] in capabilities:
+            _end(raw, actor=actor, at=at, basis=ENDED_CAPABILITY_MOVED)
+    _drop_levels(content)
+
+
 # --- With Home Assistant -------------------------------------------------------------------
 
 
@@ -394,12 +412,15 @@ async def async_connections_view(
     hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
 ) -> dict[str, Any]:
     """``connections_view`` with Home Assistant's own name for each derived capability."""
+    from .capability_moves import async_capability_context  # noqa: PLC0415
+
     view = connections_view(hass, entry, user, person_id)
     if "vocabulary" in view:
         held = [group["capability"] for group in view["vocabulary"]]
         view["capability_names"] = await async_capability_names(
             hass, [*view["capability_ids"], *held]
         )
+        view |= await async_capability_context(hass, entry, view)
     return view
 
 

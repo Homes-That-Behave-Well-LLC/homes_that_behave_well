@@ -153,28 +153,35 @@ export async function readEvents(hass, entityId, now = Date.now()) {
   }
 }
 
-function value(resource, capability, live) {
-  if (resource.missing) {
-    return html`<span class="subject-meta">${STRINGS.places.goneFromHomeAssistant}</span>`;
-  }
-  return html`<span class="setup-value" data-live-entity="${resource.entity_id}" data-live-capability="${capability}">${liveText(live.hass, resource.entity_id, capability, live.events)}</span>`;
+// One cell, named by its column where narrow screens stack the table.
+function cell(label, content, { rows = 1, columns = 1 } = {}) {
+  return html`<td role="cell" data-label="${label}"${rows > 1 ? html` rowspan="${rows}"` : ""}${columns > 1 ? html` colspan="${columns}"` : ""}>${content}</td>`;
 }
 
-function details(item, live) {
-  if (item.details === "private") {
-    return html`<span class="subject-meta" data-overview-private>${O.private}</span>`;
+function valueCell(resource, item, live) {
+  const muted = (text) => html`<span class="subject-meta">${text}</span>`;
+  if (resource.missing) {
+    return cell(O.columns.value, muted(STRINGS.places.goneFromHomeAssistant));
   }
-  if (item.details === "not_permitted") {
-    return html`<span class="subject-meta">${O.notPermitted}</span>`;
+  if (item.details === "none" || !resource.entity_id) {
+    return cell(O.columns.value, muted(O.noValue));
   }
-  const { resources, capability } = item;
-  if (item.details === "none" || resources.some((r) => !r.entity_id && !r.missing)) {
-    return html`<ul class="references">${resources.map((r) => html`<li>${r.missing ? STRINGS.places.goneFromHomeAssistant : r.name}</li>`)}</ul>`;
-  }
-  if (resources.length === 1) {
-    return value(resources[0], capability, live);
-  }
-  return html`<ul class="references">${resources.map((r) => html`<li>${r.name}: ${value(r, capability, live)}</li>`)}</ul>`;
+  return cell(O.columns.value, html`<span class="setup-value" data-live-entity="${resource.entity_id}" data-live-capability="${item.capability}">${liveText(live.hass, resource.entity_id, item.capability, live.events)}</span>`);
+}
+
+// One entry (DL-276): its category and what it is called, once, then a line for each device or
+// entity it means with how that is now. What this viewer can't have is said in place of both.
+function entryRows(item, view, live) {
+  const lines =
+    item.details === "private"
+      ? [cell(O.columns.resource, html`<span class="subject-meta" data-overview-private>${O.private}</span>`, { columns: 2 })]
+      : item.details === "not_permitted"
+        ? [cell(O.columns.resource, html`<span class="subject-meta">${O.notPermitted}</span>`, { columns: 2 })]
+        : item.resources.map((r) => html`${cell(O.columns.resource, r.name || STRINGS.places.goneFromHomeAssistant)}${valueCell(r, item, live)}`);
+  const rows = lines.length;
+  return html`<tbody role="rowgroup" data-overview-item="${item.key}">${lines.map(
+    (line, index) => html`<tr role="row">${index ? "" : html`${cell(O.columns.category, capabilityLabel(item.capability, view), { rows })}<th scope="rowgroup" role="rowheader" data-label="${O.columns.name}"${rows > 1 ? html` rowspan="${rows}"` : ""}>${item.name}</th>`}${line}</tr>`,
+  )}</tbody>`;
 }
 
 // ``overview``: { view, failed, events } as the panel read it; ``live``: { hass }. ``link`` is
@@ -192,11 +199,11 @@ export function setupOverviewCard({ id, title, intro = "", overview, live, link 
     return empty ? overviewCard(id, title, intro, html`<p class="subject-meta">${empty}</p>`, link) : "";
   }
   const at = { hass: live?.hass ?? null, events: overview.events ?? {} };
-  const rows = items.map(
-    (item) => html`<div class="setup-row" data-overview-item="${item.key}"><dt><span>${item.name}</span></dt><dd><span class="status">${capabilityLabel(item.capability, overview.view)}</span> ${details(item, at)}</dd></div>`,
-  );
+  const C = O.columns;
+  const head = [C.category, C.name, C.resource, C.value].map((label) => html`<th scope="col" role="columnheader">${label}</th>`);
+  const table = html`<table class="vocabulary-table" role="table" aria-labelledby="${id}"><thead role="rowgroup"><tr role="row">${head}</tr></thead>${items.map((item) => entryRows(item, overview.view, at))}</table>`;
   const mail = items.some((item) => item.capability === "mail" && item.details === "shown") ? html`<p class="subject-meta">${O.mailNote}</p>` : "";
-  return overviewCard(id, title, intro, html`<dl class="setup-rows vocabulary-terms">${rows}</dl>${mail}`, link);
+  return overviewCard(id, title, intro, html`${table}${mail}`, link);
 }
 
 // Keep the details current without drawing the page again: after every redraw and every update

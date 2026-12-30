@@ -386,7 +386,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-273"
+    "DL-273",
+    "DL-276"
    ],
    "scope": "Review sections 176-178; ha-dev-clean-baseline.md",
    "tests": "Review section 181 acceptance tests",
@@ -2013,7 +2014,8 @@
     "DL-261",
     "DL-262",
     "DL-272",
-    "DL-273"
+    "DL-273",
+    "DL-276"
    ],
    "scope": "DL-34, DL-57, DL-126",
    "tests": "Policy precedence tests",
@@ -2313,7 +2315,8 @@
     "DL-262",
     "DL-264",
     "DL-272",
-    "DL-273"
+    "DL-273",
+    "DL-276"
    ],
    "scope": "DL-139",
    "tests": "Association tests",
@@ -3465,7 +3468,8 @@
    "prerequisites": [],
    "decisions": [
     "DL-274",
-    "DL-275"
+    "DL-275",
+    "DL-276"
    ],
    "scope": "#227, #228",
    "tests": "Visual canon tests",
@@ -3665,7 +3669,8 @@
     "DL-262",
     "DL-264",
     "DL-272",
-    "DL-273"
+    "DL-273",
+    "DL-276"
    ],
    "scope": "#223",
    "tests": "Authorization tests",

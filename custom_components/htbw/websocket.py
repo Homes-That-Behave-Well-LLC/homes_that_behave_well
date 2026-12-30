@@ -30,6 +30,7 @@ from homeassistant.loader import async_get_integration
 
 from .authorization import linked_person_id
 from .capability_catalog import async_capability_names
+from .capability_moves import async_capability_context
 from .commissioning import (
     CommissioningError,
     Holder,
@@ -295,6 +296,7 @@ async def ws_places_get(
     if "capability_ids" in place:
         # Home Assistant's own names for the derived capabilities (DL-242).
         place["capability_names"] = await async_capability_names(hass, place["capability_ids"])
+        place |= await async_capability_context(hass, entry, place)
     connection.send_result(msg["id"], place)
 
 

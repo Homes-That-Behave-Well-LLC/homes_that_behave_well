@@ -158,6 +158,8 @@ the level belongs to each thing protected. All of it applies to voice requests o
   caretaker, and to nobody else, administrators included; its name may be shown, marked private (DL-273).
 - At any other To view level, an item of the Home or a Place must show its details only to somebody signed in as
   a Person whose role may view it; a shared device's account must not qualify (DL-273).
+- A role that may control a capability must also be able to view it: allowing control must allow view, removing view
+  must remove control, and a saved permission without view must be read as having it (DL-276).
 - Voice policy must be its own section, apart from security levels: who can hear an answer, messages the home starts, interruptions and when a name is spoken aloud.
 
 - Controlling a lock, an alarm system or door access by voice must start at a Very High identity level with a 2nd approval on, on a phone or tablet registered to the requesting Person, in addition to the role permission.

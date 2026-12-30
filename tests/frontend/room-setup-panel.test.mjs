@@ -753,7 +753,7 @@ test("M and N: a Setup change made from the Overview's tabs is saved, shown on O
   const asked = answering(panel, LEAVE.KEEP);
   await go(panel, "/places/den");
   assert.match(html(), /<section class="room overview"/, "the Place opens on Overview");
-  assert.equal(overviewTemperature(html()), "Den temperature");
+  assert.equal(overviewTemperature(html()), "21 °C");
   const reads = ha.calls.filter((c) => c.type === "htbw/places/get").length;
   // Switch to Setup and choose the other temperature source, without saving yet.
   await go(panel, "/places/den/setup");
@@ -778,14 +778,14 @@ test("M and N: a Setup change made from the Overview's tabs is saved, shown on O
   assert.ok(!ha.calls.some((c) => c.type === "htbw/rooms/update"), "no BehavesWell copy of the setting");
   await go(panel, "/places/den");
   assert.equal(asked.length, 2, "saved: the Overview tab opens with no question");
-  assert.equal(overviewTemperature(html()), "Den presence temperature", "the Overview shows the updated relationship");
+  assert.equal(overviewTemperature(html()), "22 °C", "the Overview shows the updated relationship");
   assert.ok(!html().includes("not saved yet"));
   // Reopening the Place reads it again and shows the same saved relationship.
   const reopened = new Panel();
   reopened.route = { prefix: "/htbw", path: "/places/den" };
   reopened.hass = ha.hass;
   await settle();
-  assert.equal(overviewTemperature(reopened.shadowRoot.html), "Den presence temperature");
+  assert.equal(overviewTemperature(reopened.shadowRoot.html), "22 °C");
   assert.equal(navigations, moves, "tabs never navigate away on their own");
 });
 
@@ -1057,7 +1057,7 @@ test("Room Postures: the Overview changes the current posture at once, as the ba
   panel.route = { prefix: "/htbw", path: "/places/den/overview" };
   await panel._loadData();
   await settle();
-  assert.match(html(), /<label for="posture-select">Change Room Posture<\/label><select id="posture-select" class="care-select" data-posture-select data-posture-current="" aria-describedby="posture-note"><option value="" selected disabled>Not established<\/option>/);
+  assert.match(html(), /<select id="posture-select" class="care-select" data-posture-select data-posture-current="" aria-describedby="posture-note"><option value="" selected disabled>Not established<\/option>[^]*?<\/select><label for="posture-select">Change Room Posture<\/label>/);
   panel._onChange({ target: Object.assign(new Element({ tag: "select", "data-posture-select": "" }), { value: "posture~n1" }) });
   await settle();
   assert.deepEqual(ha.calls.filter((c) => c.type === "htbw/places/postures/set"), [

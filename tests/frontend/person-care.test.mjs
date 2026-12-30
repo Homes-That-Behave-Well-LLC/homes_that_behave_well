@@ -139,7 +139,7 @@ test("a minor with two caretakers: choosing a caretaker is what gives consent re
   assert.ok(!view.includes("data-care-add-op"));
   assert.ok(!view.includes("manage_enrollment") && !view.includes("request_voiceprint_removal"));
   assert.match(view, /data-care-assignment>A caretaker you choose manages this Person&#39;s Voice Identity consent: giving, declining and withdrawing it\. They can also see and change everything on this page except the role and minor\./);
-  assert.match(view, /data-care-later>Managing voice enrollment and asking to remove a Voiceprint aren&#39;t part of it yet/);
+  assert.ok(!view.includes("data-care-later"), "a caretaker already helps with enrollment (DL-263, DL-276)");
   // Kim may be chosen, and is not ticked.
   assert.match(view, /data-candidate="kim"><label class="care-permission" for="care-select-kim"><input type="checkbox" id="care-select-kim" data-care-select="kim" data-person-id="sam"> <span class="setup-value">Kim<\/span><\/label><\/li>/);
   assert.ok(!view.includes("data-care-gap"), "a caretaker who can act is not a gap");

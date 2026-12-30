@@ -384,6 +384,13 @@ unavailable one is kept but ineffective, and Operational Trust evaluates every r
 - The places a capability can belong to must be named Entire Home, Place, Person and Ignore (DL-273).
 - A change that takes access away must be reported only where the capability is set up or in use for the Home, a
   Place or a Person, and must name where (DL-273).
+- Giving a capability to another part of the home while it is set up elsewhere must name every such place and
+  change nothing until that is confirmed; confirmed, those entries and their Confirm who is asking levels must be
+  removed, and nothing may be added to or shared with its new owner (DL-276).
+- A capability not offered to the Home because every source is a Person's own must say whose, to administrators
+  only (DL-276).
+- An entry whose capability is ignored or no longer belongs there must be shown in Setup as not used, with
+  Delete, and must not be usable (DL-276).
 - An ignored capability is offered to no Room, Person or Home and permits nothing. Its permissions are kept
   and count again when it is no longer ignored, and ignoring one that takes access from somebody is
   confirmed first (DL-247, DL-239).
@@ -494,6 +501,8 @@ obligations. Presentation only: no Store, no configuration authority and no navi
   while collapsed. Collapsing or expanding changes no configuration, saves and cancels nothing,
   navigates nowhere and keeps unsaved edits.
 - Activity & Evidence stays the supporting column beside the sections, never inside one.
+- An Overview must show only what exists: a row or column for something not built, Activity & Evidence included,
+  must stay out until it has something to show (DL-276).
 
 ### Framework-aligned People presentation (DL-239, DL-241)
 
@@ -528,6 +537,11 @@ arrives with the capability that owns it.
 - Details shown on an Overview must be read from Home Assistant as the signed-in user and never stored; a mail
   count must be labelled as what the integration reports (DL-273).
 - A Person's Overview must name the People they are a caretaker of and their own caretakers (DL-273).
+- An Overview must show its cards in the order its Setup has them (DL-276).
+- What a Place, a Person or the Home has set up must be shown with its category, what the household calls it, each
+  device or entity, and that one's current value (DL-276).
+- Room Environment on a Place's Overview must show each reading by what the household calls it and its value, and
+  the category's own name where the household gave none or it can't be told which (DL-276).
 - Each protected service a Person, Guest, a Room or the Home has set up, such as a mailbox or calendar, shows
   in Operational Trust the security level it requires, starting where BehavesWell suggests, and an administrator
   can change it; a Person's own also by whoever may change their page (DL-262).

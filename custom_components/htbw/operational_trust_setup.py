@@ -69,7 +69,7 @@ def _own(capability: str, owner: str) -> NamedResources:
     return NamedResources("", capability, (own_resource(capability, owner),))
 
 
-def _shared(hass: HomeAssistant, groups: list[VocabularyGroup]) -> list[NamedResources]:
+def shared_resources(hass: HomeAssistant, groups: list[VocabularyGroup]) -> list[NamedResources]:
     """A Room's groups by registry id, as the Home's and a Person's are kept."""
     registry = er.async_get(hass)
 
@@ -88,7 +88,7 @@ def shared_devices(hass: HomeAssistant, entry: HTBWConfigEntry) -> list[NamedRes
     result: list[NamedResources] = []
     for record in (*place_records(entry), *merged_records(entry)):
         try:
-            result += _shared(hass, load_holder(record.key, record).groups)
+            result += shared_resources(hass, load_holder(record.key, record).groups)
         except KeyError, TypeError, ValueError:
             continue
     return [*result, _own(_POSTURE, OWNER_PLACE)]
@@ -110,7 +110,7 @@ def _place_groups(
         g for g in union_groups(holders) if placed.get(g.capability, SCOPE_PLACE) == SCOPE_PLACE
     ]
     posture = [_own(_POSTURE, OWNER_PLACE)] if place_id in participating_places(entry) else []
-    return [*_shared(hass, groups), *posture]
+    return [*shared_resources(hass, groups), *posture]
 
 
 def subject_vocabulary(

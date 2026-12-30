@@ -30,6 +30,7 @@ from custom_components.htbw.websocket import (
     COMMAND_SETUP_UPDATE,
 )
 
+from .access_review import confirming
 from .test_conversation_agents import _agents, _call, _ok, ai  # noqa: F401
 from .test_home_resources import _entity
 from .test_person_reset import ALEX, SAM, _content, client  # noqa: F401
@@ -156,14 +157,12 @@ async def test_only_what_is_set_up_is_a_loss_and_the_review_says_where(
     await _ok(client, {"type": COMMAND_SETTINGS_CAPABILITIES_REFRESH})
     both = {"calendar": either, "lighting": either}
 
+    def _choice(calendar: str | None, lamps: str | None) -> dict[str, Any]:
+        placed = {"calendar": calendar, "lighting": lamps}
+        return {"type": COMMAND_SETTINGS_ROLES_SAVE, "placements": placed}
+
     async def _place(calendar: str | None, lamps: str | None) -> dict[str, Any]:
-        return await _call(
-            client,
-            {
-                "type": COMMAND_SETTINGS_ROLES_SAVE,
-                "placements": {"calendar": calendar, "lighting": lamps},
-            },
-        )
+        return await _call(client, _choice(calendar, lamps))
 
     chosen = await _place("person", "place")
     assert "access_review" not in chosen["result"]
@@ -196,7 +195,8 @@ async def test_only_what_is_set_up_is_a_loss_and_the_review_says_where(
     assert lamp
 
     # What the Home has set up is everybody's too.
-    assert (await _place("home", "place"))["success"]
+    moved = await confirming(_call, client, _choice("home", "place"))
+    assert "access_review" not in moved["result"]
     await _ok(
         client,
         {

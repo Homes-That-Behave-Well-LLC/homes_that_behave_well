@@ -94,7 +94,7 @@ import { currentPerspective, resolvePerspective } from "./navigation.js";
 import { meterStatistics, readUsage } from "./entire-home.js";
 import { calendarEntities, hydrateLive, readEvents } from "./overview.js";
 import { GUEST_ID, careDirty, draftOperations, emptyCareDraft, personPath, setupChanges } from "./people.js";
-import { SETTINGS_CARDS, addItem, homePlace, cardDirty, cardPayload, emptyCardDraft, emptySettingsDraft, newCapabilities, removingNames, shownEligible, shownPermission } from "./settings.js";
+import { SETTINGS_CARDS, addItem, capabilityListOpen, homePlace, cardDirty, cardPayload, emptyCardDraft, emptySettingsDraft, newCapabilities, removingNames, shownEligible, withPermission } from "./settings.js";
 import { parseRoute } from "./routes.js";
 import { STRINGS } from "./strings.js";
 import { UnsavedChangesGuard, domDialog, saveActionClass } from "./unsaved-changes.js";
@@ -288,6 +288,7 @@ h4.banner { display: flex; flex-wrap: wrap; align-items: baseline; justify-conte
 [data-state="ignored"] .function-help > .banner { background: rgba(127, 127, 127, 0.18); }
 .settings-review { margin: 0 0 16px; padding: 12px 16px; border: 1px solid var(--success-color, #43a047); border-radius: var(--ha-card-border-radius, 12px); }
 .settings-review p { margin: 0 0 8px; }
+.settings-fold { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 16px; }
 .settings-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
 .settings-confirms { margin: 0 0 12px; }
 .settings-place { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 12px; }
@@ -363,7 +364,8 @@ ${ENTITY_ICON_STYLE}
 .unmerge-items span { flex: 1 1 200px; overflow-wrap: anywhere; }
 .field-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 4px 0 8px; }
 .field-row label { flex: 0 0 auto; font-size: 14px; }
-.field-row.posture-control { margin: 0; }
+.field-row.posture-control { flex: 1 1 100%; margin: 0; flex-wrap: wrap; }
+.field-row.posture-control select { flex: 0 1 220px; }
 .field-row input, .field-row select, .unmerge-items select, .merge-form input {
   flex: 1 1 200px; min-width: 0; max-width: 360px; min-height: 40px; box-sizing: border-box;
   font: inherit; padding: 6px 8px; border-radius: 4px; color: var(--primary-text-color);
@@ -442,10 +444,22 @@ section.vocabulary { max-width: 720px; }
    Room view is the visual reference; nothing of its code or styles is copied. */
 .overview { container-type: inline-size; max-width: 1280px; }
 .overview-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
-.overview-main, .overview-side { min-width: 0; }
+.overview-main { min-width: 0; }
 .overview .setup-card { max-width: none; }
-@container (min-width: 880px) {
-  .overview-layout { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); }
+/* What is set up, on every Overview (DL-276): four columns, stacked on a narrow panel. */
+.vocabulary-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.vocabulary-table th, .vocabulary-table td {
+  padding: 10px 16px 10px 0; text-align: start; vertical-align: top; font-weight: 400; overflow-wrap: anywhere;
+}
+.vocabulary-table thead th { color: var(--secondary-text-color); font-size: 14px; font-weight: 500; }
+.vocabulary-table tbody { border-top: 1px solid var(--divider-color); }
+.vocabulary-table tbody th { font-weight: 500; }
+@container (max-width: 600px) {
+  .vocabulary-table, .vocabulary-table tbody, .vocabulary-table tr, .vocabulary-table tbody th, .vocabulary-table td { display: block; }
+  .vocabulary-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .vocabulary-table tbody { padding: 8px 0; }
+  .vocabulary-table tbody th, .vocabulary-table td { padding: 4px 0; }
+  .vocabulary-table [data-label]::before { content: attr(data-label) ": "; color: var(--secondary-text-color); font-weight: 400; }
 }
 .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
 .setup-link {
@@ -545,7 +559,7 @@ section.vocabulary { max-width: 720px; }
 .title-row.subject .edit-place { margin-left: var(--ha-space-1, 4px); }
 .app-root { display: contents; }
 /* A vocabulary card: Home Assistant's card footer with Delete then Save at the right. */
-.room-form form.group {
+.room-form form.group, .room-form section.group {
   margin: 0 0 16px; padding: 12px 16px 8px; border: 2px solid var(--divider-color);
   border-radius: var(--ha-card-border-radius, 12px); background: var(--card-background-color, transparent);
 }
@@ -685,6 +699,7 @@ class HtbwPanel extends HTMLElement {
     // layer. Held only while the panel is open: nothing is stored.
     this._collapsed = new Set();
     this._settingsFilter = null;
+    this._settingsListOpen = null;
     // Entire Home > Setup input and its save state (DL-235).
     this._settings = null;
     // A Room Posture change in progress on the Overview, or its outcome (DL-236).
@@ -901,6 +916,7 @@ class HtbwPanel extends HTMLElement {
     if (key !== this._data.key) {
       if (key !== "settings") {
         this._settings = null;
+        this._settingsListOpen = null;
       }
       const keepForm = this._form && key === `place:${this._form.areaId}`;
       this._data = { key, state: INITIAL };
@@ -1436,7 +1452,7 @@ class HtbwPanel extends HTMLElement {
       reset: this._reset,
       concierge: this._concierge && this._concierge.key === this._data.key ? this._concierge : null,
       connections: this._connections && this._connections.key === this._data.key ? this._connections : null,
-      settings: this._settings || this._settingsFilter ? { ...(this._settings ?? {}), filter: this._settingsFilter } : null,
+      settings: this._settingsShown(),
       trust: this._trust && this._trust.key === this._data.key ? this._trust : null,
       levels: this._levels,
       overview: this._overview && this._overview.key === this._data.key ? this._overview : null,
@@ -2295,8 +2311,15 @@ class HtbwPanel extends HTMLElement {
       this._refreshCapabilities().then(() => this._focusQuietly('[data-action="settings-refresh"]', "#settings-functions-title"));
       return;
     }
+    if (kind === "settings-fold") {
+      this._settingsListOpen = !capabilityListOpen(this._settingsView(), this._settingsShown());
+      this._render();
+      this._focus('[data-action="settings-fold"]');
+      return;
+    }
     if (kind === "settings-filter") {
       this._settingsFilter = action.dataset.filter;
+      this._settingsListOpen = true;
       this._render();
       this._focus(`.settings-filter [data-filter="${this._settingsFilter}"]`);
       return;
@@ -2403,9 +2426,8 @@ class HtbwPanel extends HTMLElement {
     const draft = this._settingsDrafts().permissions;
     const fn = target.dataset.settingsPermission;
     const op = target.dataset.operation;
-    const chosen = new Set(shownPermission(view, draft, fn, op));
-    target.checked ? chosen.add(target.dataset.roleId) : chosen.delete(target.dataset.roleId);
-    this._setSettingsDraft("permissions", { ...draft, [fn]: { ...(draft[fn] ?? {}), [op]: [...chosen] } });
+    const chosen = withPermission(view, draft, fn, op, target.dataset.roleId, target.checked);
+    this._setSettingsDraft("permissions", { ...draft, [fn]: { ...(draft[fn] ?? {}), ...chosen } });
     this._renderKeepingFocus();
     return true;
   }
@@ -2433,6 +2455,16 @@ class HtbwPanel extends HTMLElement {
     this._guard.sync();
   }
 
+  // The page's save state with how its capability list is shown. Something new opens the list,
+  // and it then stays as it is until the household folds it or leaves (DL-276).
+  _settingsShown() {
+    const view = this._settingsView();
+    if (view && !this._settingsListOpen && this._settingsListOpen !== false && newCapabilities(view).length) {
+      this._settingsListOpen = true;
+    }
+    return { ...(this._settings ?? {}), filter: this._settingsFilter, listOpen: this._settingsListOpen ?? undefined };
+  }
+
   // Refresh Capabilities (DL-237): the administrator's intentional reconciliation. The page
   // shows the settings it returns and what changed; every card keeps its unsaved input.
   async _refreshCapabilities() {
@@ -2442,6 +2474,8 @@ class HtbwPanel extends HTMLElement {
       const result = await refreshCapabilities(this._hass);
       const { refresh, ...view } = result;
       this._settings = { ...this._settings, pending: null, refreshed: refresh };
+      // New since the household folded it: the list opens again.
+      this._settingsListOpen = refresh.new?.length ? true : this._settingsListOpen;
       if (this._data.key === "settings") {
         this._data = { key: "settings", state: { ...this._data.state, status: "ready", data: view } };
         this._loadTrust();

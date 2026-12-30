@@ -31,6 +31,18 @@ export const STRINGS = Object.freeze({
     caretaker: (names) => `No longer able to act as caretaker for ${names.join(", ")}.`,
     cancel: "Keep access",
     confirm: "Remove access",
+    // Moving a capability that is set up elsewhere (DL-276).
+    moveTitle: (name, where) => `${name} is set up ${where}`,
+    moveMessage: (to, from) =>
+      `${{ home: "To use it for the entire home", place: "To use it in a Place", person: "To make it a Person's own" }[to] ?? "To use it where it's suggested"}, ` +
+      `it must first be removed from ${from}, along with its Confirm who is asking levels there. Nothing is deleted from Home Assistant.`,
+    movesTitle: "These are set up elsewhere",
+    movesMessage:
+      "To use them where they now belong, they must first be removed from where they are, along with their " +
+      "Confirm who is asking levels there. Nothing is deleted from Home Assistant.",
+    fromHome: "the entire home",
+    moveCancel: "Cancel",
+    moveConfirm: "Remove and change",
   }),
   appName: "BehavesWell Core",
   primaryNavigation: "BehavesWell Core sections",
@@ -275,6 +287,16 @@ export const STRINGS = Object.freeze({
     assigned: "Assigned devices/entities",
     addGroup: "Add vocabulary",
     deleteGroupLabel: (name) => `Delete vocabulary ${name}`,
+    capabilityFrom: (name, providers) =>
+      `${name} (${providers.length > 2 ? `${providers.slice(0, 2).join(", ")} and ${providers.length - 2} more` : providers.join(", ")})`,
+    unusedGroup: (name, place) =>
+      place === "ignore"
+        ? `Not used: ${name} is ignored.`
+        : place && place !== "new"
+          ? `Not used: ${name} now belongs to ${{ home: "Entire Home", person: "Person", place: "Place" }[place]}.`
+          : `Not used: ${name} isn't available here now.`,
+    onlyElsewhere: (name, people) =>
+      `${name} isn't listed: every source of it is set up for ${people.join(", ")}. Delete it there to use it for the entire home.`,
     clearTarget: (name) => `Clear ${name}`,
     replaceTarget: (name) => `Replace ${name}`,
     newGroup: "New vocabulary",
@@ -313,6 +335,7 @@ export const STRINGS = Object.freeze({
   }),
   // Entire Home (DL-273): the page for what belongs to the home. Its Setup's words are under settings.
   entireHome: Object.freeze({
+    named: (name) => `Entire Home: ${name}`,
     title: "Entire Home",
     tabsNavigation: "Entire Home views",
     empty: "Nothing here for you to view yet.",
@@ -320,8 +343,6 @@ export const STRINGS = Object.freeze({
     noUse: "Nothing recorded today",
     useNote: "From Home Assistant's own statistics, which it updates every hour.",
     posturesIntro: "The postures a Place can be in. Each Place's Overview shows its own.",
-    activityEmpty: "No activity to show for the home yet.",
-    activityEmptyNote: "BehavesWell Core does not record the home's activity yet. When it does, it will appear in this column.",
   }),
   // The Place Overview (WP-19). It presents what Room Setup already holds and what Home
   // Assistant already reports; it never invents a state, a reading or an event.
@@ -332,6 +353,13 @@ export const STRINGS = Object.freeze({
     unavailable: "Unavailable",
     private: "Private",
     notPermitted: "Your role can't view this",
+    noValue: "No current value",
+    columns: Object.freeze({
+      category: "Category",
+      name: "What you call it",
+      resource: "Device or entity",
+      value: "Current value",
+    }),
     events: (n) => (n === 1 ? "1 event in the next 7 days" : `${n} events in the next 7 days`),
     next: (title, when) => `Next: ${title}, ${when}`,
     untitled: "Untitled event",
@@ -355,13 +383,8 @@ export const STRINGS = Object.freeze({
     setup: "BehavesWell Setup",
     setupDone: "Set up",
     commissioned: "Commissioned",
-    health: "Health",
-    healthUnavailable: "Not available yet",
-    healthNote:
-      "Room health will come from Asset Intelligence. BehavesWell Core does not calculate a " +
-      "health state of its own.",
     interactionIntro: "The devices BehavesWell uses to listen, speak and interact in this Place.",
-    environmentIntro: "The source BehavesWell uses for each reading in this Place, and its current value.",
+    environmentIntro: "The readings in this Place, by what you call them.",
     vocabularyTitle: "Vocabulary",
     vocabularyIntro: "What your household calls things in this Place, and how they are now.",
     vocabularyEmpty: "Nothing here for you to view yet.",
@@ -403,11 +426,6 @@ export const STRINGS = Object.freeze({
       unknown: "The Room Posture couldn't be changed. Try again.",
     }),
     openSettings: "Open Entire Home Setup",
-    activityTitle: "Activity & Evidence",
-    activityEmpty: "No activity to show for this Place yet.",
-    activityEmptyNote:
-      "BehavesWell Core does not record Room events yet. When it does, what happened here, " +
-      "when, and the evidence behind it will appear in this column.",
   }),
   capabilities: Object.freeze({
     lighting: "Lighting",
@@ -492,6 +510,7 @@ export const STRINGS = Object.freeze({
     chooseSource: "Needs attention: choose one.",
     nativeDiffers: (name) => `This Area's Home Assistant setting is ${name}; it is not changed.`,
     nativeUnset: "This Area's Home Assistant setting is not set; it is not changed.",
+    noValue: "No current value",
     severalSources: (count) => `${count} sources; none is chosen yet.`,
     mergedDecision:
       "Sources come only from Devices & Capabilities. With several sources for a reading, " +
@@ -499,7 +518,7 @@ export const STRINGS = Object.freeze({
     recordNote:
       "With several sources for a reading, the one you choose is saved and kept until you " +
       "choose another: a new source never replaces it, and an unavailable one is shown as " +
-      "unavailable. Nothing is averaged. Secondary sources and exclusions can't be recorded yet.",
+      "unavailable. Nothing is averaged.",
     noLongerCommissioned:
       "No longer in Devices & Capabilities. It stays the chosen source until you choose another.",
     moldMeaning: "Mold-free index from air-Q: higher is better, shown as air-Q reports it.",
@@ -707,7 +726,13 @@ export const STRINGS = Object.freeze({
       suggested: (places) => (places.length ? `Suggested (${places.join(", ")})` : "Suggested"),
       ignored: "Ignored: BehavesWell doesn't use this capability. Your permissions are kept in case you change your mind.",
       stillSetUp: (names) =>
-        `Still set up in ${names.join(", ")}, not used. It's kept: choose where it was to use it again, or to delete it there.`,
+        `Still set up in ${names.join(", ")}, not used. It's kept: delete it there, or choose where it was to use it again.`,
+    }),
+    // The capability list, folded to one line (DL-276).
+    fold: Object.freeze({
+      show: "Show capabilities",
+      hide: "Hide capabilities",
+      count: (all, fresh) => `${all === 1 ? "1 capability" : `${all} capabilities`}, ${fresh} new`,
     }),
     // Whether who asks by voice is confirmed (DL-259).
     confirm: Object.freeze({
@@ -981,6 +1006,9 @@ export const STRINGS = Object.freeze({
       settings_unavailable: "These settings can't be read right now. Nothing changed.",
       permissions_not_saved: "The capability permissions couldn't be saved. Nothing changed.",
       placements_not_saved: "Where the capabilities belong couldn't be saved. Any permissions you changed were. Save again to finish.",
+      move_incomplete:
+        "Where the capability belongs was saved, but not everything set up elsewhere could be removed. What's left " +
+        "isn't used: delete it on its page.",
       catalog_not_saved: "The capabilities couldn't be refreshed. Nothing changed.",
       start_not_saved: "Refreshed, but the starting permissions couldn't be saved, so no role gained anything. Refresh again to finish.",
       roles_not_saved:
@@ -1050,10 +1078,6 @@ export const STRINGS = Object.freeze({
       minorInstructions: "Instructions for a minor",
       isSet: "Set up",
       voice: "Preferred voice",
-      activityEmpty: "No activity to show for this Person yet.",
-      activityEmptyNote:
-        "BehavesWell Core does not record a Person's activity yet. When it does, what happened, " +
-        "when, and the evidence behind it will appear in this column.",
     }),
     setup: Object.freeze({
       nativeTitle: "Home Assistant Person",
@@ -1153,9 +1177,6 @@ export const STRINGS = Object.freeze({
         "A caretaker you choose manages this Person's Voice Identity consent: giving, " +
         "declining and withdrawing it. They can also see and change everything on this page except " +
         "the role and minor.",
-      notYetGrantable:
-        "Managing voice enrollment and asking to remove a Voiceprint aren't part of it yet. " +
-        "They arrive with voice enrollment.",
       noCandidates:
         "No one else can be chosen. A caretaker is another Person whose role is eligible as " +
         "caretaker in Entire Home > Setup, and who isn't a minor.",
@@ -1348,7 +1369,6 @@ export const STRINGS = Object.freeze({
     guest: Object.freeze({
       name: "Guest",
       cardMeta: "A setting for the home, not a Person",
-      status: "Not available yet",
       // Owner-approved wording (DL-228).
       intro:
         "Guest is a setting for the home, not a Person. It describes how the home treats someone " +
@@ -1363,19 +1383,8 @@ export const STRINGS = Object.freeze({
         "What the Guest role may use is chosen in Entire Home > Setup, capability by capability. A capability " +
         "nobody chose for it can't be used, and identity checks and confirmations still apply.",
       openSettings: "Open Entire Home Setup",
-      experience: "Guest experience",
-      experienceNote:
-        "How a guest's experience is restored, without anyone's personal preferences, is part " +
-        "of Continuity, which arrives in a later update.",
       setupTitle: "Guest Configuration",
-      setupIntro:
-        "Guest uses the Guest role. Its guest experience arrives in a later update; nothing is " +
-        "assumed until then.",
-      activityEmpty: "No activity to show for guests yet.",
-      activityEmptyNote:
-        "BehavesWell Core does not record guest activity yet. Activity handled under the Guest " +
-        "profile isn't attributed to a named Person unless sufficient identity evidence " +
-        "establishes that association.",
+      setupIntro: "Guest uses the Guest role.",
     }),
     trackerEvidence: Object.freeze({
       title: "Device Trackers",

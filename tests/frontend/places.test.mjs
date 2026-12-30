@@ -786,7 +786,7 @@ test("Primary Authority: the air-Q mold-free index keeps its own meaning; the sc
   assert.match(card, /<span class="setup-value">Den mold-free index<\/span> <span class="subject-meta">82 %<\/span>/);
   assert.match(card, /Mold-free index from air-Q: higher is better, shown as air-Q reports it\./);
   assert.match(card, /mold-free index \(higher is better, such as air-Q&#39;s\) and Asset Intelligence&#39;s calculated mold risk \(higher is worse\) are different scales, kept separate and never combined\./);
-  assert.match(card, /Secondary sources and exclusions can&#39;t be recorded yet\./);
+  assert.ok(!card.includes("be recorded yet"), "what isn't built isn't mentioned (DL-276)");
   assert.ok(!card.includes("Categories awaiting a decision"));
 });
 
@@ -900,9 +900,11 @@ test("Room Environment icons add no listeners, timers, mappings or private icon 
   assert.ok(!/addEventListener|setTimeout|setInterval|whenDefined|customElements/.test(places));
   // One call site: the selected source's ID, with the existing bundled icon as fallback.
   assert.equal(places.match(/entityIcon\(/g).length, 1);
-  // The Place Overview (WP-19) is outside the DL-177/DL-178 surfaces, so it turns the
-  // native icon off and keeps the bundled one.
-  assert.match(places, /return nativeIcons && source\?\.id \? entityIcon\(\{ id: source\.id \}, 20, fallback\) : fallback;/);
+  // The Place Overview (WP-19) is outside the DL-177/DL-178 surfaces: it draws its own rows,
+  // always with the bundled icon.
+  assert.match(places, /return source\?\.id \? entityIcon\(\{ id: source\.id \}, 20, fallback\) : fallback;/);
+  const overviewRow = places.slice(places.indexOf("function environmentOverviewRow"), places.indexOf("function environmentOverview("));
+  assert.ok(overviewRow.includes("mdiIcon(purposeIcon(purpose), 20)") && !overviewRow.includes("sourceIcon"));
   // No category-to-icon table was added: the bundled icons are the three existing ones.
   const purposeIcon = places.slice(places.indexOf("function purposeIcon"), places.indexOf("function sourceIcon"));
   assert.ok(purposeIcon.includes('return purpose === "temperature" ? "thermometer" : purpose === "humidity" ? "water-percent" : "devices";'));

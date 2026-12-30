@@ -75,7 +75,7 @@ test("People cards never show Home Assistant user ids; sign-in status is an admi
 test("Guest: its own card, drawn apart, a setting for the home and never a Person", () => {
   const view = renderPeopleList(READY({ people: PEOPLE }), { isAdmin: true }).value;
   assert.match(view, /<li class="guest"><a class="place-card guest-card" href="\/htbw\/people\/~guest" data-nav>/);
-  assert.match(view, /<span class="subject-name">Guest<\/span><span class="subject-meta">A setting for the home, not a Person<\/span><span class="status">Not available yet<\/span>/);
+  assert.match(view, /<span class="subject-name">Guest<\/span><span class="subject-meta">A setting for the home, not a Person<\/span><\/span>/);
   assert.ok(view.indexOf('class="guest"') > view.indexOf("/htbw/people/robin"), "after the People");
   const empty = renderPeopleList(READY({ people: [] }), { isAdmin: true }).value;
   assert.match(empty, /Home Assistant has no People yet\. Use Add Person/);
@@ -84,7 +84,7 @@ test("Guest: its own card, drawn apart, a setting for the home and never a Perso
   assert.equal(isGuest("guest"), false, "a Person with the id guest is a Person");
 });
 
-test("BW-REQ-2289, BW-REQ-2290: Guest's pages use the approved wording and show readiness only; nothing is invented", () => {
+test("BW-REQ-2289, BW-REQ-2290: Guest's pages use the approved wording and show only what exists; nothing is invented", () => {
   const overview = renderGuestOverview().value;
   assert.ok(
     overview.includes(
@@ -94,20 +94,14 @@ test("BW-REQ-2289, BW-REQ-2290: Guest's pages use the approved wording and show 
     ),
     "the Owner-approved Guest Status wording (DL-228)",
   );
-  assert.ok(
-    overview.includes(
-      "Activity handled under the Guest profile isn&#39;t attributed to a named Person unless " +
-        "sufficient identity evidence establishes that association.",
-    ),
-    "the corrected Activity & Evidence wording (DL-228)",
-  );
   assert.ok(!/will never be attributed|visitor|non-household|not a member of the household/i.test(overview));
   // DL-235: Guest uses the household's Guest role; what it may use is chosen in Entire Home > Setup.
   assert.match(overview, /data-guest-role>Uses the Guest role<\/span>/);
   assert.match(overview, /A capability nobody chose for it can&#39;t be used, and identity checks and confirmations still apply\./);
   assert.ok(!overview.includes("data-guest-settings"), "no Settings link for a viewer who can't change it");
   assert.match(renderGuestOverview({ isAdmin: true }).value, /<a href="\/htbw\/entire-home\/setup" data-nav data-guest-settings>Open Entire Home Setup<\/a>/);
-  assert.match(overview, /<aside class="overview-side"[\s\S]*No activity to show for guests yet\./);
+  // What isn't built has no row or column until it is (DL-276).
+  assert.ok(!/<aside|Guest experience|Not available yet|later update/.test(overview + renderGuestSetup().value));
   const setup = renderGuestSetup().value;
   assert.match(setup, /Guest Configuration/);
   // Only the Framework sections' +/- buttons, which change no setting (DL-239).
@@ -130,18 +124,17 @@ test("loading and a failed load", () => {
   assert.match(failed, /data-action="reload-data"/);
 });
 
-test("Overview: Person Status and Identity & Evidence beside Activity & Evidence, nothing fabricated", () => {
+test("Overview: Person Status, then Identity & Evidence, nothing fabricated", () => {
   const view = renderPersonOverview(PERSON()).value;
   const at = (text) => view.indexOf(text);
   assert.ok(at('<div class="overview-main">') < at("Person Status"));
   assert.ok(at("Person Status") < at("Identity &amp; Evidence"));
-  assert.ok(at("Identity &amp; Evidence") < at('<aside class="overview-side"'), "about two-thirds, then the Activity column");
+  assert.ok(!view.includes("<aside"), "no Activity column until something is recorded (DL-276)");
   assert.match(view, /data-presence>Home</);
   assert.match(view, /Alex&#39;s phone/);
   assert.ok(!view.includes("BehavesWell Setup"), "not said to someone who may not know");
   assert.match(renderPersonOverview(PERSON({ set_up: true })).value, /data-set-up="true">BehavesWell Setup done/);
   assert.match(renderPersonOverview(PERSON({ set_up: false })).value, /data-set-up="false">No BehavesWell Setup Yet/);
-  assert.match(view, /role="status">No activity to show for this Person yet\./);
   assert.match(renderPersonOverview(PERSON({ presence: "not_home" })).value, /data-presence>Away</);
   assert.match(renderPersonOverview(PERSON({ presence: "Work" })).value, /data-presence>Work</, "a zone by its name");
   assert.match(

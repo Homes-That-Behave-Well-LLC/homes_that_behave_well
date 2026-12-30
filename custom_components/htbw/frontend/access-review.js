@@ -35,7 +35,30 @@ function whereLine(held) {
   return places.length ? [R.where(functionName(held), places)] : [];
 }
 
+const PLACE_WORDS = { home: () => R.whereHome, place: (w) => R.wherePlace(w.name), person: (w) => R.wherePerson(w.name) };
+const FROM_WORDS = { home: () => R.fromHome, place: (w) => w.name, person: (w) => w.name };
+
+function whereIn(move, words) {
+  return move.where.map((w) => words[w.kind](w)).join(", ");
+}
+
+// A capability given to another part of the home while it is set up elsewhere (DL-276).
+function moveContent(moves, review) {
+  const one = moves.length === 1 ? moves[0] : null;
+  const lines = one ? [] : moves.map((m) => R.moveTitle(functionName(m), whereIn(m, PLACE_WORDS)));
+  return {
+    title: one ? R.moveTitle(functionName(one), whereIn(one, PLACE_WORDS)) : R.movesTitle,
+    message: one ? R.moveMessage(one.to, whereIn(one, FROM_WORDS)) : R.movesMessage,
+    details: [...lines, ...(review.people.length ? accessReviewContent({ ...review, moves: [] }).details : [])],
+    cancel: R.moveCancel,
+    confirm: R.moveConfirm,
+  };
+}
+
 export function accessReviewContent(review) {
+  if (review.moves?.length) {
+    return moveContent(review.moves, review);
+  }
   return { title: R.title, message: R.message, details: [...(review.where ?? []).flatMap(whereLine), ...review.people.map(line)], cancel: R.cancel, confirm: R.confirm };
 }
 

@@ -296,7 +296,7 @@ async def test_a_persons_own_use_the_room_pattern(hass: HomeAssistant, home: Hom
 
 
 async def test_belongs_to_decides_what_people_are_offered(home: Home) -> None:
-    """BW-REQ-2417, DL-247: any capability given to People; one given elsewhere is kept, unused."""
+    """BW-REQ-2417, DL-247: any capability given to People; one ignored is kept, unused."""
     assert (await _save(home.alex, calendar=[home.ids["alex"]]))["success"]
     either = {"view": ["household"], "control": []}
     response = await confirming(
@@ -305,7 +305,7 @@ async def test_belongs_to_decides_what_people_are_offered(home: Home) -> None:
         {
             "type": COMMAND_SETTINGS_ROLES_SAVE,
             "permissions": {"calendar": either, "weather": either},
-            "placements": {"calendar": "home", "weather": "person"},
+            "placements": {"calendar": "ignore", "weather": "person"},
         },
     )
     assert response["success"], response
@@ -314,7 +314,7 @@ async def test_belongs_to_decides_what_people_are_offered(home: Home) -> None:
     assert view["capability_ids"] == ["mail", "weather"]
     assert _held(view) == {"calendar": [home.ids["alex"]]}
     refused = await _save(home.alex, calendar=[home.ids["alex"], home.ids["sam"]])
-    assert refused["error"]["code"] == "connection_not_offered"
+    assert refused["error"]["code"] == "connection_not_permitted"
     kept = await _save(home.alex, calendar=[home.ids["alex"]], weather=[home.ids["weather"]])
     assert kept["success"]
 

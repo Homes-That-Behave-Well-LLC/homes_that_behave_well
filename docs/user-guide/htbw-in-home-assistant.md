@@ -269,8 +269,9 @@ the integration's page.
 | **Help/About** | Version and help. |
 
 People, Places and Entire Home each have two tabs. **Overview** shows what is set up and its current
-details. **Setup** is where you change it. Both are arranged by the layers of the Framework, and each layer
-opens and closes with its **+** or **−**.
+details: its category, what you call it, the device or entity, and its current value. **Setup** is where you
+change it. Both are arranged by the layers of the Framework, in the same order, and each layer opens and closes
+with its **+** or **−**.
 
 **Who can see and change what**
 
@@ -288,7 +289,8 @@ People.
 ### Entire Home
 
 **Overview** shows the home's shared devices and services, today's energy, water and gas use, the AI source
-and the Room Postures. **Setup** (administrators) has these cards:
+and the Room Postures. The page's title includes your home's name from Home Assistant (**Settings** > **System** >
+**General**), unless it is still "Home". **Setup** (administrators) has these cards:
 
 - **Shared devices and services**: name what belongs to everyone, such as the weather, a shared calendar, a
   shopping list or the home's mailbox. It works like **Devices & Capabilities** in [Places](#places).
@@ -305,19 +307,26 @@ and the Room Postures. **Setup** (administrators) has these cards:
 
 #### Capability settings and permissions
 
-There is one card for each capability that the integrations installed in Home Assistant provide. Select the
-capability's name to read what each setting means.
+There is one card for each capability that the integrations installed in Home Assistant provide. Select **Show
+capabilities** to open the list; it opens by itself when something is new. Select the capability's name to read
+what each setting means.
 
 | Setting | Meaning |
 |---|---|
 | **Belongs to** | Where it can be set up: **Entire Home**, **Place** or **Person**. **Ignore** means the integration is installed but you do not want BehavesWell to use it. |
 | **Confirm who is asking** | Ask how sure BehavesWell must be of who is asking, for viewing, controlling or both. When it is off, the role's permission is enough. |
-| **Can view** / **Can control** | The roles allowed to do each. A capability with no role chosen cannot be used. |
+| **Can view** / **Can control** | The roles allowed to do each. A role that can control can always view. A capability with no role chosen cannot be used. |
 
 A capability from a newly added integration is marked **New** until you choose where it belongs. BehavesWell
 suggests a place for each one, and you can accept every suggestion at once. The color of a card's heading
 shows whether it is new (green), in use (blue) or ignored (gray). Only capabilities that belong to a page can
 be set up on that page.
+
+**Moving a capability that is already set up.** If you change **Belongs to** while someone or somewhere has the
+capability set up, BehavesWell names where and asks first. **Remove and change** removes those entries and their
+**Confirm who is asking** levels, then makes the change. You then add it where it now belongs; nothing is moved or
+shared by itself, and nothing is deleted from Home Assistant. **Cancel** changes nothing. **Ignore** keeps what is
+set up in case you change your mind; Setup shows it as *Not used*, with **Delete**.
 
 #### Confirm who is asking
 
@@ -342,7 +351,7 @@ approval**. The choice appears under **Operational Trust** on the Setup page whe
   Areas or Floors of its own, so renaming an Area or moving it to another Floor in Home Assistant shows
   up here with nothing to update.
 - **Select a Place** to open its **Overview**: its status, its Room Posture if it uses them, its environment
-  readings, and what you have set up there with current values, such as a lamp's brightness. **Setup** is for
+  readings by the names you gave them, and what you have set up there with current values, such as a lamp's brightness. **Setup** is for
   administrators.
 - **Room interaction** (in Setup) records what this Place listens with, answers through, shows things on and
   is controlled with. For each interaction function you can type **What do you call it?** (for example, "Speakers"). Each function has one selector per assigned
@@ -539,7 +548,7 @@ The App supports **amd64** and **aarch64** systems only.
   set up is used by its Overviews, by the conversation agents it creates, and by later updates.
 - Voices are not recognized yet, and voice requests do not use **Confirm who is asking**, **2nd approval**,
   **Device Trackers** or **Preferred voice** yet.
-- **Activity & Evidence** is empty: BehavesWell Core does not record activity yet.
+- BehavesWell Core does not record activity yet. **Activity & Evidence** appears on each Overview when it does.
 - **Assets** and **Review & Readiness** arrive in later updates.
 - Learned behavior, such as remembering a volume or light level you keep, is not available yet.
 - The App is built on your device; prebuilt images are not published yet.

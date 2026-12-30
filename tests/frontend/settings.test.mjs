@@ -18,6 +18,7 @@ import {
   removingNames,
   renderSettings,
   settingsDirty,
+  withPermission,
 } from "../../custom_components/htbw/frontend/settings.js";
 import { resourcesPayload } from "../../custom_components/htbw/frontend/vocabulary.js";
 
@@ -66,7 +67,8 @@ const VIEW = (extra = {}) => ({
 const ROLES = (extra = {}) => ({ adds: [], renames: {}, retires: {}, next: 1, ...extra });
 const DRAFT = (cards = {}) => ({ ...emptySettingsDraft(), ...cards });
 const FORM = (extra = {}) => ({ groups: null, showAll: {}, pending: null, error: null, saved: null, ...extra });
-const render = (view, settings = {}, form = FORM()) => renderSettings(READY(view), { isAdmin: true, settings, form }).value;
+// The capability list open, unless a test says otherwise (DL-276: it folds to one line).
+const render = (view, settings = {}, form = FORM()) => renderSettings(READY(view), { isAdmin: true, settings: { listOpen: true, ...settings }, form }).value;
 
 test("the household's meters are shown read-only, or why there are none (DL-252)", () => {
   const card = (energy) => {
@@ -281,8 +283,9 @@ test("BW-REQ-2418, BW-REQ-2395: the Home is set up in the Room vocabulary editor
   const view = render(VIEW());
   const at = (id) => view.indexOf(`id="${id}"`);
   // By the Framework (DL-272): Operational Trust, then Foundation; a stage with nothing isn't shown.
-  assert.ok(at("settings-roles-title") < at("settings-functions-title") && at("settings-functions-title") < at("settings-home-title"));
-  assert.ok(at("settings-home-title") < at("settings-ai-title") && at("settings-ai-title") < at("settings-postures-title"));
+  assert.ok(at("settings-roles-title") < at("settings-functions-title"));
+  // The two short cards first, then the vocabulary, which grows (DL-276).
+  assert.ok(at("settings-functions-title") < at("settings-ai-title") && at("settings-ai-title") < at("settings-postures-title") && at("settings-postures-title") < at("settings-home-title"));
   assert.deepEqual([...view.matchAll(/data-framework-section="([^"]+)"/g)].map((m) => m[1]), ["operational-trust", "foundation"]);
   assert.match(render(VIEW({ energy: { status: "not_set_up", meters: [] } })), /data-framework-section="truth"/);
   assert.match(view, /Choosing something here gives nobody access/);
@@ -294,7 +297,7 @@ test("BW-REQ-2418, BW-REQ-2395: the Home is set up in the Room vocabulary editor
   assert.match(view, /<span class="combo-label">Trash<\/span><span class="combo-secondary">calendar\.trash<\/span>/, "its entity ID, never the stored identifier");
   assert.ok(!view.includes("data-show-all"), "everything offered is the Home's: there is no Show all");
   assert.match(view, /data-save-group="0" disabled/);
-  // A capability that moved away is kept but not shown here; its card says so (DL-272).
+  // A capability that moved away is kept, can't be edited, and is shown as not used (DL-276).
   const moved = VIEW();
   moved.home.capability_ids = ["sensor.aqi"];
   assert.ok(!render(moved).includes('value="Family'));
@@ -447,4 +450,57 @@ test("DL-272: what is new is marked, counted and used nowhere until it is chosen
   const data = VIEW({ functions });
   assert.deepEqual(cardPayload(data, DRAFT({ permissions: { lock: { place: "" } } }), "permissions").placements, { lock: null });
   assert.ok(!cardDirty(data, DRAFT({ permissions: { lock: { place: "new" } } }), "permissions"));
+});
+
+test("DL-276: the capability list folds to one line, opens for what is new, and never hides unsaved work", () => {
+  const folded = render(VIEW(), { listOpen: undefined });
+  assert.match(folded, /data-action="settings-fold" data-card="permissions" aria-expanded="false" aria-controls="settings-capability-list">Show capabilities<\/button> <span data-capability-count>4 capabilities, 0 new</);
+  assert.match(folded, /<div id="settings-capability-list" hidden><\/div>/);
+  assert.ok(!folded.includes('class="settings-capability"') && !folded.includes('data-action="settings-save" data-card="permissions"'));
+  assert.match(folded, /id="settings-roles-title"/, "the other cards are as they were");
+  // Unsaved, refused or just saved: Save, Cancel and what they say stay.
+  const draft = DRAFT({ permissions: { lock: { view: ["guest"] } } });
+  assert.match(render(VIEW(), { listOpen: false, draft }), /class="button accent" data-action="settings-save" data-card="permissions"/);
+  assert.match(render(VIEW(), { listOpen: false, draft, error: { card: "permissions", code: "move_incomplete" } }), /data-settings-error="permissions">Where the capability belongs was saved, but not everything/);
+  assert.match(render(VIEW(), { listOpen: false, saved: "permissions" }), /data-settings-saved="permissions"/);
+  // Something new opens it; the household can still fold it, and the review stays in view.
+  const fresh = VIEW({ functions: [{ ...VIEW().functions[0], new: true, scopes: ["place"], place: null }] });
+  const open = render(fresh, { listOpen: undefined });
+  assert.match(open, /aria-expanded="true"[^>]*>Hide capabilities<\/button> <span data-capability-count>1 capability, 1 new</);
+  assert.match(open, /class="settings-capability"/);
+  const closed = render(fresh, { listOpen: false });
+  assert.match(closed, /data-capabilities-new="1"/);
+  assert.ok(!closed.includes('class="settings-capability"'));
+});
+
+test("DL-276: whoever may control may view, whichever box is ticked", () => {
+  const view = VIEW();
+  assert.deepEqual(withPermission(view, {}, "lock", "control", "guest", true), { view: ["guest"], control: ["guest"] });
+  assert.deepEqual(withPermission(view, {}, "lighting", "view", "household", false), { view: ["role~a1"], control: [] });
+  assert.deepEqual(withPermission(view, {}, "lighting", "control", "household", false), { view: ["household", "role~a1"], control: [] }, "still seen");
+  assert.deepEqual(withPermission(view, {}, "lighting", "view", "guest", true), { view: ["household", "role~a1", "guest"], control: ["household"] });
+  assert.deepEqual(withPermission(view, {}, "temperature", "view", "guest", true), { view: ["guest"] }, "nothing to control");
+});
+
+test("DL-276: the vocabulary list tells two of one name apart, says whose the rest is, and offers Delete for what isn't used", () => {
+  const data = VIEW();
+  const option = (id) => ({ ...data.home.capabilities["sensor.aqi"][0], id });
+  data.home.capabilities = { ...data.home.capabilities, sensor: [option("s1")], "sensor.text": [option("s2")] };
+  data.home.capability_ids = ["sensor.aqi", "sensor", "sensor.text"];
+  data.home.capability_names = { "sensor.aqi": "Air quality index", sensor: "Sensor", "sensor.text": "Sensor" };
+  data.home.capability_providers = { "sensor.aqi": ["Sky"], sensor: ["Synthetic <A>", "B", "C", "D"], "sensor.text": ["AccuSynthetic"] };
+  data.home.capability_places = { calendar: "person" };
+  data.home.only_elsewhere = { calendar: ["Alex", "Sam <b>"] };
+  const groups = [{ name: "New one", capability: "", targets: [], labels: [] }];
+  const shown = render(data, {}, FORM({ groups }));
+  assert.match(shown, /<option value="sensor" ?>Sensor \(Synthetic &lt;A&gt;, B and 2 more\)<.*<option value="sensor\.text" ?>Sensor \(AccuSynthetic\)</s);
+  assert.match(shown, /<option value="sensor\.aqi" ?>Air quality index</, "only where a name repeats");
+  assert.match(shown, /data-only-elsewhere="calendar">Calendar isn&#39;t listed: every source of it is set up for Alex, Sam &lt;b&gt;\. Delete it there to use it for the entire home\./);
+  const kept = render(data);
+  assert.match(kept, /data-unused-group="0"[^]*?<span>Family &lt;b&gt;<\/span>[^]*?<p>Not used: Calendar now belongs to Person\.<\/p>[^]*?data-action="remove-group" data-group="0"/);
+  assert.ok(!kept.includes('id="group-capability-0"'), "not editable");
+  data.home.capability_places = { calendar: "ignore" };
+  assert.match(render(data), /Not used: Calendar is ignored\./);
+  data.home.capability_places = {};
+  assert.match(render(data), /Not used: Calendar isn&#39;t available here now\./);
 });

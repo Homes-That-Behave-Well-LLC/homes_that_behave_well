@@ -694,11 +694,10 @@ function purposeIcon(purpose) {
 // the category's bundled icon, which is also the fallback until Home Assistant draws it.
 //
 // The DL-177/DL-178 approval covers Room Setup's Room Environment card only. The Place
-// Overview (WP-19) is another surface, so it passes nativeIcons: false and keeps the
-// category's bundled icon (renewed approval would be needed for anything else).
-function sourceIcon(purpose, source, nativeIcons = true) {
+// Overview (WP-19) is another surface and keeps the category's bundled icon.
+function sourceIcon(purpose, source) {
   const fallback = mdiIcon(purposeIcon(purpose), 20);
-  return nativeIcons && source?.id ? entityIcon({ id: source.id }, 20, fallback) : fallback;
+  return source?.id ? entityIcon({ id: source.id }, 20, fallback) : fallback;
 }
 
 // Where the source in use is not the Area's own Home Assistant setting, say so; nothing
@@ -711,7 +710,7 @@ function nativeNote(detail, shown) {
   return html`<p class="role-status subject-meta">${text}</p>`;
 }
 
-function nativeRow(place, form, purpose, { editable, disabled, nativeIcons = true }) {
+function nativeRow(place, form, purpose, { editable, disabled }) {
   const detail = place.environment.purposes[purpose];
   const options = environmentOptions(detail);
   const count = detail.count ?? options.length;
@@ -749,14 +748,14 @@ function nativeRow(place, form, purpose, { editable, disabled, nativeIcons = tru
         ? html`<p class="role-status">${reading(current)}</p>`
         : html`<p class="role-status warning">${STRINGS.environment.chooseSource}</p>`;
   }
-  return html`<div class="setup-row"><dt>${sourceIcon(purpose, count ? current : null, nativeIcons)}<span>${STRINGS.environment[purpose]}</span></dt><dd>${value}${note}</dd></div>`;
+  return html`<div class="setup-row"><dt>${sourceIcon(purpose, count ? current : null)}<span>${STRINGS.environment[purpose]}</span></dt><dd>${value}${note}</dd></div>`;
 }
 
 // A purpose whose choice is the Place's Primary Authority record (other purposes; every
 // purpose of a Merged Place). Zero: not configured. One: used, and recorded at the next
 // save. Several: an administrator chooses in Setup; elsewhere they are listed, none chosen.
 // A recorded source no longer commissioned is kept and said so; nothing replaces it.
-function choiceRow(form, purpose, name, detail, { editable, disabled, nativeIcons = true }) {
+function choiceRow(form, purpose, name, detail, { editable, disabled }) {
   const options = environmentOptions(detail);
   const count = detail.count ?? options.length;
   const recordedSource = selectedSource(detail);
@@ -797,7 +796,7 @@ function choiceRow(form, purpose, name, detail, { editable, disabled, nativeIcon
     const items = options.map((c) => html`<li>${c.label}${reading(c)}</li>`);
     value = html`<span class="subject-meta">${STRINGS.environment.severalSources(count)}</span>${items.length ? html`<ul class="references">${items}</ul>` : ""}`;
   }
-  return html`<div class="setup-row"><dt>${sourceIcon(purpose, current, nativeIcons)}<span>${name}</span></dt><dd>${value}${note}${staleNote}${meaning}</dd></div>`;
+  return html`<div class="setup-row"><dt>${sourceIcon(purpose, current)}<span>${name}</span></dt><dd>${value}${note}${staleNote}${meaning}</dd></div>`;
 }
 
 export function environmentChanged(place, form) {
@@ -808,17 +807,17 @@ export function environmentChanged(place, form) {
   );
 }
 
-// Every Room Environment row, editable or not: Setup and the Overview draw the same rows.
-function environmentRows(place, form, { editable, disabled, nativeIcons = true }) {
+// Every Room Environment row of Setup, editable or not.
+function environmentRows(place, form, { editable, disabled }) {
   const env = place.environment;
   const merged = env.mode === "merged";
   const rows = NATIVE_PURPOSES.map((purpose) =>
     merged
-      ? choiceRow(form, purpose, STRINGS.environment[purpose], env.purposes[purpose], { editable, disabled, nativeIcons })
-      : nativeRow(place, form, purpose, { editable, disabled, nativeIcons }),
+      ? choiceRow(form, purpose, STRINGS.environment[purpose], env.purposes[purpose], { editable, disabled })
+      : nativeRow(place, form, purpose, { editable, disabled }),
   );
   const others = Object.entries(env.others ?? {}).map(([purpose, detail]) =>
-    choiceRow(form, purpose, STRINGS.capabilities[purpose] ?? purpose, detail, { editable, disabled, nativeIcons }),
+    choiceRow(form, purpose, STRINGS.capabilities[purpose] ?? purpose, detail, { editable, disabled }),
   );
   return html`${rows}${others}`;
 }
@@ -1037,7 +1036,7 @@ function postureStatusRow(place, isAdmin, change) {
           ? html`<p role="status" class="success" id="posture-feedback">${O.postureChanged(current.name)}</p>`
           : "";
     value = "";
-    control = html`<div class="field-row posture-control"><label for="posture-select">${O.postureChange}</label><select id="posture-select" class="care-select" data-posture-select data-posture-current="${current ? current.posture_id : ""}"${note ? html` aria-describedby="posture-note"` : ""}${pending ? html` disabled` : ""}>${placeholder}${choices}</select></div>${note ? html`<p class="role-status subject-meta" id="posture-note">${why}</p>` : ""}${status}`;
+    control = html`<div class="field-row posture-control"><select id="posture-select" class="care-select" data-posture-select data-posture-current="${current ? current.posture_id : ""}"${note ? html` aria-describedby="posture-note"` : ""}${pending ? html` disabled` : ""}>${placeholder}${choices}</select><label for="posture-select">${O.postureChange}</label></div>${note ? html`<p class="role-status subject-meta" id="posture-note">${why}</p>` : ""}${status}`;
   }
   return statusRow(O.posture, html`${value}${control}`);
 }
@@ -1175,11 +1174,6 @@ function statusCard(place, isAdmin = false, postureChange = null) {
       ),
     );
   }
-  rows.push(
-    statusRow(STRINGS.overview.health,
-      html`<span class="subject-meta">${STRINGS.overview.healthUnavailable}</span><p class="role-status subject-meta">${STRINGS.overview.healthNote}</p>`,
-    ),
-  );
   return overviewCard("overview-status-title", STRINGS.overview.statusTitle, "", html`<dl class="setup-rows">${rows}</dl>`);
 }
 
@@ -1199,17 +1193,52 @@ function interactionOverview(place, setupPath, canChange) {
   );
 }
 
-// Room Environment, read-only: each purpose's source in use and its current reading, or
-// Not configured, from the existing projection. Nothing is averaged, chosen or invented.
-function environmentOverview(place, setupPath, canChange) {
-  if (!place.environment) {
+// What the household calls a source (DL-276): the vocabulary entry that holds it, else the only
+// entry of that category, else the category's own name.
+function environmentName(items, purpose, source, name) {
+  const holding = items.find((item) => source && item.resources.some((r) => r.entity_id === source.id));
+  const same = items.filter((item) => item.capability === purpose);
+  return (holding ?? (same.length === 1 ? same[0] : null))?.name ?? name;
+}
+
+// Room Environment, read-only (DL-276): what each reading is called and its value, or Not
+// configured, from the existing projection. Which device gives it is in Vocabulary and Setup.
+// Nothing is averaged, chosen or invented.
+function environmentOverviewRow(items, purpose, name, detail) {
+  const options = environmentOptions(detail);
+  const count = detail.count ?? options.length;
+  const current = selectedSource(detail);
+  const stale = detail.commissioned === false ? html`<p class="role-status warning">${STRINGS.environment.noLongerCommissioned}</p>` : "";
+  let value;
+  if (current) {
+    const known = current.value !== null && current.value !== undefined;
+    value =
+      current.available && known
+        ? html`<span class="setup-value">${current.value}${current.unit ? ` ${current.unit}` : ""}</span>`
+        : reading(current) || html`<span class="subject-meta">${STRINGS.environment.noValue}</span>`;
+  } else if (!count) {
+    value = html`<span class="subject-meta">${STRINGS.places.notConfigured}</span>`;
+  } else {
+    value = html`<span class="warning">${STRINGS.environment.severalSources(count)}</span>`;
+  }
+  return html`<div class="setup-row"><dt>${mdiIcon(purposeIcon(purpose), 20)}<span>${environmentName(items, purpose, current, name)}</span></dt><dd>${value}${stale}</dd></div>`;
+}
+
+function environmentOverview(place, overview, setupPath, canChange) {
+  const env = place.environment;
+  if (!env) {
     return "";
   }
+  const items = overview?.view?.items ?? [];
+  const rows = [
+    ...NATIVE_PURPOSES.map((purpose) => environmentOverviewRow(items, purpose, STRINGS.environment[purpose], env.purposes[purpose])),
+    ...Object.entries(env.others ?? {}).map(([purpose, detail]) => environmentOverviewRow(items, purpose, STRINGS.capabilities[purpose] ?? purpose, detail)),
+  ];
   return overviewCard(
     "overview-environment-title",
     STRINGS.environment.title,
     STRINGS.overview.environmentIntro,
-    html`<dl class="setup-rows">${environmentRows(place, null, { editable: false, disabled: "", nativeIcons: false })}</dl>`,
+    html`<dl class="setup-rows">${rows}</dl>`,
     setupLink(setupPath, STRINGS.environment.title, canChange),
   );
 }
@@ -1228,24 +1257,9 @@ function vocabularyOverview(overview, live, setupPath, canChange) {
   });
 }
 
-// Activity & Evidence. Core Explainability is the baseline source and the optional App is
-// never required; no supported Room event source exists yet (WP-30B), so this column says
-// so. No event is assembled here and no history is read (DL-130). People share this
-// column (WP-20) with their own wording.
-export function activityColumn({
-  title = STRINGS.overview.activityTitle,
-  empty = STRINGS.overview.activityEmpty,
-  note = STRINGS.overview.activityEmptyNote,
-} = {}) {
-  return html`<aside class="overview-side" aria-labelledby="overview-activity-title"><section class="setup-card overview-card activity"><div class="card-head"><h3 id="overview-activity-title" class="card-title">${title}</h3></div>
-<p class="activity-empty" role="status">${empty}</p>
-<p class="subject-meta">${note}</p></section></aside>`;
-}
-
-// The Overview tab of a selected Place: the default (DL-214). Left, about two-thirds, in
-// Framework sections (DL-239): Room Status under Concierge, Room Environment under Truth,
-// Room Interaction and Vocabulary under Foundation. Right, about one-third: Activity &
-// Evidence, outside every section. Narrow panels stack them, Overview content first.
+// The Overview tab of a selected Place: the default (DL-214), in Framework sections (DL-239):
+// Room Status under Concierge, Room Environment under Truth, Room Interaction and Vocabulary
+// under Foundation. Activity & Evidence joins it when Core records activity (WP-30B, DL-276).
 export function renderPlaceOverview(
   state,
   { isAdmin, setupPath, dirty = false, postureChange = null, overview = null, live = null, trust = null, collapsed = new Set() },
@@ -1282,12 +1296,12 @@ export function renderPlaceOverview(
           concierge: status,
           // How sure to be who asks for what is here; the backend tells administrators only.
           "operational-trust": securityLevelsCard(trust, null, { editable: false, link: setupLink(setupPath, STRINGS.securityLevels.title, canChange) }),
-          truth: environmentOverview(place, setupPath, canChange),
+          truth: environmentOverview(place, overview, setupPath, canChange),
           foundation: [
             room || canChange ? interactionOverview(place, setupPath, canChange) : "",
             room || canChange ? vocabularyOverview(overview, live, setupPath, canChange) : "",
           ],
         };
   const main = frameworkSections("place-overview", parts, collapsed);
-  return html`<section class="room overview" aria-label="${STRINGS.tabs.overview}">${intro}${refreshFailed}${unsaved}<div class="overview-layout"><div class="overview-main">${main}</div>${activityColumn()}</div></section>`;
+  return html`<section class="room overview" aria-label="${STRINGS.tabs.overview}">${intro}${refreshFailed}${unsaved}<div class="overview-layout"><div class="overview-main">${main}</div></div></section>`;
 }

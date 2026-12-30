@@ -38,6 +38,7 @@ from custom_components.htbw.websocket import (
     COMMAND_SETTINGS_ROLES_SAVE,
 )
 
+from .access_review import confirming
 from .conftest import den as den_record
 from .test_conversation_agents import _call, _ok, ai  # noqa: F401
 from .test_household_roles import _fail_writes
@@ -135,7 +136,7 @@ async def test_what_is_new_waits_for_a_review_and_is_used_nowhere(
     # Nobody chooses "new"; choosing who may use it alone leaves it new.
     wrong = {"type": COMMAND_SETTINGS_ROLES_SAVE, "placements": {"lock": "new"}}
     assert not (await _call(client, wrong))["success"]
-    only = {"lighting": {"view": ["guest"]}}
+    only = {"lighting": {"view": ["guest"], "control": ["household"]}}
     view = await _ok(client, {"type": COMMAND_SETTINGS_ROLES_SAVE, "permissions": only})
     assert _view_of(view, "lighting")["new"] is True
     assert _outcome(setup_integration, "lighting", "view") is FunctionOutcome.FUNCTION_NEW
@@ -151,7 +152,7 @@ async def test_what_is_new_waits_for_a_review_and_is_used_nowhere(
     assert _view_of(view, "lock")["place"] == "home"
     assert _saved(setup_integration) == {
         "fan": (("household",), ("household",)),
-        "lighting": (("guest",), ("household",)),
+        "lighting": (("guest", "household"), ("household",)),
         "lock": (("household", "guest"), ()),
     }
     assert _outcome(setup_integration, "lighting", "view") is FunctionOutcome.ROLE_PERMITS
@@ -274,7 +275,10 @@ async def test_a_capability_moved_away_says_where_it_is_still_set_up(
     client: Any,  # noqa: F811
     setup_integration: MockConfigEntry,
 ) -> None:
-    """Verifies BW-REQ-2500: the setup is kept and named on the card, and only while unused."""
+    """Verifies BW-REQ-2500: the setup is kept and named on the card, and only while unused.
+
+    Ignore keeps every setup; giving it to another part of the home asks first (DL-276).
+    """
     lamp = er.async_get(hass).async_get_or_create("light", "synthetic", "light-1")
     await _ok(client, {"type": COMMAND_SETTINGS_CAPABILITIES_REFRESH})
     await _ok(client, {"type": COMMAND_SETTINGS_ROLES_SAVE, "accept": ["lighting"]})
@@ -282,8 +286,8 @@ async def test_a_capability_moved_away_says_where_it_is_still_set_up(
     group = {"name": "Lamps", "capability": "lighting", "entity_ids": [lamp.entity_id]}
     room = {"type": "htbw/rooms/update", "area_id": den, "selections": {}, "vocabulary": [group]}
     await _ok(client, room)
-    move = {"type": COMMAND_SETTINGS_ROLES_SAVE, "placements": {"lighting": "home"}}
-    view = await _ok(client, move)
+    move = {"type": COMMAND_SETTINGS_ROLES_SAVE, "placements": {"lighting": "ignore"}}
+    view = (await confirming(_call, client, move))["result"]
     area = ar.async_get(hass).async_get_area(den)
     name = area.name if area else den_record(setup_integration).title
     assert _view_of(view, "lighting")["still_set_up_in"] == [{"kind": "place", "name": name}]

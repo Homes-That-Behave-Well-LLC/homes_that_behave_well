@@ -56,6 +56,11 @@ export const ICONS = Object.freeze({
     title: "BehavesWell subject navigation: Assets",
     body: "<circle cx=\"50\" cy=\"50\" r=\"50\" fill=\"#0D47A1\"/><rect x=\"22\" y=\"22\" width=\"36\" height=\"28\" rx=\"1.5\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"4\"/><rect x=\"28.5\" y=\"28.5\" width=\"23\" height=\"15\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2.4\"/><path d=\"M31 22 L40 14.5 L49 22\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><circle cx=\"40\" cy=\"14.5\" r=\"1.9\" fill=\"#FFFFFF\"/><rect x=\"63\" y=\"22\" width=\"15\" height=\"24\" rx=\"2.5\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"4\"/><circle cx=\"70.5\" cy=\"41.5\" r=\"1.4\" fill=\"#FFFFFF\"/><path d=\"M45 65.2 L45 61 L71 61 L71 65.2\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M41 64.4 L41 72 L75 72 L75 64.4\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M45 67.92 L71 67.92\" stroke=\"#FFFFFF\" stroke-width=\"3.2\"/>",
   }),
+  "entire-home": Object.freeze({
+    viewBox: "0 0 100 100",
+    title: "BehavesWell subject navigation: Entire Home (Home Assistant mdiHomeOutline, reused)",
+    body: "<circle cx=\"50\" cy=\"50\" r=\"50\" fill=\"#00796B\"/><g transform=\"translate(20 19) scale(2.5)\"><path d=\"M12 5.69L17 10.19V18H15V12H9V18H7V10.19L12 5.69M12 3L2 12H5V20H11V14H13V20H19V12H22\" fill=\"#FFFFFF\"/></g>",
+  }),
   "wordmark-core": Object.freeze({
     viewBox: "0 0 1065.86 102.43",
     title: "BehavesWell Core wordmark",

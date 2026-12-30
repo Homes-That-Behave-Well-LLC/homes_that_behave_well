@@ -383,6 +383,14 @@ def apply_confirms(
     _set(content, OWNER_CAPABILITY, targets, actor, at)
 
 
+def drop_levels(content: dict[str, Any], removed: Set[tuple[str, str]]) -> None:
+    """Remove the levels of what is no longer set up there; ``removed`` is (owner, resource)."""
+    gone = {r for r, (owner, _) in security_levels(content).items() if (owner, r) in removed}
+    if gone:
+        section = content[SECTION_SECURITY_LEVELS]
+        content[SECTION_SECURITY_LEVELS] = {r: raw for r, raw in section.items() if r not in gone}
+
+
 def drop_unheld(content: dict[str, Any], held: Set[tuple[str, str]]) -> None:
     """Remove each Person's level for what is no longer theirs; ``held`` is (person, resource)."""
     kept = {

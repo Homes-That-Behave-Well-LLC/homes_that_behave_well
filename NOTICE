@@ -9,7 +9,7 @@ apps/htbw_voice_evidence/MODEL_LICENSE.md for its attribution.
 
 BehavesWell visual canon (docs/visual-canon/, Issue #202):
 
-- The People subject icon reuses the "account" icon from Material Design Icons
+- The People and Entire Home subject icons reuse the "account" and "home-outline" icons from Material Design Icons
   (Templarian/MaterialDesign-SVG at commit 9e04201, https://pictogrammers.com), licensed
   under the Apache License, Version 2.0, by the Pictogrammers community.
 

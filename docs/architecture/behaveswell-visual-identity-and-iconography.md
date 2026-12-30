@@ -68,7 +68,7 @@ container.
 
 | Visual form | Meaning | Members |
 |---|---|---|
-| **Coloured circle**, Home Assistant-derived | Subject navigation: *what we are working with* | People, Places, Assets |
+| **Coloured circle**, Home Assistant-derived | Subject navigation: *what we are working with* | People, Places, Assets, Entire Home (DL-276) |
 | **BehavesWell Interlock block** | Foundation and the six Framework stages: *the responsibilities applied to it* | Foundation, Truth, Identity, Operational Trust, Stewardship, Continuity, Concierge |
 | **Independent abstract product mark** | A BehavesWell software product: *the software in use* | BehavesWell Voice Evidence, BehavesWell Extended Intelligence; BehavesWell Core is identified by its **wordmark** (§15.2), not an abstract mark |
 | **Architectural house mark** | Residential ecosystem identity | Homes That Behave Well (BTBW and STBW identities: future, not designed here) |
@@ -491,6 +491,10 @@ The approved directions are:
 People reuses `mdiAccount` on Home Assistant's People colour (`#5A87FA`); Places is the approved floor plan with a
 simplified variant (`places-small.svg`) for 16–20 px; Assets is B2. Field colours remain those verified
 at home-assistant/frontend `119e077` (§5). Single-ink variants are in `subjects/derived/`.
+
+**Entire Home, added 2026-12-30 (DL-276).** Home Assistant's house outline (`mdiHomeOutline`, Pictogrammers, Apache
+License 2.0), white on teal `#00796B`: a home's scope, not the Homes That Behave Well house, and unlike the Places
+floor plan. Framework, Review & Readiness and Help/About have no icon.
 
 ### 15.5 Product marks and boundaries
 

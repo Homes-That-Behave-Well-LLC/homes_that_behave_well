@@ -106,7 +106,6 @@ const section = (markup, id) => {
   assert.ok(start >= 0, `section ${id} present`);
   return markup.slice(start, markup.indexOf("</section>", start));
 };
-const aside = (markup) => markup.slice(markup.indexOf('<aside class="overview-side"'), markup.indexOf("</aside>"));
 
 test("A: a Place opens on Overview by default; the Place list links to it", () => {
   const overview = view("/places/study", ADMIN, STUDY);
@@ -148,10 +147,18 @@ test("C: Room Interaction summarizes each role, microphone and speaker separatel
   }
 });
 
-test("D: Room Environment shows each source, its reading and unit, without a second authority", () => {
+test("D: Room Environment shows what each reading is called and its value, never the device (DL-276)", () => {
   const overview = view("/places/study", ADMIN, STUDY);
   const card = section(overview, "overview-environment-title");
-  assert.match(card, /<span>Temperature<\/span><\/dt><dd><span class="setup-value">Study temperature<\/span> <span class="subject-meta">21\.5 °C<\/span>/);
+  assert.match(card, /<span>Temperature<\/span><\/dt><dd><span class="setup-value">21\.5 °C<\/span>/);
+  assert.ok(!card.includes("Study temperature") && !card.includes("Study light level"), "the device is in Vocabulary and Setup");
+  // What the household calls it: the entry that holds the source, else the category's only entry.
+  const named = (...items) => section(view("/places/study", ADMIN, STUDY, { overview: { view: { items }, events: {} } }), "overview-environment-title");
+  const called = (name, capability, entity) => ({ key: `${capability}|${name}`, name, capability, details: "shown", resources: [{ entity_id: entity, name: "x", missing: false }] });
+  const both = named(called("Window", "temperature", "sensor.other"), called("Desk <b>", "temperature", "sensor.study_temperature"));
+  assert.match(both, /<span>Desk &lt;b&gt;<\/span><\/dt><dd><span class="setup-value">21\.5 °C</);
+  assert.match(named(called("Dampness", "humidity", "sensor.h")), /<span>Dampness<\/span><\/dt><dd><span class="subject-meta">Not configured</);
+  assert.match(named(called("One", "temperature", "sensor.a"), called("Two", "temperature", "sensor.b")), /<span>Temperature<\/span>/, "two and neither holds it: never guessed");
   assert.match(card, /<span>Humidity<\/span><\/dt><dd><span class="subject-meta">Not configured<\/span>/);
   assert.ok(!card.includes("data-action=\"save-environment\"") && !card.includes("<input"), "changed only in Setup");
   assert.ok(!card.includes("/config/areas/area/"), "the native Area link stays in Setup");
@@ -162,9 +169,11 @@ test("D: Room Environment shows each source, its reading and unit, without a sec
 
 test("E and F: each vocabulary term with its capability and exactly its own devices or entities", () => {
   const card = section(view("/places/study", ADMIN, STUDY), "overview-vocabulary-title");
-  const term = (name) => card.match(new RegExp(`<dt><span>${name}</span></dt><dd>[\\s\\S]*?</dd>`))[0];
-  assert.match(term("Main lights"), /<span class="status">Lighting<\/span> <ul class="references"><li>Study ceiling: <span class="setup-value" data-live-entity="light.study_ceiling" data-live-capability="lighting">On, 50%<\/span><\/li><li>Study cove: <span[^>]*>Off<\/span><\/li><\/ul>/);
-  assert.match(term("Lamps"), /<span class="status">Lighting<\/span>/);
+  // Category, what it is called, the device or entity and its value now (DL-276).
+  assert.deepEqual([...card.matchAll(/<th scope="col"[^>]*>([^<]+)</g)].map((m) => m[1]), ["Category", "What you call it", "Device or entity", "Current value"]);
+  const term = (name) => card.match(new RegExp(`<tbody[^>]*data-overview-item="lighting\\|${name}"[\\s\\S]*?</tbody>`))[0];
+  assert.match(term("Main lights"), /data-label="Category" rowspan="2">Lighting<\/td><th scope="rowgroup"[^>]* rowspan="2">Main lights<\/th><td[^>]*data-label="Device or entity">Study ceiling<\/td><td[^>]*data-label="Current value"><span class="setup-value" data-live-entity="light.study_ceiling" data-live-capability="lighting">On, 50%<\/span><\/td><\/tr><tr role="row"><td[^>]*>Study cove<\/td><td[^>]*><span[^>]*>Off<\/span><\/td>/);
+  assert.match(term("Lamps"), /data-label="Category" rowspan="2">Lighting</);
   assert.ok(!term("Lamps").includes("Study ceiling") && !term("Main lights").includes("Study lamp"), "no association is borrowed");
   assert.ok(card.indexOf("Main lights") < card.indexOf("Lamps"), "in the saved order");
   assert.ok(!card.includes("<input") && !card.includes("data-group"), "edited only in Setup");
@@ -189,10 +198,10 @@ test("G: unconfigured states are shown as such, never filled in", () => {
 test("H: missing and unavailable sources are reported as Home Assistant reports them", () => {
   const overview = view("/places/study", ADMIN, STUDY);
   assert.match(section(overview, "overview-interaction-title"), /<span class="setup-value">Study tablet<\/span> <span class="status warning">unavailable<\/span>/);
-  assert.match(section(overview, "overview-environment-title"), /<span class="setup-value">Study light level<\/span> <span class="status warning">unavailable<\/span>/);
+  assert.match(section(overview, "overview-environment-title"), /<span>Illuminance<\/span><\/dt><dd> ?<span class="status warning">unavailable<\/span>/);
   const vocabulary = section(overview, "overview-vocabulary-title");
-  assert.match(vocabulary, /<li>Study lamp: <span[^>]*>Unavailable<\/span><\/li>/);
-  assert.match(vocabulary, new RegExp(`<li>light\\.gone: <span class="subject-meta">${STRINGS.places.goneFromHomeAssistant}</span></li>`));
+  assert.match(vocabulary, />Study lamp<\/td><td[^>]*><span[^>]*>Unavailable<\/span><\/td>/);
+  assert.match(vocabulary, new RegExp(`>light\\.gone</td><td[^>]*><span class="subject-meta">${STRINGS.places.goneFromHomeAssistant}</span></td>`));
   assert.match(section(overview, "overview-status-title"), /Vocabulary: 2 · Devices\/Entities: 4<\/span> <span class="status warning">1 needs attention<\/span>/);
   // An Area removed from Home Assistant, and configuration that cannot be read.
   assert.match(view("/places/study", ADMIN, { ...STUDY, stale: true }), /<span class="warning">Removed from Home Assistant<\/span>/);
@@ -200,41 +209,40 @@ test("H: missing and unavailable sources are reported as Home Assistant reports 
   assert.match(unreadable, /<span class="warning">Room configuration cannot be read<\/span>/);
   assert.match(unreadable, /This Room&#39;s stored configuration cannot be read\./);
   assert.ok(!unreadable.includes("overview-interaction-title"), "nothing is shown from configuration that cannot be read");
-  // Health has no supported source yet: it says so, and shows no state (Asset Intelligence).
-  assert.match(section(overview, "overview-status-title"), /<span>Health<\/span><\/dt><dd><span class="subject-meta">Not available yet<\/span>/);
+  // Health has no supported source yet, so it has no row until it does (DL-276).
+  assert.ok(!section(overview, "overview-status-title").includes("Health"));
   for (const invented of ["Healthy", "Good", "Ready", "Online"]) {
     assert.ok(!section(overview, "overview-status-title").includes(invented), invented);
   }
 });
 
-test("I and J: Activity & Evidence shows an empty state; with no event there is no detail dialog", () => {
-  const overview = view("/places/study", ADMIN, STUDY);
-  const column = aside(overview);
-  assert.match(column, /<aside class="overview-side" aria-labelledby="overview-activity-title">/);
-  assert.match(column, /<h3 id="overview-activity-title" class="card-title">Activity &amp; Evidence<\/h3>/);
-  assert.match(column, /<p class="activity-empty" role="status">No activity to show for this Place yet\.<\/p>/);
-  assert.match(column, /does not record Room events yet/);
-  // No event is assembled, so nothing opens a dialog and no dialog exists.
-  assert.ok(!column.includes("<button") && !column.includes("<li"), "no invented events");
-  assert.ok(!overview.includes("<dialog"), "no detail dialog without an event (directive J, deferred)");
-  assert.equal(aside(view("/places/study", USER, STUDY_USER)), column, "the same for every user");
+test("I and J: with no activity recorded there is no Activity & Evidence column, event or dialog (DL-276)", () => {
+  for (const [app, place] of [[ADMIN, STUDY], [USER, STUDY_USER]]) {
+    const overview = view("/places/study", app, place);
+    for (const absent of ["<aside", "Activity &amp; Evidence", "No activity to show", "<dialog"]) {
+      assert.ok(!overview.includes(absent), absent);
+    }
+  }
 });
 
-test("K: two columns on a wide panel, stacked on a narrow one, Overview content first", () => {
+test("K: one column of cards; the vocabulary table stacks on a narrow panel, each value named", () => {
   const overview = view("/places/study", ADMIN, STUDY);
-  const main = overview.indexOf('<div class="overview-main">');
-  assert.ok(main >= 0 && main < overview.indexOf('<aside class="overview-side"'), "reading order equals stacking order");
   // Framework order (DL-239): Room Status (Concierge), Room Environment (Truth), then Room
   // Interaction and Vocabulary (Foundation).
   assert.ok(overview.indexOf("overview-status-title") < overview.indexOf("overview-environment-title"));
   assert.ok(overview.indexOf("overview-environment-title") < overview.indexOf("overview-interaction-title"));
   assert.ok(overview.indexOf("overview-interaction-title") < overview.indexOf("overview-vocabulary-title"));
   const css = readFileSync(new URL("../../custom_components/htbw/frontend/htbw-panel.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
-  // One column by default; two (about two-thirds and one-third) from the panel's own width.
   assert.match(css, /\.overview \{ container-type: inline-size; max-width: 1280px; \}/);
   assert.match(css, /\.overview-layout \{ display: grid; grid-template-columns: minmax\(0, 1fr\); gap: 16px; align-items: start; \}/);
-  assert.match(css, /@container \(min-width: 880px\) \{\n {2}\.overview-layout \{ grid-template-columns: minmax\(0, 2fr\) minmax\(280px, 1fr\); \}\n\}/);
-  assert.match(css, /\.overview-main, \.overview-side \{ min-width: 0; \}/, "long names wrap instead of overflowing");
+  assert.ok(!css.includes("overview-side"));
+  assert.match(css, /\.overview-main \{ min-width: 0; \}/, "long names wrap instead of overflowing");
+  assert.match(css, /@container \(max-width: 600px\) \{\n {2}\.vocabulary-table,[^}]*\{ display: block; \}/);
+  assert.match(css, /\.vocabulary-table \[data-label\]::before \{ content: attr\(data-label\) ": ";/);
+  // One line where there is room; the words wrap below the list where there isn't.
+  // The row takes the full width. Sized to its content, it is narrower than the list's 220px
+  // plus the text, so "Change Room Posture" would drop below the list on a wide panel too.
+  assert.match(css, /\.field-row\.posture-control \{ flex: 1 1 100%; margin: 0; flex-wrap: wrap; \}/);
   assert.match(css, /\.overview \.setup-card \{ max-width: none; \}/);
 });
 
@@ -268,7 +276,7 @@ test("O: a Merged Place has the same tabs, its members, and a member Area points
   assert.match(overview, /Merged Place · Ground<\/p><ul class="references member-list"><li>Kitchen<\/li>/);
   assert.match(section(overview, "overview-status-title"), /<span>Merged Areas<\/span><\/dt><dd><span class="setup-value">Kitchen<\/span> <span class="status warning">1 missing<\/span>/);
   assert.equal((overview.match(/The merged Areas are now on different Floors in Home Assistant\./g) ?? []).length, 1, "its attention, once");
-  assert.match(section(overview, "overview-environment-title"), /2 sources[\s\S]*Study temperature[\s\S]*Dining temperature/, "several sources are listed, none chosen");
+  assert.match(section(overview, "overview-environment-title"), /2 sources; none is chosen yet\./, "several sources, none chosen");
   assert.ok(!overview.includes("Home Assistant Area</span>"), "a Merged Place is not an Area");
   const member = view("/places/kitchen", ADMIN, { ...STUDY, area_id: "kitchen", name: "Kitchen", merged: { merged_id: "merged~1", name: "Great Room" } });
   assert.match(member, /part of the Merged Place Great Room\. Set it up there\.[\s\S]*href="\/htbw\/places\/merged~1" data-nav>Open Great Room/);
@@ -292,11 +300,11 @@ test("R: a household user sees only what To view lets them see (O3, DL-273)", ()
   }
   assert.match(section(overview, "overview-interaction-title"), /<span>Voice input<\/span><\/dt><dd>Configured<\/dd>/);
   assert.match(section(overview, "overview-interaction-title"), /<span>Interface<\/span><\/dt><dd>Configured <span class="status warning">1 missing<\/span><\/dd>/);
-  assert.match(section(overview, "overview-vocabulary-title"), /<dt><span>Reading light<\/span><\/dt><dd>.*data-overview-private>Private</);
+  assert.match(section(overview, "overview-vocabulary-title"), />Reading light<\/th><td[^>]* colspan="2"><span class="subject-meta" data-overview-private>Private</);
   const none = view("/places/study", USER, STUDY_USER, { overview: { view: { items: [] }, events: {} } });
   assert.match(section(none, "overview-vocabulary-title"), /Nothing here for you to view yet\./);
   // Readings are what Room Setup already shows every user.
-  assert.match(section(overview, "overview-environment-title"), /Study temperature/);
+  assert.match(section(overview, "overview-environment-title"), /21\.5 °C/);
 });
 
 test("the Overview keeps the last loaded Place on screen and reports a failed refresh or load", () => {
@@ -348,7 +356,7 @@ test("Room Posture: Room Status shows the current posture to permitted roles onl
   assert.match(status(control), /<select id="posture-select" class="care-select" data-posture-select data-posture-current="night"><option value="night" selected>Night<\/option><\/select>/);
 });
 
-// DL-241 (BW-REQ-2325): one row, "Room Posture | Change Room Posture: [Night]". The list's
+// DL-241 (BW-REQ-2325), DL-276: one row, "Room Posture | [Night] Change Room Posture". The list's
 // selected value is the current posture, shown once; no separate value repeats it.
 test("DL-241: Room Status shows the current posture once, as the list's selected value", () => {
   // BW-REQ-2325 (DL-241).
@@ -357,11 +365,11 @@ test("DL-241: Room Status shows the current posture once, as the list's selected
   const row = status({ ...STUDY, posture });
   assert.equal(row.match(/>Night</g).length, 1, "the current posture appears once");
   assert.ok(!row.includes('class="setup-value" data-posture-current'), "no standalone value");
-  assert.match(row, /<dt><span>Room Posture<\/span><\/dt><dd><div class="field-row posture-control"><label for="posture-select">Change Room Posture<\/label><select id="posture-select"[^>]*><option value="awake">Awake<\/option><option value="night" selected>Night<\/option><\/select><\/div><\/dd>/);
+  assert.match(row, /<dt><span>Room Posture<\/span><\/dt><dd><div class="field-row posture-control"><select id="posture-select"[^>]*><option value="awake">Awake<\/option><option value="night" selected>Night<\/option><\/select><label for="posture-select">Change Room Posture<\/label><\/div><\/dd>/);
   // None established: the list says so, selects nothing that could be taken for a default, and
   // the reason is tied to it for a screen reader.
   const none = status({ ...STUDY, posture: { ...posture, current: null } });
-  assert.match(none, /<select id="posture-select" class="care-select" data-posture-select data-posture-current="" aria-describedby="posture-note"><option value="" selected disabled>Not established<\/option><option value="awake">Awake<\/option><option value="night">Night<\/option><\/select><\/div><p class="role-status subject-meta" id="posture-note">No posture has been chosen for this Place yet\.<\/p>/);
+  assert.match(none, /<select id="posture-select" class="care-select" data-posture-select data-posture-current="" aria-describedby="posture-note"><option value="" selected disabled>Not established<\/option><option value="awake">Awake<\/option><option value="night">Night<\/option><\/select><label for="posture-select">Change Room Posture<\/label><\/div><p class="role-status subject-meta" id="posture-note">No posture has been chosen for this Place yet\.<\/p>/);
   assert.equal(none.match(/Not established/g).length, 1);
   // Seeing without Control keeps the plain value and offers no list.
   const seen = status({ ...STUDY, posture: { ...posture, can_control: false } }, USER);

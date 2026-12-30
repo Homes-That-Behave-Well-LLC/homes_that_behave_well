@@ -22,7 +22,7 @@ import { subjectIcon } from "./glyphs.js";
 import { trackerEvidenceCard } from "./tracker-evidence.js";
 import { html } from "./html.js";
 import { setupOverviewCard } from "./overview.js";
-import { activityColumn, loading, overviewCard, retryBlock, safePicture, setupLink, statusRow } from "./places.js";
+import { loading, overviewCard, retryBlock, safePicture, setupLink, statusRow } from "./places.js";
 import { HOME_SETUP, buildPath } from "./routes.js";
 import { STRINGS } from "./strings.js";
 
@@ -90,7 +90,7 @@ function personCard(person) {
 function guestCard() {
   return html`<li class="guest"><a class="place-card guest-card" href="${personPath(GUEST_ID)}" data-nav>
 <span class="card-media">${subjectIcon("people", 40)}</span>
-<span class="card-body"><span class="subject-name">${P.guest.name}</span><span class="subject-meta">${P.guest.cardMeta}</span>${status(P.guest.status)}</span>
+<span class="card-body"><span class="subject-name">${P.guest.name}</span><span class="subject-meta">${P.guest.cardMeta}</span></span>
 </a></li>`;
 }
 
@@ -598,7 +598,7 @@ function careCard(person, isAdmin, canChange, careState) {
   const managed = own && !canChange ? html`<p class="notice" data-care-managed>${care.can_change ? K.minorAlone : K.managed}</p>` : "";
   const first = own && canChange && !active.length ? html`<p class="notice" data-care-first>${K.choosingFirst}</p>` : "";
   const guidance = canChange
-    ? html`${first}<p class="subject-meta" data-care-assignment>${K.assignmentNote}</p><p class="subject-meta" data-care-later>${K.notYetGrantable}</p>`
+    ? html`${first}<p class="subject-meta" data-care-assignment>${K.assignmentNote}</p>`
     : "";
   const save = canChange
     ? html`<p class="care-actions"><button type="button" class="${dirty.length ? "button accent" : "button outlined"}" data-action="care-save" data-person-id="${person.person_id}" aria-label="${K.saveLabel(person.name)}"${busy || !dirty.length ? html` disabled` : ""}>${K.save}</button></p>`
@@ -699,11 +699,11 @@ export function renderPersonOverview(state, { isAdmin = false, notice = null, co
       stewardship: care,
       "operational-trust": securityLevelsCard(trust, null, { editable: false, link: link(STRINGS.securityLevels.title) }),
       identity: overviewCard("person-identity-title", O.identityTitle, "", html`${confirm}<dl class="setup-rows">${identityRows}</dl>`),
-      foundation: html`${services}${foundation}`,
+      foundation: html`${foundation}${services}`,
     },
     collapsed,
   );
-  return html`${noticeFor(person, notice)}<section class="room overview" aria-label="${STRINGS.tabs.overview}"><div class="overview-layout"><div class="overview-main">${main}</div>${activityColumn({ empty: O.activityEmpty, note: O.activityEmptyNote })}</div></section>`;
+  return html`${noticeFor(person, notice)}<section class="room overview" aria-label="${STRINGS.tabs.overview}"><div class="overview-layout"><div class="overview-main">${main}</div></div></section>`;
 }
 
 function signInText(account) {
@@ -787,7 +787,6 @@ function resetCard(person, reset) {
   );
 }
 
-// The Guest page's Overview: what Guest is, and that nothing about it exists yet.
 // How Guest is treated (DL-235): the Guest role, whose functions are chosen in Settings.
 function guestTreatment(isAdmin) {
   const G = P.guest;
@@ -801,7 +800,6 @@ export function renderGuestOverview({ isAdmin = false, concierge = null, trust =
   const G = P.guest;
   const rows = [
     statusRow(G.kind, html`<span class="setup-value">${G.kindValue}</span>`),
-    statusRow(G.experience, html`<span class="subject-meta">${G.status}</span><p class="role-status subject-meta">${G.experienceNote}</p>`),
   ];
   const setupPath = buildPath({ destination: "people", subjectId: GUEST_ID, perspective: "setup" });
   const link = (section) => setupLink(setupPath, section, isAdmin);
@@ -819,16 +817,15 @@ export function renderGuestOverview({ isAdmin = false, concierge = null, trust =
     },
     collapsed,
   );
-  return html`<section class="room overview guest" aria-label="${STRINGS.tabs.overview}"><div class="overview-layout"><div class="overview-main">${main}</div>${activityColumn({ empty: G.activityEmpty, note: G.activityEmptyNote })}</div></section>`;
+  return html`<section class="room overview guest" aria-label="${STRINGS.tabs.overview}"><div class="overview-layout"><div class="overview-main">${main}</div></div></section>`;
 }
 
-// The Guest page's Setup: the Guest role it uses, and what is not configurable yet, under
+// The Guest page's Setup: the Guest role it uses, under
 // Operational Trust (DL-239).
 export function renderGuestSetup({ isAdmin = false, concierge = null, trust = null, levels = null, collapsed = new Set() } = {}) {
   const G = P.guest;
   const rows = [
     statusRow(G.treatment, guestTreatment(isAdmin)),
-    statusRow(G.experience, html`<span class="subject-meta">${G.status}</span>`),
   ];
   const sections = frameworkSections(
     "guest-setup",

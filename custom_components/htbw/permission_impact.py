@@ -158,8 +158,13 @@ async def async_require_confirmation(
     before: tuple[Mapping[str, Any], Mapping[str, Any]],
     after: tuple[Mapping[str, Any], Mapping[str, Any]],
     confirmed: str | None,
+    moves: list[dict[str, Any]] | None = None,
 ) -> None:
-    """Raise ``AccessReviewRequired`` unless nothing is lost or exactly this was confirmed."""
+    """Raise ``AccessReviewRequired`` unless nothing is lost or exactly this was confirmed.
+
+    ``moves`` is what the change removes from where it is set up (``capability_moves``); it is
+    asked in the same review.
+    """
     # Imported here: both import person_lifecycle, which uses this module.
     from .people import person_names  # noqa: PLC0415
     from .posture_control import household_catalog  # noqa: PLC0415
@@ -174,7 +179,8 @@ async def async_require_confirmation(
     }
     places = places_using(hass, entry, placed)
     people = affected(before, after, household_catalog(entry), names, home | set(places))
-    if not people:
+    moves = moves or []
+    if not people and not moves:
         return
     functions = sorted({c["function"] for p in people for c in p["capabilities"]})
     held = _own_services(*before)
@@ -198,15 +204,17 @@ async def async_require_confirmation(
         }
         for function in functions
     ]
-    shown = json.dumps([people, where], sort_keys=True)
+    shown = json.dumps([people, where, moves], sort_keys=True)
     digest = hashlib.sha256(shown.encode()).hexdigest()
     if confirmed == digest:
         return
-    labels = await async_capability_names(hass, functions)
+    labels = await async_capability_names(
+        hass, sorted({*functions, *(m["function"] for m in moves)})
+    )
     for person in people:
         person["name"] = names.get(person["person_id"])
         person["caretaker_for"] = [names[pid] for pid in person["caretaker_for"]]
-    for capability in [*where, *(c for p in people for c in p["capabilities"])]:
+    for capability in [*where, *moves, *(c for p in people for c in p["capabilities"])]:
         if capability["function"] in labels:
             capability["name"] = labels[capability["function"]]
-    raise AccessReviewRequired({"digest": digest, "people": people, "where": where})
+    raise AccessReviewRequired({"digest": digest, "people": people, "where": where, "moves": moves})

@@ -30,7 +30,7 @@ test("html escapes interpolated values unless they are trusted markup", () => {
 test("the canon icon set is complete", () => {
   const expected = [
     "foundation", "truth", "identity", "operational-trust", "stewardship", "continuity",
-    "concierge", "people", "places", "places-small", "assets", "wordmark-core",
+    "concierge", "people", "places", "places-small", "assets", "entire-home", "wordmark-core",
   ];
   assert.deepEqual(Object.keys(ICONS).sort(), [...expected].sort());
   for (const [name, entry] of Object.entries(ICONS)) {

@@ -37,6 +37,8 @@ from custom_components.htbw.websocket import (
     COMMAND_SETTINGS_ROLES_SAVE,
 )
 
+from .access_review import confirming
+
 AT = "2026-01-01T00:00:00+00:00"
 ACTOR = "synthetic-admin"
 
@@ -284,7 +286,10 @@ async def test_the_households_choice_of_home_moves_a_capability_here_and_back(
     setup_integration: MockConfigEntry,
     hass_ws_client: WebSocketGenerator,
 ) -> None:
-    """BW-REQ-2418 with DL-247 clause 1: Belongs to decides, devices in an Area included."""
+    """BW-REQ-2418 with DL-247 clause 1: Belongs to decides, devices in an Area included.
+
+    Given back to Rooms, what the Home called it is removed once that is confirmed (DL-276).
+    """
     client = await hass_ws_client(hass)
     lamp = _entity(hass, "light.porch")
     area = ar.async_get(hass).async_create("Porch")
@@ -292,7 +297,7 @@ async def test_the_households_choice_of_home_moves_a_capability_here_and_back(
 
     async def _place(place: str | None) -> dict[str, Any]:
         message = {"type": COMMAND_SETTINGS_ROLES_SAVE, "permissions": {}}
-        response = await _call(client, {**message, "placements": {"lighting": place}})
+        response = await confirming(_call, client, {**message, "placements": {"lighting": place}})
         assert response["success"], response
         result: dict[str, Any] = response["result"]
         return result
@@ -302,12 +307,14 @@ async def test_the_households_choice_of_home_moves_a_capability_here_and_back(
     assert refused["error"]["code"] == "home_resource_not_offered"
     assert _offered(await _place("home"))["lighting"] == {lamp}
     assert (await _save(client, _group("Porch", "lighting", lamp)))["success"]
-    # Given back to Rooms, it is kept, no longer a Home capability, until it is removed.
-    home = (await _place(None))["home"]
+    # Ignored, it is kept and not used, until it is removed (DL-247).
+    home = (await _place("ignore"))["home"]
     assert "lighting" not in home["capability_ids"]
     assert [g["name"] for g in home["vocabulary"]] == ["Porch"]
     assert (await _save(client, _group("Porch lamp", "lighting", lamp)))["success"]
-    assert (await _save(client))["success"]
+    await _place("home")
+    home = (await _place(None))["home"]
+    assert "lighting" not in home["capability_ids"] and home["vocabulary"] == []
     assert (await _view(client))["home"]["vocabulary"] == []
 
 

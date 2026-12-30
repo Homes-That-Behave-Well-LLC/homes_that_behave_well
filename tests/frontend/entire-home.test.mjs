@@ -41,11 +41,11 @@ test("Entire Home has an Overview, which opens, and a Setup; earlier Settings li
   assert.equal(buildPath({ destination: "entire-home" }), "/htbw/entire-home");
 });
 
-test("the heading is plain, with the home's own name beneath only when somebody gave it one", () => {
+test("DL-276: the heading has the Entire Home icon, and the home's own name in it only when somebody gave it one", () => {
   const page = (location_name) => renderMain(parseRoute("/entire-home"), APP(false), { live: { hass: HASS({ config: { location_name } }) } }).value;
-  assert.match(page("Synthetic <House>"), /tabindex="-1">Entire Home<\/h1><\/div><p class="subject-meta" data-home-name>Synthetic &lt;House&gt;</);
+  assert.match(page("Synthetic <House>"), /<div class="title-row"><svg [^]*?tabindex="-1">Entire Home: Synthetic &lt;House&gt;<\/h1><\/div>/);
   for (const plain of ["Home", " Home ", "Entire Home", "", undefined]) {
-    assert.ok(!page(plain).includes("data-home-name"), String(plain));
+    assert.match(page(plain), /tabindex="-1">Entire Home<\/h1>/, String(plain));
   }
   assert.equal(givenHomeName(null), "");
 });
@@ -55,6 +55,10 @@ test("the Overview shows what is set up for the home: services, use, AI source a
   for (const id of ["home-energy-overview-title", "home-services-overview-title", "home-ai-overview-title", "home-postures-overview-title"]) {
     assert.ok(shown.includes(`id="${id}"`), id);
   }
+  // The two short cards first, then the vocabulary, as Setup has them (DL-276).
+  const at = (id) => shown.indexOf(`id="${id}"`);
+  assert.ok(at("home-ai-overview-title") < at("home-postures-overview-title") && at("home-postures-overview-title") < at("home-services-overview-title"));
+  assert.ok(!shown.includes("Activity &amp; Evidence"), "shown once something is recorded");
   assert.match(shown, /data-energy-use="sensor\.grid">1,234\.6 kWh so far today</);
   assert.match(shown, /Garden<\/span>.*data-energy-use="sensor\.water">Nothing recorded today</s);
   assert.ok(shown.includes("Synthetic AI") && shown.includes("<li>Night</li>") && shown.includes("<li>Movie</li>"));

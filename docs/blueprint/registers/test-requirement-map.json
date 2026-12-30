@@ -874,7 +874,7 @@
    "basis": "Test body checked against the requirement statement (2026-12-22, WP-16 reconciliation, DL-221)"
   },
   {
-   "test": "tests/frontend/people.test.mjs::BW-REQ-2289, BW-REQ-2290: Guest's pages use the approved wording and show readiness only; nothing is invented",
+   "test": "tests/frontend/people.test.mjs::BW-REQ-2289, BW-REQ-2290: Guest's pages use the approved wording and show only what exists; nothing is invented",
    "requirements": [
     "BW-REQ-2289",
     "BW-REQ-2290",

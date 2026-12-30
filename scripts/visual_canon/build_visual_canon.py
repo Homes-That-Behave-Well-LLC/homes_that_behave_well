@@ -46,11 +46,16 @@ SIZES = [16, 20, 24, 32, 48, 64, 128]
 # Home Assistant Settings colours: home-assistant/frontend src/panels/config/config-sections.ts
 # at commit 119e077a544c33789d62a154478400560f5c299e (verified 2026-12-08).
 HA_PEOPLE, HA_AREAS, HA_DEVICES = "#5A87FA", "#E48629", "#0D47A1"
+# Entire Home has no Home Assistant settings colour: teal, apart from the other three (DL-276).
+ENTIRE_HOME = "#00796B"
 
 # Material Design Icons (Templarian/MaterialDesign-SVG @ 9e04201; Pictogrammers Free License,
 # icons under Apache-2.0). mdiAccount is reused for People because Home Assistant owns that
 # symbol; sofa and devices are used only as comparison references on the validation board.
 MDI_ACCOUNT = "M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"
+MDI_HOME_OUTLINE = (
+    "M12 5.69L17 10.19V18H15V12H9V18H7V10.19L12 5.69M12 3L2 12H5V20H11V14H13V20H19V12H22"
+)
 MDI_SOFA = "M12.5 7C12.5 5.89 13.39 5 14.5 5H18C19.1 5 20 5.9 20 7V9.16C18.84 9.57 18 10.67 18 11.97V14H12.5V7M6 14H11.5V7C11.5 5.89 10.61 5 9.5 5H6C4.9 5 4 5.9 4 7V9.16C5.16 9.57 6 10.67 6 11.97V14M21.12 10.54C20.44 10.27 19.67 10.43 19.15 10.95C18.75 11.35 18.5 11.9 18.5 12.5V15H5.5V12.5C5.5 11.5 4.65 10.5 3.5 10.5S1.5 11.5 1.5 12.5V17C1.5 18.1 2.4 19 3.5 19H4V20C4 20.55 4.45 21 5 21H6C6.55 21 7 20.55 7 20V19H17V20C17 20.55 17.45 21 18 21H19C19.55 21 20 20.55 20 20V19H20.5C21.6 19 22.5 18.1 22.5 17V12.5C22.5 11.67 21.97 10.95 21.12 10.54Z"
 MDI_DEVICES = "M3 6H21V4H3C1.9 4 1 4.9 1 6V18C1 19.1 1.9 20 3 20H7V18H3V6M13 12H9V13.78C8.39 14.33 8 15.11 8 16C8 16.89 8.39 17.67 9 18.22V20H13V18.22C13.61 17.67 14 16.88 14 16S13.61 14.33 13 13.78V12M11 17.5C10.17 17.5 9.5 16.83 9.5 16S10.17 14.5 11 14.5 12.5 15.17 12.5 16 11.83 17.5 11 17.5M22 8H16C15.5 8 15 8.5 15 9V19C15 19.5 15.5 20 16 20H22C22.5 20 23 19.5 23 19V9C23 8.5 22.5 8 22 8M21 18H17V10H21V18Z"
 
@@ -288,6 +293,10 @@ def people_body(field: str, ink: str) -> str:
     return f'<circle cx="50" cy="50" r="50" fill="{field}"/><g transform="translate(22 22) scale(2.333)"><path d="{MDI_ACCOUNT}" fill="{ink}"/></g>'
 
 
+def entire_home_body(field: str, ink: str) -> str:
+    return f'<circle cx="50" cy="50" r="50" fill="{field}"/><g transform="translate(20 19) scale(2.5)"><path d="{MDI_HOME_OUTLINE}" fill="{ink}"/></g>'
+
+
 def places_body(field: str, ink: str) -> str:
     """Floor plan: near-square perimeter, two partition stubs (D5), one inward-opening door on the right."""
     wall = 4.2
@@ -339,6 +348,11 @@ SUBJECTS: dict[str, tuple[str, Callable[[str, str], str], str]] = {
     "places": ("Places", places_body, HA_AREAS),
     "places-small": ("Places, optical size for 16-20 px", places_small_body, HA_AREAS),
     "assets": ("Assets", assets_body, HA_DEVICES),
+    "entire-home": (
+        "Entire Home (Home Assistant mdiHomeOutline, reused)",
+        entire_home_body,
+        ENTIRE_HOME,
+    ),
 }
 
 
@@ -1103,6 +1117,7 @@ FRONTEND_ICON_SOURCES: dict[str, str] = {
     "places": "subjects/places.svg",
     "places-small": "subjects/places-small.svg",
     "assets": "subjects/assets.svg",
+    "entire-home": "subjects/entire-home.svg",
     "wordmark-core": "wordmark/behaveswell-core.svg",
 }
 

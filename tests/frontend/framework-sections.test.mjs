@@ -143,7 +143,7 @@ const STUDY = {
   posture: { supported: true, readable: true, enabled: true, merged: false, can_view: true, can_control: false, control_blocked: "not_permitted", current: null, vocabulary: [] },
 };
 
-test("3 and 10: Place Overview: Room Status under Concierge, Room Environment under Truth, Interaction and Vocabulary under Foundation; Activity & Evidence outside", () => {
+test("3 and 10: Place Overview: Room Status under Concierge, Room Environment under Truth, Interaction and Vocabulary under Foundation", () => {
   // BW-REQ-2374, BW-REQ-2377 (DL-241).
   const markup = renderPlaceOverview(ready(STUDY), { isAdmin: true, setupPath: "/htbw/places/study/setup" }).value;
   assert.deepEqual(sectionsOf(markup), ["concierge", "truth", "foundation"]);
@@ -155,10 +155,8 @@ test("3 and 10: Place Overview: Room Status under Concierge, Room Environment un
   for (const id of ["overview-status-title", "overview-environment-title", "overview-interaction-title", "overview-vocabulary-title"]) {
     assert.equal(markup.split(`id="${id}"`).length - 1, 1, id);
   }
-  // Activity & Evidence stays the right-hand column, in no section.
-  const aside = markup.slice(markup.indexOf('<aside class="overview-side"'));
-  assert.ok(markup.indexOf('<aside class="overview-side"') > markup.lastIndexOf("data-framework-section"));
-  assert.ok(!aside.includes("data-framework-section"));
+  // Activity & Evidence has nothing to show until activity is recorded, so it isn't there (DL-276).
+  assert.ok(!markup.includes("<aside") && !markup.includes("Activity &amp; Evidence"));
   assert.ok(markup.indexOf('<div class="overview-main">') < markup.indexOf("data-framework-section"));
 });
 
@@ -216,7 +214,7 @@ test("3 and 10: Person Overview: Status under Concierge, Identity & Evidence und
   const foundation = sectionMarkup(markup, "foundation");
   assert.ok(foundation.includes("Alex&#39;s phone") && foundation.includes("Home Assistant Person"));
   assert.ok(!sectionMarkup(markup, "concierge").includes("Alex&#39;s phone"), "trackers are shown once");
-  assert.ok(markup.indexOf('<aside class="overview-side"') > markup.lastIndexOf("data-framework-section"));
+  assert.ok(!markup.includes("<aside"), "no column for what isn't recorded (DL-276)");
 });
 
 test("Person Overview: care and responsibility under Stewardship when it is available", () => {

@@ -672,6 +672,7 @@ async function withSettings({ fail = null, answer = true } = {}) {
   };
   opened.asked = [];
   panel._confirm = { ask: async (content) => (opened.asked.push(content.title), answer) };
+  panel._settingsListOpen = true;
   await panel._loadData();
   await settle();
   return opened;
@@ -777,7 +778,7 @@ test("Settings: Cancel discards only its own card; eligibility and both permissi
   change(panel, { tag: "input", "data-settings-permission": "lighting", "data-operation": "control", "data-role-id": "role~a1", checked: true });
   click(panel, CARD_SAVE("permissions"));
   await settle();
-  assert.deepEqual(settingsSaves(ha)[0].permissions, { lighting: { view: ["household"], control: ["role~a1"] } });
+  assert.deepEqual(settingsSaves(ha)[0].permissions, { lighting: { view: ["household", "role~a1"], control: ["role~a1"] } }, "whoever may control may view (DL-276)");
   assert.equal(panel._settingsSources.roles.isDirty(), true, "still not saved by Function permissions");
   // Ticking eligibility back to its saved value is no change; ticking it again is.
   change(panel, { tag: "input", "data-settings-eligible": "role~a1", "data-card": "roles", checked: false });

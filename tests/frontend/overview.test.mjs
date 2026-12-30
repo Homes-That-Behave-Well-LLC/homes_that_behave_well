@@ -117,6 +117,25 @@ test("the access message says where each capability is set up", () => {
   assert.equal(details.length, 2, "nothing is said of one set up nowhere");
 });
 
+test("DL-276: a move names where the capability is set up, asks to remove it there, and says nothing is deleted", () => {
+  const move = (fn, to, ...where) => ({ function: fn, to, where });
+  const person = { kind: "person", name: "Alex <b>" };
+  const one = accessReviewContent({ people: [], where: [], moves: [move("calendar", "home", person)] });
+  assert.equal(one.title, "Calendar is set up for Alex <b>");
+  assert.equal(one.message, "To use it for the entire home, it must first be removed from Alex <b>, along with its Confirm who is asking levels there. Nothing is deleted from Home Assistant.");
+  assert.deepEqual([one.cancel, one.confirm, one.details], ["Cancel", "Remove and change", []]);
+  const place = accessReviewContent({ people: [], where: [], moves: [move("calendar", "place", { kind: "home", name: "" })] });
+  assert.match(place.title, /for the entire home$/);
+  assert.match(place.message, /^To use it in a Place, it must first be removed from the entire home,/);
+  assert.match(accessReviewContent({ people: [], where: [], moves: [move("calendar", null, { kind: "place", name: "Den" })] }).message, /^To use it where it's suggested, .*removed from Den,/);
+  // Several, and access lost in the same change: each is said, in one question.
+  const people = [{ person_id: "sam", name: "Sam", capabilities: [{ function: "lighting", lost: ["view"] }], connections: [], agent: false, caretaker_for: [] }];
+  const many = accessReviewContent({ people, where: [{ function: "lighting", home: true, places: [], people: [] }], moves: [move("calendar", "home", person), move("lighting", "person", { kind: "place", name: "Den" }, { kind: "place", name: "Study" })] });
+  assert.equal(many.title, "These are set up elsewhere");
+  assert.deepEqual(many.details.slice(0, 2), ["Calendar is set up for Alex <b>", "Lighting is set up in Den, in Study"]);
+  assert.ok(many.details.some((line) => line.includes("Sam")));
+});
+
 // --- Everything in Setup is on the Overview ------------------------------------------------
 //
 // Each card of a Setup page, by its title, and the card or text that shows it on the Overview.

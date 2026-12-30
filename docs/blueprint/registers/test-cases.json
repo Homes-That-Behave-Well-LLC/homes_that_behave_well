@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1543,
-  "cited": 227,
-  "file_level_only": 1316
+  "cases": 1555,
+  "cited": 242,
+  "file_level_only": 1313
  },
  "entries": [
   {
@@ -1027,6 +1027,173 @@
    ],
    "mapping_level": "file",
    "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_capability_moves.py::test_a_capability_moves_only_once_confirmed_in_every_direction",
+   "file": "tests/components/htbw/test_capability_moves.py",
+   "runner": "pytest",
+   "behaviour": "DL-276: Person to Home, Home to Place, Place to Person; each asks, then removes.",
+   "cites": [
+    "DL-276"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_capability_moves.py::test_only_a_move_asks_and_ignore_keeps_every_setup",
+   "file": "tests/components/htbw/test_capability_moves.py",
+   "runner": "pytest",
+   "behaviour": "DL-247, DL-276: ignored it stays, unused; given back where it is set up, nothing asks.",
+   "cites": [
+    "DL-247",
+    "DL-276"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_capability_moves.py::test_a_page_says_what_is_someones_own_and_who_provides_each",
+   "file": "tests/components/htbw/test_capability_moves.py",
+   "runner": "pytest",
+   "behaviour": "DL-276: a capability with nothing left to choose says whose it is, to administrators.",
+   "cites": [
+    "DL-276"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_capability_moves.py::test_a_merged_place_is_one_place_and_loses_only_what_moved",
+   "file": "tests/components/htbw/test_capability_moves.py",
+   "runner": "pytest",
+   "behaviour": "DL-276: named once, removed from its members and itself; the rest stays as it was.",
+   "cites": [
+    "DL-276"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_capability_moves.py::test_a_place_that_cannot_be_read_is_not_named_or_touched",
+   "file": "tests/components/htbw/test_capability_moves.py",
+   "runner": "pytest",
+   "behaviour": "DL-276: fail closed; the change is saved and the unreadable Place is left as it is.",
+   "cites": [
+    "DL-276"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_capability_moves.py::test_what_could_not_be_removed_is_said_and_is_unused",
+   "file": "tests/components/htbw/test_capability_moves.py",
+   "runner": "pytest",
+   "behaviour": "DL-276: the new place is saved first; what stays behind is reported, never hidden.",
+   "cites": [
+    "DL-276"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_capability_moves.py::test_removing_nothing_changes_nothing",
+   "file": "tests/components/htbw/test_capability_moves.py",
+   "runner": "pytest",
+   "behaviour": "The removals are exact: with nothing named, the records are untouched.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_capability_moves.py::test_whoever_may_control_may_view",
+   "file": "tests/components/htbw/test_capability_moves.py",
+   "runner": "pytest",
+   "behaviour": "DL-276: on every save, and for anything saved before.",
+   "cites": [
+    "DL-276"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
@@ -5280,7 +5447,8 @@
    "runner": "pytest",
    "behaviour": "BW-REQ-2418 with DL-247 clause 1: Belongs to decides, devices in an Area included.",
    "cites": [
-    "DL-247"
+    "DL-247",
+    "DL-276"
    ],
    "components": [],
    "capabilities": [],
@@ -9972,7 +10140,7 @@
    "id": "tests/components/htbw/test_person_connections.py::test_belongs_to_decides_what_people_are_offered",
    "file": "tests/components/htbw/test_person_connections.py",
    "runner": "pytest",
-   "behaviour": "BW-REQ-2417, DL-247: any capability given to People; one given elsewhere is kept, unused.",
+   "behaviour": "BW-REQ-2417, DL-247: any capability given to People; one ignored is kept, unused.",
    "cites": [
     "DL-247"
    ],
@@ -15964,7 +16132,9 @@
    "file": "tests/components/htbw/test_starting_permissions.py",
    "runner": "pytest",
    "behaviour": "Verifies BW-REQ-2500: the setup is kept and named on the card, and only while unused.",
-   "cites": [],
+   "cites": [
+    "DL-276"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -24691,11 +24861,13 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/entire-home.test.mjs::the heading is plain, with the home's own name beneath only when somebody gave it one",
+   "id": "tests/frontend/entire-home.test.mjs::DL-276: the heading has the Entire Home icon, and the home's own name in it only when somebody gave it one",
    "file": "tests/frontend/entire-home.test.mjs",
    "runner": "node:test",
-   "behaviour": "the heading is plain, with the home's own name beneath only when somebody gave it one",
-   "cites": [],
+   "behaviour": "DL-276: the heading has the Entire Home icon, and the home's own name in it only when somebody gave it one",
+   "cites": [
+    "DL-276"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -25278,10 +25450,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/framework-sections.test.mjs::3 and 10: Place Overview: Room Status under Concierge, Room Environment under Truth, Interaction and Vocabulary under Foundation; Activity & Evidence outside",
+   "id": "tests/frontend/framework-sections.test.mjs::3 and 10: Place Overview: Room Status under Concierge, Room Environment under Truth, Interaction and Vocabulary under Foundation",
    "file": "tests/frontend/framework-sections.test.mjs",
    "runner": "node:test",
-   "behaviour": "3 and 10: Place Overview: Room Status under Concierge, Room Environment under Truth, Interaction and Vocabulary under Foundation; Activity & Evidence outside",
+   "behaviour": "3 and 10: Place Overview: Room Status under Concierge, Room Environment under Truth, Interaction and Vocabulary under Foundation",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -26142,6 +26314,27 @@
    "runner": "node:test",
    "behaviour": "the access message says where each capability is set up",
    "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/overview.test.mjs::DL-276: a move names where the capability is set up, asks to remove it there, and says nothing is deleted",
+   "file": "tests/frontend/overview.test.mjs",
+   "runner": "node:test",
+   "behaviour": "DL-276: a move names where the capability is set up, asks to remove it there, and says nothing is deleted",
+   "cites": [
+    "DL-276"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -27506,10 +27699,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/people.test.mjs::BW-REQ-2289, BW-REQ-2290: Guest's pages use the approved wording and show readiness only; nothing is invented",
+   "id": "tests/frontend/people.test.mjs::BW-REQ-2289, BW-REQ-2290: Guest's pages use the approved wording and show only what exists; nothing is invented",
    "file": "tests/frontend/people.test.mjs",
    "runner": "node:test",
-   "behaviour": "BW-REQ-2289, BW-REQ-2290: Guest's pages use the approved wording and show readiness only; nothing is invented",
+   "behaviour": "BW-REQ-2289, BW-REQ-2290: Guest's pages use the approved wording and show only what exists; nothing is invented",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -27567,10 +27760,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/people.test.mjs::Overview: Person Status and Identity & Evidence beside Activity & Evidence, nothing fabricated",
+   "id": "tests/frontend/people.test.mjs::Overview: Person Status, then Identity & Evidence, nothing fabricated",
    "file": "tests/frontend/people.test.mjs",
    "runner": "node:test",
-   "behaviour": "Overview: Person Status and Identity & Evidence beside Activity & Evidence, nothing fabricated",
+   "behaviour": "Overview: Person Status, then Identity & Evidence, nothing fabricated",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -28850,11 +29043,13 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/place-overview.test.mjs::D: Room Environment shows each source, its reading and unit, without a second authority",
+   "id": "tests/frontend/place-overview.test.mjs::D: Room Environment shows what each reading is called and its value, never the device (DL-276)",
    "file": "tests/frontend/place-overview.test.mjs",
    "runner": "node:test",
-   "behaviour": "D: Room Environment shows each source, its reading and unit, without a second authority",
-   "cites": [],
+   "behaviour": "D: Room Environment shows what each reading is called and its value, never the device (DL-276)",
+   "cites": [
+    "DL-276"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -28926,11 +29121,13 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/place-overview.test.mjs::I and J: Activity & Evidence shows an empty state; with no event there is no detail dialog",
+   "id": "tests/frontend/place-overview.test.mjs::I and J: with no activity recorded there is no Activity & Evidence column, event or dialog (DL-276)",
    "file": "tests/frontend/place-overview.test.mjs",
    "runner": "node:test",
-   "behaviour": "I and J: Activity & Evidence shows an empty state; with no event there is no detail dialog",
-   "cites": [],
+   "behaviour": "I and J: with no activity recorded there is no Activity & Evidence column, event or dialog (DL-276)",
+   "cites": [
+    "DL-276"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -28945,10 +29142,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/place-overview.test.mjs::K: two columns on a wide panel, stacked on a narrow one, Overview content first",
+   "id": "tests/frontend/place-overview.test.mjs::K: one column of cards; the vocabulary table stacks on a narrow panel, each value named",
    "file": "tests/frontend/place-overview.test.mjs",
    "runner": "node:test",
-   "behaviour": "K: two columns on a wide panel, stacked on a narrow one, Overview content first",
+   "behaviour": "K: one column of cards; the vocabulary table stacks on a narrow panel, each value named",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -32649,6 +32846,69 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/settings.test.mjs::DL-276: the capability list folds to one line, opens for what is new, and never hides unsaved work",
+   "file": "tests/frontend/settings.test.mjs",
+   "runner": "node:test",
+   "behaviour": "DL-276: the capability list folds to one line, opens for what is new, and never hides unsaved work",
+   "cites": [
+    "DL-276"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/settings.test.mjs::DL-276: whoever may control may view, whichever box is ticked",
+   "file": "tests/frontend/settings.test.mjs",
+   "runner": "node:test",
+   "behaviour": "DL-276: whoever may control may view, whichever box is ticked",
+   "cites": [
+    "DL-276"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/settings.test.mjs::DL-276: the vocabulary list tells two of one name apart, says whose the rest is, and offers Delete for what isn't used",
+   "file": "tests/frontend/settings.test.mjs",
+   "runner": "node:test",
+   "behaviour": "DL-276: the vocabulary list tells two of one name apart, says whose the rest is, and offers Delete for what isn't used",
+   "cites": [
+    "DL-276"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/tracker-evidence.test.mjs::a tracker starts off, says its room, and asks how reliable it is only once it is on",
    "file": "tests/frontend/tracker-evidence.test.mjs",
    "runner": "node:test",
@@ -34279,7 +34539,7 @@
  ],
  "requirement_counts": {
   "REQUIREMENT": 375,
-  "UNRESOLVED": 530,
+  "UNRESOLVED": 542,
   "FEATURE-LEVEL ONLY": 638
  }
 }

@@ -9,7 +9,7 @@
 import { frameworkSections } from "./framework-section.js";
 import { html } from "./html.js";
 import { setupOverviewCard } from "./overview.js";
-import { activityColumn, overviewCard, setupLink, statusRow } from "./places.js";
+import { overviewCard, setupLink, statusRow } from "./places.js";
 import { securityLevelsCard } from "./security-levels.js";
 import { postureName } from "./settings.js";
 import { STRINGS } from "./strings.js";
@@ -106,16 +106,17 @@ export function renderEntireHomeOverview({ isAdmin = false, setupPath, overview 
     {
       "operational-trust": isAdmin ? securityLevelsCard(trust, null, { editable: false, link: link(STRINGS.securityLevels.title) }) : "",
       truth: energyCard(home?.energy, overview?.usage, hass, link(E.title)),
-      foundation: html`${setupOverviewCard({
+      // In Setup's order (DL-276): the two short cards first, then what the home's vocabulary holds.
+      foundation: html`${sourceCard(home?.ai_source, link(STRINGS.settings.aiSource.title))}${posturesCard(home?.postures, link(STRINGS.settings.posturesTitle))}${setupOverviewCard({
         id: "home-services-overview-title",
         title: STRINGS.settings.home.title,
         overview,
         live,
         link: link(STRINGS.settings.home.title),
         empty: H.empty,
-      })}${sourceCard(home?.ai_source, link(STRINGS.settings.aiSource.title))}${posturesCard(home?.postures, link(STRINGS.settings.posturesTitle))}`,
+      })}`,
     },
     collapsed,
   );
-  return html`<section class="room overview" aria-label="${STRINGS.tabs.overview}"><div class="overview-layout"><div class="overview-main">${main}</div>${activityColumn({ empty: H.activityEmpty, note: H.activityEmptyNote })}</div></section>`;
+  return html`<section class="room overview" aria-label="${STRINGS.tabs.overview}"><div class="overview-layout"><div class="overview-main">${main}</div></div></section>`;
 }

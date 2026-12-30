@@ -278,6 +278,16 @@ needs its own approval (DL-175).
 - **Deviations: none new.** The DL-177/DL-178 native icon stays on Room Setup's Room Environment rows
   only.
 
+### Capability list, permissions and Room Posture (DL-276)
+
+> *Added 2026-12-30 (Core 0.24.0). Not Owner accepted.*
+
+- The capability list folds to one line, a native button with `aria-expanded` beside its counts. It opens by itself
+  when something is new. Save, Cancel and any message stay in view while something is unsaved.
+- Ticking Can control also ticks Can view; unticking Can view also unticks Can control.
+- In the vocabulary's Capability list, a name used more than once is followed by its integration in parentheses.
+- Room Posture is one row: its name, the list, then its label *Change Room Posture*, which wraps when narrow.
+
 ### Words for the home and the household (DL-273)
 
 | Word | Means |
@@ -1352,6 +1362,9 @@ change then follows the approved deactivation lifecycle, keeps historical eviden
 deletes a Person-private resource. It appears only where the capability is set up or in use, and says where
 (DL-273). Built by WP-24 (`access-review.js`; the backend answers with the
 review and changes nothing until that review is confirmed), not Owner accepted.
+
+**Moving a capability (DL-276).** The same question names where a capability is set up when it is given to another
+part of the home, with **Cancel** and **Remove and change**. Built in Core 0.24.0 (`capability_moves.py`).
 
 **No right, no option (DL-245).** An action somebody has no right to is hidden, or shown as unavailable
 with the reason, so the task cannot be begun. The backend refuses the same request.

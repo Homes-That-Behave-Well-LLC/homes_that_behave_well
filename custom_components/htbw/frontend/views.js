@@ -234,7 +234,7 @@ function renderEntireHome(route, appState, context) {
     currentPerspective(route).key === "setup"
       ? renderSettings(context.data ?? INITIAL, { isAdmin, settings: context.settings ?? null, form: context.form ?? null, trust: context.trust ?? null, levels: context.levels ?? null, collapsed })
       : renderEntireHomeOverview({ isAdmin, setupPath: buildPath(HOME_SETUP), overview: context.overview ?? null, live: context.live ?? null, trust: context.trust ?? null, collapsed });
-  return html`<div class="title-row">${heading(STRINGS.destinations["entire-home"])}</div>${name ? html`<p class="subject-meta" data-home-name>${name}</p>` : ""}
+  return html`<div class="title-row">${subjectIcon("entire-home", 32)}${heading(name ? STRINGS.entireHome.named(name) : STRINGS.destinations["entire-home"])}</div>
 ${renderPerspectives(route)}
 ${content}`;
 }

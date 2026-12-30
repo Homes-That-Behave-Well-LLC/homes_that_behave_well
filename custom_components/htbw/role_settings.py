@@ -41,13 +41,13 @@ from typing import Any
 
 from homeassistant.auth.models import User
 from homeassistant.core import HomeAssistant
-from homeassistant.loader import Integration, async_get_integrations
 
 from .capability_catalog import (
     CatalogEntry,
     RefreshResult,
     apply_refresh,
     async_capability_names,
+    async_provider_names,
     build_live,
     capability_scopes,
     differences,
@@ -55,6 +55,14 @@ from .capability_catalog import (
     is_capability,
     stored_catalog,
 )
+from .capability_moves import (
+    find_moves,
+    place_changes,
+    place_resources,
+    remove_from_home,
+    remove_from_trust,
+)
+from .commissioning import CommissioningError
 from .const import STORE_TRUST
 from .conversation_agents import async_sync_agents
 from .function_permissions import (
@@ -65,7 +73,8 @@ from .function_permissions import (
     function_permissions,
     starting_permissions,
 )
-from .home_resources import NamedResources, ai_source_view, home_resources
+from .home_resources import NamedResources, ai_source_view, home_resources, owner_offers
+from .household import async_commit
 from .household_energy import energy_view
 from .household_roles import (
     GUEST_ROLE,
@@ -113,6 +122,8 @@ ERR_UNAVAILABLE = "settings_unavailable"
 ERR_PERMISSIONS_NOT_SAVED = "permissions_not_saved"
 ERR_ROLES_NOT_SAVED = "roles_not_saved"
 ERR_PLACEMENTS_NOT_SAVED = "placements_not_saved"
+# Moved, but not everything it was set up as elsewhere could be removed (DL-276).
+ERR_MOVE_INCOMPLETE = "move_incomplete"
 ERR_POSTURES_NOT_SAVED = "postures_not_saved"
 ERR_CATALOG_NOT_SAVED = "catalog_not_saved"
 # Refreshed, but the starting permissions were not saved: no role gained anything (DL-251).
@@ -153,18 +164,13 @@ async def async_settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> di
     )
     if home:
         home["capability_names"] = names
-    found = await async_get_integrations(hass, {s for f in functions for s in f["sources"]})
+    providers = await async_provider_names(hass, {f["function"]: f["sources"] for f in functions})
     for function in functions:
         if function["function"] in names:
             function["name"] = names[function["function"]]
-        # The integration's own name; its identifier once Home Assistant no longer has it.
-        function["providers"] = sorted(
-            (
-                item.name if isinstance(item := found.get(source), Integration) else source
-                for source in function["sources"]
-            ),
-            key=str.casefold,
-        )
+        function["providers"] = providers[function["function"]]
+    if home:
+        home["capability_providers"] = providers
     return view
 
 
@@ -188,6 +194,7 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
         private = connected_resources(trust) if trust is not None else None
         vocabulary = home_resources(household).vocabulary
         home = owner_setup(hass, vocabulary, placed, private)
+        home["only_elsewhere"] = _only_elsewhere(hass, entry, home, placed, trust)
         ai_source = ai_source_view(hass, household)
     except ValueError:
         return {"available": False}
@@ -465,8 +472,14 @@ async def async_save_settings(
         except (FunctionPermissionError, SecurityLevelError, ValueError) as err:
             raise SettingsError(ERR_INVALID) from err
     try:
+        moves = find_moves(hass, entry, household, trust or {}, live, placed, person_names(hass))
         await async_require_confirmation(
-            hass, entry, (household, trust or {}), (changed_household, changed_trust), confirmed
+            hass,
+            entry,
+            (household, trust or {}),
+            (changed_household, changed_trust),
+            confirmed,
+            moves.review,
         )
     except ValueError as err:
         raise SettingsError(ERR_UNAVAILABLE) from err
@@ -498,14 +511,38 @@ async def async_save_settings(
         except (PersonSetupError, RoleError) as err:
             raise SettingsError(ERR_ROLES_NOT_SAVED) from err
     if placed:
+
+        def _place(content: dict[str, Any]) -> None:
+            apply_placements(content, changes=placed, actor=user.id, at=at)
+            remove_from_home(content, moves.home, actor=user.id, at=at)
+
+        # What it was set up as elsewhere goes only once its new place is saved (DL-276): what
+        # can't be removed then is unused, and its page offers Delete.
+        home_gone = {
+            r
+            for group in home_resources(household).vocabulary
+            if group.capability in moves.home
+            for r in group.resources
+        }
+        places_gone = place_resources(hass, entry, moves.places)
         try:
-            await async_commit_household(
-                hass,
-                entry,
-                lambda content: apply_placements(content, changes=placed, actor=user.id, at=at),
-            )
+            await async_commit_household(hass, entry, _place)
         except (PersonSetupError, ValueError) as err:
             raise SettingsError(ERR_PLACEMENTS_NOT_SAVED) from err
+        try:
+            if moves.places:
+                await async_commit(hass, entry, place_changes(hass, entry, moves.places))
+            if moves.people or home_gone or places_gone:
+                ended = await stores.async_commit(
+                    STORE_TRUST,
+                    lambda content: remove_from_trust(
+                        content, moves, home=home_gone, places=places_gone, actor=user.id, at=at
+                    ),
+                )
+                if not ended.verified:
+                    raise SettingsError(ERR_MOVE_INCOMPLETE)
+        except (CommissioningError, ValueError) as err:
+            raise SettingsError(ERR_MOVE_INCOMPLETE) from err
     # A role that gains or loses AI Conversation gains or loses its agents (DL-243).
     await async_sync_agents(hass, entry, actor=user.id)
 
@@ -665,6 +702,28 @@ def _starts(
     return starting_permissions(
         trust, {c: ops for c, ops in _operations(live).items() if c in functions}
     )
+
+
+def _only_elsewhere(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    home: Mapping[str, Any],
+    placed: Mapping[str, str],
+    trust: Mapping[str, Any] | None,
+) -> dict[str, list[str]]:
+    """What the Home can't be offered because every source is some Person's own (DL-276).
+
+    By capability, whose; for the administrator's own page, which may see every Person's.
+    """
+    if trust is None:
+        return {}
+    names = person_names(hass)
+    owners = {c.resource: names.get(c.person_id, "") for c in connections(trust) if c.active}
+    return {
+        capability: sorted({owners[r] for r in ids} - {""}, key=str.casefold)
+        for capability, ids in owner_offers(hass, placed).items()
+        if ids and capability not in home["capability_ids"] and set(ids) <= set(owners)
+    }
 
 
 def _leftovers(

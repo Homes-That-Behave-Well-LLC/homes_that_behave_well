@@ -24,9 +24,12 @@ change, history included.
 
 **Operations are never collapsed** (DL-36). Each function has two permissions, matching
 Operational Trust's Operation Types: **View** (Read: see its state) and **Control** (Write:
-operate it). Permission to view never gives control, and neither gives any consequential
-action Operational Trust protects further: the Required Identity Band and confirmation of
-the action's Risk Class (DL-76) still apply after a role permits a function.
+operate it). Permission to view never gives control. **Whoever may control may view**
+(DL-276): a role is never left changing what it cannot see, so control brings view with it,
+taking view away takes control too, and anything stored otherwise is read that way. Neither
+gives any consequential action Operational Trust protects further: the Required Identity Band
+and confirmation of the action's Risk Class (DL-76) still apply after a role permits a
+function.
 
 Rules this module enforces:
 
@@ -127,6 +130,11 @@ def _evidence(raw: Any) -> bool:
     )
 
 
+def _with_control(view: Iterable[str], control: Iterable[str]) -> tuple[str, ...]:
+    """Who may view, with everybody who may control (DL-276)."""
+    return tuple(dict.fromkeys([*view, *control]))
+
+
 def function_permissions(content: Mapping[str, Any]) -> dict[str, FunctionPermission]:
     """Every stored function permission in ``htbw.trust`` content; ``ValueError`` if malformed."""
     stored = content.get(SECTION_FUNCTION_PERMISSIONS, {})
@@ -144,8 +152,9 @@ def function_permissions(content: Mapping[str, Any]) -> dict[str, FunctionPermis
             isinstance(h, dict) and set(h) == _HISTORY_FIELDS for h in history
         ):
             raise ValueError("Malformed function permission history")
+        control = _role_list(raw[OPERATION_CONTROL])
         result[function] = FunctionPermission(
-            function, _role_list(raw[OPERATION_VIEW]), _role_list(raw[OPERATION_CONTROL])
+            function, _with_control(_role_list(raw[OPERATION_VIEW]), control), control
         )
     return result
 
@@ -210,6 +219,9 @@ def apply_function_permissions(
         control = [
             r for r in dict.fromkeys(requested.get(OPERATION_CONTROL, held.control)) if r in allowed
         ]
+        if set(requested) == {OPERATION_VIEW}:
+            control = [r for r in control if r in view]
+        view = list(_with_control(view, control))
         if function in current and (tuple(view), tuple(control)) == (held.view, held.control):
             continue
         stored = copy.deepcopy(section.get(function, {"history": []}))

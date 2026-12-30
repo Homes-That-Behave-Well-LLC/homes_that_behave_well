@@ -9,7 +9,7 @@ import { DESTINATIONS, TABBED_DESTINATIONS, buildPath } from "./routes.js";
 
 // Canon subject icons on the subject tabs. Tabs draw icons at 20 px, so Places uses
 // its 16-20 px optical size (visual identity specification §15.7).
-const TAB_ICONS = Object.freeze({ people: "people", places: "places-small", assets: "assets" });
+const TAB_ICONS = Object.freeze({ people: "people", places: "places-small", assets: "assets", "entire-home": "entire-home" });
 
 export const PRIMARY = Object.freeze(
   DESTINATIONS.map((key) =>

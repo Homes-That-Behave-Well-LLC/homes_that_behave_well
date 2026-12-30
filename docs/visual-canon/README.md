@@ -37,6 +37,9 @@ Agent's progress checkpoint, which quotes the direction verbatim:
 - **Solid background for the Voice Evidence and Explainability icons (2026-12-30, Issue #228, recorded as
   DL-275):** "I approve of the added circle. If you need to do the same for Explainability, please do".
   The approved marks are unchanged; only their App icons have the background.
+- **Entire Home (2026-12-30, Issue #226, recorded as DL-276):** "even just a simple house outline would clearly
+  articulate different from Places" and "I approve #1". Home Assistant's `mdiHomeOutline`, white on a teal
+  circle (`#00796B`).
 - **Explainability A (2026-12-19, Issue #226, recorded as DL-186):** "Explainability Concept A is the
   Owner-selected visual direction", with the direction to finalize it in dark and light themes, record
   it in the visual canon and asset register, preserve the Voice Evidence and Extended Intelligence assets,
@@ -72,7 +75,7 @@ independently. **Runtime** files are the copies a shipped component loads.
 | `framework/interlock/interlock-block.svg` | Master | Interlock block, family B: one connector profile, four connectors |
 | `framework/blocks/{stage}-{solid,outlined}.svg` | Derived | 14 blocks: glyph knocked out of a solid block, or outlined |
 | `framework/stacks/*-{solid,outlined}.svg` | Derived | Full, partial (nonconsecutive) and pair stacks; composability, not dependency or state |
-| `subjects/{people,places,places-small,assets}.svg` | Master | Subject navigation icons (People reuses Home Assistant `mdiAccount`; Assets B2) |
+| `subjects/{people,places,places-small,assets,entire-home}.svg` | Master | Subject navigation icons (People reuses Home Assistant `mdiAccount`, Entire Home `mdiHomeOutline`; Assets B2) |
 | `subjects/derived/*-mono.svg` | Derived | Single-ink variants for monochrome and high contrast |
 | `products/behaveswell-core-icon.svg` | Master | BehavesWell Core square icon D (DL-274), built from the committed wordmark |
 | `products/voice-evidence.svg` | Master | Voice Evidence product mark A (the App's `icon.png` is derived from it, #228) |
@@ -81,7 +84,7 @@ independently. **Runtime** files are the copies a shipped component loads.
 | `wordmark/behaveswell.svg` | Master | BehavesWell master wordmark, outlined Barlow (Regular + SemiBold) |
 | `wordmark/behaveswell-core.svg` | Master | BehavesWell Core wordmark, option B inline qualifier |
 | `png/framework/{stage}-{light,dark}-{16..128}.png` | Derived | 98 glyph exports at 16, 20, 24, 32, 48, 64 and 128 px |
-| `png/subjects/{subject}-{16..128}.png` | Derived | 28 subject exports at the same sizes |
+| `png/subjects/{subject}-{16..128}.png` | Derived | 35 subject exports at the same sizes. Entire Home's were first exported from an Edge screenshot at 1024 px, scaled with Pillow, and are not on a validation board yet |
 | `png/products/{mark}-{light,dark}-{16..128}.png` | Derived | 42 product mark exports (the 14 Explainability exports were rasterised with Pillow, see below) |
 | `png/wordmark/{wordmark}-{light,dark}-h{32,64,128}.png` | Derived | 12 wordmark exports by height |
 | `validation/board-*.png`, `validation/validation.txt` | Evidence | Five validation boards and the numeric build report |

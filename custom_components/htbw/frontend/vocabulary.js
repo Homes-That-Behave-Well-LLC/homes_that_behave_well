@@ -284,9 +284,18 @@ export function capabilityLabel(id, place = null) {
   return STRINGS.capabilities[id] ?? place?.capability_names?.[id] ?? id;
 }
 
+// The same name with who provides it, only where another choice has that name too (DL-276):
+// "Sensor (AccuWeather)".
+function choiceLabel(capability, choices, place) {
+  const label = capabilityLabel(capability, place);
+  const providers = place?.capability_providers?.[capability] ?? [];
+  const twin = choices.some((other) => other !== capability && capabilityLabel(other, place) === label);
+  return twin && providers.length ? STRINGS.places.capabilityFrom(label, providers) : label;
+}
+
 // True for a saved group whose capability is no longer a Room capability, such as one that
-// now follows the Person (DL-242). It is kept and not shown here: Entire Home > Setup decides what is
-// available, and the capability's card there says where it is still set up (DL-272).
+// now follows the Person (DL-242). It is kept and not used: shown only as such,
+// with Delete, in Setup (DL-276). Entire Home > Setup decides what is available.
 export function capabilityRetired(place, group) {
   const ids = place.capability_ids;
   return Boolean(ids && group?.capability && !ids.includes(group.capability));
@@ -446,7 +455,7 @@ function capabilityField(place, group, index, disabled) {
   const choices = capabilityChoices(place, group);
   const select = html`<select id="group-capability-${index}" data-group-capability="${index}" ${disabled}><option value="">${words(place).chooseCapability}</option>${choices.map(
     (capability) =>
-      html`<option value="${capability}" ${capability === group.capability ? html`selected` : ""}>${capabilityLabel(capability, place)}</option>`,
+      html`<option value="${capability}" ${capability === group.capability ? html`selected` : ""}>${choiceLabel(capability, choices, place)}</option>`,
   )}</select>`;
   const empty = choices.length ? "" : html`<p class="subject-meta">${words(place).noCapabilities}</p>`;
   return html`<div class="field-row"><label for="group-capability-${index}">${words(place).capability}</label>${select}${empty}</div>`;
@@ -553,12 +562,29 @@ function cardFeedbackFor(form, card) {
   return "";
 }
 
+// Kept from before its capability belonged elsewhere, or was ignored: not used, and can be
+// deleted here (DL-276).
+function unusedGroup(place, groups, index, disabled) {
+  const group = groups[index];
+  const name = capabilityLabel(group.capability, place);
+  return html`<section class="group unused" data-unused-group="${index}" aria-labelledby="group-title-${index}"><h4 class="group-title banner" id="group-title-${index}"><span>${group.name}</span><span class="banner-meta">${name}</span></h4>
+<p>${STRINGS.places.unusedGroup(name, place.capability_places?.[group.capability])}</p>
+<div class="card-footer"><button type="button" class="button plain danger" data-action="remove-group" data-group="${index}" aria-label="${words(place).deleteGroupLabel(group.name)}" ${disabled}>${words(place).delete}</button></div></section>`;
+}
+
+// What isn't offered because every source of it is a Person's own (DL-276), and whose.
+function onlyElsewhere(place) {
+  return Object.entries(place.only_elsewhere ?? {})
+    .filter(([, people]) => people.length)
+    .map(([capability, people]) => html`<p class="subject-meta" data-only-elsewhere="${capability}">${STRINGS.places.onlyElsewhere(capabilityLabel(capability, place), people)}</p>`);
+}
+
 export function renderVocabularyEditor(place, form, groups, disabled) {
   return html`<section class="vocabulary" aria-labelledby="vocabulary-title"><h3 id="vocabulary-title">${words(place).vocabularyTitle}</h3>
 <p class="notice">${words(place).vocabularyIntro}</p>
-${groups.map((group, index) => (group.saved && capabilityRetired(place, group) ? "" : groupEditor(place, groups, index, form, disabled)))}
+${groups.map((group, index) => (group.saved && capabilityRetired(place, group) ? unusedGroup(place, groups, index, disabled) : groupEditor(place, groups, index, form, disabled)))}
 <p><button type="button" class="button filled pill-add" data-action="add-group" ${disabled}>${mdiIcon("plus", 18)}<span>${words(place).addGroup}</span></button></p>
-<p class="subject-meta">${words(place).notChoosable}</p></section>`;
+<p class="subject-meta">${words(place).notChoosable}</p>${onlyElsewhere(place)}</section>`;
 }
 
 // The Home's or a Person's vocabulary in its card, with the outcome of removing an entry.

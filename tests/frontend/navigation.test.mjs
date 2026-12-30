@@ -31,7 +31,7 @@ test("subject tabs carry canon subject icons; Places uses its small optical size
     people: "people",
     places: "places-small",
     assets: "assets",
-    "entire-home": null,
+    "entire-home": "entire-home",
     readiness: null,
     help: null,
   });

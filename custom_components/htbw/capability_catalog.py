@@ -47,7 +47,7 @@ Rules:
 from __future__ import annotations
 
 import copy
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -55,6 +55,7 @@ from homeassistant.core import Event, HomeAssistant, SupportsResponse, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import translation
+from homeassistant.loader import Integration, async_get_integrations
 
 from .placement import async_load_categories, entity_place
 from .vocabulary import (
@@ -227,6 +228,24 @@ async def async_capability_names(hass: HomeAssistant, capabilities: list[str]) -
         if name:
             names[capability] = name
     return names
+
+
+async def async_provider_names(
+    hass: HomeAssistant, sources: Mapping[str, Iterable[str]]
+) -> dict[str, list[str]]:
+    """The integrations providing each capability, by their own names; the identifier of one
+    Home Assistant no longer has."""
+    found = await async_get_integrations(hass, {s for held in sources.values() for s in held})
+    return {
+        capability: sorted(
+            (
+                item.name if isinstance(item := found.get(source), Integration) else source
+                for source in held
+            ),
+            key=str.casefold,
+        )
+        for capability, held in sources.items()
+    }
 
 
 def live_catalog(
