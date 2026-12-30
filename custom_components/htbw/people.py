@@ -61,7 +61,7 @@ from .person_lifecycle import (
     restore_pending,
     self_consent_blocked,
 )
-from .person_reset import reset_offered
+from .person_reset import is_set_up
 from .person_setup import (
     NO_SETUP,
     CaretakerRelationship,
@@ -128,9 +128,13 @@ def _people(hass: HomeAssistant) -> list[State]:
     return [state for state in hass.states.async_all(PERSON_DOMAIN) if _person_id(state)]
 
 
-def list_people(hass: HomeAssistant, user: User) -> list[dict[str, Any]]:
+def list_people(hass: HomeAssistant, entry: HTBWConfigEntry, user: User) -> list[dict[str, Any]]:
     """Every native Person, by name. Read live; nothing is copied."""
     people = [_summary(state, user) for state in _people(hass)]
+    for person in people:
+        # Only for an administrator, and only when it can be read.
+        if (set_up := is_set_up(hass, entry, user, person["person_id"])) is not None:
+            person["set_up"] = set_up
     return sorted(people, key=lambda person: (person["name"].casefold(), person["person_id"]))
 
 
@@ -512,5 +516,8 @@ async def get_person(
     if user.is_admin:
         person["account"] = await _account(hass, state)
         # Remove BehavesWell Setup, while there is something to remove (DL-228, DL-244).
-        person["reset_offered"] = reset_offered(hass, entry, user, person_id)
+        set_up = is_set_up(hass, entry, user, person_id)
+        person["reset_offered"] = set_up is True
+        if set_up is not None:
+            person["set_up"] = set_up
     return person

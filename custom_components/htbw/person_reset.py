@@ -109,17 +109,25 @@ def _removable(household: Mapping[str, Any], trust: Mapping[str, Any], person_id
     )
 
 
-def reset_offered(hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str) -> bool:
-    """Whether to show the action to this user now; False when anything can't be read."""
+def is_set_up(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
+) -> bool | None:
+    """Whether anything is configured for the Person; None when this user may not know or it
+    can't be read."""
     if not _may_reset(hass, user, person_id):
-        return False
+        return None
     household, trust = household_content(entry), trust_content(entry.runtime_data.stores)
     if household is None or trust is None:
-        return False
+        return None
     try:
         return _removable(household, trust, person_id)
     except ValueError:
-        return False
+        return None
+
+
+def reset_offered(hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str) -> bool:
+    """Whether to show the action to this user now; False when anything can't be read."""
+    return is_set_up(hass, entry, user, person_id) is True
 
 
 def voice_deletion_outstanding(entry: HTBWConfigEntry, person_id: str) -> bool:

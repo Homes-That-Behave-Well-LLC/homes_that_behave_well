@@ -153,7 +153,7 @@ async def test_a_caretaker_changes_everything_but_the_role_and_minor(
     page = await _person_page(robin, KIT)
     assert page["care"]["can_change"] is True
     assert {c["person_id"] for c in page["care"]["candidates"]} == {ALEX, SAM}
-    assert "account" not in page and "reset_offered" not in page
+    assert "account" not in page and "reset_offered" not in page and "set_up" not in page
     assert (await _get(robin, KIT))["access"] == "caretaker"
     assert (await _save(robin, KIT, calendar=[home.ids["alex"]]))["success"]
     subject = {"subject": f"person:{KIT}"}

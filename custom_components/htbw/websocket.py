@@ -302,10 +302,10 @@ def ws_people_list(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
     """Every native Person, read live (household users; WP-20)."""
-    if household_entry(hass) is None:
+    if (entry := household_entry(hass)) is None:
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
         return
-    connection.send_result(msg["id"], {"people": list_people(hass, connection.user)})
+    connection.send_result(msg["id"], {"people": list_people(hass, entry, connection.user)})
 
 
 @websocket_api.websocket_command(

@@ -52,7 +52,10 @@ test("People cards: picture or the People icon, name, setup status, trackers; ea
   const view = renderPeopleList(READY({ people: PEOPLE }), { isAdmin: false }).value;
   assert.match(view, /<ul class="place-grid people-grid">/, "the Places card grid");
   assert.match(view, /<a class="place-card" href="\/htbw\/people\/alex" data-nav>\s*<span class="card-media has-picture"><img src="\/api\/image\/serve\/0123456789abcdef0123456789abcdef\/512x512" alt="" loading="lazy">/);
-  assert.match(view, /<span class="subject-name">Alex<\/span><span class="subject-meta">You<\/span><span class="status">No BehavesWell Setup Yet<\/span><span class="status configured">2 device trackers<\/span>/);
+  assert.match(view, /<span class="subject-name">Alex<\/span><span class="subject-meta">You<\/span><span class="status configured">2 device trackers<\/span>/, "whether they are set up is not said here");
+  const told = renderPeopleList(READY({ people: PEOPLE.map((p, i) => ({ ...p, set_up: i === 0 })) }), { isAdmin: true }).value;
+  assert.match(told, /You<\/span><span class="status configured">BehavesWell Setup done<\/span>/);
+  assert.match(told, /<span class="status">No BehavesWell Setup Yet<\/span>/);
   assert.match(view, /href="\/htbw\/people\/sam" data-nav>\s*<span class="card-media"><svg class="icon"/, "the People icon without a picture");
   assert.match(view, /Sam &lt;b&gt;<\/span>/, "names are escaped");
   assert.match(view, /No device tracker/);
@@ -135,7 +138,9 @@ test("Overview: Person Status and Identity & Evidence beside Activity & Evidence
   assert.ok(at("Identity &amp; Evidence") < at('<aside class="overview-side"'), "about two-thirds, then the Activity column");
   assert.match(view, /data-presence>Home</);
   assert.match(view, /Alex&#39;s phone/);
-  assert.match(view, /BehavesWell Setup<\/span><\/dt><dd><span class="subject-meta">Not available yet/);
+  assert.ok(!view.includes("BehavesWell Setup"), "not said to someone who may not know");
+  assert.match(renderPersonOverview(PERSON({ set_up: true })).value, /data-set-up="true">BehavesWell Setup done/);
+  assert.match(renderPersonOverview(PERSON({ set_up: false })).value, /data-set-up="false">No BehavesWell Setup Yet/);
   assert.match(view, /role="status">No activity to show for this Person yet\./);
   assert.match(renderPersonOverview(PERSON({ presence: "not_home" })).value, /data-presence>Away</);
   assert.match(renderPersonOverview(PERSON({ presence: "Work" })).value, /data-presence>Work</, "a zone by its name");

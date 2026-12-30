@@ -25,6 +25,7 @@ from custom_components.htbw.websocket import (
     COMMAND_CONCIERGE_SAVE,
     COMMAND_CONNECTIONS_SAVE,
     COMMAND_PEOPLE_GET,
+    COMMAND_PEOPLE_LIST,
     COMMAND_SETTINGS_ROLES_SAVE,
     COMMAND_SETUP_RESET,
     COMMAND_SETUP_UPDATE,
@@ -111,10 +112,13 @@ async def test_a_reset_returns_everything_to_unconfigured_and_keeps_the_person(
     native = hass.states.get(f"person.{SAM}")
     others = copy.deepcopy(_content(setup_integration, STORE_HOUSEHOLD)["people"][ALEX])
     assert (await _get(client, SAM))["reset_offered"] is True
+    listed = (await _ok(client, {"type": COMMAND_PEOPLE_LIST}))["people"]
+    assert next(p for p in listed if p["person_id"] == SAM)["set_up"] is True
 
     result = await _reset(client, SAM)
     assert result["success"], result
     assert result["result"]["reset_offered"] is False, "nothing is left to reset"
+    assert result["result"]["set_up"] is False
 
     household = _content(setup_integration, STORE_HOUSEHOLD)
     trust = _content(setup_integration, STORE_TRUST)

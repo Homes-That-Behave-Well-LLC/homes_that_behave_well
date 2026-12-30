@@ -62,6 +62,12 @@ function status(text, kind = "") {
   return html`<span class="status${kind ? ` ${kind}` : ""}">${text}</span>`;
 }
 
+// Whether anything is set up for the Person. The backend says so only to administrators; nobody
+// else is told anything about it.
+function setUpStatus(person) {
+  return person.set_up === undefined ? "" : person.set_up ? status(P.card.setUp, "configured") : status(P.card.notSetUp);
+}
+
 // A Person card: picture or the People icon, the name, and what is and isn't set up yet.
 // Whether a Person can sign in is shown only to administrators, as Home Assistant does.
 function personCard(person) {
@@ -75,7 +81,7 @@ function personCard(person) {
       : status(person.can_sign_in ? P.card.canSignIn : P.card.cannotSignIn, person.can_sign_in ? "configured" : "");
   return html`<li class="person"><a class="place-card" href="${personPath(person.person_id)}" data-nav>
 <span class="card-media${picture ? " has-picture" : ""}">${markup}</span>
-<span class="card-body"><span class="subject-name">${person.name}</span>${person.is_self ? html`<span class="subject-meta">${P.you}</span>` : ""}${status(P.card.notSetUp)}${trackers}${signIn}${person.editable ? "" : status(P.card.configured)}</span>
+<span class="card-body"><span class="subject-name">${person.name}</span>${person.is_self ? html`<span class="subject-meta">${P.you}</span>` : ""}${setUpStatus(person)}${trackers}${signIn}${person.editable ? "" : status(P.card.configured)}</span>
 </a></li>`;
 }
 
@@ -635,10 +641,7 @@ export function renderPersonOverview(state, { notice = null, collapsed = new Set
   const rows = [
     statusRow(O.person, html`<span class="setup-value">${O.present}</span>`),
     statusRow(O.presence, html`<span class="setup-value" data-presence>${presenceText(person.presence)}</span>`),
-    statusRow(
-      O.setup,
-      html`<span class="subject-meta">${O.setupUnavailable}</span><p class="role-status subject-meta">${O.setupNote}</p>`,
-    ),
+    person.set_up === undefined ? "" : statusRow(O.setup, html`<span class="setup-value" data-set-up="${String(person.set_up)}">${person.set_up ? P.card.setUp : P.card.notSetUp}</span>`),
   ];
   const identity = person.voice_identity ?? {};
   const blocker = voiceBlocker(identity);

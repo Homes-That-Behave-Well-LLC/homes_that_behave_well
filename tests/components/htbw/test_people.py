@@ -87,14 +87,15 @@ async def test_every_native_person_is_listed_by_name_without_user_identifiers(
 
     assert response["success"], response
     assert response["result"]["people"] == [
-        _card("alex", "alex", is_self=True, can_sign_in=True),
-        _card("robin", "Robin", editable=False, can_sign_in=False),
+        _card("alex", "alex", is_self=True, can_sign_in=True, set_up=False),
+        _card("robin", "Robin", editable=False, can_sign_in=False, set_up=False),
         _card(
             "sam",
             "Sam",
             picture="/api/image/serve/0123456789abcdef0123456789abcdef/512x512",
             device_trackers=1,
             can_sign_in=True,
+            set_up=False,
         ),
     ]
     assert "another-user-id" not in str(response)

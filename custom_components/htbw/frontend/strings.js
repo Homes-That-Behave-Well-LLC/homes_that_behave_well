@@ -975,6 +975,7 @@ export const STRINGS = Object.freeze({
     backToPeople: "Back to People",
     card: Object.freeze({
       notSetUp: "No BehavesWell Setup Yet",
+      setUp: "BehavesWell Setup done",
       trackers: (count) => (count === 1 ? "1 device tracker" : `${count} device trackers`),
       noTracker: "No device tracker",
       canSignIn: "Can sign in",
@@ -996,9 +997,6 @@ export const STRINGS = Object.freeze({
       trackers: "Device trackers",
       noTrackers: "None",
       setup: "BehavesWell Setup",
-      setupUnavailable: "Not available yet",
-      setupNote:
-        "Person Setup, permissions and preferences arrive in later updates of BehavesWell Core.",
       identityTitle: "Identity & Evidence",
       activityEmpty: "No activity to show for this Person yet.",
       activityEmptyNote:
