@@ -1,7 +1,7 @@
 # BehavesWell Voice Evidence
 
-> **Development runtime only.** The Voice Evidence App is currently being used to validate the
-> Voice Evidence architecture and is not ready for household enrollment or production biometric use.
+> **Development and acceptance testing only.** Enrollment works and is being tested. Voices are not
+> recognized yet, and the App is not ready for production use.
 
 **BehavesWell Voice Evidence** (formerly HTBW Voice Evidence) is a local, independent voice-evidence
 runtime. It produces governed Voiceprint comparison evidence and never decides who is speaking. In Home
@@ -14,23 +14,15 @@ installations, settings and stored Voiceprints are unaffected by the rename.
 
 ## What it does
 
-The App has two biometric responsibilities:
+- **Enrollment.** It creates one **Voiceprint** from the ten phrases a person records in BehavesWell Core, then
+  keeps or deletes the recordings as the household chose.
+- **Accuracy test.** It checks how well the enrolled voices are told apart, using commands people read for the
+  test. It keeps results, never the sound, and deletes them with the Voiceprint.
+- **Comparison, not in use yet.** It can compare a voice with every enrolled Voiceprint and give each a Match
+  Level. This stays switched off until its accuracy has been tested with real voices.
 
-1. creating and managing **Voiceprints** (one per household person), and
-2. comparing voice against every enrolled Voiceprint, producing ordinal Match Levels.
-
-Version 0.2.0 adds **enrollment**: it creates one Voiceprint from the ten phrases a person
-records in BehavesWell Core, then keeps or deletes the recordings as the household chose.
-Version 0.3.0 lets an enrollment be finished later when the household keeps recordings.
-Version 0.4.0 adds the comparison itself, switched off until its accuracy is tested with real voices.
-Version 0.5.0 adds the App's part of that test. It keeps results, never the sound, and deletes them
-with the Voiceprint.
-
-Versions 0.1.0 to 0.1.3 are the **runtime foundation** only (0.1.1 changes the displayed
-name; 0.1.2 moves biometric storage to BehavesWell Core Connected Storage; 0.1.3 adds governed
-deletion). It installs, secures itself,
-connects to BehavesWell Core, acquires and verifies its speaker-embedding model, and manages its storage.
-Comparison and Match Levels are **not** available to the household yet.
+People enroll, test and delete their voice in BehavesWell Core, on their own page under **People**. This App has
+no page of its own for that.
 
 The App does not resolve who a person is, does not compute identity confidence, and does
 not make trust decisions. Those stay in BehavesWell Core.
@@ -98,11 +90,11 @@ The setting never deletes a Voiceprint.
 
 Only the App deletes Voiceprints and recordings, and only when BehavesWell Core asks it to.
 
-- **For one person** (for example when they withdraw consent): the App deletes that person's
+- **For one person** (when they or their caretaker select **Delete**, or their BehavesWell setup is removed): the App deletes that person's
   Voiceprint and every kept recording, then checks that nothing remains. If anything remains, it
   reports the deletion as failed rather than done. Deleting someone who has no Voiceprint succeeds.
   Nobody else's Voiceprint is touched.
-- **For the whole household** (only after the household confirms turning off Voice Identity): the
+- **For everyone enrolled** (only after an administrator confirms turning off Voice Identity): the
   App deletes all biometric evidence it holds. That includes every Voiceprint and recording, any it
   cannot read or match to a person, and leftovers from earlier App versions in its private
   storage. It then checks that nothing biometric remains before reporting success. The speaker
@@ -114,7 +106,7 @@ Only the App deletes Voiceprints and recordings, and only when BehavesWell Core 
 When a new speaker model makes existing Voiceprints incompatible, the App does **not**
 rebuild or remove anything on its own. Each affected Voiceprint is kept but reported to
 BehavesWell Core as incompatible (`migration_not_authorized`) and is never used. Only after the
-household administrator acknowledges the change in BehavesWell Core, and BehavesWell Core authorizes the migration
+administrator acknowledges the change in BehavesWell Core, and BehavesWell Core authorizes the migration
 for the new model, does the App rebuild Voiceprints from kept recordings. A person without
 kept recordings then has their old Voiceprint removed and needs to enroll again. If a
 rebuild fails, the old Voiceprint stays (marked incompatible) and the failure is reported.

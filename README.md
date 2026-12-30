@@ -26,7 +26,8 @@ Recorded as **DL-153**:
 **Homes That Behave Well (HTBW) is the constitutional architecture for homes that are calm,
 predictable, explainable, and trustworthy.**
 
-This repository defines the framework. It does not execute runtime logic.
+This repository defines the framework in `docs/`. It also contains the two Home Assistant components that
+apply it: `custom_components/htbw` and `apps/htbw_voice_evidence`.
 
 ---
 
@@ -35,32 +36,32 @@ This repository defines the framework. It does not execute runtime logic.
 Homes That Behave Well is under active development and is not yet ready for general installation,
 household testing, or production use.
 
-This repository is public because HTBW is being developed openly, with its architecture, governance,
+This repository is public because BehavesWell Core is being developed openly, with its architecture, governance,
 implementation, testing, and Home Assistant integration evolving together.
 
 You may see installable artifacts such as BehavesWell Core (formerly HTBW Core) in the Home Assistant
-Marketplace and the BehavesWell Voice Evidence Home Assistant App (formerly HTBW Voice Evidence). Their presence does not mean HTBW has
+Marketplace and the BehavesWell Voice Evidence Home Assistant App (formerly HTBW Voice Evidence). Their presence does not mean BehavesWell Core has
 reached a public preview or supported release.
 
 Current builds are used only for controlled development and acceptance testing in the HTBW Reference
 Home. Interfaces, configuration, persistence, data models, migration behavior, and installation
-requirements may change without backward-compatibility guarantees until HTBW reaches an announced
+requirements may change without backward-compatibility guarantees until BehavesWell Core reaches an announced
 preview milestone.
 
-Please do not install HTBW in a production Home Assistant environment yet.
+Please do not install BehavesWell Core in a production Home Assistant environment yet.
 
 If you're following the project, the best way to participate right now is to review the architecture,
 follow the issues and roadmap, and contribute experience or ideas. We will explicitly announce when
-HTBW is ready for broader testing.
+BehavesWell Core is ready for broader testing.
 
 Release-readiness vocabulary and current status:
 [docs/governance/home-assistant-distribution-and-quality-standard.md](docs/governance/home-assistant-distribution-and-quality-standard.md#11-release-readiness-and-public-development-status).
 
 ---
 
-## Use HTBW in Home Assistant
+## Use BehavesWell Core in Home Assistant
 
-> **Developer/Reference Home testing only. HTBW has not entered public preview. Do not install this
+> **Developer/Reference Home testing only. BehavesWell Core has not entered public preview. Do not install this
 > release in a production Home Assistant environment.**
 
 This repository also ships two separately versioned Home Assistant components:
@@ -77,6 +78,12 @@ the other.
 [![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Homes-That-Behave-Well-LLC&repository=homes_that_behave_well&category=integration)
 [![Open your Home Assistant instance and show the add app repository dialog with this repository URL pre-filled.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FHomes-That-Behave-Well-LLC%2Fhomes_that_behave_well)
 <!-- ha-marketplace:exclude-end -->
+
+**What it does today.** BehavesWell Core adds a page to the Home Assistant sidebar where a household sets up
+its People, its Places and what belongs to the Entire Home: what things are called, which roles may view or
+control them, and how sure the home must be of who is asking. Each has an Overview with current details. It
+creates a conversation agent for each permitted person in the AI service the home chose. With the App, people
+can enroll their voice. It does not recognize voices, answer voice requests or run automations yet.
 
 Installation, setup, supported functionality, use cases, limitations, troubleshooting, and removal:
 [docs/user-guide/htbw-in-home-assistant.md](docs/user-guide/htbw-in-home-assistant.md).
@@ -423,56 +430,30 @@ and matching files do not
 establish Reference Home runtime or household acceptance; that remains a separate
 owner validation.
 
-### Configuration hierarchy (Issue #162)
+### Where configuration is held
 
-HTBW is configured as **one household HTBW entry** with each HTBW Room as a native
-**Room subentry** beneath it.
+BehavesWell Core has **one Home Assistant config entry**. It holds only the installation's own settings: the
+Connected Storage location and the Voice Evidence App connection that Supervisor Discovery provides. The entry
+has no subentries.
 
-- **Household entry.** This is the Integration configuration. It holds only
-  household-scoped settings: "Retain Enrollment Recordings" (its options flow) and the
-  Voice Evidence App connection provisioned by Supervisor Discovery.
-- **Rooms.** Add a Room with **Add Room** on the HTBW entry. Change a Room's interaction
-  functions by reconfiguring that Room.
+Everything the household sets up is held in two Home Assistant Stores and changed in the BehavesWell Core
+panel (`websocket.py`):
 
-The #201 per-Room config entries migrate automatically and losslessly into Room
-subentries on first start of version 0.2.0. The first entry is converted in place, and
-any later ones are copied, verified, and then retired. Migration does not repeat.
+- **`htbw.household`**: Places, Merged Places, vocabulary, room interaction, roles, where each capability
+  belongs, and home settings, including the two in Integration Settings (Voice Identity and Retain Enrollment
+  Recordings).
+- **`htbw.trust`**: consent, caretaker relationships, permissions, and how sure to be of who is asking.
 
-### Room interaction implementation boundary
+A write is acknowledged only after it is read back from disk, and a lost or damaged Store is never treated as
+a new installation. The contract is [docs/contracts/foundation-contract.md](docs/contracts/foundation-contract.md);
+`stores.py` describes the implementation.
 
-Native selectors for the four functions allow multiple selections. Each selection is persisted
-as its own atomic record; the stored shape for existing single selections is
-unchanged. The Foundation query is
-`get_room_interaction_assignments(hass, room_id, function)`: it returns **all**
-participating records with a per-reference `resolved` or `missing` result. An
-empty list means no participating assignment is configured. No list order implies
-priority, selection, fallback, or fan-out. This replaces the earlier singular
-Python helper that silently selected the first record; there are no production
-Concierge consumers in this slice.
+### Room interaction
 
-The Room reconfigure form preserves unchanged timestamps and nonparticipating records. An explicit
-selection can reactivate an excluded record; an omitted participating assignment
-is removed. The form includes native entity and device selectors for input, output,
-and remote, and a device selector for interface, following specification section
-18.1. It uses four expanded native HA sections, one per function.
-Within each section, selectors are labelled **Entities** then **Devices** where
-supported; **Interface** has **Devices** only, as specified by section 18.1.
-Section titles and field labels use HA's `config_subentries.room.step.reconfigure.sections`
-translations.
-There are no detached device fields or additional functions. Native selectors
-provide their own Add entity/Add device controls. The nested form submission is
-projected onto the existing assignment builder; persisted record keys, timestamps,
-participation, and retrieval are unchanged by the move to Room subentries.
-Device selections remain empty unless explicitly selected.
-A stored unsupported function/reference-type combination is not
-silently discarded: the form reports the problem and refuses the save.
-
-Disabled but still-existing native objects are not missing. Repairs are scoped
-to each participating reference, reconcile removal/restoration and native-ID
-renames without remapping, and do not treat an `unavailable` state as a defect.
-Diagnostics redact Room, config-entry, and native-reference identifiers using
-Home Assistant's standard helper. The official integration tests and a new exact-version Owner retest are required
-before acceptance.
+`get_room_interaction_assignments(hass, room_id, function)` returns **all** participating records for a
+function, each `resolved` or `missing`. An empty list means none is configured. List order implies no
+priority, selection, fallback or fan-out. A disabled but existing Home Assistant object is not missing, and
+`unavailable` is not a defect. A missing reference raises a repair and is never replaced automatically.
 
 ---
 
@@ -489,12 +470,10 @@ decides. Every file's disposition is recorded in
 
 ## Open decisions
 
-**Seventy-six decisions are deliberately unresolved**, recorded as **OD-01** through **OD-87** in
-[docs/governance/decision-ledger.md](docs/governance/decision-ledger.md) — including the Home Assistant
-representation strategy, Truth Fact confidence representation, identity-confidence thresholds,
-Decision Trace retention, the Stewardship obligation lifecycle, legacy adoption scope, vocabulary
-change and term-withdrawal consequences, and identity artifact invalidation. Eleven of
-the eighty-seven identifiers are closed or resolved and are preserved rather than deleted.
+Decisions that are deliberately unresolved are recorded with **OD** identifiers in
+[docs/governance/decision-ledger.md](docs/governance/decision-ledger.md), such as the Home Assistant
+representation strategy, identity-confidence thresholds and Decision Trace retention. Closed or resolved
+identifiers are preserved rather than deleted.
 
 **A deliberately open decision is not a gap.** Recording it honestly is better than inventing an answer
 the household has not chosen.
@@ -523,8 +502,8 @@ open?
 Asset Intelligence remains a **separate released product**; the standalone Voice Identity and
 Concierge integrations will **sunset**, with their responsibilities first-class inside HTBW
 (**DL-51**). This repository grounds their architectural decisions and records the discoveries made in
-building them. It does **not** impose a compatibility requirement on them, and it contains no runtime
-code.
+building them. It does **not** impose a compatibility requirement on them, and it contains none of their
+runtime code.
 
 When a pattern evolves during implementation, it should be reflected here so the framework stays
 coherent — subject to

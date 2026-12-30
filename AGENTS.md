@@ -244,6 +244,12 @@ Both gates pass before every commit, as the README section "Local integration de
   installs or runs Home Assistant.
 - **App changes:** the App's own pytest and Ruff gates (`apps/htbw_voice_evidence/README.md`).
 
+**Household documents stay accurate** (Owner direction, 2026-12-30). A change that people can see or that
+changes what they do updates, in the same change, every statement it makes untrue or incomplete in the
+[user guide](docs/user-guide/htbw-in-home-assistant.md), [README.md](README.md) and, for the App, its
+`README.md`, `DOCS.md` and `CHANGELOG.md` in `apps/htbw_voice_evidence/`. Check what they say, not only the
+names they use. If nothing needs to change, the checkpoint says so.
+
 Never report a check as passed unless it ran and passed. Never weaken tests or fixtures to get a pass.
 Automated verification is not runtime acceptance.
 

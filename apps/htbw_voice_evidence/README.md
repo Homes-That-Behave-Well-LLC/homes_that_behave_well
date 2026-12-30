@@ -1,27 +1,31 @@
 # BehavesWell Voice Evidence (Home Assistant App)
 
-> **Development runtime only.** Not ready for household enrollment or production biometric use. See
-> [DOCS.md](DOCS.md).
+> **Development and acceptance testing only.** Enrollment works and is being tested in the Reference Home.
+> Voices are not recognized yet. Not ready for production use. See [DOCS.md](DOCS.md).
 
 **BehavesWell Voice Evidence** (formerly HTBW Voice Evidence; DL-154) is an independent,
 environment-neutral, local voice-evidence runtime. It creates and manages Voiceprints and compares a
-voice sample against every eligible Voiceprint, returning ordinal Match Levels. It never resolves who
+voice sample against every eligible Voiceprint, returning ordinal Match Levels once those are calibrated. It never resolves who
 is speaking; BehavesWell Core Identity does that. Packaged as the **BehavesWell Voice Evidence App**, it
 runs as a Home Assistant App (formerly add-on) and currently serves one consumer: BehavesWell Core, Home
 Assistant Edition (integration domain `htbw`). Technical identifiers are unchanged: slug, directory and
 package `htbw_voice_evidence`, distribution `htbw-voice-evidence`, `HTBW_VE_*`, and the key-derivation
 domain.
 
-Version 0.1.0 is the Phase 2 runtime foundation (issue #162), 0.1.1 changes only the displayed
-name, and 0.1.2 moves Voiceprints and retained recordings to the Voice Identity branch of HTBW
-Connected Storage, with restore re-validation (issue #212). The foundation covers: packaging, bearer authentication, Supervisor discovery provisioning,
-Contract A status/health, pinned model acquisition and verification, the ONNX speaker encoder,
-App-owned storage, and the Voiceprint lifecycle mechanics (retention, deletion, and encoder migration
-gated on an HTBW-issued household migration authorization). Version 0.2.0 adds enrollment (Contract B, issue #163), and 0.3.0 lets it be finished later (DL-264).
-Version 0.4.0 adds comparison (Contract C, issue #164). It answers `unavailable` (`uncalibrated`) until
-Match Levels are calibrated from an accuracy test with real voices (DL-268). Version 0.5.0 adds the
-App's half of that test (DL-270): it scores commands a known person read and reports counts only.
+What it does today:
 
+- **Foundation** (issue #162): packaging, bearer authentication, Supervisor discovery, status and health,
+  pinned model acquisition and verification, the ONNX speaker encoder, and Voiceprint retention, deletion and
+  encoder migration. Migration needs an authorization from BehavesWell Core that cannot be sent yet.
+- **Storage** (issue #212): Voiceprints and kept recordings live only in the Voice Identity folder of
+  BehavesWell Core's Connected Storage, and are checked again after a restore.
+- **Enrollment** (issue #163): ten phrases become one Voiceprint. An enrollment can be finished later while
+  the household keeps recordings (DL-264).
+- **Comparison** (issue #164): built, but it answers `unavailable` (`uncalibrated`) until Match Levels are
+  calibrated from an accuracy test with real voices (DL-268).
+- **Accuracy test** (DL-270): scores commands a known person read and reports counts only.
+
+What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 Household documentation: [DOCS.md](DOCS.md). Model licence: [MODEL_LICENSE.md](MODEL_LICENSE.md).
 
 ## Layout
@@ -34,21 +38,30 @@ Household documentation: [DOCS.md](DOCS.md). Model licence: [MODEL_LICENSE.md](M
 | `requirements.txt` | Pinned runtime dependencies (Debian trixie, Python 3.13) |
 | `requirements-test.txt` | Test and lint tooling |
 
-## API (Contract A v1.0, Contracts B and D)
+## API
 
-`GET /v1/status` and `GET /v1/health` on port 8099, internal network only. Contract B:
-`POST /v1/enrollments` with body `{"person_id": "...", "recordings": [ten base64 strings]}`, each raw
-16 kHz 16-bit mono PCM, answering `{"person_id", "outcome": "created" | "enrollment_failed",
-"reason_code"}`. Contract D:
-`POST /v1/enrollments/recordings` with body `{"person_id": "...", "index": 0-9, "recording": "base64"}`
-saves one phrase, only while the household keeps recordings; `POST /v1/enrollments` with
-`{"person_id": "...", "saved": true}` then creates the Voiceprint from the ten saved phrases.
-`POST /v1/enrollments/delete` with body `{"person_id": "..."}`, answering
-`{"person_id", "outcome": "deleted" | "delete_failed", "reason_code"}`; or, household scope,
-with body `{"scope": "household"}`, answering `{"scope", "outcome", "reason_code"}`. Status
-reports `storage_selection.root_id`, the HTBW-mirrored storage root identifier being applied (option
-`voice_identity_root_id`; never a path). Every route
-requires `Authorization: Bearer <api_secret>`; anything else is `401`.
+Port 8099, internal network only. Every route requires `Authorization: Bearer <api_secret>`; anything else is
+`401`.
+
+| Route | Contract | Purpose |
+| --- | --- | --- |
+| `GET /v1/status`, `GET /v1/health` | A | Status, reasons and `optional_capabilities` |
+| `POST /v1/enrollments` | B | Create a Voiceprint |
+| `POST /v1/enrollments/recordings` | B | Save one phrase, only while the household keeps recordings |
+| `POST /v1/comparisons` | C | Compare one sample with every current Voiceprint; `uncalibrated` for now |
+| `POST /v1/enrollments/delete` | D | Delete one person's data, or the whole household's |
+| `POST /v1/accuracy/samples`, `GET /v1/accuracy`, `POST /v1/accuracy/delete` | Accuracy test | Score a command, report counts, delete results |
+
+`POST /v1/enrollments` takes `{"person_id": "...", "recordings": [ten base64 strings]}`, each raw 16 kHz
+16-bit mono PCM, or `{"person_id": "...", "saved": true}` to use the ten saved phrases. It answers
+`{"person_id", "outcome": "created" | "enrollment_failed", "reason_code"}`. Saving one phrase takes
+`{"person_id": "...", "index": 0-9, "recording": "base64"}`.
+
+Deletion takes `{"person_id": "..."}`, answering `{"person_id", "outcome": "deleted" | "delete_failed",
+"reason_code"}`, or `{"scope": "household"}`, answering `{"scope", "outcome", "reason_code"}`.
+
+Status reports `storage_selection.root_id`, the storage identifier BehavesWell Core sent (option
+`voice_identity_root_id`; never a path).
 
 ## Development
 

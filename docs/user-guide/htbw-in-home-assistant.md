@@ -22,8 +22,8 @@ presented as *HTBW Core*. In Home Assistant it ships as two separate components:
 
 | Component | What it does | How you install it |
 |---|---|---|
-| **BehavesWell Core** (the Home Assistant integration, domain `htbw`; formerly shown as **HTBW Core**) | Holds your home's BehavesWell Core configuration and its **Rooms**. Each Room records which Home Assistant entities and devices act as its voice input, spoken response output, interface, and physical remote. | **Home Assistant Marketplace** |
-| **BehavesWell Voice Evidence App** (formerly **HTBW Voice Evidence**) | Optional. An independent, local voice-evidence runtime that will create and compare Voiceprints; it never decides who is speaking. Versions 0.1.0 and 0.1.1 (name change only) are a foundation: it installs, secures itself, connects to the Integration, and verifies its speaker model. Enrollment and voice comparison are not available yet. | **Settings > Apps**, as an app repository |
+| **BehavesWell Core** (the Home Assistant integration, domain `htbw`; formerly shown as **HTBW Core**) | Adds **BehavesWell Core** to the sidebar. There you set up your People, Places and Entire Home: what each thing is called, who may view or control it, and how sure the home must be of who is asking. | **Home Assistant Marketplace** |
+| **BehavesWell Voice Evidence App** (formerly **HTBW Voice Evidence**) | Optional. Runs locally. It turns a person's ten recorded phrases into a Voiceprint and stores it. It never decides who is speaking. | **Settings > Apps**, as an app repository |
 
 The Integration works without the App. The two are versioned and updated independently. Installing
 one never installs the other.
@@ -35,9 +35,10 @@ one never installs the other.
 - For the App only: a Home Assistant installation with the Supervisor (Home Assistant OS or
   Supervised), on an **amd64** or **aarch64** system, and internet access once to download the pinned
   speaker model (about 25 MB).
-- At least one Home Assistant **Area** for each Room you want to configure.
-- **Optional, for External Storage:** if you plan to connect network storage for BehavesWell Core to use (no
-  current BehavesWell Core capability requires this yet), compatible storage already attached to Home Assistant
+- At least one Home Assistant **Area** for each Place you want to set up.
+- **For Voice Enrollment only:** network storage connected to Home Assistant, because Voiceprints are kept
+  there. BehavesWell Core calls it **Connected Storage** (some messages say External Storage). Nothing else
+  in BehavesWell Core requires it. Compatible storage already attached to Home Assistant
   will be selectable from a dropdown during setup. The first time you select it, Home Assistant may
   require a one-time security permission before BehavesWell Core can use it — this can mean editing
   `configuration.yaml` and restarting Home Assistant once. BehavesWell Core walks you through this step by step
@@ -91,7 +92,7 @@ entry cannot be created.
 
 | Setup field | Meaning |
 |---|---|
-| **Retain Enrollment Recordings** | Required. **Retain** keeps the ten recordings captured when someone enrolls their voice, so a future speaker-model update may rebuild their Voiceprint automatically (never guaranteed). **Delete** removes them once the Voiceprint is created; a future incompatible model then needs that person to enroll again. This setting never deletes a working Voiceprint. |
+| **Retain Enrollment Recordings** | Required. **Retain** keeps the ten recordings captured when someone enrolls their voice, and lets them finish an enrollment later, so a future speaker-model update may rebuild their Voiceprint automatically (never guaranteed). **Delete** removes them once the Voiceprint is created; a future incompatible model then needs that person to enroll again. This setting never deletes a working Voiceprint. |
 
 You can change **Retain Enrollment Recordings** later with **Configure** > **Voice Evidence** on the BehavesWell Core entry. BehavesWell Core
 copies the value into the App; changes made on the App's own Configuration tab are overwritten.
@@ -114,14 +115,17 @@ connection, rather than each asking you to connect storage separately. Today tha
    permission to use it — you will never need to select it again. If a one-time permission step is
    needed, **Settings** > **System** > **Repairs** will explain it in plain language; see
    [Authorizing External Storage for HTBW](#authorizing-external-storage-for-htbw) below.
-4. Leave the field blank if you have not connected External Storage yet, or do not want BehavesWell Core
-   capabilities that use it. Nothing is required until a capability that needs it is enabled.
+4. Leave the field blank if you have not connected External Storage yet, or do not want Voice Identity.
+
+BehavesWell Core also keeps a small record there of permissions that were removed, so that restoring an
+older Home Assistant backup cannot bring them back. The record is deleted when you confirm a move to
+another location.
 
 **Locked while an extension depends on it.** While an extension that keeps files there is on (today,
 Voice Identity), **Connected Storage** shows **Storage location locked**: the current location, each
 extension that must be turned off first and its state, and a link to that extension's own section.
 Nothing is turned off automatically. Once every such extension has finished turning off, the location
-can be changed or cleared; clearing it stops BehavesWell Core using External Storage and deletes nothing there.
+can be changed or cleared. Leaving a location deletes only the small record described above.
 
 You never create BehavesWell Core's own folder by hand: BehavesWell Core creates it, and each capability's own structure
 inside it, only once that capability actually needs it. **Media-usage** storage (for example the
@@ -171,9 +175,7 @@ not install or start the App and gives no one access by itself.
     is restored from earlier backups. Copies already in your own backups of that storage are removed
     only by your backup rotation.
 
-**Voice enrollment is not available yet.** The per-person consent record that enrollment requires
-is not built yet (Issue #225), so BehavesWell Core treats consent as not given and keeps Enroll Voice unavailable
-for everyone.
+Once Voice Identity is on, each person enrolls from their own page. See [Voice Enrollment](#voice-enrollment).
 
 ### Authorizing External Storage for HTBW
 
@@ -184,7 +186,7 @@ ever need to do this once per storage location, and BehavesWell Core remembers y
 nothing needs to be chosen again.
 
 If this step is needed, **Settings** > **System** > **Repairs** shows a notice titled **"One more
-step: allow HTBW to use your selected storage,"** naming the exact path you selected (for example
+step: allow BehavesWell Core to use your selected storage,"** naming the exact path you selected (for example
 `/share/Share`). Follow these steps:
 
 **1. Open an editor for `configuration.yaml`.**
@@ -251,24 +253,85 @@ if you skipped step 3.)
 need to open BehavesWell Core's settings or select the storage again, and the Repairs notice clears on its own.
 
 
-### Rooms
+## Use BehavesWell Core
 
-Select **Add Room** on the BehavesWell Core entry.
+Open **BehavesWell Core** in the Home Assistant sidebar. Everything about your home is set up here, not on
+the integration's page.
 
-| Field | Meaning |
+| Page | What it is for |
 |---|---|
-| **Room (Area)** | Required. The Home Assistant Area this BehavesWell Core Room represents. Each Area can be added once. |
-| **Voice input** | Optional. Entities that hear spoken requests in this Room, such as an Assist satellite. |
-| **Spoken response output** | Optional. Media players that speak responses in this Room. |
+| **Framework** | Opens first. Explains the layers that BehavesWell is organized by. |
+| **People** | Everyone Home Assistant knows as a Person, and Guest. |
+| **Places** | Your Home Assistant Areas. |
+| **Assets** | Arrives in a later update. |
+| **Entire Home** | What belongs to the home rather than to one Person or Place. |
+| **Review & Readiness** | Arrives in a later update. |
+| **Help/About** | Version and help. |
 
-To change a Room, select **Reconfigure** on it. The form has four sections — **Voice input**,
-**Spoken response output**, **Interface**, and **Physical remote** — each with **Entities** and/or
-**Devices** selectors. Multiple selections are independent assignments, never a priority or fallback
-order. Clearing a field removes those assignments.
+People, Places and Entire Home each have two tabs. **Overview** shows what is set up and its current
+details. **Setup** is where you change it. Both are arranged by the layers of the Framework, and each layer
+opens and closes with its **+** or **−**.
 
-#### Places in the BehavesWell Core app
+**Who can see and change what**
 
-You can also manage Rooms from **BehavesWell Core** in the Home Assistant sidebar. Open **Places**.
+- If your role does not allow something, it is not available to you.
+- Administrators set up Entire Home and Places. People set up their own page, and a caretaker sets up the
+  page of someone they look after. While a person has a caretaker, the caretaker or an administrator changes
+  that page for them. Only an administrator changes a role or **Minor**.
+- On an Overview, **To view** decides who sees details (see
+  [Confirm who is asking](#confirm-who-is-asking)). What belongs to one Person is shown in detail only to
+  that Person and their caretaker, not to other administrators.
+
+**A good order to start in:** review your capabilities and roles in Entire Home, then set up Places, then
+People.
+
+### Entire Home
+
+**Overview** shows the home's shared devices and services, today's energy, water and gas use, the AI source
+and the Room Postures. **Setup** (administrators) has these cards:
+
+- **Shared devices and services**: name what belongs to everyone, such as the weather, a shared calendar, a
+  shopping list or the home's mailbox. It works like **Devices & Capabilities** in [Places](#places).
+- **Energy, water and gas**: the meters you chose for Home Assistant's Energy dashboard. BehavesWell only
+  reads them. Add or change meters in Home Assistant.
+- **AI source**: the AI service that answers general questions for everyone. BehavesWell Core creates a
+  conversation agent in that service for each person whose role allows it, and for Guest.
+- **Roles**: the home starts with **Household** and **Guest**. Rename them or add your own, and tick which
+  roles can be chosen as a caretaker. Anyone without another role uses the Guest role.
+- **Capability settings and permissions**: see below.
+- **Confirm who is asking**: see below.
+- **Room Postures**: the postures a Place can be in, such as Awake or Night. A posture does not make
+  anything happen by itself yet.
+
+#### Capability settings and permissions
+
+There is one card for each capability that the integrations installed in Home Assistant provide. Select the
+capability's name to read what each setting means.
+
+| Setting | Meaning |
+|---|---|
+| **Belongs to** | Where it can be set up: **Entire Home**, **Place** or **Person**. **Ignore** means the integration is installed but you do not want BehavesWell to use it. |
+| **Confirm who is asking** | Ask how sure BehavesWell must be of who is asking, for viewing, controlling or both. When it is off, the role's permission is enough. |
+| **Can view** / **Can control** | The roles allowed to do each. A capability with no role chosen cannot be used. |
+
+A capability from a newly added integration is marked **New** until you choose where it belongs. BehavesWell
+suggests a place for each one, and you can accept every suggestion at once. The color of a card's heading
+shows whether it is new (green), in use (blue) or ignored (gray). Only capabilities that belong to a page can
+be set up on that page.
+
+#### Confirm who is asking
+
+Where a capability confirms who is asking, each thing you set up with it gets its own choice, separately for
+viewing and controlling: **None**, **Low**, **Moderate**, **High** or **Very High**, with an optional **2nd
+approval**. The choice appears under **Operational Trust** on the Setup page where you set the thing up.
+
+- **None** means anyone whose role allows it can see or hear it.
+- Someone signed in to Home Assistant as themselves is already known. The levels are meant for voice
+  requests.
+- **Voice requests do not use these levels or the 2nd approval yet.** Today they decide what each Overview
+  shows.
+
+### Places
 
 - **Places** shows every Home Assistant Area as a card, grouped by its Home Assistant Floor in the order
   you set in Home Assistant. Areas with no Floor are grouped under **Unassigned**. A card shows the
@@ -278,11 +341,11 @@ You can also manage Rooms from **BehavesWell Core** in the Home Assistant sideba
   set up, not of everything Home Assistant has in the Area. A Place *is* the Area: BehavesWell Core keeps no list of
   Areas or Floors of its own, so renaming an Area or moving it to another Floor in Home Assistant shows
   up here with nothing to update.
-- **Select a Place** to see its **Room interaction** and **Devices & Capabilities** under
-  **Foundation**. An existing Room, such as one added with **Add Room**, appears as it is, with nothing
-  to migrate.
-- **Administrators** can select **Set up Room** or **Edit**. For each interaction function you can
-  type **What do you call it?** (for example, "Speakers"). Each function has one selector per assigned
+- **Select a Place** to open its **Overview**: its status, its Room Posture if it uses them, its environment
+  readings, and what you have set up there with current values, such as a lamp's brightness. **Setup** is for
+  administrators.
+- **Room interaction** (in Setup) records what this Place listens with, answers through, shows things on and
+  is controlled with. For each interaction function you can type **What do you call it?** (for example, "Speakers"). Each function has one selector per assigned
   entity or device, and an **Add another** selector for the next. Each list offers only items with the
   right capability, such as Assist satellites for voice input or media players for spoken response
   output, from that Area. **Show all** sits beside each **Add another** selector and widens only that
@@ -296,8 +359,8 @@ You can also manage Rooms from **BehavesWell Core** in the Home Assistant sideba
   card has a complete change, and saving one card keeps your unsaved edits in the others. **Delete**
   (in red, beside Save) removes the whole entry at once. Each assigned item shows its Device and Area;
   its gray **X** clears it from the card and its drop-down arrow replaces it, and neither is kept until
-  you select **Save**. The capability list, in alphabetical order, shows every capability Home Assistant
-  offers anywhere; each item list starts with this Place's items, and its **Show all** adds the rest.
+  you select **Save**. The capability list, in alphabetical order, shows the capabilities that belong to
+  Place in Entire Home > Setup; each item list starts with this Place's items, and its **Show all** adds the rest.
   Only items that Home Assistant reports with that capability are offered, never items matched by name.
   Lighting offers Home Assistant lights only. Device settings, such as a speaker's Loudness or a voice
   assistant's Mute, are never offered. To use a smart plug that powers a lamp, open the plug's entity
@@ -309,8 +372,13 @@ You can also manage Rooms from **BehavesWell Core** in the Home Assistant sideba
   Assistant. The filter is not saved and never changes what is already assigned. An entry needs a name, a
   capability, and at least one item. An item from another Area, such as a hallway thermostat serving the
   Den, stays in its own Area in Home Assistant. If an item later disappears from Home Assistant, it stays
-  assigned and is marked **missing**; if it is unavailable, it is marked **unavailable**. General Reasoning
-  providers cannot be chosen yet.
+  assigned and is marked **missing**; if it is unavailable, it is marked **unavailable**. General
+  questions to AI follow the Person, so AI is not chosen here.
+- **Room Environment** chooses the temperature and humidity sources for the Place. They are saved as the
+  Area's own Home Assistant settings.
+- **Room Posture**: each Place chooses in Setup whether it uses Room Postures. People whose role allows it
+  can change the current posture on the Overview. It is kept through a restart, and the Areas of a Merged
+  Place always share one.
 - **Merge Places** (administrators) combines Areas on the same Floor into one **Merged Place**, such as
   a kitchen and dining room you treat as one room. Select **Merge Places**, then tick the Places. The
   first one you tick sets the Floor. Places on other Floors, Places without a Floor, and Places already
@@ -322,14 +390,13 @@ You can also manage Rooms from **BehavesWell Core** in the Home Assistant sideba
   function is copied to each Place that has no name of its own. You choose where each remaining item
   goes: one Place, or every Place. Nothing changes until you confirm, and nothing changes if the unmerge
   cannot be completed.
-- **If a Merged Place is deleted** from **Settings** > **Devices & services** > **BehavesWell Core**
-  instead of being unmerged, BehavesWell keeps a recovery copy, and **Settings** > **System** >
-  **Repairs** shows *Merged Place … was deleted*. Open it to see its Areas and what can be restored, then
-  choose **Restore** (the same Merged Place, checked against the copy) or **Remove permanently** (after
+- **If a Place or Merged Place goes missing** without being removed by you, for example because an older copy
+  of the configuration was restored, BehavesWell keeps a recovery copy, and **Settings** > **System** >
+  **Repairs** shows *Place … is missing* or *Merged Place … is missing*. Open it to see what can be restored,
+  then choose **Restore** (checked against the copy) or **Remove permanently** (after
   you tick a confirmation). Nothing happens until you choose, and ignoring the repair keeps the copy. A
-  restore is refused, with the reason, if an Area was deleted, moved to another Floor, or is now in
-  another Merged Place, or if another Merged Place took the name. Merged Places deleted before this
-  protection was installed cannot be restored.
+  restore of a Merged Place is refused, with the reason, if an Area was deleted, moved to another Floor, or is now in
+  another Merged Place, or if another Merged Place took the name.
 - **Add Place** (administrators) opens **Create area** without leaving Places: a name, an icon, a
   Floor (or none), Labels, a picture, and aliases. **Create** saves it as a Home Assistant Area, and it
   appears under its Floor. In the Labels field, **Add new label…** creates a Label in Home Assistant
@@ -342,36 +409,99 @@ You can also manage Rooms from **BehavesWell Core** in the Home Assistant sideba
   sources are kept. Your place in Room Setup, and any unsaved Room Setup changes, are kept. Cards in the
   list have no pencil, and Merged Places have none: rename them in Room Setup. If Home Assistant refuses
   a change, the reason is shown and nothing you entered is lost.
-- **Other household members** can view each Place and its counts, but not the names, entities, or
-  devices themselves, and they cannot make changes.
+- **Other household members** can open each Place's Overview. They see what their role and **To view** allow,
+  and cannot open Setup.
 
-**Add Room** and **Reconfigure** on the integration page change the same Room data, so you can use
-either; Reconfigure keeps the names and vocabulary it does not show. BehavesWell Core never deletes an Area or a
-Room. A Merged Place also appears on the integration page: remove it with **Unmerge Place**, not by
-deleting it there, because deleting it there skips the step that moves its own items to its Places. If an Area is deleted in Home Assistant, its Room is
-kept, and Places lists it under **Rooms whose Area was removed**.
+BehavesWell Core never deletes an Area. If an Area is deleted in Home Assistant, its Place's configuration is
+kept, **Places** lists it under **Rooms whose Area was removed**, and **Repairs** offers what you can do.
+
+### People
+
+**People** lists every Home Assistant Person, and Guest. Names, pictures, device trackers and sign-ins stay
+in Home Assistant. Administrators can add or edit a Person here, and it is saved in Home Assistant. Deleting
+a Person is done only in Home Assistant.
+
+**Overview** is that person's dashboard: whether they are home, their role, who they look after and who looks
+after them, whether they are enrolled, the trackers they allowed, and their own devices and services with
+current details, such as upcoming events. A mail count is whatever the mail integration reports, which may
+not be every unread message.
+
+**Setup** has these cards:
+
+- **Care and responsibility**: the person's **role**, whether they are a **minor**, and their
+  **caretakers**. Only an administrator changes the role and minor. A minor never chooses their own
+  caretaker. A caretaker needs a role that is eligible and cannot be a minor.
+  Removing a caretaker changes nothing else, including a consent already given.
+- **Devices and services** of their own, such as a mailbox, calendar or news source. These work anywhere in
+  the home, not in one room.
+- **Personal Concierge**: how the home's AI talks with this person. The text is sent to your AI provider with
+  each question, and Home Assistant administrators can read it. **Preferred voice** can be chosen but is not
+  used yet.
+- **Device Trackers**: tick **Use this to help recognize me** for a watch or phone. It is available only for a
+  tracker that reports which room it is in, for example through Bermuda BLE Trilateration. Home or Away is
+  not enough. Only the person or their caretaker can see and choose this. Nothing uses it yet.
+- **Voice Identity**: see [Voice Enrollment](#voice-enrollment).
+- **Remove BehavesWell Setup**: returns the person's BehavesWell setup to its starting state and deletes their
+  voice data. The Home Assistant Person stays as it is. It cannot be undone.
+
+**Guest** is how the home treats someone it has not identified. It uses the Guest role and has its own
+Personal Concierge text. Guest is a setting, not a Home Assistant Person.
+
+### Voice Enrollment
+
+Enrolling creates a **Voiceprint**, one piece of evidence that the home can use to recognize a voice. It needs
+the App, Connected Storage and Voice Identity to be on (see [Voice Identity](#voice-identity-optional)).
+
+1. Sign in as yourself, open your page in **People**, choose **Setup** and select **Voice Enrollment**.
+2. Read what is recorded and kept. **Selecting Continue gives your consent.** An administrator cannot give it
+   for you.
+3. Choose what to record with:
+   - **This device**: your browser or phone must open Home Assistant at an `https` address, or it will not
+     allow the microphone.
+   - **A voice assistant**: it asks for each phrase and records it. Home Assistant also sends the phrase to
+     that assistant's speech-to-text service, which may be outside your home. It is never treated as a
+     command.
+4. Read ten short phrases, one card at a time: **Record phrase**, then **Next**. The App then creates the
+   Voiceprint.
+
+- **Stopping partway:** if the home retains recordings, **Finish later** keeps your place. An enrollment not
+  finished within 30 days of its first phrase is deleted, and its consent ends. If the home deletes
+  recordings, record all ten in one sitting. **Cancel** deletes what was recorded.
+- **Minors and people with a caretaker:** the caretaker signs in as themselves and does this with the person.
+  A minor needs a caretaker to enroll, and stays enrolled if that caretaker is later removed.
+- **Delete** asks you to confirm, then deletes the Voiceprint and every recording and revokes the consent.
+  To enroll again, start over.
+- **Test voice recognition** checks how well enrolled voices are told apart, using everyday commands read near
+  a voice assistant and from across the room. The commands are never carried out, and only results are kept.
+  It is most useful once two or more people are enrolled.
+
+**The home does not recognize voices yet.** Enrolling prepares for it. Recognition is turned on only after
+accuracy has been tested with real voices.
 
 ## What BehavesWell Core provides
 
-- **Room interaction configuration**: the four interaction functions per Room, stored as native Home
-  Assistant configuration subentries and read by BehavesWell Core's Foundation responsibility.
+- **The BehavesWell Core pages** described above.
+- **Conversation agents** in the AI service you choose, one for each person whose role allows general
+  questions, and one for Guest. BehavesWell Core creates, updates and removes only its own.
 - **Repairs** for problems you can fix (see [Troubleshooting](#troubleshooting)).
 - **Diagnostics** you can download from the BehavesWell Core entry. Room, entry, reference, and person
   identifiers are redacted; secrets and biometric material are never included.
 - **Voice Evidence App status**, when the App is installed: whether it is available, unreachable,
   rejecting BehavesWell Core's credential, incompatible, or not ready, and whether your retention setting has
   reached it.
-- **External Storage health**, when a path is configured: whether it is reachable and writable. No
-  BehavesWell Core capability uses it yet (see "Known limitations").
+- **External Storage health**, when a location is chosen: whether it is reachable and writable.
 
-BehavesWell Core creates **no entities, devices, actions, triggers, or conditions**, so there is nothing to put on a
-dashboard or into an automation yet.
+BehavesWell Core creates **no sensors or other entities of its own, and no devices, actions, triggers or
+conditions**, so there is nothing of its own to put on a dashboard or into an automation yet.
 
 ## How data is updated
 
-- **Room assignments** change only when you add or reconfigure a Room. BehavesWell Core listens for entity and
-  device registry changes and for entities appearing or disappearing, and re-checks the affected
-  assignments immediately.
+- **What you set up** changes only when someone saves it. BehavesWell Core listens for entity and device
+  changes in Home Assistant and re-checks the affected assignments immediately.
+- **The capability list** follows the integrations installed in Home Assistant. **Refresh Capabilities**
+  updates it at once.
+- **Current details on an Overview** are read from Home Assistant while the page is open. Energy, water and
+  gas come from Home Assistant's statistics, which it updates every hour.
 - **Voice Evidence App status** is checked when BehavesWell Core starts and then every **5 minutes**. Each check is
   limited to **10 seconds**, and Home Assistant never waits for the App during startup.
 - **App connection details** arrive through Supervisor Discovery. When the App's address or secret
@@ -383,15 +513,18 @@ dashboard or into an automation yet.
   kitchen and a speaker in the den records exactly which device listens and which answers in each
   Room, instead of BehavesWell Core guessing from names or areas.
 - **Notice when a configured device is gone.** If you replace the den speaker and the old entity is
-  deleted, BehavesWell Core raises a Repair naming the Room and function, and does not quietly substitute another
+  deleted, BehavesWell Core raises a Repair naming the Place and function, and does not quietly substitute another
   device.
-- **Prepare for voice identity locally.** Installing the App sets up a local, authenticated
-  voice-evidence runtime with your retention choice applied, ready for later enrollment features,
-  with no cloud service involved.
+- **Give each person their own services.** Each person's calendar and mailbox stay theirs, while the home's
+  shared calendar and mailbox are available to everyone you allow.
+- **Decide who may do what.** Let everyone see the locks but only some roles control them.
+- **Prepare for voice recognition locally.** People enroll their voice with a local App, with your retention
+  choice applied. The App uses no cloud service.
 
 ## Supported devices
 
-BehavesWell Core does not talk to devices directly. Any entity or device already in Home Assistant can be assigned:
+BehavesWell Core does not talk to devices directly. It works with what the integrations installed in Home
+Assistant provide. For **Room interaction** you can assign:
 
 - **Voice input**: any entity, or any device.
 - **Spoken response output**: `media_player` entities, or any device.
@@ -402,18 +535,14 @@ The App supports **amd64** and **aarch64** systems only.
 
 ## Known limitations
 
-- BehavesWell Core creates no entities, actions, or automations yet; it is a configuration and governance
-  foundation that later BehavesWell Core capabilities build on.
-- **External Storage** is used only by Voice Identity today, which creates an empty folder there until
-  enrollment exists.
-- Nobody can enroll yet: the per-person consent record enrollment requires is not built, so consent
-  is treated as not given. The App cannot identify voices yet (version 0.1.5).
-- There is no per-person **Remove my Voiceprint** or consent-withdrawal control yet. They arrive with
-  Person Setup (Issue #225), which uses the App's per-person deletion. That deletion only ever removes
-  that person's Voiceprint and recordings.
+- BehavesWell Core does not act on its own yet: it answers no voice requests and runs no automations. What you
+  set up is used by its Overviews, by the conversation agents it creates, and by later updates.
+- Voices are not recognized yet, and voice requests do not use **Confirm who is asking**, **2nd approval**,
+  **Device Trackers** or **Preferred voice** yet.
+- **Activity & Evidence** is empty: BehavesWell Core does not record activity yet.
+- **Assets** and **Review & Readiness** arrive in later updates.
+- Learned behavior, such as remembering a volume or light level you keep, is not available yet.
 - The App is built on your device; prebuilt images are not published yet.
-- A stored assignment with a reference type the form cannot edit blocks that Room's reconfigure
-  form with an explanation instead of silently dropping it.
 - **Create area** and **Update area** are BehavesWell's own dialog, because Home Assistant offers no
   supported way for an integration's panel to open its own. It offers about 150 common icons rather
   than every icon (an Area's existing icon is always kept), pictures cannot be cropped or chosen from
@@ -437,8 +566,15 @@ Problems you can fix appear under **Settings** > **System** > **Repairs**:
 
 | Repair | What to do |
 |---|---|
-| **A configured BehavesWell Core reference no longer exists** | Reconfigure the named Room and choose a new entity or device, or clear the assignment. An entity that is merely unavailable does not raise this. |
-| **A BehavesWell Core room could not be moved into the BehavesWell Core configuration** | After an upgrade from 0.1.x, two copies of a Room differ. Compare the earlier Room entry with the Room under the BehavesWell Core entry, keep the correct one, and delete the other. Nothing was deleted automatically. |
+| **A configured BehavesWell Core reference no longer exists** | Open the Place in **Places** > **Setup** and choose a new entity or device, or clear the assignment. An entity that is merely unavailable does not raise this. |
+| **Place … is missing**, **Merged Place … is missing** | Open it to restore the recovery copy or remove it permanently. |
+| **… needs attention** | An Area this Place uses was removed from Home Assistant. Open it to see what was kept and your choices. |
+| **Merged Place recovery is not protected** | Check the Home Assistant log for a storage error. Your Places are not affected. |
+| **The Home's AI source was removed**, **is turned off** or **isn't working** | Fix the AI integration under **Settings** > **Devices & services**, or choose another AI source in **Entire Home** > **Setup**. |
+| **BehavesWell was restored from a backup** and other notices about a restore | See [After restoring a backup](#after-restoring-a-backup). |
+| **… missing or damaged**, **… from an earlier installation** | A file BehavesWell Core saved is missing, damaged or not from this installation. Nothing is replaced until you choose. Open it to see your choices, or restore a Home Assistant backup. |
+| **… from a newer version**, **… could not be updated**, **… not in the expected form** | The saved file was left as it was. Install the version of BehavesWell Core the notice asks for, restore a backup, or report the problem. |
+| **BehavesWell Core could not save its …**, **cannot read its …**, **has unfinished follow-up work** | Check the Home Assistant log for a storage error, such as a full disk. BehavesWell Core tries again when it starts. |
 | **Voice evidence is unavailable: the App cannot be reached** | Raised only after three failed checks in a row. Check that the App is installed and running under **Settings** > **Apps**. |
 | **… the App rejected BehavesWell Core's credential** | Restart the App; it provisions BehavesWell Core again through discovery. |
 | **… the App version is incompatible** | Update the Integration and the App to versions that match. |
@@ -450,23 +586,33 @@ Problems you can fix appear under **Settings** > **System** > **Repairs**:
 | **… the App is not ready** | Open the App's **Log** tab. The reason is explained on the App's **Documentation** tab. |
 | **The Retain Enrollment Recordings setting has not been applied by the Voice Evidence App** | The setting did not reach the App, or, after a change to **Delete**, the App could not confirm that every kept recording was deleted. Check that the App is running and read its **Log** tab. BehavesWell Core keeps retrying. |
 | **Turning off Voice Identity did not complete** | Voice Identity is still on and its folder was kept. Make sure the App is installed and running and External Storage is connected, then turn off Voice Identity again. The reason code tells you which step failed: `connection_failed` or `timeout` (App not reachable), `storage_error` or `delete_incomplete` (the App could not delete everything), `external_storage_*` (the App cannot reach the folder), `unexpected_files_remain` (files that are not the App's are in the folder; BehavesWell Core never deletes them), `app_not_configured` (files remain but the App is not installed). |
-| **One more step: allow HTBW to use your selected storage** | Expected, not an error. Shows the exact path you selected and the one-time permission step; see [Authorizing External Storage for HTBW](#authorizing-external-storage-for-htbw). Clears automatically after you restart with the permission added. |
+| **One more step: allow BehavesWell Core to use your selected storage** | Expected, not an error. Shows the exact path you selected and the one-time permission step; see [Authorizing External Storage for HTBW](#authorizing-external-storage-for-htbw). Clears automatically after you restart with the permission added. |
 | **External Storage is unavailable: this path is Media-usage, not Share-usage** | Open **Configure** > **Connected Storage** on the BehavesWell Core entry and set **Storage location** to your Share-usage connection instead; Media storage is never an acceptable substitute. |
 | **External Storage is unavailable** | Check that the storage is connected and powered on under **Settings** > **System** > **Storage**. |
 | **External Storage is read-only** | Check the storage's own permissions. |
 | **External Storage write failed** | Check free space and connectivity on the storage. |
 | **External Storage's BehavesWell Core folder could not be verified** | This can happen after restoring an old backup onto newer storage; open a bug report if it does not clear on its own. |
 
-If BehavesWell Core fails to start with **"BehavesWell Core could not start because its stored Room configuration is
-invalid"**, nothing has been changed or deleted. Restore a backup taken before the problem, or open a
-bug report.
+### After restoring a backup
+
+A backup brings back permissions and consent as they were when it was made, including some that were removed
+since. When BehavesWell Core notices a restore, **Repairs** tells you what needs attention:
+
+- **What changed:** only the role, Minor, Operational Trust and permission settings that differ, not a full
+  list.
+- **Paused permissions:** permissions that may have been removed after the backup. An administrator chooses
+  which to turn on again.
+- **Consent and trackers:** these can be confirmed only by the person, or their caretaker, signed in as
+  themselves. Until then they are not used.
 
 When you report a bug, attach the BehavesWell Core diagnostics file after reviewing it. Never attach recordings,
 secrets, or unredacted household identifiers.
 
 ## Privacy and security
 
-- Everything runs locally. The Integration uses no cloud service. The App downloads only its pinned,
+- The Integration sends nothing to a cloud service itself. If you choose a cloud AI service as the AI source,
+  questions and Personal Concierge text go to that service. If you enroll with a voice assistant, the phrases
+  also go to its speech-to-text service. The App runs locally. It downloads only its pinned,
   SHA-256-verified model file and uploads nothing.
 - The App's API is reachable only on Home Assistant's internal network and requires a secret that the
   App generates and hands to BehavesWell Core through discovery.
@@ -480,10 +626,8 @@ secrets, or unredacted household identifiers.
 **Integration**
 
 1. Under **Settings** > **Devices & services**, open **BehavesWell Core** and delete the BehavesWell Core entry. This
-   removes its Rooms, Merged Places, and their configuration, including the Merged Place recovery copies.
-   Your entities, devices, and Areas are untouched. This is different from deleting one Merged Place.
-   When you delete one Merged Place, BehavesWell keeps its recovery copy and offers to restore it in
-   **Repairs**. When you remove the whole Integration, nothing is kept to restore.
+   removes its People, Places and Entire Home configuration, including the Merged Place recovery copies.
+   Your entities, devices, Areas and Persons are untouched, and nothing is kept to restore.
 2. In the Marketplace, open **BehavesWell Core** and select **Remove**. Restart Home Assistant when the
    Marketplace asks.
 

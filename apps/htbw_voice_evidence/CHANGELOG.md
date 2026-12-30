@@ -3,7 +3,9 @@
 ## 0.5.2
 
 - The notes on this App's Configuration page use BehavesWell Core's own names and say what each setting
-  covers. Nothing else changed (DL-273).
+  covers (DL-273).
+- The documentation and README describe what the App does today: enrollment and the accuracy test work, and
+  voices are not recognized yet. How the App works didn't change.
 
 ## 0.5.1
 
