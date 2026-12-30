@@ -2,6 +2,9 @@
 
 ## 0.5.2
 
+- **App icon** (issue #228, DL-275): Home Assistant shows the approved BehavesWell Voice Evidence mark
+  instead of the generic puzzle piece. It has a solid background so it can be seen on light and dark
+  themes. A dark version, `dark_icon.png`, is included; Home Assistant doesn't use one for Apps today.
 - The notes on this App's Configuration page use BehavesWell Core's own names and say what each setting
   covers (DL-273).
 - The documentation and README describe what the App does today: enrollment and the accuracy test work, and

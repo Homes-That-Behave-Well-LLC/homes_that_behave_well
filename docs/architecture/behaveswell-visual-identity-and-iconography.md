@@ -386,7 +386,7 @@ implementation. Until #202 delivers, #226 uses transitional branding (UX/IA §24
 | Foundation beams/piers metaphor | Selected |
 | Six stage glyph directions | **Owner accepted** 2026-12-08 (Operational Trust A2, Foundation F1); canonical SVGs (§15.3) |
 | Core mark | **Owner accepted** 2026-12-08: wordmark-led, "BehavesWell Core" option B (§15.2). Core square icon accepted 2026-12-30 (§15.9, DL-274) |
-| Voice Evidence mark | **Owner accepted** 2026-12-08: mark A, canonical SVG; adoption by the App not performed (§15.10) |
+| Voice Evidence mark | **Owner accepted** 2026-12-08: mark A, canonical SVG; the App's icon from 0.5.2 (§15.10, DL-275) |
 | Extended Intelligence mark | **Owner approved** 2026-12-08: mark A, canonical SVG; product acceptance and adoption in its own repository (D2, §15.10) |
 | Light/dark construction | `currentColor` masters; light, dark, monochrome and high-contrast exports validated (§15.7) |
 | Normative visual location | Decided (D4): `docs/visual-canon/`, accepted SVG masters only |
@@ -580,6 +580,11 @@ and adoption is not claimed.
 - **Voice Evidence App (`apps/htbw_voice_evidence`).** The App's store icon and logo are not changed by
   #202. To adopt mark A, export the App's required sizes from `products/voice-evidence.svg` under a
   separately authorized App issue, and run the App's own tests and release process.
+  **Adopted 2026-12-30 (DL-275, #228), App 0.5.2.** `icon.png` is mark A, unchanged, on a solid circle so
+  it can be seen on light and dark themes; `dark_icon.png` is the dark version, which Home Assistant does
+  not use for Apps today. No App logo is added: no wide Voice Evidence lockup has been accepted.
+- **Explainability.** The same treatment of mark A, light and dark, is kept in
+  `docs/visual-canon/png/app-icons/` until its App exists (DL-186, DL-275).
 
 ### 15.11 Validation evidence
 

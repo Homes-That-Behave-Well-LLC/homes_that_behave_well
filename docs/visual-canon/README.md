@@ -34,6 +34,9 @@ Agent's progress checkpoint, which quotes the direction verbatim:
   proportions **family B**, Assets **B2**.
 - **BehavesWell Core square icon D (2026-12-30, Issue #227, recorded as DL-274):** "I accept your
   recommendation of D". The wordmark's own letters, stacked in a rounded square, light and dark.
+- **Solid background for the Voice Evidence and Explainability icons (2026-12-30, Issue #228, recorded as
+  DL-275):** "I approve of the added circle. If you need to do the same for Explainability, please do".
+  The approved marks are unchanged; only their App icons have the background.
 - **Explainability A (2026-12-19, Issue #226, recorded as DL-186):** "Explainability Concept A is the
   Owner-selected visual direction", with the direction to finalize it in dark and light themes, record
   it in the visual canon and asset register, preserve the Voice Evidence and Extended Intelligence assets,
@@ -72,7 +75,7 @@ independently. **Runtime** files are the copies a shipped component loads.
 | `subjects/{people,places,places-small,assets}.svg` | Master | Subject navigation icons (People reuses Home Assistant `mdiAccount`; Assets B2) |
 | `subjects/derived/*-mono.svg` | Derived | Single-ink variants for monochrome and high contrast |
 | `products/behaveswell-core-icon.svg` | Master | BehavesWell Core square icon D (DL-274), built from the committed wordmark |
-| `products/voice-evidence.svg` | Master | Voice Evidence product mark A (canon copy; the App's own icon is unchanged) |
+| `products/voice-evidence.svg` | Master | Voice Evidence product mark A (the App's `icon.png` is derived from it, #228) |
 | `products/extended-intelligence.svg` | Master | Extended Intelligence product mark A (canon copy for transfer to its repository) |
 | `products/explainability.svg` | Master | Explainability product mark A, Evidence and Causality (DL-186). Canon only: not a runtime asset until the Explainability App is authorized |
 | `wordmark/behaveswell.svg` | Master | BehavesWell master wordmark, outlined Barlow (Regular + SemiBold) |
@@ -84,6 +87,8 @@ independently. **Runtime** files are the copies a shipped component loads.
 | `validation/board-*.png`, `validation/validation.txt` | Evidence | Five validation boards and the numeric build report |
 | `../../custom_components/htbw/brand/{,dark_}logo{,@2x}.png` | Runtime (derived) | Home Assistant brand logo: BehavesWell Core wordmark |
 | `../../custom_components/htbw/brand/{,dark_}icon{,@2x}.png` | Runtime (derived) | Home Assistant brand icon: the Core square icon on a solid tile, 256 and 512 px. First exported 2026-12-30 from an Edge screenshot at 1024 px, scaled with Pillow, because Edge returned no `--render` output |
+| `png/app-icons/explainability-{light,dark}-128.png` | Derived | Explainability App icon, regular and reverse, ready for its App (DL-186) |
+| `../../apps/htbw_voice_evidence/{,dark_}icon.png` | Runtime (derived) | Voice Evidence App icon, 128 px, regular and reverse: mark A on a light or dark disc (#228). Home Assistant shows one icon per App, `icon.png`, on every theme; it doesn't use `dark_icon.png` today. First exported from an Edge screenshot at 1024 px, scaled with Pillow |
 
 **Explainability exports (2026-12-19).** Headless Edge returned no output on the authoring workstation,
 so the 14 `png/products/explainability-*` exports were rasterised from the canon master by the 8x

@@ -110,7 +110,7 @@ retest on HA-DEV (add both repository links, install, start setup).
 | Architectures | `amd64`, `aarch64`; CI builds both (QEMU for aarch64) | PASS |
 | Dockerfile on official base image, pinned | `ghcr.io/home-assistant/base-debian:trixie-2026.11.0`; pip `--only-binary`, fully pinned `requirements.txt` | PASS |
 | Translations, `DOCS.md`, `README.md`, `CHANGELOG.md` | Present; CHANGELOG top heading equals `version` (test-enforced) | PASS |
-| `icon.png` / `logo.png` | Absent (optional) | Gap — optional; reuse approved branding when the Owner chooses. Cause of the generic puzzle-piece icon and adoption options: review §168 (separate App issue recommended) |
+| `icon.png` / `logo.png` | `icon.png` present, 128² (App 0.5.2, #228, DL-275), the approved Voice Evidence mark on a solid background; `logo.png` absent (optional) | PASS for the icon; the logo waits for an approved lockup |
 | Security: no host ports, no privileged access, no config-folder map, bearer secret, discovery provisioning | `config.yaml`, `DOCS.md`. #212: the only `map` entry is `share` with `read_only: false`, for the Voice Identity branch (DL-151 Decision 7), checked 2026-12-07 against the current App configuration reference. No Supervisor role is added. Test-enforced. | PASS |
 | Lifecycle: default `startup` (application) and `boot` (auto), `init: false`, `watchdog` | `config.yaml`; redundant default keys removed per lint | PASS |
 | Backups | Private `/data` is included in HA backups. #212: `backup_exclude: ["models/*"]` keeps the re-downloadable model out (test-enforced), and the secret's treatment is unchanged. Voiceprints are no longer in `/data`; they follow the household's External Storage backup policy (DL-151 SS2.7). Documented in `DOCS.md` and the user guide. | PASS |

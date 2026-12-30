@@ -3464,7 +3464,8 @@
    "contracts": [],
    "prerequisites": [],
    "decisions": [
-    "DL-274"
+    "DL-274",
+    "DL-275"
    ],
    "scope": "#227, #228",
    "tests": "Visual canon tests",
