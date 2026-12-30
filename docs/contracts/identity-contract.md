@@ -116,6 +116,10 @@ Owner-approved 2026-12-28.
 - Continued learning must keep no recording of an everyday request (DL-269).
 - Continued learning must be a choice explained where consent is given, must be resettable to the ten
   enrollment phrases, and must be deleted with the Voiceprint (DL-269).
+- The voice accuracy test must record only a Person who has a Voiceprint and has agreed to take part, and must
+  say before it starts that the assistant's speech-to-text service also hears the commands (DL-270).
+- The voice accuracy test must keep only its results, never the sound, and must never carry out a command that
+  is read for it (DL-270).
 - Real Voice Identity enrollment is authorized for implementation when its scheduled milestone is
   reached; this authorizes neither earlier implementation nor Production activation.
 

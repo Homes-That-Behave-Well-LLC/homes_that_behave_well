@@ -2055,6 +2055,8 @@ bringing the total to 186: `../models/communication.md` and
 
 **Revised 2026-12-29 (a Voiceprint keeps improving, DL-269; WP-91; Issue #164).** No new Markdown file. `decision-ledger.md` records DL-269; `../contracts/identity-contract.md` states the rules for continued learning. `../blueprint/release-1-implementation-baseline.md` is version 0.70.0.
 
+**Revised 2026-12-29 (the household voice accuracy test, DL-270; WP-91; Issue #164).** No new Markdown file. `decision-ledger.md` records DL-270; `../contracts/identity-contract.md` states the rules for the test. `../blueprint/release-1-implementation-baseline.md` is version 0.71.0.
+
 ---
 
 ## Related documents

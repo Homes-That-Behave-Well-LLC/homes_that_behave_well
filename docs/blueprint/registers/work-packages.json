@@ -3807,7 +3807,8 @@
    "decisions": [
     "DEC-01",
     "DL-268",
-    "DL-269"
+    "DL-269",
+    "DL-270"
    ],
    "scope": "#164-#167",
    "tests": "Validation required (#166)",
