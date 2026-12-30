@@ -414,7 +414,10 @@ test("BW-REQ-1215: without the Person's own consent data there is no consent blo
     assert.ok(!view.includes("voice-consent"));
     assert.match(view, /data-action="voice-enroll" data-person-id="alex" disabled/, "seen, not available");
   }
+  // On the Overview being enrolled says it (DL-273); consent is named only when it needs something.
   const overview = renderPersonOverview(OWN(CONSENT({ state: "granted", actions: ["withdraw"] }))).value;
-  assert.match(overview, /Your consent<\/span><\/dt><dd><span class="setup-value" data-consent="granted">You gave consent\./);
+  assert.ok(!overview.includes("onsent"));
+  const restored = renderPersonOverview(OWN(CONSENT({ state: "granted", confirm: true, actions: ["confirm"] }))).value;
+  assert.match(restored, /data-overview-consent>BehavesWell was restored from a backup\. Confirm your consent in Setup/);
   assert.ok(!overview.includes("voice-consent"), "decisions are made on Setup, not the Overview");
 });

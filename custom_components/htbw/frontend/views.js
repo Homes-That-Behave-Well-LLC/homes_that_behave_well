@@ -255,6 +255,9 @@ function renderPlaces(route, appState, context) {
           setupPath: perspectivePath(route, "setup"),
           dirty: Boolean(context.dirty),
           postureChange: context.postureChange ?? null,
+          overview: context.overview ?? null,
+          live: context.live ?? null,
+          trust: context.trust ?? null,
           collapsed,
         });
   return renderSubject(route, {
@@ -285,7 +288,7 @@ function renderPeople(route, appState, context) {
   if (isGuest(route.subjectId)) {
     return renderSubject(route, {
       subjectName: personName(data, route.subjectId),
-      content: setup ? renderGuestSetup({ isAdmin, concierge, trust: context.trust ?? null, levels: context.levels ?? null, collapsed }) : renderGuestOverview({ isAdmin, collapsed }),
+      content: setup ? renderGuestSetup({ isAdmin, concierge, trust: context.trust ?? null, levels: context.levels ?? null, collapsed }) : renderGuestOverview({ isAdmin, concierge, trust: context.trust ?? null, collapsed }),
     });
   }
   return renderSubject(route, {
@@ -294,7 +297,7 @@ function renderPeople(route, appState, context) {
     subjectIcon: personHeaderIcon(data),
     content: setup
       ? renderPersonSetup(data, { isAdmin, notice, voice, tracker: context.tracker ?? null, care, concierge, connections, trust: context.trust ?? null, levels: context.levels ?? null, form: context.form ?? null, reset, collapsed })
-      : renderPersonOverview(data, { notice, collapsed }),
+      : renderPersonOverview(data, { isAdmin, notice, concierge, overview: context.overview ?? null, live: context.live ?? null, trust: context.trust ?? null, collapsed }),
   });
 }
 

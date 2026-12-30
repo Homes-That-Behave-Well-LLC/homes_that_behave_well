@@ -24,6 +24,7 @@ from custom_components.htbw.function_permissions import (
 from custom_components.htbw.placement import apply_placements, placements
 from custom_components.htbw.subjects import _capability_candidates, room_capabilities
 from custom_components.htbw.websocket import (
+    COMMAND_ROOMS_CREATE,
     COMMAND_SETTINGS_CAPABILITIES_REFRESH,
     COMMAND_SETTINGS_ROLES_GET,
     COMMAND_SETTINGS_ROLES_SAVE,
@@ -92,11 +93,15 @@ async def test_ignoring_asks_first_when_access_is_lost_and_permits_nothing(
     setup_integration: MockConfigEntry,
 ) -> None:
     """DL-247 with DL-239 clause 8: reviewed, not in effect while ignored, then back again."""
-    _light(hass)
+    den = ar.async_get(hass).async_create("Den").id
+    lamp = _light(hass, den)
     await _ok(client, {"type": COMMAND_SETTINGS_CAPABILITIES_REFRESH})
     either = {"view": ["household", "guest"], "control": ["household"]}
     save = {"permissions": {"lighting": either}, "placements": {"lighting": None}}
     await _ok(client, {"type": COMMAND_SETTINGS_ROLES_SAVE, **save})
+    # Only what is set up somewhere can be lost (DL-273).
+    group = {"name": "Lamp", "capability": "lighting", "entity_ids": [lamp.entity_id]}
+    await _ok(client, {"type": COMMAND_ROOMS_CREATE, "area_id": den, "vocabulary": [group]})
 
     def _guest() -> FunctionOutcome:
         return evaluate_function(

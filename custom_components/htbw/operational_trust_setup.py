@@ -55,7 +55,7 @@ from .security_levels import (
     own_resource,
     voice_available,
 )
-from .vocabulary import SCOPE_PLACE, VocabularyGroup
+from .vocabulary import SCOPE_HOME, SCOPE_PERSON, SCOPE_PLACE, VocabularyGroup
 
 GENERAL_KNOWLEDGE = "ai_conversation"
 _ENERGY = "household_energy"
@@ -113,17 +113,25 @@ def _place_groups(
     return [*_shared(hass, groups), *posture]
 
 
-def _subject(
+def subject_vocabulary(
     hass: HomeAssistant, entry: HTBWConfigEntry, trust: Mapping[str, Any], subject: str
 ) -> tuple[str, list[NamedResources]]:
-    """Whose the levels are, and everything it has set up; ``ValueError`` if unreadable."""
+    """Whose it is, and everything set up there that still belongs there (DL-272).
+
+    Raises ``ValueError`` if what is stored is unreadable.
+    """
     household = household_content(entry)
     if household is None:
         raise ValueError("The household's records cannot be read")
     live = live_capabilities(entry)
+    placed = placements(household)
+
+    def _belonging(groups: list[NamedResources], scope: str) -> list[NamedResources]:
+        return [g for g in groups if placed.get(g.capability, scope) == scope]
+
     if subject == OWNER_HOME:
         energy = [_own(_ENERGY, OWNER_HOME)] if _ENERGY in live else []
-        return OWNER_HOME, [*home_resources(household).vocabulary, *energy]
+        return OWNER_HOME, _belonging([*home_resources(household).vocabulary, *energy], SCOPE_HOME)
     if subject.startswith(_PLACE):
         try:
             return OWNER_PLACE, _place_groups(hass, entry, subject.removeprefix(_PLACE))
@@ -134,10 +142,10 @@ def _subject(
         raise SecurityLevelError(ERR_INVALID)
     owner = person_id or OWNER_GUEST
     knows = GENERAL_KNOWLEDGE in live and permitted(entry, person_id)
-    return owner, [
-        *([_own(GENERAL_KNOWLEDGE, owner)] if knows else []),
-        *(held_vocabulary(trust, person_id) if person_id else []),
-    ]
+    held = held_vocabulary(trust, person_id) if person_id else []
+    return owner, _belonging(
+        [*([_own(GENERAL_KNOWLEDGE, owner)] if knows else []), *held], SCOPE_PERSON
+    )
 
 
 def _may_save(
@@ -170,7 +178,7 @@ def operational_trust_view(
     if not voice_available(live_capabilities(entry)):
         return {"entries": []}
     try:
-        return {"entries": levels_view(trust, *_subject(hass, entry, trust, subject))}
+        return {"entries": levels_view(trust, *subject_vocabulary(hass, entry, trust, subject))}
     except ValueError:
         return {"entries": None}
 
@@ -196,7 +204,7 @@ async def async_save_operational_trust(
     def _change(content: dict[str, Any]) -> None:
         if not _may_save(hass, entry, user, subject, content):
             raise SecurityLevelError(ERR_NOT_ADMIN)
-        owner, groups = _subject(hass, entry, content, subject)
+        owner, groups = subject_vocabulary(hass, entry, content, subject)
         apply_security_levels(
             content, owner=owner, groups=groups, changes=changes, actor=user.id, at=at
         )

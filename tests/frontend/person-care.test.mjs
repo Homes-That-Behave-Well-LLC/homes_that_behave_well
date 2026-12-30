@@ -266,14 +266,17 @@ test("DL-262: the Person or a caretaker changes caretakers; the Role and Minor s
   assert.ok(!alone.includes("data-care-select"));
 });
 
-test("the Overview summarizes care; a busy or refused change says so", () => {
+test("the Overview names the role and each caretaker; a busy or refused change says so", () => {
   const care = CARE({ setup: SETUP({ minor: true, caretaker_required: true }), caretakers: [CARETAKER()] });
   const overview = renderPersonOverview(PERSON(care)).value;
-  assert.match(overview, /data-care-summary>Minor · 1 caretaker/);
-  assert.match(renderPersonOverview(PERSON(CARE())).value, /data-care-summary>No designations/);
+  assert.match(overview, /data-care-minor>Yes/);
+  assert.match(overview, new RegExp(`<span>Caretaker</span></dt><dd><ul[^>]*data-care-people><li><a href="/htbw/people/${CARETAKER().person_id}" data-nav>${CARETAKER().name}</a></li></ul>`));
+  const none = renderPersonOverview(PERSON(CARE())).value;
+  assert.match(none, /data-care-role>/);
+  assert.ok(!none.includes("data-care-minor") && !none.includes("data-care-people"), "only what is set");
   // An adult with a caretaker: having one is what says it.
   const adult = CARE({ setup: SETUP({ caretaker_required: true }), caretakers: [CARETAKER()] });
-  assert.match(renderPersonOverview(PERSON(adult)).value, /data-care-summary>1 caretaker/);
+  assert.match(renderPersonOverview(PERSON(adult)).value, /data-care-people/);
   const busy = renderPersonSetup(PERSON(ADMIN_CARE()), { isAdmin: true, care: { personId: "sam", pending: true, error: null } }).value;
   assert.match(busy, /data-care-role-select data-person-id="sam" aria-label="Role" disabled>/);
   assert.match(busy, /value="yes" data-care-minor data-person-id="sam" disabled>/);
@@ -320,9 +323,9 @@ test("a Person who receives care may also be a caretaker, of a Person, an animal
   assert.match(view, /data-caretaker-of="dog~1" data-kind="animal"><span class="setup-value">Animal/);
   assert.match(view, /data-kind="person"><span class="setup-value">Sam&#39;s brother/);
   const overview = renderPersonOverview(PERSON(care), { isAdmin: true }).value;
-  assert.match(overview, /data-care-summary>Minor · 0 caretakers · Caretaker/);
+  assert.match(overview, /<span>Caretaker of<\/span><\/dt><dd><ul[^>]*><li><a href="\/htbw\/people\/sam2" data-nav>Sam&#39;s brother<\/a><\/li><\/ul><span class="setup-value">Animal/);
   const plain = renderPersonOverview(PERSON(CARE()), { isAdmin: true }).value;
-  assert.match(plain, /data-care-summary>No designations/);
+  assert.ok(!plain.includes("Caretaker of"));
 });
 
 test("a caretaker's earlier choice is attributed to them on the Person's own page", () => {

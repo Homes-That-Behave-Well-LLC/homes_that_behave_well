@@ -29,8 +29,14 @@ function line(person) {
     .join(" ");
 }
 
+// Where a capability that is being taken away is set up now (DL-273).
+function whereLine(held) {
+  const places = [...(held.home ? [R.whereHome] : []), ...held.places.map(R.wherePlace), ...held.people.map(R.wherePerson)];
+  return places.length ? [R.where(functionName(held), places)] : [];
+}
+
 export function accessReviewContent(review) {
-  return { title: R.title, message: R.message, details: review.people.map(line), cancel: R.cancel, confirm: R.confirm };
+  return { title: R.title, message: R.message, details: [...(review.where ?? []).flatMap(whereLine), ...review.people.map(line)], cancel: R.cancel, confirm: R.confirm };
 }
 
 // Send a change; when the backend answers with a review, ask, then send it again naming the

@@ -351,7 +351,10 @@ async def test_a_failed_deletion_stays_pending_is_repaired_and_never_shown_delet
     assert retried["result"]["voice_identity"]["consent"]["deletion"]["status"] == "deleted"
     assert _pending(entry) == []
     assert _unresolved_issue(hass) is None
-    assert (await _consent(client, "grant"))["success"]
+    # Consent stands again, so what was deleted before it is no longer news (DL-273).
+    again = await _consent(client, "grant")
+    assert again["result"]["voice_identity"]["consent"]["state"] == "granted"
+    assert again["result"]["voice_identity"]["consent"]["deletion"] is None
 
 
 async def test_a_pending_deletion_resumes_when_home_assistant_starts_again(

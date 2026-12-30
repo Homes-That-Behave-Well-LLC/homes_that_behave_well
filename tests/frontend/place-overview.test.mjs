@@ -7,6 +7,7 @@ import { test } from "node:test";
 
 import { renderPlaceOverview, renderPlacesList } from "../../custom_components/htbw/frontend/places.js";
 import { parseRoute } from "../../custom_components/htbw/frontend/routes.js";
+import { STRINGS } from "../../custom_components/htbw/frontend/strings.js";
 import { renderMain } from "../../custom_components/htbw/frontend/views.js";
 
 const ready = (data) => Object.freeze({ status: "ready", data, error: null });
@@ -77,7 +78,29 @@ const STUDY = {
 // and whether each role is configured, never which resource or vocabulary.
 const STUDY_USER = { ...STUDY, interaction: undefined, vocabulary: undefined, room: { ...STUDY.room, references: undefined } };
 
-const view = (path, app, place, extra = {}) => renderMain(parseRoute(path), app, { data: ready(place), form: null, notice: null, ...extra }).value;
+// The same vocabulary as the backend gives it for the Overview (DL-273), and Home Assistant's states.
+const item = (name, details, ...entities) => ({ key: `lighting|${name}`, name, capability: "lighting", details, resources: entities.map(([entity_id, label, missing = false]) => ({ entity_id, name: label, missing })) });
+const STUDY_ITEMS = {
+  events: {},
+  view: {
+    items: [
+      item("Main lights", "shown", ["light.study_ceiling", "Study ceiling"], ["light.study_cove", "Study cove"]),
+      item("Lamps", "shown", ["light.study_lamp", "Study lamp"], ["light.gone", "light.gone", true]),
+    ],
+  },
+};
+const LIVE = {
+  hass: {
+    states: {
+      "light.study_ceiling": { state: "on", attributes: { brightness: 128 } },
+      "light.study_cove": { state: "off", attributes: {} },
+      "light.study_lamp": { state: "unavailable", attributes: {} },
+    },
+    formatEntityState: (s) => ({ on: "On", off: "Off", unavailable: "Unavailable" })[s.state],
+  },
+};
+
+const view = (path, app, place, extra = {}) => renderMain(parseRoute(path), app, { data: ready(place), form: null, notice: null, overview: STUDY_ITEMS, live: LIVE, ...extra }).value;
 const section = (markup, id) => {
   const start = markup.indexOf(`aria-labelledby="${id}"`);
   assert.ok(start >= 0, `section ${id} present`);
@@ -140,7 +163,7 @@ test("D: Room Environment shows each source, its reading and unit, without a sec
 test("E and F: each vocabulary term with its capability and exactly its own devices or entities", () => {
   const card = section(view("/places/study", ADMIN, STUDY), "overview-vocabulary-title");
   const term = (name) => card.match(new RegExp(`<dt><span>${name}</span></dt><dd>[\\s\\S]*?</dd>`))[0];
-  assert.match(term("Main lights"), /<span class="status">Lighting<\/span><ul class="references"><li>Study ceiling<\/li><li>Study cove<\/li><\/ul>/);
+  assert.match(term("Main lights"), /<span class="status">Lighting<\/span> <ul class="references"><li>Study ceiling: <span class="setup-value" data-live-entity="light.study_ceiling" data-live-capability="lighting">On, 50%<\/span><\/li><li>Study cove: <span[^>]*>Off<\/span><\/li><\/ul>/);
   assert.match(term("Lamps"), /<span class="status">Lighting<\/span>/);
   assert.ok(!term("Lamps").includes("Study ceiling") && !term("Main lights").includes("Study lamp"), "no association is borrowed");
   assert.ok(card.indexOf("Main lights") < card.indexOf("Lamps"), "in the saved order");
@@ -149,7 +172,8 @@ test("E and F: each vocabulary term with its capability and exactly its own devi
 
 test("G: unconfigured states are shown as such, never filled in", () => {
   const bare = { ...STUDY, room: null, commissioning: null, vocabulary: [], environment: { ...STUDY.environment, purposes: { temperature: { selected: null, count: 0, candidates: [], native: null }, humidity: { selected: null, count: 0, candidates: [], native: null } }, others: {} }, interaction: { voice_input: role("voice_assistant"), spoken_response_output: role("media"), interface: role("interface"), physical_remote: role("remote") } };
-  const admin = view("/places/study", ADMIN, bare);
+  const nothing = { overview: { view: { items: [] }, events: {} } };
+  const admin = view("/places/study", ADMIN, bare, nothing);
   assert.match(section(admin, "overview-status-title"), /<span>BehavesWell Setup<\/span><\/dt><dd><span class="subject-meta">No BehavesWell Setup Yet<\/span>/);
   assert.equal((section(admin, "overview-interaction-title").match(/Not configured/g) ?? []).length, 4);
   assert.equal((section(admin, "overview-environment-title").match(/Not configured/g) ?? []).length, 2);
@@ -167,8 +191,8 @@ test("H: missing and unavailable sources are reported as Home Assistant reports 
   assert.match(section(overview, "overview-interaction-title"), /<span class="setup-value">Study tablet<\/span> <span class="status warning">unavailable<\/span>/);
   assert.match(section(overview, "overview-environment-title"), /<span class="setup-value">Study light level<\/span> <span class="status warning">unavailable<\/span>/);
   const vocabulary = section(overview, "overview-vocabulary-title");
-  assert.match(vocabulary, /<li>Study lamp \(unavailable\)<\/li>/);
-  assert.match(vocabulary, /<li>light\.gone \(missing\)<\/li>/);
+  assert.match(vocabulary, /<li>Study lamp: <span[^>]*>Unavailable<\/span><\/li>/);
+  assert.match(vocabulary, new RegExp(`<li>light\\.gone: <span class="subject-meta">${STRINGS.places.goneFromHomeAssistant}</span></li>`));
   assert.match(section(overview, "overview-status-title"), /Vocabulary: 2 · Devices\/Entities: 4<\/span> <span class="status warning">1 needs attention<\/span>/);
   // An Area removed from Home Assistant, and configuration that cannot be read.
   assert.match(view("/places/study", ADMIN, { ...STUDY, stale: true }), /<span class="warning">Removed from Home Assistant<\/span>/);
@@ -261,14 +285,16 @@ test("P: the Overview adds no merge, unmerge, rename or write of its own", () =>
   assert.match(list, /data-action="open-merge"[\s\S]*data-action="add-place"/);
 });
 
-test("R: a household user sees nothing Setup would not show them (O3)", () => {
-  const overview = view("/places/study", USER, STUDY_USER);
+test("R: a household user sees only what To view lets them see (O3, DL-273)", () => {
+  const overview = view("/places/study", USER, STUDY_USER, { overview: { view: { items: [item("Reading light", "private")] }, events: {} } });
   for (const hidden of ["Study voice", "Study speaker", "Study tablet", "Study ceiling", "Study lamp", "light.", "Main lights", "Change in Setup", "assist_satellite."]) {
     assert.ok(!overview.includes(hidden), hidden);
   }
   assert.match(section(overview, "overview-interaction-title"), /<span>Voice input<\/span><\/dt><dd>Configured<\/dd>/);
   assert.match(section(overview, "overview-interaction-title"), /<span>Interface<\/span><\/dt><dd>Configured <span class="status warning">1 missing<\/span><\/dd>/);
-  assert.match(section(overview, "overview-vocabulary-title"), /<p class="setup-value">Vocabulary: 2<\/p><p class="subject-meta">An administrator can see which devices and entities each term uses\.<\/p>/);
+  assert.match(section(overview, "overview-vocabulary-title"), /<dt><span>Reading light<\/span><\/dt><dd>.*data-overview-private>Private</);
+  const none = view("/places/study", USER, STUDY_USER, { overview: { view: { items: [] }, events: {} } });
+  assert.match(section(none, "overview-vocabulary-title"), /Nothing here for you to view yet\./);
   // Readings are what Room Setup already shows every user.
   assert.match(section(overview, "overview-environment-title"), /Study temperature/);
 });

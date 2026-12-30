@@ -116,7 +116,7 @@ const FRAMEWORK_ROWS = [
   ["truth", "Truth", "Stage 1", "What Is Actually True Now?",
     "Interprets evidence about people, places, devices, environmental conditions, and current state."],
   ["foundation", "Foundation", "Layer 0",
-    "What Platform Model and Native Capabilities Provide the Substrate?",
+    "What Devices and Native Capabilities Are Provided by Home Assistant?",
     "Provides the underlying platform, capabilities, and relationships on which the six Framework stages operate."],
 ];
 

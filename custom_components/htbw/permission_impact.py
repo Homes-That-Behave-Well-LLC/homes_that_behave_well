@@ -9,32 +9,35 @@ It compares the configuration as it is with a copy the change was applied to, so
 change is judged by its effect. Counted for each Person, and for the Guest role when nobody is
 identified:
 
-- each capability they lose viewing or control of, if Home Assistant has it now or they have
-  something of their own set up for it;
+- each capability they lose viewing or control of, if it is in use (Owner, DL-273): set up for
+  the Home, in a Place or as their own, or one of BehavesWell's own that is live, such as
+  household energy. One that is only offered is no loss to anybody, so nothing is asked;
 - what they set up that stops being used: connections, which stay connected (DL-242), and
   their conversation agent, which is removed while the Persona is kept (DL-243);
 - each Person they stop having caretaker standing for (DL-237).
 
-It grants and removes nothing itself.
+The review also says where each lost capability is set up. It grants and removes nothing itself.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Mapping
+from collections.abc import Mapping, Set
 from typing import Any
 
 from homeassistant.core import HomeAssistant
 
-from .capability_catalog import async_capability_names
+from .capability_catalog import async_capability_names, is_behaveswell
 from .concierge_profiles import KEY_GUEST, agents, person_key
 from .function_permissions import OPERATION_CONTROL, OPERATIONS, function_permissions
+from .home_resources import home_resources
 from .household_roles import GUEST_ROLE, caretaker_eligible_roles, role_registry
 from .models import HTBWConfigEntry
 from .person_connections import connections
 from .person_setup import NO_SETUP, inactive_reason, people_setup, relationships
 from .placement import PLACES_UNUSED, placements
+from .vocabulary import SCOPE_HOME, SCOPE_PERSON
 
 FUNCTION_AI_CONVERSATION = "ai_conversation"
 
@@ -81,24 +84,34 @@ def _cared_for(household: Mapping[str, Any], names: Mapping[str, str]) -> dict[s
     return result
 
 
+def _own_services(household: Mapping[str, Any], trust: Mapping[str, Any]) -> dict[str, set[str]]:
+    """What each Person has set up of their own that belongs to People now, by capability."""
+    placed = placements(household)
+    result: dict[str, set[str]] = {}
+    for connection in connections(trust):
+        capability = connection.capability
+        if connection.active and placed.get(capability, SCOPE_PERSON) == SCOPE_PERSON:
+            result.setdefault(connection.person_id, set()).add(capability)
+    return result
+
+
 def affected(
     before: tuple[Mapping[str, Any], Mapping[str, Any]],
     after: tuple[Mapping[str, Any], Mapping[str, Any]],
     catalog: Mapping[str, Any],
     names: Mapping[str, str],
+    shared: Set[str],
 ) -> list[dict[str, Any]]:
     """Everybody who loses something, each as ``(household, trust)`` content compared.
 
+    ``shared`` is what is set up for the Home or in a Place, for everybody its role permits.
     Raises ``ValueError`` if anything stored is malformed: nothing is guessed.
     """
     access_before, access_after = _role_access(*before), _role_access(*after)
     setups_before, setups_after = people_setup(before[0]), people_setup(after[0])
     cared_before, cared_after = _cared_for(before[0], names), _cared_for(after[0], names)
     with_agent = agents(before[0])
-    held: dict[str, set[str]] = {}
-    for connection in connections(before[1]):
-        if connection.active:
-            held.setdefault(connection.person_id, set()).add(connection.capability)
+    held = _own_services(*before)
     result = []
     for person_id in [None, *sorted(names)]:
         if person_id is None:
@@ -115,7 +128,11 @@ def affected(
             own.add(FUNCTION_AI_CONVERSATION)
         lost = {}
         for function, operations in could.items():
-            usable = set(OPERATIONS) if function in own else set(catalog.get(function, ()))
+            usable = set[str]()
+            if function in own:
+                usable = set(OPERATIONS)
+            elif function in shared or is_behaveswell(function):
+                usable = set(catalog.get(function, ()))
             if gone := (operations - can.get(function, set())) & usable:
                 lost[function] = [op for op in OPERATIONS if op in gone]
         if not lost and not dropped:
@@ -146,20 +163,50 @@ async def async_require_confirmation(
     # Imported here: both import person_lifecycle, which uses this module.
     from .people import person_names  # noqa: PLC0415
     from .posture_control import household_catalog  # noqa: PLC0415
+    from .subjects import places_using  # noqa: PLC0415
 
     names = person_names(hass)
-    people = affected(before, after, household_catalog(entry), names)
+    placed = placements(before[0])
+    home = {
+        group.capability
+        for group in home_resources(before[0]).vocabulary
+        if placed.get(group.capability, SCOPE_HOME) == SCOPE_HOME
+    }
+    places = places_using(hass, entry, placed)
+    people = affected(before, after, household_catalog(entry), names, home | set(places))
     if not people:
         return
-    digest = hashlib.sha256(json.dumps(people, sort_keys=True).encode()).hexdigest()
+    functions = sorted({c["function"] for p in people for c in p["capabilities"]})
+    held = _own_services(*before)
+    with_agent = agents(before[0])
+    where = [
+        {
+            "function": function,
+            "home": function in home,
+            "places": places.get(function, []),
+            "people": sorted(
+                (
+                    name
+                    for person_id, name in names.items()
+                    if function in held.get(person_id, ())
+                    or (
+                        function == FUNCTION_AI_CONVERSATION and person_key(person_id) in with_agent
+                    )
+                ),
+                key=str.casefold,
+            ),
+        }
+        for function in functions
+    ]
+    shown = json.dumps([people, where], sort_keys=True)
+    digest = hashlib.sha256(shown.encode()).hexdigest()
     if confirmed == digest:
         return
-    functions = sorted({c["function"] for p in people for c in p["capabilities"]})
     labels = await async_capability_names(hass, functions)
     for person in people:
         person["name"] = names.get(person["person_id"])
         person["caretaker_for"] = [names[pid] for pid in person["caretaker_for"]]
-        for capability in person["capabilities"]:
-            if capability["function"] in labels:
-                capability["name"] = labels[capability["function"]]
-    raise AccessReviewRequired({"digest": digest, "people": people})
+    for capability in [*where, *(c for p in people for c in p["capabilities"])]:
+        if capability["function"] in labels:
+            capability["name"] = labels[capability["function"]]
+    raise AccessReviewRequired({"digest": digest, "people": people, "where": where})

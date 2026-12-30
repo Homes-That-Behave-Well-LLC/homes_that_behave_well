@@ -12,6 +12,7 @@ import { entityIcon } from "./entity-icon.js";
 import { frameworkSections } from "./framework-section.js";
 import { subjectIcon } from "./glyphs.js";
 import { html } from "./html.js";
+import { setupOverviewCard } from "./overview.js";
 import { mergeEligible, placeCards, unmergeReady } from "./merge.js";
 import { buildPath } from "./routes.js";
 import { securityLevelsCard } from "./security-levels.js";
@@ -19,12 +20,10 @@ import { STRINGS } from "./strings.js";
 import { SAVE_STATE, saveActionClass, saveState } from "./unsaved-changes.js";
 import {
   capabilityLabel,
-  capabilityRetired,
   groupDirty,
   renderVocabularyEditor,
   renderVocabularyView,
   startGroups,
-  targetText,
 } from "./vocabulary.js";
 
 // Native Area editing (DL-173): Add Place and the pencil beside a selected Place's name
@@ -1126,7 +1125,7 @@ ${intro ? html`<p class="card-intro">${intro}</p>` : ""}${body}</section>`;
 }
 
 // "Change in Setup" beside a section, for whoever can change it there.
-function setupLink(setupPath, section, show) {
+export function setupLink(setupPath, section, show) {
   return show
     ? html`<a class="setup-link" href="${setupPath}" data-nav aria-label="${STRINGS.overview.changeInSetupLabel(section)}">${STRINGS.overview.changeInSetup}</a>`
     : "";
@@ -1217,23 +1216,16 @@ function environmentOverview(place, setupPath, canChange) {
 
 // Vocabulary: each household term, its capability, and the devices or entities it means,
 // exactly as saved. Names are Home Assistant's own; nothing is renamed or associated here.
-function vocabularyOverview(place, isAdmin, setupPath, canChange) {
-  const link = setupLink(setupPath, STRINGS.overview.vocabularyTitle, canChange);
-  let body;
-  if (!isAdmin || !place.vocabulary) {
-    const counts = place.commissioning;
-    body = html`${counts ? html`<p class="setup-value">${STRINGS.places.vocabularyCount(counts.vocabulary)}</p>` : ""}<p class="subject-meta">${STRINGS.overview.vocabularyUser}</p>`;
-  } else if (!place.vocabulary.some((group) => !capabilityRetired(place, group))) {
-    body = html`<p class="subject-meta">${STRINGS.places.vocabularyNone}</p>`;
-  } else {
-    body = html`<dl class="setup-rows vocabulary-terms">${place.vocabulary.filter((group) => !capabilityRetired(place, group)).map(
-      (group) =>
-        html`<div class="setup-row"><dt><span>${group.name}</span></dt><dd><span class="status">${capabilityLabel(group.capability, place)}</span><ul class="references">${group.targets.map(
-          (target) => html`<li>${targetText(target)}</li>`,
-        )}</ul></dd></div>`,
-    )}</dl>`;
-  }
-  return overviewCard("overview-vocabulary-title", STRINGS.overview.vocabularyTitle, STRINGS.overview.vocabularyIntro, body, link);
+function vocabularyOverview(overview, live, setupPath, canChange) {
+  return setupOverviewCard({
+    id: "overview-vocabulary-title",
+    title: STRINGS.overview.vocabularyTitle,
+    intro: STRINGS.overview.vocabularyIntro,
+    overview,
+    live,
+    link: setupLink(setupPath, STRINGS.overview.vocabularyTitle, canChange),
+    empty: canChange ? STRINGS.places.vocabularyNone : STRINGS.overview.vocabularyEmpty,
+  });
 }
 
 // Activity & Evidence. Core Explainability is the baseline source and the optional App is
@@ -1256,7 +1248,7 @@ export function activityColumn({
 // Evidence, outside every section. Narrow panels stack them, Overview content first.
 export function renderPlaceOverview(
   state,
-  { isAdmin, setupPath, dirty = false, postureChange = null, collapsed = new Set() },
+  { isAdmin, setupPath, dirty = false, postureChange = null, overview = null, live = null, trust = null, collapsed = new Set() },
 ) {
   if (state.status === "error" && (!state.data || (state.error && state.error.kind === "not_found"))) {
     if (state.error && state.error.kind === "not_found") {
@@ -1288,10 +1280,12 @@ export function renderPlaceOverview(
       ? { concierge: html`${status}<p class="notice warning-box">${STRINGS.places.unreadableRoom}</p>` }
       : {
           concierge: status,
+          // How sure to be who asks for what is here; the backend tells administrators only.
+          "operational-trust": securityLevelsCard(trust, null, { editable: false, link: setupLink(setupPath, STRINGS.securityLevels.title, canChange) }),
           truth: environmentOverview(place, setupPath, canChange),
           foundation: [
             room || canChange ? interactionOverview(place, setupPath, canChange) : "",
-            room || canChange ? vocabularyOverview(place, isAdmin, setupPath, canChange) : "",
+            room || canChange ? vocabularyOverview(overview, live, setupPath, canChange) : "",
           ],
         };
   const main = frameworkSections("place-overview", parts, collapsed);

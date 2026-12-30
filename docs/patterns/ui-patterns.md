@@ -1334,7 +1334,8 @@ configured capability is committed (a Person's role change in Person Setup, or a
 change in Core Settings), the confirmation names the People affected and the configured capabilities
 that lose access, explains the consequences, and requires the administrator's explicit confirmation. The
 change then follows the approved deactivation lifecycle, keeps historical evidence and never silently
-deletes a Person-private resource. Built by WP-24 (`access-review.js`; the backend answers with the
+deletes a Person-private resource. It appears only where the capability is set up or in use, and says where
+(DL-273). Built by WP-24 (`access-review.js`; the backend answers with the
 review and changes nothing until that review is confirmed), not Owner accepted.
 
 **No right, no option (DL-245).** An action somebody has no right to is hidden, or shown as unavailable

@@ -17,7 +17,11 @@ export const STRINGS = Object.freeze({
   // Before a change removes access somebody has now (DL-239 clause 8).
   accessReview: Object.freeze({
     title: "Remove access?",
-    message: "This change takes away access that's in place now. You can give it back later under Capability settings and permissions or in Person Setup.",
+    message: "This change takes away access to something that's set up now. You can give it back later under Capability settings and permissions or in Person Setup.",
+    where: (name, places) => `${name} is set up ${places.join(", ")}.`,
+    whereHome: "for the entire home",
+    wherePlace: (name) => `in ${name}`,
+    wherePerson: (name) => `for ${name}`,
     guest: "Anyone not identified (Guest)",
     noAccess: (names) => `No longer able to view or control ${names.join(", ")}.`,
     noView: (names) => `No longer able to view ${names.join(", ")}.`,
@@ -62,9 +66,10 @@ export const STRINGS = Object.freeze({
     continuity: "Continuity",
     concierge: "Concierge",
   }),
-  // The question each layer answers: DL-153 §1 and framework.md, verbatim (title case).
+  // The question each layer answers: DL-153 §1 and framework.md, verbatim (title case), except
+  // Foundation's, which Core asks about Home Assistant, the platform it runs on (DL-273).
   layerQuestions: Object.freeze({
-    foundation: "What Platform Model and Native Capabilities Provide the Substrate?",
+    foundation: "What Devices and Native Capabilities Are Provided by Home Assistant?",
     truth: "What Is Actually True Now?",
     identity: "Who Do We Believe This Is?",
     "operational-trust": "What Is Allowed?",
@@ -92,6 +97,11 @@ export const STRINGS = Object.freeze({
       "Preserves preferences, experiences, and context across time, so they can be resumed or " +
       "carried from room to room.",
     concierge: "Orchestrates experiences, actions, recommendations, and responses.",
+  }),
+  // What a section holds on a Place, a Person or the Home, where that says more than the
+  // Framework's own purpose does (DL-273).
+  sectionPurposes: Object.freeze({
+    foundation: "Capabilities and devices provided by Home Assistant and its integrations, assigned to your vocabulary.",
   }),
   layerZero: "Layer 0",
   // The +/- control of a Framework section on a Place or Person page (DL-239).
@@ -303,6 +313,27 @@ export const STRINGS = Object.freeze({
   }),
   // The Place Overview (WP-19). It presents what Room Setup already holds and what Home
   // Assistant already reports; it never invents a state, a reading or an event.
+  // What is set up, with its current details (DL-273).
+  liveOverview: Object.freeze({
+    reading: "Reading…",
+    cannotRead: "What's set up here can't be read right now.",
+    unavailable: "Unavailable",
+    private: "Private",
+    notPermitted: "Your role can't view this",
+    events: (n) => (n === 1 ? "1 event in the next 7 days" : `${n} events in the next 7 days`),
+    next: (title, when) => `Next: ${title}, ${when}`,
+    untitled: "Untitled event",
+    noEvents: "No events in the next 7 days",
+    eventsUnavailable: "Events can't be read right now",
+    tasks: (n) => `${n} to do`,
+    messages: (n) => (n === 1 ? "1 message" : `${n} messages`),
+    mailNote: "The number of messages is what the mail integration reports. Some count only unread mail, or only the latest messages.",
+    latest: (title) => `Latest: ${title}`,
+    volume: (level) => `volume ${level}`,
+    setTo: (temperature) => `set to ${temperature}`,
+    now: (temperature) => `now ${temperature}`,
+    open: (level) => `${level} open`,
+  }),
   overview: Object.freeze({
     statusTitle: "Room Status",
     area: "Home Assistant Area",
@@ -320,8 +351,8 @@ export const STRINGS = Object.freeze({
     interactionIntro: "The devices BehavesWell uses to listen, speak and interact in this Place.",
     environmentIntro: "The source BehavesWell uses for each reading in this Place, and its current value.",
     vocabularyTitle: "Vocabulary",
-    vocabularyIntro: "Each household term and the devices or entities it means in this Place.",
-    vocabularyUser: "An administrator can see which devices and entities each term uses.",
+    vocabularyIntro: "What your household calls things in this Place, and how they are now.",
+    vocabularyEmpty: "Nothing here for you to view yet.",
     changeInSetup: "Change in Setup",
     unsavedSetup: "Setup has changes that are not saved yet. This Overview shows what is saved.",
     backToSetup: "Return to Setup",
@@ -619,7 +650,7 @@ export const STRINGS = Object.freeze({
         noneHere: "Nothing with this capability can be chosen for the Home.",
         noMoreHere: "Nothing else with this capability can be chosen for the Home.",
         noneWithLabels: "Nothing else has a chosen Label. Clear a Label to see more.",
-        notChoosable: "A device in an Area is set up in its Room, and what a Person connected as their own isn't listed. To move a capability here, choose Home under Belongs to in Capability settings and permissions.",
+        notChoosable: "A device in an Area is set up in its Room, and what a Person connected as their own isn't listed. To move a capability here, choose Entire Home under Belongs to in Capability settings and permissions.",
       }),
     }),
     // The household's meters, only read from Home Assistant (DL-252).
@@ -660,7 +691,7 @@ export const STRINGS = Object.freeze({
     place: Object.freeze({
       label: "Belongs to",
       labelFor: (fn) => `Where ${fn} belongs`,
-      names: Object.freeze({ home: "Home", person: "Person", place: "Room", ignore: "Ignore", new: "New" }),
+      names: Object.freeze({ home: "Entire Home", person: "Person", place: "Place", ignore: "Ignore", new: "New" }),
       suggested: (places) => (places.length ? `Suggested (${places.join(", ")})` : "Suggested"),
       ignored: "Ignored: BehavesWell doesn't use this capability. Your permissions are kept in case you change your mind.",
       stillSetUp: (names) =>
@@ -806,8 +837,8 @@ export const STRINGS = Object.freeze({
       }),
       belongsTo: "Choose where to make this capability available.",
       places: Object.freeze([
-        Object.freeze(["Home", "Available to the entire home."]),
-        Object.freeze(["Room", "Available in a specific room."]),
+        Object.freeze(["Entire Home", "Available anywhere in the home, and shared by everyone in it."]),
+        Object.freeze(["Place", "Available in a specific place, such as a room or the garden."]),
         Object.freeze(["Person", "For one person, anywhere in the home."]),
         Object.freeze([
           "Ignore",
@@ -998,6 +1029,15 @@ export const STRINGS = Object.freeze({
       noTrackers: "None",
       setup: "BehavesWell Setup",
       identityTitle: "Identity & Evidence",
+      evidenceTrackers: "Trackers",
+      noEvidenceTrackers: "None turned on yet.",
+      chooseTrackers: "Choose them in Setup",
+      confirmConsent: "BehavesWell was restored from a backup. Confirm your consent in Setup before your voice is used again.",
+      confirmConsentOther: (name) => `BehavesWell was restored from a backup. Confirm consent for ${name} in Setup before their voice is used again.`,
+      persona: "Persona",
+      minorInstructions: "Instructions for a minor",
+      isSet: "Set up",
+      voice: "Preferred voice",
       activityEmpty: "No activity to show for this Person yet.",
       activityEmptyNote:
         "BehavesWell Core does not record a Person's activity yet. When it does, what happened, " +
@@ -1112,11 +1152,6 @@ export const STRINGS = Object.freeze({
       caretakerOf: "Caretaker of",
       // Caretaker is a relationship, not a setting (DL-232): shown from active assignments.
       kinds: Object.freeze({ animal: "Animal", asset: "Asset" }),
-      summaryCaretaker: "Caretaker",
-      summaryNone: "No designations",
-      summaryMinor: "Minor",
-      summaryRequires: "Needs a caretaker",
-      summaryCaretakers: (n) => (n === 1 ? "1 caretaker" : `${n} caretakers`),
       working: "Saving…",
       confirmRemove: (names, person) =>
         Object.freeze({

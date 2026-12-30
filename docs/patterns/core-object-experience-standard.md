@@ -9,7 +9,7 @@
 > [../architecture/htbw-framework-aligned-ux-and-information-architecture.md](../architecture/htbw-framework-aligned-ux-and-information-architecture.md)
 > (subject-first navigation, §18 to §20). **It authorizes no implementation**: the Owner direction is
 > "approved for inclusion in UI standards" and "is not authorization to implement the complete UI".
-> Nothing described here is built unless section 12 says so. Version 0.9.0, 2026-12-29 (section 14: a device or service chosen once appears in every section that applies, rules in Setup and current values in Overview, volumes per Room, DL-248; nothing built); 0.8.0, 2026-12-28 (section 14 Owner accepted on HA-DEV for Places and People, Core 0.18.0 (DL-241); its obligations are BW-REQ-2371 to BW-REQ-2378 in the Foundation contract; Room Status shows the current Room Posture once, as the selected value of *Change Room Posture* (Core 0.19.0, not accepted)); 0.7.0, 2026-12-28 (section 14 implemented for Places and People Overview and Setup in Core 0.18.0, with the placements in 14.9; not accepted); 0.6.0, 2026-12-28 (section 14: Framework-aligned section organization of Places and People, collapsible Framework sections, Core Settings ownership, DL-239; L-1 resolved; nothing implemented); 0.5.0, 2026-12-23 (People lifecycle and Guest alignment: no native Person deletion from Core, approved Guest wording, the Remove BehavesWell Setup reset standard, DL-228, WP-20); 0.4.0, 2026-12-23 (People cards, Guest, Person Overview and Setup and native Person administration implemented, DL-227, WP-20); 0.3.2, 2026-12-22 (Places Phase 1 Owner accepted, DL-220); 0.3.1, 2026-12-22 (Room Environment Primary Authority Owner accepted, DL-219); 0.3.0, 2026-12-22 (section 12:
+> Nothing described here is built unless section 12 says so. Version 0.10.0, 2026-12-30 (section 14: everything set up appears on Overview, and the pages as built in Core 0.22.0, DL-273); 0.9.0, 2026-12-29 (section 14: a device or service chosen once appears in every section that applies, rules in Setup and current values in Overview, volumes per Room, DL-248; nothing built); 0.8.0, 2026-12-28 (section 14 Owner accepted on HA-DEV for Places and People, Core 0.18.0 (DL-241); its obligations are BW-REQ-2371 to BW-REQ-2378 in the Foundation contract; Room Status shows the current Room Posture once, as the selected value of *Change Room Posture* (Core 0.19.0, not accepted)); 0.7.0, 2026-12-28 (section 14 implemented for Places and People Overview and Setup in Core 0.18.0, with the placements in 14.9; not accepted); 0.6.0, 2026-12-28 (section 14: Framework-aligned section organization of Places and People, collapsible Framework sections, Core Settings ownership, DL-239; L-1 resolved; nothing implemented); 0.5.0, 2026-12-23 (People lifecycle and Guest alignment: no native Person deletion from Core, approved Guest wording, the Remove BehavesWell Setup reset standard, DL-228, WP-20); 0.4.0, 2026-12-23 (People cards, Guest, Person Overview and Setup and native Person administration implemented, DL-227, WP-20); 0.3.2, 2026-12-22 (Places Phase 1 Owner accepted, DL-220); 0.3.1, 2026-12-22 (Room Environment Primary Authority Owner accepted, DL-219); 0.3.0, 2026-12-22 (section 12:
 > WP-19 Phase 1 for Places, DL-215; Room Environment Primary Authority, DEC-13 approved, DL-217,
 > implemented by WP-12 in Core 0.6.0, not accepted).
 
@@ -150,6 +150,9 @@ The right column presents **contextual events for the object being viewed**, new
 6. **Native first:** Home Assistant's own history and logbook are candidate sources for device and
    entity events. Each needs a Native-First assessment of a supported interface at implementation
    (L-4).
+
+7. **Setup changes (DL-273).** Enrolling a voice, connecting a service and other setup changes are events here
+   too, once event recording is built (WP-30B, WP-31, WP-32). Who may see whose activity is not decided.
 
 ## 6. Room Overview specification (D)
 
@@ -496,6 +499,18 @@ follows; every card keeps its own form, Save and Cancel, and appears once.
 The Person Setup and Permissions cards that only said "arrives in a later update" are removed (6). The
 Place Setup tab no longer names Foundation as its one responsibility. Collapsed sections are remembered
 only while the panel is open.
+
+**10. Overview shows everything set up (DL-273, Core 0.22.0).** Each Setup card has a counterpart on Overview, or a
+recorded reason it has none; `tests/frontend/overview.test.mjs` fails when a new card has neither. Overview only
+shows; each card links to Setup to change it. Details follow To view (operational-trust contract): shown, or the
+name marked Private. A calendar shows its events in the next seven days and the next one; other services show the
+state Home Assistant gives, and mail what its integration reports.
+
+| Page | Concierge | Stewardship | Operational Trust | Identity | Foundation |
+|---|---|---|---|---|---|
+| Place Overview | Room Status | | Confirm who is asking levels | | Vocabulary with current values |
+| Person Overview | Person Status; Personal Concierge (that it is set up, never its text) | Role, Minor, Caretaker of, Caretaker | Confirm who is asking levels | Voice Identity; Trackers allowed; a consent note only when it needs attention | Personal devices and services with current details; Home Assistant Person |
+| Guest Overview | Concierge | | Confirm who is asking levels | | |
 
 ## Related documents
 

@@ -11,6 +11,7 @@ from typing import Any
 
 import pytest
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import area_registry as ar
 from pytest_homeassistant.common import CLIENT_ID, MockConfigEntry, MockUser
 from pytest_homeassistant.typing import WebSocketGenerator
 
@@ -22,6 +23,9 @@ from custom_components.htbw.websocket import (
     COMMAND_CARETAKER_ASSIGN,
     COMMAND_CONCIERGE_SAVE,
     COMMAND_CONNECTIONS_SAVE,
+    COMMAND_ROOMS_CREATE,
+    COMMAND_SETTINGS_CAPABILITIES_REFRESH,
+    COMMAND_SETTINGS_HOME_SAVE,
     COMMAND_SETTINGS_ROLES_SAVE,
     COMMAND_SETUP_UPDATE,
 )
@@ -138,6 +142,74 @@ async def test_giving_access_or_renaming_asks_nothing(client: Any) -> None:  # n
         ),
     ):
         assert "access_review" not in (response.get("result") or {})
+
+
+async def test_only_what_is_set_up_is_a_loss_and_the_review_says_where(
+    hass: HomeAssistant,
+    client: Any,  # noqa: F811
+    setup_integration: MockConfigEntry,
+) -> None:
+    """BW-REQ-2343, DL-273: one that was only offered is ignored without a question."""
+    lamp = _entity(hass, "light.lamp")
+    mine, homes = _entity(hass, "calendar.alex"), _entity(hass, "calendar.home")
+    either = {"view": ["household", "guest"], "control": ["household"]}
+    await _ok(client, {"type": COMMAND_SETTINGS_CAPABILITIES_REFRESH})
+    both = {"calendar": either, "lighting": either}
+
+    async def _place(calendar: str | None, lamps: str | None) -> dict[str, Any]:
+        return await _call(
+            client,
+            {
+                "type": COMMAND_SETTINGS_ROLES_SAVE,
+                "placements": {"calendar": calendar, "lighting": lamps},
+            },
+        )
+
+    chosen = await _place("person", "place")
+    assert "access_review" not in chosen["result"]
+    await _ok(client, {"type": COMMAND_SETTINGS_ROLES_SAVE, "permissions": both})
+    ignored = await _place("ignore", "ignore")
+    assert ignored["success"] and "access_review" not in ignored["result"]
+    await _place("person", "place")
+
+    # Alex's own calendar is Alex's loss alone; a lamp in a Place is everybody's.
+    await _ok(
+        client,
+        {
+            "type": COMMAND_CONNECTIONS_SAVE,
+            "person_id": ALEX,
+            "vocabulary": [{"name": "Work", "capability": "calendar", "resources": [mine]}],
+        },
+    )
+    asked = await _place("ignore", "place")
+    assert set(_people(asked)) == {ALEX}
+    (where,) = asked["result"]["access_review"]["where"]
+    assert (where["home"], where["places"], where["people"]) == (False, [], [ALEX])
+
+    den = ar.async_get(hass).async_create("Synthetic Den").id
+    group = {"name": "Lamp", "capability": "lighting", "entity_ids": ["light.lamp"]}
+    await _ok(client, {"type": COMMAND_ROOMS_CREATE, "area_id": den, "vocabulary": [group]})
+    asked = await _place("person", "ignore")
+    assert set(_people(asked)) == {None, ALEX, SAM}
+    (where,) = asked["result"]["access_review"]["where"]
+    assert (where["home"], where["places"], where["people"]) == (False, ["Synthetic Den"], [])
+    assert lamp
+
+    # What the Home has set up is everybody's too.
+    assert (await _place("home", "place"))["success"]
+    await _ok(
+        client,
+        {
+            "type": COMMAND_SETTINGS_HOME_SAVE,
+            "changes": {
+                "vocabulary": [{"name": "Ours", "capability": "calendar", "resources": [homes]}]
+            },
+        },
+    )
+    asked = await _place("ignore", "place")
+    assert set(_people(asked)) == {None, ALEX, SAM}
+    (where,) = asked["result"]["access_review"]["where"]
+    assert (where["home"], where["people"]) == (True, []), "Alex's own no longer belongs to them"
 
 
 async def test_losing_caretaker_standing_is_named(

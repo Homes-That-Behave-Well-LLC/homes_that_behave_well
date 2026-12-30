@@ -109,7 +109,7 @@ test("roles: the household's own, with stable ids, where each is used, and which
   const view = render(VIEW());
   assert.match(view, /id="settings-roles-title"[^>]*>Roles/);
   assert.match(view, /data-role="household">.*value="Household" data-settings-rename="household" data-card="roles">/s);
-  assert.match(view, /data-role="household">.*<p class="subject-meta">Assigned to Alex<\/p>/s);
+  assert.match(view, /data-role="household">.*<\/div><p class="subject-meta settings-role-note">Assigned to Alex<\/p>/s);
   assert.match(view, /data-role="guest">.*Used when the Home hasn&#39;t recognized who&#39;s there, and for anyone without another role · Not assigned to anyone/s);
   // Caretaker eligibility is a checkbox on each role, never on a Person (DL-237): not only
   // Household, and Guest can be ticked too.
@@ -352,7 +352,7 @@ test("every function has an information popover that explains it and grants noth
   const lighting = html.slice(html.indexOf('data-function-help="lighting"'), html.indexOf("</details>", html.indexOf('data-function-help="lighting"')));
   assert.match(lighting, /<dt>What it is<\/dt><dd>Turns lights on and off/);
   // Every setting in the card is explained, where it belongs included (DL-247).
-  assert.match(lighting, /<dt>Belongs to<\/dt><dd>Choose where to make this capability available\.<ul>.*Home.*Room.*Person.*<strong>Ignore<\/strong>: The integration is installed in Home Assistant, but you don&#39;t want BehavesWell to use this capability\. Your permissions are kept in case you change your mind\..*Suggested/);
+  assert.match(lighting, /<dt>Belongs to<\/dt><dd>Choose where to make this capability available\.<ul>.*Entire Home.*Place.*Person.*<strong>Ignore<\/strong>: The integration is installed in Home Assistant, but you don&#39;t want BehavesWell to use this capability\. Your permissions are kept in case you change your mind\..*Suggested/);
   assert.deepEqual([...lighting.matchAll(/<dt>([^<]+)<\/dt>/g)].map((m) => m[1]), ["What it is", "Provided by", "Belongs to", "Can view", "Can control", "What it doesn&#39;t authorize", "Where to change it"]);
   assert.match(lighting, /<dt>Can view<\/dt><dd>/);
   assert.match(lighting, /<dt>Can control<\/dt><dd>/);
@@ -382,8 +382,8 @@ test("DL-247: one Belongs to dropdown per capability, beside its name, showing t
   const data = VIEW({ functions });
   const view = render(data);
   assert.equal((view.match(/<select[^>]*data-settings-place=/g) ?? []).length, 3, "one control each, none for Room Posture");
-  assert.match(view, /data-settings-place="lighting" aria-label="Where Lighting belongs"><option value="" selected>Suggested \(Room\)<\/option><option value="home">Home<\/option><option value="person">Person<\/option><option value="place">Room<\/option><option value="ignore">Ignore<\/option>/);
-  assert.match(view, /<option value="">Suggested \(Person, Home\)<\/option><option value="home">Home<\/option><option value="person" selected>/);
+  assert.match(view, /data-settings-place="lighting" aria-label="Where Lighting belongs"><option value="" selected>Suggested \(Place\)<\/option><option value="home">Entire Home<\/option><option value="person">Person<\/option><option value="place">Place<\/option><option value="ignore">Ignore<\/option>/);
+  assert.match(view, /<option value="">Suggested \(Person, Entire Home\)<\/option><option value="home">Entire Home<\/option><option value="person" selected>/);
   assert.equal((view.match(/data-ignored/g) ?? []).length, 1);
   assert.match(view, /data-ignored><section[^>]*><details class="function-help" data-function-help="camera">/, "an ignored capability still explains itself");
   assert.ok(!view.includes('data-settings-permission="camera"'), "an ignored capability has nothing to set");
@@ -431,11 +431,11 @@ test("DL-272: what is new is marked, counted and used nowhere until it is chosen
   const view = render(VIEW({ functions }));
   const states = [...view.matchAll(/data-function="(\w+)" data-state="(\w+)"/g)].map((m) => [m[1], m[2]]);
   assert.deepEqual(states, [["camera", "ignored"], ["lighting", "used"], ["lock", "new"]]);
-  assert.match(view, /<option value="new" selected>New<\/option><option value="">Suggested \(Room\)<\/option>/);
+  assert.match(view, /<option value="new" selected>New<\/option><option value="">Suggested \(Place\)<\/option>/);
   assert.equal((view.match(/<option value="new"/g) ?? []).length, 1, "only what is new says New");
   assert.match(view, /data-capabilities-new="1"><p[^>]*>1 new capability to review</);
   assert.match(view, /Provided by Synthetic Locks/);
-  assert.match(view, /data-still-set-up>Still set up in Den &lt;b&gt;, Home, not used\./);
+  assert.match(view, /data-still-set-up>Still set up in Den &lt;b&gt;, Entire Home, not used\./);
   assert.match(view, /aria-pressed="false">New \(1\)<.*In use \(1\)<.*Ignored \(1\)</s);
   const first = render(VIEW({ functions: [fresh] }));
   assert.match(first, />1 capability found<.*Accept all suggestions<.*Review first</s);

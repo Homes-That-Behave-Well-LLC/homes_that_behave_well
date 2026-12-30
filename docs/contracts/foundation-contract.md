@@ -381,6 +381,9 @@ unavailable one is kept but ineffective, and Operational Trust evaluates every r
 - A starting permission is saved with its evidence, is shown to the administrator before it is saved, and is
   changed like any other. A saved permission, one with no role included, is never replaced by a start
   (DL-251).
+- The places a capability can belong to must be named Entire Home, Place, Person and Ignore (DL-273).
+- A change that takes access away must be reported only where the capability is set up or in use for the Home, a
+  Place or a Person, and must name where (DL-273).
 - An ignored capability is offered to no Room, Person or Home and permits nothing. Its permissions are kept
   and count again when it is no longer ignored, and ignoring one that takes access from somebody is
   confirmed first (DL-247, DL-239).
@@ -483,6 +486,8 @@ obligations. Presentation only: no Store, no configuration authority and no navi
   Room Environment and its sources are in Truth; Room Interaction, vocabulary, Devices & Capabilities
   and a Merged Place's name are in Foundation. Each setting appears in one section only, and its Store
   and configuration owner are unchanged.
+- Foundation's question in Core must be "What Devices and Native Capabilities Are Provided by Home Assistant?" on
+  every page (DL-273).
 - A section whose responsibility has nothing built is not shown, and no placeholder stands in for it.
 - Each section has a +/- control that a keyboard, a pointer, touch and a screen reader operate; it
   states whether the section is expanded, names the content it controls, and keeps the heading visible
@@ -510,6 +515,11 @@ arrives with the capability that owns it.
   and never asks for the device or service again; renaming it loses none of them.
 - Setup holds the rules and Overview shows the current values, which an authorized Person can change
   there. A change made by voice or in Home Assistant shows as the same value.
+- Everything set up on a Setup page must also appear on that page's Overview, with its current value or details
+  where there is one, and nothing that is not set up may appear there (DL-273).
+- Details shown on an Overview must be read from Home Assistant as the signed-in user and never stored; a mail
+  count must be labelled as what the integration reports (DL-273).
+- A Person's Overview must name the People they are a caretaker of and their own caretakers (DL-273).
 - Each protected service a Person, Guest, a Room or the Home has set up, such as a mailbox or calendar, shows
   in Operational Trust the security level it requires, starting where BehavesWell suggests, and an administrator
   can change it; a Person's own also by whoever may change their page (DL-262).

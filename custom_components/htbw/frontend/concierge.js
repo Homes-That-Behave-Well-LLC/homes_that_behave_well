@@ -6,7 +6,7 @@
 // edits them, that they go to the AI provider and that administrators can read them.
 
 import { html } from "./html.js";
-import { overviewCard } from "./places.js";
+import { overviewCard, statusRow } from "./places.js";
 import { STRINGS } from "./strings.js";
 
 const C = STRINGS.people.concierge;
@@ -89,6 +89,28 @@ function agentStatus(view, busy) {
     ? html`<p><button type="button" class="button outlined" data-action="concierge-apply"${busy ? html` disabled` : ""}>${C.apply}</button></p>`
     : "";
   return html`<h3 class="care-heading">${C.agentTitle}</h3><p data-concierge-status="${status}">${typeof text === "function" ? text(source) : text}</p>${problem ? html`<p class="notice warning-box" data-concierge-problem="${problem}">${C.problems[problem] ?? C.problems.provider_failed}</p>` : ""}${apply}`;
+}
+
+// The same on the Overview (DL-273): that something is set, never the text, which is private and
+// can be long. Nothing set, or nothing that applies, is no card.
+export function conciergeOverview(state, link = "") {
+  const view = state?.view;
+  if (!view?.available || view.agent?.status === "not_permitted") {
+    return "";
+  }
+  const O = STRINGS.people.overview;
+  const rows = [];
+  if ((view.persona ?? "").trim()) {
+    rows.push(statusRow(O.persona, html`<span class="setup-value">${O.isSet}</span>`));
+  }
+  if (view.minor && (view.minor_instructions ?? "").trim()) {
+    rows.push(statusRow(O.minorInstructions, html`<span class="setup-value">${O.isSet}</span>`));
+  }
+  const voice = view.voice?.choices?.find((c) => c.id === view.voice.chosen);
+  if (voice) {
+    rows.push(statusRow(O.voice, html`<span class="setup-value">${voice.available ? (voice.name ?? C.voice.only) : C.voice.missing(voice.name)}</span>`));
+  }
+  return rows.length ? overviewCard("concierge-overview-title", C.title, "", html`<dl class="setup-rows" data-concierge-overview>${rows}</dl>`, link) : "";
 }
 
 // ``state``: { view, failed, draft, pending, error, saved } for this Person or Guest.

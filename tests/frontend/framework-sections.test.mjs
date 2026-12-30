@@ -43,11 +43,13 @@ test("2: each heading is the Home page's icon, name, stage, question and descrip
     const tag = layer.layer === 0 ? "Layer 0" : `Stage ${layer.layer}`;
     assert.ok(part.includes(icon(layer.key, 24).value), `${layer.key}: the canon icon`);
     assert.match(part, new RegExp(`<h2 class="layer-title" id="fw-test-${layer.key}-title"><span class="layer-name">${STRINGS.layers[layer.key]}</span> <span class="layer-tag">${tag}</span></h2>`));
-    for (const text of [STRINGS.layerQuestions[layer.key], STRINGS.layerPurposes[layer.key].replace(/,/g, ",")]) {
-      const shown = html`${text}`.value;
-      assert.ok(part.includes(`>${shown}</p>`), `${layer.key}: ${text}`);
-      assert.ok(home.includes(`>${shown}</p>`), `the Home page shows the same: ${text}`);
-    }
+    const question = html`${STRINGS.layerQuestions[layer.key]}`.value;
+    const purpose = html`${STRINGS.layerPurposes[layer.key]}`.value;
+    assert.ok(part.includes(`>${question}</p>`) && home.includes(`>${question}</p>`), `${layer.key}: the same question`);
+    assert.ok(home.includes(`>${purpose}</p>`));
+    // Foundation says what a page's section holds (DL-273); every other says the Framework's purpose.
+    const held = layer.key === "foundation" ? "Capabilities and devices provided by Home Assistant and its integrations, assigned to your vocabulary." : purpose;
+    assert.ok(part.includes(`>${held}</p>`), `${layer.key}: ${held}`);
   }
 });
 
@@ -219,10 +221,10 @@ test("3 and 10: Person Overview: Status under Concierge, Identity & Evidence und
 
 test("Person Overview: care and responsibility under Stewardship when it is available", () => {
   // BW-REQ-2378 (DL-241).
-  const care = { available: true, caretakers: [], is_caretaker: false, setup: { minor: false, requires_caretaker: false, caretaker_required: false } };
+  const care = { available: true, caretakers: [], caretaker_of: [], is_caretaker: false, setup: { minor: false, requires_caretaker: false, caretaker_required: false } };
   const markup = renderPersonOverview(PERSON({ care })).value;
   assert.deepEqual(sectionsOf(markup), ["concierge", "stewardship", "identity", "foundation"]);
-  assert.ok(sectionMarkup(markup, "stewardship").includes("data-care-summary"));
+  assert.ok(sectionMarkup(markup, "stewardship").includes("data-care-overview"));
 });
 
 test("3 and 8: Person Setup: Voice Identity under Identity, Home Assistant's Person under Foundation; no placeholder sections", () => {

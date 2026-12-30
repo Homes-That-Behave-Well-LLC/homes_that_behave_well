@@ -370,10 +370,22 @@ def record_deletion_result(
 
 
 def summary(record: ConsentRecord | None) -> dict[str, Any]:
-    """What the Person's own Setup shows: state, when, and the deletion status."""
+    """What the Person's own Setup shows: state, when, and the deletion status.
+
+    A finished deletion is no longer news once consent stands again: what it deleted was the
+    voice data of the consent before it (DL-273). One still outstanding is always shown.
+    """
     deletion = record.deletion if record is not None else None
+    state = current_state(record)
+    if (
+        deletion
+        and state is ConsentState.GRANTED
+        and deletion.get("status")
+        in (DeletionStatus.DELETED.value, DeletionStatus.NOT_REQUIRED.value)
+    ):
+        deletion = None
     return {
-        "state": current_state(record).value,
+        "state": state.value,
         "decided_at": record.decided_at if record is not None else None,
         "decided_by": dict(record.decided_by) if record is not None else None,
         "deletion": (

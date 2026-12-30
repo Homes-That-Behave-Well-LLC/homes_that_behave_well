@@ -26,6 +26,7 @@ import {
   resetPersonSetup,
   saveConnections,
   getOperationalTrust,
+  getOverview,
   saveOperationalTrust,
   saveMergedPlace,
   saveRoom,
@@ -90,6 +91,7 @@ import {
 } from "./vocabulary.js";
 import { applySectionState } from "./framework-section.js";
 import { currentPerspective } from "./navigation.js";
+import { calendarEntities, hydrateLive, readEvents } from "./overview.js";
 import { GUEST_ID, careDirty, draftOperations, emptyCareDraft, personPath, setupChanges } from "./people.js";
 import { SETTINGS_CARDS, addItem, homePlace, cardDirty, cardPayload, emptyCardDraft, emptySettingsDraft, newCapabilities, removingNames, shownEligible, shownPermission } from "./settings.js";
 import { parseRoute } from "./routes.js";
@@ -245,6 +247,7 @@ dl.functions > div { padding: 8px 0; border-bottom: 1px solid var(--divider-colo
 dl.functions dt { font-weight: 500; }
 dl.functions dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 .references { margin: 0; padding-left: 18px; }
+.references.plain { padding-left: 0; list-style: none; }
 .title-row .toolbar { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; }
 .consent-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
 .care-actions { margin: 4px 0 0; }
@@ -260,6 +263,9 @@ dl.functions dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 .care-choices { display: block; }
 .care-select { min-height: 36px; font: inherit; color: var(--primary-text-color); background: var(--card-background-color); border: 1px solid var(--divider-color); border-radius: 4px; padding: 0 8px; }
 .settings-role { margin: 0 0 16px; }
+.care-list li.settings-role { display: block; }
+.settings-role-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.settings-role-note { margin: 4px 0 0; }
 /* Capability settings and permissions (DL-249, DL-250): a card for each capability, as many across as fit, with Can
    view beside Can control; never wider than the page. */
 .settings-capabilities { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 16px; align-items: start; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
@@ -670,6 +676,8 @@ class HtbwPanel extends HTMLElement {
     // How sure to be who asks, for what is set up on this page, and what is being chosen (DL-259).
     this._trust = null;
     this._levels = null;
+    // What is set up on this page, for its Overview, and its calendars' events (DL-273).
+    this._overview = null;
     // Framework sections collapsed on Place and Person pages (DL-239), by page kind and
     // layer. Held only while the panel is open: nothing is stored.
     this._collapsed = new Set();
@@ -769,6 +777,7 @@ class HtbwPanel extends HTMLElement {
     this._hass = hass;
     this._syncMenuButton();
     this._syncEntityIcons();
+    this._syncLive();
     if (first) {
       this._appInfoLoaded = this._load();
       this._syncData();
@@ -896,6 +905,7 @@ class HtbwPanel extends HTMLElement {
       this._connections = null;
       this._trust = null;
       this._levels = null;
+      this._overview = null;
       this._tracker = null;
       this._reset = null;
       this._form = keepForm ? this._form : null;
@@ -1424,6 +1434,8 @@ class HtbwPanel extends HTMLElement {
       settings: this._settings || this._settingsFilter ? { ...(this._settings ?? {}), filter: this._settingsFilter } : null,
       trust: this._trust && this._trust.key === this._data.key ? this._trust : null,
       levels: this._levels,
+      overview: this._overview && this._overview.key === this._data.key ? this._overview : null,
+      live: { hass: this._hass },
       collapsed: this._collapsed,
       postureChange: this._postureChange && this._postureChange.key === this._data.key ? this._postureChange : null,
       // Setup input kept while the Overview tab is shown (WP-19): the Overview says so.
@@ -1440,6 +1452,7 @@ class HtbwPanel extends HTMLElement {
     this._guard.sync();
     this._syncMenuButton();
     this._syncEntityIcons();
+    this._syncLive();
     if (focusMain) {
       const mainHeading = this.shadowRoot.getElementById("main-heading");
       if (mainHeading) {
@@ -1453,6 +1466,13 @@ class HtbwPanel extends HTMLElement {
   _syncEntityIcons() {
     if (this._rendered && this.shadowRoot) {
       hydrateEntityIcons(this.shadowRoot, this._hass?.states);
+    }
+  }
+
+  // Each Overview detail, read again from Home Assistant's own states (DL-273).
+  _syncLive() {
+    if (this._rendered && this._overview && this.shadowRoot) {
+      hydrateLive(this.shadowRoot, this._hass, this._overview.events);
     }
   }
 
@@ -2016,11 +2036,41 @@ class HtbwPanel extends HTMLElement {
     return key === "guest" || /^(person|place):/.test(key ?? "") ? key : null;
   }
 
+  // What the Overview shows of what is set up (DL-273), then each calendar's events. Read with
+  // the levels, because the same changes affect both.
+  async _loadOverview() {
+    const key = this._data.key;
+    const subject = this._trustSubject();
+    let view = null;
+    try {
+      view = await getOverview(this._hass, subject);
+    } catch (_err) {
+      // Said on the page: what can't be read is never shown as nothing set up.
+    }
+    if (this._data.key !== key) {
+      return;
+    }
+    const overview = { key, view, events: this._overview?.key === key ? { ...this._overview.events } : {} };
+    this._overview = overview;
+    this._renderKeepingFocus();
+    await Promise.all(
+      calendarEntities(view).map(async (entityId) => {
+        overview.events[entityId] = await readEvents(this._hass, entityId);
+        if (this._overview === overview) {
+          this._syncLive();
+        }
+      }),
+    );
+  }
+
   async _loadTrust() {
     const key = this._data.key;
     const subject = this._trustSubject();
     if (!subject) {
       return;
+    }
+    if (key !== "settings") {
+      this._loadOverview();
     }
     let entries = null;
     try {
@@ -2087,6 +2137,9 @@ class HtbwPanel extends HTMLElement {
       this._levels = result;
       if (view) {
         this._trust = { key, entries: view.entries };
+        if (key !== "settings") {
+          this._loadOverview();
+        }
       }
       this._render();
     }

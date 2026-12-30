@@ -70,6 +70,7 @@ from .interaction import DefaultChoice, InteractionError, validate_interaction
 from .inventory import build_inventory
 from .models import HTBWConfigEntry
 from .operational_trust_setup import async_save_operational_trust, operational_trust_view
+from .overview import async_overview_view
 from .people import get_person, list_people
 from .permission_impact import AccessReviewRequired
 from .person_connections import (
@@ -161,6 +162,7 @@ COMMAND_CONNECTIONS_GET = "htbw/people/connections/get"
 COMMAND_CONNECTIONS_SAVE = "htbw/people/connections/save"
 COMMAND_OPERATIONAL_TRUST_GET = "htbw/operational_trust/get"
 COMMAND_OPERATIONAL_TRUST_SAVE = "htbw/operational_trust/save"
+COMMAND_OVERVIEW_GET = "htbw/overview/get"
 COMMAND_PLACE_POSTURES_SETUP = "htbw/places/postures/setup"
 COMMAND_PLACE_POSTURE_SET = "htbw/places/postures/set"
 
@@ -225,6 +227,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_connections_save,
         ws_operational_trust_get,
         ws_operational_trust_save,
+        ws_overview_get,
         ws_place_postures_setup,
         ws_place_posture_set,
     ):
@@ -1449,6 +1452,32 @@ async def ws_operational_trust_get(
         view = operational_trust_view(hass, entry, connection.user, msg["subject"])
     except SecurityLevelError as err:
         connection.send_error(msg["id"], err.code, "There is nothing to confirm here")
+        return
+    connection.send_result(msg["id"], view)
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_OVERVIEW_GET,
+        probatio.Required("subject"): str,
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.async_response
+async def ws_overview_get(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """What is set up at the Home, a Place, a Person or Guest, as this viewer may see it.
+
+    To view decides what is shown (DL-273), in ``overview``; every household user may ask.
+    """
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    try:
+        view = await async_overview_view(hass, entry, connection.user, msg["subject"])
+    except SecurityLevelError as err:
+        connection.send_error(msg["id"], err.code, "There is nothing to show here")
         return
     connection.send_result(msg["id"], view)
 

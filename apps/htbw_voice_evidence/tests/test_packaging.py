@@ -20,7 +20,7 @@ def test_config_yaml_follows_owner_decisions() -> None:
     config = load(APP_DIR / "config.yaml")
     assert config["slug"] == "htbw_voice_evidence"
     assert config["name"] == "BehavesWell Voice Evidence"
-    assert config["version"] == APP_VERSION == "0.5.1"
+    assert config["version"] == APP_VERSION == "0.5.2"
     assert set(config["arch"]) == {"amd64", "aarch64"}
     assert config["discovery"] == [DISCOVERY_SERVICE]
     assert config["stdin"] is True
@@ -59,7 +59,7 @@ def test_translation_states_htbw_management() -> None:
     translation = load(APP_DIR / "translations" / "en.yaml")
     description = translation["configuration"]["retain_enrollment_recordings"]["description"]
     assert (
-        "Managed by HTBW — set in HTBW Household configuration; changes here are overwritten."
+        "Set in BehavesWell Core's Integration Settings. Changes made here are overwritten."
         in " ".join(description.split())
     )
 

@@ -44,7 +44,7 @@ function section(scope, layer, content, collapsed) {
 <div class="framework-section-head">${icon(layer.key, 24)}<div class="layer-text">
 <h2 class="layer-title" id="${id}-title"><span class="layer-name">${name}</span> <span class="layer-tag">${layerTag(layer)}</span></h2>
 <p class="layer-question">${STRINGS.layerQuestions[layer.key]}</p>
-<p class="layer-purpose">${STRINGS.layerPurposes[layer.key]}</p>
+<p class="layer-purpose">${STRINGS.sectionPurposes[layer.key] ?? STRINGS.layerPurposes[layer.key]}</p>
 </div><button type="button" class="icon-button framework-toggle" data-action="toggle-section" data-section-key="${key}" aria-expanded="${open ? "true" : "false"}" aria-controls="${id}-body" title="${open ? T.collapse(name) : T.expand(name)}"><span class="visually-hidden">${name}</span>${mdiIcon(open ? "minus" : "plus", 24)}</button></div>
 <div class="framework-section-body" id="${id}-body"${open ? "" : html` hidden`}>${content}</div>
 </section>`;

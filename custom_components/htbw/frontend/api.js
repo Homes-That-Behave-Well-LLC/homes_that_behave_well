@@ -176,6 +176,11 @@ export function getOperationalTrust(hass, subject) {
   return hass.callWS({ type: "htbw/operational_trust/get", subject });
 }
 
+// What is set up there, as this viewer may see it on the Overview (DL-273).
+export function getOverview(hass, subject) {
+  return hass.callWS({ type: "htbw/overview/get", subject });
+}
+
 export function saveOperationalTrust(hass, subject, changes) {
   return hass.callWS({ type: "htbw/operational_trust/save", subject, changes });
 }

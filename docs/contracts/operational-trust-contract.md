@@ -152,6 +152,12 @@ the level belongs to each thing protected. All of it applies to voice requests o
 - A Person signed in to Home Assistant must not be asked for a further confirmation to view or operate what their role permits.
 - Confirm who is asking and the levels must be offered only while Home Assistant has a voice assistant, and choosing a less strict one than suggested must say so.
 - No security level may open one Person's private items to another Person, or lower what permission changes, voice consent and enrollment need.
+- The To view choice must decide what can be seen or heard, on screen and by voice: with None, or where it is not
+  confirmed, anyone whose role may view it (DL-273).
+- At any other To view level, a Person's own item must show its details only to that Person signed in or their
+  caretaker, and to nobody else, administrators included; its name may be shown, marked private (DL-273).
+- At any other To view level, an item of the Home or a Place must show its details only to somebody signed in as
+  a Person whose role may view it; a shared device's account must not qualify (DL-273).
 - Voice policy must be its own section, apart from security levels: who can hear an answer, messages the home starts, interruptions and when a name is spoken aloud.
 
 - Controlling a lock, an alarm system or door access by voice must start at a Very High identity level with a 2nd approval on, on a phone or tablet registered to the requesting Person, in addition to the role permission.

@@ -92,11 +92,12 @@ function levelField(entry, index, operation, draft, { editable, busy }) {
 
 // ``trust``: { entries } as read for this page, null entries when they can't be read. ``state``:
 // { draft, pending, error, saved } for this page.
-export function securityLevelsCard(trust, state, { editable }) {
+// ``link`` is Change in Setup, on an Overview, where levels are only shown (DL-273).
+export function securityLevelsCard(trust, state, { editable, link = "" }) {
   const title = "security-levels-title";
   const entries = trust ? trust.entries : [];
   if (entries === null) {
-    return overviewCard(title, L.title, "", html`<p class="notice" data-security-levels-unavailable>${L.unavailable}</p>`);
+    return overviewCard(title, L.title, "", html`<p class="notice" data-security-levels-unavailable>${L.unavailable}</p>`, link);
   }
   if (!entries.length) {
     return "";
@@ -108,7 +109,7 @@ export function securityLevelsCard(trust, state, { editable }) {
   );
   const list = html`<ul class="security-levels" data-security-levels>${rows}</ul><p class="notice">${L.later}</p>`;
   if (!editable) {
-    return overviewCard(title, L.title, L.intro, html`${list}<p class="subject-meta">${L.administrators}</p>`);
+    return overviewCard(title, L.title, L.intro, html`${list}${link ? "" : html`<p class="subject-meta">${L.administrators}</p>`}`, link);
   }
   const idle = pending || !levelsDirty(entries, draft);
   const outcome = error

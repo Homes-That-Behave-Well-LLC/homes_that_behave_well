@@ -350,7 +350,7 @@ function roleRow(role, view, draft, busy) {
   } else if (!role.seeded) {
     action = html`<button type="button" class="button outlined" data-action="settings-retire" data-card="roles" data-item-id="${role.role_id}" aria-label="${S.removeRoleLabel(shown)}"${busy ? html` disabled` : ""}>${S.removeRole}</button>`;
   }
-  return html`<li class="settings-role" data-role="${role.role_id}"><label class="visually-hidden" for="${id}">${S.roleNameFor(shown)}</label><input type="text" id="${id}" class="care-select" maxlength="64" value="${name}" data-settings-rename="${role.role_id}" data-card="roles"${busy || removing ? html` disabled` : ""}> ${action}${eligibleBox(role.role_id, shown, shownEligible(role, draft), busy || removing)}<p class="subject-meta">${notes.join(" · ")}</p></li>`;
+  return html`<li class="settings-role" data-role="${role.role_id}"><label class="visually-hidden" for="${id}">${S.roleNameFor(shown)}</label><div class="settings-role-line"><input type="text" id="${id}" class="care-select" maxlength="64" value="${name}" data-settings-rename="${role.role_id}" data-card="roles"${busy || removing ? html` disabled` : ""}>${eligibleBox(role.role_id, shown, shownEligible(role, draft), busy || removing)}${action}</div><p class="subject-meta settings-role-note">${notes.join(" · ")}</p></li>`;
 }
 
 // Eligible as caretaker: a property of the role (DL-237), never of one Person.

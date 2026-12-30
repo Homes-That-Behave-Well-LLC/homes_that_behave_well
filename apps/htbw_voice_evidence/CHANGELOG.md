@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.2
+
+- The notes on this App's Configuration page use BehavesWell Core's own names and say what each setting
+  covers. Nothing else changed (DL-273).
+
 ## 0.5.1
 
 - **Fixed: nothing could be saved after Voice Identity was turned off and quickly on again**

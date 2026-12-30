@@ -124,6 +124,21 @@ def places_holding(
     """
     used = {*CAPABILITIES, *room_capabilities(hass, placed)[0]}
     used -= {c for c, place in placed.items() if place != SCOPE_PLACE}
+    return {c: names for c, names in _place_setups(hass, entry).items() if c not in used}
+
+
+def places_using(
+    hass: HomeAssistant, entry: HTBWConfigEntry, placed: Mapping[str, str]
+) -> dict[str, list[str]]:
+    """The Places that have each capability set up where it belongs, by name (DL-273)."""
+    return {
+        c: names
+        for c, names in _place_setups(hass, entry).items()
+        if placed.get(c, SCOPE_PLACE) == SCOPE_PLACE
+    }
+
+
+def _place_setups(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, list[str]]:
     areas = ar.async_get(hass)
     found: dict[str, set[str]] = {}
     for record in household_records(entry):
@@ -133,8 +148,7 @@ def places_holding(
             continue
         area = areas.async_get_area(record.key)
         for group in groups:
-            if group.capability not in used:
-                found.setdefault(group.capability, set()).add(area.name if area else record.title)
+            found.setdefault(group.capability, set()).add(area.name if area else record.title)
     return {c: sorted(names, key=str.casefold) for c, names in found.items()}
 
 

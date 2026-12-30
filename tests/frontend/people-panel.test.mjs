@@ -160,7 +160,7 @@ async function openAt(path, options) {
   return { ha, panel, html: () => panel.shadowRoot.html };
 }
 
-const writes = (ha) => ha.calls.filter((c) => c.type !== "htbw/app/info" && c.type !== "htbw/concierge/get" && c.type !== "htbw/operational_trust/get" && !c.type.startsWith("htbw/people/"));
+const writes = (ha) => ha.calls.filter((c) => c.type !== "htbw/app/info" && c.type !== "htbw/concierge/get" && c.type !== "htbw/operational_trust/get" && c.type !== "htbw/overview/get" && !c.type.startsWith("htbw/people/"));
 
 test("the People cards read Home Assistant's People, with Guest after them", async () => {
   const { ha, html } = await openAt("/people");

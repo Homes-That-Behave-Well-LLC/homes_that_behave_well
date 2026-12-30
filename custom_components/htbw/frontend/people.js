@@ -14,14 +14,15 @@
 // own, creates nothing in Home Assistant, and shows only what later updates will add.
 
 import { mdiIcon } from "./combobox.js";
-import { conciergeCard } from "./concierge.js";
+import { conciergeCard, conciergeOverview } from "./concierge.js";
 import { connectionsCard } from "./connections.js";
 import { frameworkSections } from "./framework-section.js";
 import { securityLevelsCard } from "./security-levels.js";
 import { subjectIcon } from "./glyphs.js";
 import { trackerEvidenceCard } from "./tracker-evidence.js";
 import { html } from "./html.js";
-import { activityColumn, loading, overviewCard, retryBlock, safePicture, statusRow } from "./places.js";
+import { setupOverviewCard } from "./overview.js";
+import { activityColumn, loading, overviewCard, retryBlock, safePicture, setupLink, statusRow } from "./places.js";
 import { buildPath } from "./routes.js";
 import { STRINGS } from "./strings.js";
 
@@ -327,22 +328,28 @@ function voiceIdentityCard(person, id, voice = null) {
   return overviewCard(id, T.title, T.intro, html`${parts}<p class="consent-actions">${buttons}</p>`);
 }
 
-function careSummary(care) {
+// People by name, each a link to their page.
+function peopleLinks(people) {
+  return html`<ul class="references plain" data-care-people>${people.map((c) => html`<li>${c.name ? html`<a href="${personPath(c.person_id)}" data-nav>${c.name}</a>` : P.care.inactive.person_missing}</li>`)}</ul>`;
+}
+
+// Care and responsibility on the Overview (DL-273): the Role, Minor, who looks after them and
+// whom they look after, by name.
+function careOverview(care, link) {
   const K = P.care;
-  const setup = care.setup;
-  const parts = [];
-  if (setup.minor) {
-    parts.push(K.summaryMinor);
-  } else if (setup.requires_caretaker) {
-    parts.push(K.summaryRequires);
-  }
-  if (setup.caretaker_required) {
-    parts.push(K.summaryCaretakers(care.caretakers.filter((c) => c.status === "active").length));
-  }
-  if (care.is_caretaker) {
-    parts.push(K.summaryCaretaker);
-  }
-  return parts.length ? parts.join(" · ") : K.summaryNone;
+  const caretakers = care.caretakers.filter((c) => c.status === "active");
+  const caredFor = care.caretaker_of.filter((c) => c.status === "active");
+  const people = caredFor.filter((c) => c.kind === "person" || !c.kind);
+  const others = caredFor.filter((c) => c.kind && c.kind !== "person");
+  const rows = [
+    statusRow(K.role, html`<span class="setup-value" data-care-role>${roleName(care.setup.household_role, care.roles)}</span>`),
+    care.setup.minor ? statusRow(K.minor, html`<span class="setup-value" data-care-minor>${K.yes}</span>`) : "",
+    caretakers.length ? statusRow(K.caretaker, peopleLinks(caretakers)) : "",
+    people.length || others.length
+      ? statusRow(K.caretakerOf, html`${people.length ? peopleLinks(people) : ""}${others.map((c) => html`<span class="setup-value">${K.kinds[c.kind]}</span>`)}`)
+      : "",
+  ];
+  return overviewCard("person-care-overview-title", K.title, "", html`<dl class="setup-rows" data-care-overview>${rows}</dl>`, link);
 }
 
 function dateText(value) {
@@ -631,7 +638,10 @@ function noticeFor(person, notice) {
 // device trackers under Foundation. Right: Activity & Evidence, outside every section,
 // which says there is nothing yet rather than inventing any. Voice Identity detail is the
 // Person's own: no one else, an administrator included, sees another Person's steps (L-6).
-export function renderPersonOverview(state, { notice = null, collapsed = new Set() } = {}) {
+//
+// It is the Person's dashboard (DL-273): everything set up in Setup is here too, with its
+// current details for whoever may view them. Setup is where it is changed.
+export function renderPersonOverview(state, { isAdmin = false, notice = null, concierge = null, overview = null, live = null, trust = null, collapsed = new Set() } = {}) {
   const waiting = notReady(state);
   if (waiting) {
     return waiting;
@@ -647,35 +657,49 @@ export function renderPersonOverview(state, { notice = null, collapsed = new Set
   const blocker = voiceBlocker(identity);
   const consent = identity.consent ?? null;
   const status = voiceStatus(identity);
+  const canChange = isAdmin || Boolean(person.care && person.care.can_change);
+  const setupPath = buildPath({ destination: "people", subjectId: person.person_id, perspective: "setup" });
+  const link = (section) => setupLink(setupPath, section, canChange);
   const identityRows = [
     statusRow(P.voiceIdentity.title, html`<span class="setup-value" data-voice-identity="${status ?? blocker ?? "ready"}">${status ? profileText(identity, status) : voiceIdentityText(blocker)}</span>`),
   ];
-  if (consent) {
-    const label = consent.delegated ? P.voiceIdentity.consent.delegated.label(person.name) : P.voiceIdentity.consent.label;
-    identityRows.push(statusRow(label, html`<span class="setup-value" data-consent="${consent.state}">${consentStateText(consent)}</span>`));
+  // Being enrolled is having consented, so consent is named only when it needs something.
+  const confirm = consent && consent.confirm ? html`<p class="notice" data-overview-consent>${consent.delegated ? O.confirmConsentOther(person.name) : O.confirmConsent}</p>` : "";
+  // The devices this Person lets help recognize them (DL-271); only they and their caretaker see it.
+  const evidence = person.tracker_evidence;
+  if (evidence && evidence.access === "open") {
+    const allowed = evidence.trackers.filter((t) => t.allowed);
+    identityRows.push(
+      statusRow(
+        O.evidenceTrackers,
+        allowed.length
+          ? html`<ul class="references plain" data-overview-trackers>${allowed.map((t) => html`<li>${t.name}</li>`)}</ul>`
+          : html`<span class="setup-value" data-overview-trackers>${O.noEvidenceTrackers}</span> <a href="${setupPath}" data-nav>${O.chooseTrackers}</a>`,
+      ),
+    );
   }
-  const care =
-    person.care && person.care.available
-      ? overviewCard(
-          "person-care-overview-title",
-          P.care.title,
-          "",
-          html`<p class="setup-value" data-care-summary>${careSummary(person.care)}</p>`,
-        )
-      : "";
+  const care = person.care && person.care.available ? careOverview(person.care, link(P.care.title)) : "";
   const foundation = overviewCard(
     "person-foundation-title",
     P.setup.nativeTitle,
     "",
     html`<dl class="setup-rows">${statusRow(O.trackers, html`<span class="setup-value">${trackerNames(person) ?? O.noTrackers}</span>`)}</dl>`,
   );
+  const services = setupOverviewCard({
+    id: "connections-overview-title",
+    title: P.connections.title,
+    overview,
+    live,
+    link: link(P.connections.title),
+  });
   const main = frameworkSections(
     "person-overview",
     {
-      concierge: overviewCard("person-status-title", O.statusTitle, "", html`<dl class="setup-rows">${rows}</dl>`),
+      concierge: html`${overviewCard("person-status-title", O.statusTitle, "", html`<dl class="setup-rows">${rows}</dl>`)}${conciergeOverview(concierge, link(P.concierge.title))}`,
       stewardship: care,
-      identity: overviewCard("person-identity-title", O.identityTitle, "", html`<dl class="setup-rows">${identityRows}</dl>`),
-      foundation,
+      "operational-trust": securityLevelsCard(trust, null, { editable: false, link: link(STRINGS.securityLevels.title) }),
+      identity: overviewCard("person-identity-title", O.identityTitle, "", html`${confirm}<dl class="setup-rows">${identityRows}</dl>`),
+      foundation: html`${services}${foundation}`,
     },
     collapsed,
   );
@@ -773,21 +797,24 @@ function guestTreatment(isAdmin) {
 
 // In Framework sections (DL-239): what Guest is, under Identity (the governed default when
 // no Person is identified), and how Guest is treated, under Operational Trust.
-export function renderGuestOverview({ isAdmin = false, collapsed = new Set() } = {}) {
+export function renderGuestOverview({ isAdmin = false, concierge = null, trust = null, collapsed = new Set() } = {}) {
   const G = P.guest;
   const rows = [
     statusRow(G.kind, html`<span class="setup-value">${G.kindValue}</span>`),
     statusRow(G.experience, html`<span class="subject-meta">${G.status}</span><p class="role-status subject-meta">${G.experienceNote}</p>`),
   ];
+  const setupPath = buildPath({ destination: "people", subjectId: GUEST_ID, perspective: "setup" });
+  const link = (section) => setupLink(setupPath, section, isAdmin);
   const main = frameworkSections(
     "guest-overview",
     {
-      "operational-trust": overviewCard(
+      concierge: conciergeOverview(concierge, link(P.concierge.title)),
+      "operational-trust": html`${overviewCard(
         "guest-treatment-title",
         G.treatment,
         "",
         html`<div class="guest-treatment">${guestTreatment(isAdmin)}</div>`,
-      ),
+      )}${securityLevelsCard(trust, null, { editable: false, link: link(STRINGS.securityLevels.title) })}`,
       identity: overviewCard("guest-status-title", G.statusTitle, G.intro, html`<dl class="setup-rows">${rows}</dl>`),
     },
     collapsed,

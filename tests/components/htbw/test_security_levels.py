@@ -349,6 +349,13 @@ async def test_the_home_asks_only_where_confirm_person_is_on(home: Home) -> None
         },
     )
     await _ok(home.admin, {"type": COMMAND_SETTINGS_CAPABILITIES_REFRESH})
+    # DL-272: new until reviewed, and asked about nowhere before that.
+    chosen = {"type": COMMAND_SETTINGS_ROLES_SAVE, "placements": {"weather": "home"}}
+    assert (await _confirm(home.admin, "weather", view=True))["success"]
+    assert await _get(home.admin, OWNER_HOME) == []
+    await _ok(home.admin, chosen)
+    assert len(await _get(home.admin, OWNER_HOME)) == 1
+    await _confirm(home.admin, "weather", view=None)
     assert await _get(home.admin, OWNER_HOME) == []
     assert (await _confirm(home.alex, "weather", view=True))["error"]["code"] == "unauthorized"
     saved = await _confirm(home.admin, "weather", view=True)
