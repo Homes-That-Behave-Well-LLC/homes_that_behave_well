@@ -678,12 +678,15 @@ def _viewbox(text: str) -> tuple[float, float]:
     return float(m.group(1)), float(m.group(2))
 
 
-def app_icon_svg() -> str:
-    """Voice Evidence A as its App icon (#228): an App has one icon for both themes, so the mark
-    sits on a disc in the canon's light ink. The mark is unchanged and trimmed to its outer ring."""
+APP_DISC = {"light": INK["dark"], "dark": PAGE["dark"]}
+
+
+def app_icon_svg(mark: str, theme: str) -> str:
+    """A product mark as an App icon (#228): the unchanged mark, trimmed to its outer ring, on a
+    disc that keeps it visible on any page. "light" is the regular version, "dark" the reverse."""
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="2.4 2.4 43.2 43.2">'
-        f'<circle cx="24" cy="24" r="21" fill="{INK["dark"]}"/>{ink(m_voice_evidence(), INK["light"])}</svg>'
+        f'<circle cx="24" cy="24" r="21" fill="{APP_DISC[theme]}"/>{ink(mark, INK[theme])}</svg>'
     )
 
 
@@ -725,8 +728,13 @@ def png_jobs(files: dict[str, str]) -> list[tuple[Path, str, int, int]]:
     for prefix, theme in (("", "light"), ("dark_", "dark")):
         jobs.append((BRAND / f"{prefix}logo.png", ink(t, INK[theme]), round(256 * vw / vh), 256))
         jobs.append((BRAND / f"{prefix}logo@2x.png", ink(t, INK[theme]), round(512 * vw / vh), 512))
-    # Home Assistant App icon (runtime asset): one square PNG, 128 px recommended.
-    jobs.append((VOICE_EVIDENCE_APP / "icon.png", app_icon_svg(), 128, 128))
+    # App icons, regular and reverse, 128 px. Home Assistant shows only an App's icon.png; the
+    # reverse is kept beside it. Explainability stays in the canon until its App exists (DL-186).
+    for prefix, theme in (("", "light"), ("dark_", "dark")):
+        voice = app_icon_svg(m_voice_evidence(), theme)
+        jobs.append((VOICE_EVIDENCE_APP / f"{prefix}icon.png", voice, 128, 128))
+        why = app_icon_svg(m_explainability(), theme)
+        jobs.append((png / "app-icons" / f"explainability-{theme}-128.png", why, 128, 128))
     return jobs
 
 

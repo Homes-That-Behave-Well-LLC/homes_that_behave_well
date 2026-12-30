@@ -80,7 +80,8 @@ independently. **Runtime** files are the copies a shipped component loads.
 | `png/wordmark/{wordmark}-{light,dark}-h{32,64,128}.png` | Derived | 12 wordmark exports by height |
 | `validation/board-*.png`, `validation/validation.txt` | Evidence | Five validation boards and the numeric build report |
 | `../../custom_components/htbw/brand/{,dark_}logo{,@2x}.png` | Runtime (derived) | Home Assistant brand logo: BehavesWell Core wordmark |
-| `../../apps/htbw_voice_evidence/icon.png` | Runtime (derived) | Voice Evidence App icon, 128 px: mark A on a light disc, because an App has one icon for light and dark themes (#228). First exported from an Edge screenshot at 1024 px, scaled with Pillow |
+| `png/app-icons/explainability-{light,dark}-128.png` | Derived | Explainability App icon, regular and reverse, ready for its App (DL-186) |
+| `../../apps/htbw_voice_evidence/{,dark_}icon.png` | Runtime (derived) | Voice Evidence App icon, 128 px, regular and reverse: mark A on a light or dark disc (#228). Home Assistant shows one icon per App, `icon.png`, on every theme; it doesn't use `dark_icon.png` today. First exported from an Edge screenshot at 1024 px, scaled with Pillow |
 
 The integration's `icon.png` and `dark_icon.png` remain the transitional icon and are not generated here.
 

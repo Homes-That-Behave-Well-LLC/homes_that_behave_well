@@ -5,6 +5,7 @@ from __future__ import annotations
 import struct
 from pathlib import Path
 
+import pytest
 import yaml
 
 from htbw_voice_evidence.const import APP_VERSION, DEFAULT_PORT, DISCOVERY_SERVICE
@@ -56,9 +57,10 @@ def test_config_yaml_follows_owner_decisions() -> None:
         assert forbidden not in config
 
 
-def test_app_icon_is_a_square_png_home_assistant_can_show() -> None:
+@pytest.mark.parametrize("name", ["icon.png", "dark_icon.png"])
+def test_app_icon_is_a_square_png_home_assistant_can_show(name: str) -> None:
     # Supervisor finds icon.png by name; 128 x 128 is the recommended size (#228).
-    data = (APP_DIR / "icon.png").read_bytes()
+    data = (APP_DIR / name).read_bytes()
     assert data[:8] == b"\x89PNG\r\n\x1a\n"
     assert struct.unpack(">II", data[16:24]) == (128, 128)
 
