@@ -1643,7 +1643,8 @@
     "DL-244",
     "DL-245",
     "DL-254",
-    "DL-262"
+    "DL-262",
+    "DL-263"
    ],
    "scope": "#225",
    "tests": "Consent lifecycle tests",
@@ -1684,8 +1685,8 @@
    "native_first": "Consent and its history are BehavesWell-owned Trust records with no Home Assistant equivalent (DEC-08: htbw.trust, a Home Assistant Store with verified writes). Who the Person is comes from Home Assistant: the authenticated websocket user and its native Person link (authorization.subject_relationship). A deleted Person is recognized from Home Assistant's own entity registry removal event. Failures surface in Home Assistant Repairs (store_pending_unresolved_trust).",
    "implementation": {
     "commit": "Recorded in the #225 progress checkpoint (Core 0.9.0)",
-    "backend": "custom_components/htbw/consent.py (DL-56 record in htbw.trust: per Person and purpose, states, allowed transitions, opaque version per change, append-only history, DL-47 floor, deletion status; no biometric content); custom_components/htbw/person_lifecycle.py (the one governed Person lifecycle coordinator: self-only decisions, Contract D follow-up committed with the withdrawal and run at once through VoiceEvidenceManager.async_delete_enrollment, retried at setup and on request, Person deletion trigger from the entity registry); stores.StoreSet.async_resume; voice_enrollment reads the record (fail closed) and adds the deletion_pending blocker; people.get_person returns the caller's own consent, deletion status, actions and the household recording retention; websocket htbw/people/voice_identity/consent, remove_voiceprint, retry_deletion (self only, never administrator proxy). DL-231: custom_components/htbw/person_setup.py (Person partition of htbw.household: people and relationships sections, validated whole or not at all by storage.records_from_content; explicit Household role, Minor and Requires Caretaker; caretaker_of records with subject, caretaker, Household role, scopes, status, assignment and revocation evidence; eligibility and live standing); person_lifecycle.async_update_setup, async_assign_caretaker, async_revoke_caretaker (Home Assistant administrator only, one verified write each) and the Person-deletion reconcile revoking relationships with basis person_removed; a Person who requires a caretaker may not give or decline consent alone (withdrawal stays available) and gets the caretaker_required enrollment blocker; people.get_person returns care (setup, caretakers, caretaker_of, candidates for administrators) to administrators and the Person only; websocket htbw/people/setup/update, htbw/people/caretakers/assign, htbw/people/caretakers/revoke (require_admin). DL-232: person_setup.caretaker_assignments and is_caretaker (derived, no flag); animal and asset subjects accepted in the relationship record (no Core command creates them); the caretaker-requires-care restriction removed; consent events record acting (self or caretaker) and the authority (relationship, caretaker, grant) at the time, on the one Person record; person_lifecycle.delegated_authority evaluates every caretaker decision on the server (household user, linked Person, subject exists and requires a caretaker, active relationship with standing and the Voice Identity scope, a DL-57 grant from authorization.voice_identity_grant, which returns none until WP-24); async_decide routes caretaker decisions through the same lifecycle and Contract D; people.py returns delegated consent only when that authority holds, and names the caretaker who recorded the current state. DL-233: custom_components/htbw/delegated_access.py (the DL-57 caretaker grant in the htbw.trust grants section beside consent: subject, caretaker, relationship, Voice Identity operations, issuing administrator, version, revocation and history; one active grant per relationship and capability); person_lifecycle.async_assign_caretaker takes the chosen operations, async_set_caretaker_operations changes or revokes them, async_revoke_caretaker ends the relationship first and then the grant, async_reconcile_grants records any revocation left pending at setup; delegated_authority reads the grant (rechecked with the candidate content inside the consent write); authorization.voice_identity_grant removed; websocket htbw/people/caretakers/assign takes operations and htbw/people/caretakers/permissions (require_admin); people.get_person returns each caretaker's operations and whether authority is established. DL-234: person_setup.caretaker_managed (Minor, an active caretaker assignment, or the earlier stored mark) replaces the stored Requires Caretaker step for self-consent and delegated authority; apply_setup refuses setting requires_caretaker; apply_assignment needs no earlier designation and refuses a Minor caretaker (caretaker_minor); inactive_reason gives no standing to a caretaker who becomes a Minor; people.py sends the approved Role values (ROLES) and offers caretaker candidates to administrators without a designation, Minors excluded. DL-235: person_lifecycle.async_assign_caretaker issues the DL-57 grant for delegated_access.CONSENT_OPERATIONS (provide and withdraw consent) with every voice_identity assignment; the assign command takes no operations; people.py shows consent_responsibility per caretaker and the household's roles (household_roles.active_roles); person_setup validates Role against the household role registry.",
-    "frontend": "Person Setup Voice Identity card: consent state, disclosure before the choice, household recording retention, Give consent, Decline, Withdraw consent and Delete my voice profile (both confirmed in confirm-dialog.js, safe choice focused), Try again for an unconfirmed deletion; Overview shows the consent state. Consent choices are single confirmed actions, not explicit-save forms, so Unsaved Changes Protection has no draft to guard here. DL-231: the Care and responsibility card on Person Setup (administrator actions, each one saved action; removing a caretaker confirmed with the safe choice focused; the Person sees their own read only; nobody else sees it), the Overview care summary, and the caretaker note in the consent block. DL-232: the attribution line (Recorded by a caretaker), the delegated consent block for a currently authorized caretaker (named Person, its own withdrawal confirmation), derived Caretaker in the Overview summary, animal and asset rows under Caretaker of. DL-233: the Care and responsibility card is the one workflow: per caretaker permission checkboxes with Save permissions and Remove, an Add caretaker section with explicit permission checkboxes (nothing granted unless selected), a note for operations not yet grantable, unsaved permission changes guarded by the shared Unsaved Changes mechanism (DL-223/DL-224). DL-234: Care and responsibility is three direct controls and one Save: Role (a dropdown of the values the backend sends, Not set and Household), Minor (Yes or No radio buttons) and Caretaker (a multi-select of eligible People, each selected caretaker with their permission checkboxes); Role, Minor, caretaker selection and permissions are held as unsaved input under the shared Unsaved Changes mechanism and saved in order (Person Setup, removals, new caretakers, permissions); the Save button asks first when it removes a caretaker; the earlier Needs a caretaker mark is shown with a Clear choice only where it was stored. DL-235: Caretaker selection with no permission boxes; an earlier caretaker without the grant shows a Give consent responsibility action (unsaved until Save); Save and leave runs the same confirmed save as the card's Save (_saveCareConfirmed).",
+    "backend": "custom_components/htbw/consent.py (DL-56 record in htbw.trust: per Person and purpose, states, allowed transitions, opaque version per change, append-only history, DL-47 floor, deletion status; no biometric content); custom_components/htbw/person_lifecycle.py (the one governed Person lifecycle coordinator: self-only decisions, Contract D follow-up committed with the withdrawal and run at once through VoiceEvidenceManager.async_delete_enrollment, retried at setup and on request, Person deletion trigger from the entity registry); stores.StoreSet.async_resume; voice_enrollment reads the record (fail closed) and adds the deletion_pending blocker; people.get_person returns the caller's own consent, deletion status, actions and the household recording retention; websocket htbw/people/voice_identity/consent, retry_deletion (self only, never administrator proxy). DL-231: custom_components/htbw/person_setup.py (Person partition of htbw.household: people and relationships sections, validated whole or not at all by storage.records_from_content; explicit Household role, Minor and Requires Caretaker; caretaker_of records with subject, caretaker, Household role, scopes, status, assignment and revocation evidence; eligibility and live standing); person_lifecycle.async_update_setup, async_assign_caretaker, async_revoke_caretaker (Home Assistant administrator only, one verified write each) and the Person-deletion reconcile revoking relationships with basis person_removed; a Person who requires a caretaker may not give or decline consent alone (withdrawal stays available) and gets the caretaker_required enrollment blocker; people.get_person returns care (setup, caretakers, caretaker_of, candidates for administrators) to administrators and the Person only; websocket htbw/people/setup/update, htbw/people/caretakers/assign, htbw/people/caretakers/revoke (require_admin). DL-232: person_setup.caretaker_assignments and is_caretaker (derived, no flag); animal and asset subjects accepted in the relationship record (no Core command creates them); the caretaker-requires-care restriction removed; consent events record acting (self or caretaker) and the authority (relationship, caretaker, grant) at the time, on the one Person record; person_lifecycle.delegated_authority evaluates every caretaker decision on the server (household user, linked Person, subject exists and requires a caretaker, active relationship with standing and the Voice Identity scope, a DL-57 grant from authorization.voice_identity_grant, which returns none until WP-24); async_decide routes caretaker decisions through the same lifecycle and Contract D; people.py returns delegated consent only when that authority holds, and names the caretaker who recorded the current state. DL-233: custom_components/htbw/delegated_access.py (the DL-57 caretaker grant in the htbw.trust grants section beside consent: subject, caretaker, relationship, Voice Identity operations, issuing administrator, version, revocation and history; one active grant per relationship and capability); person_lifecycle.async_assign_caretaker takes the chosen operations, async_set_caretaker_operations changes or revokes them, async_revoke_caretaker ends the relationship first and then the grant, async_reconcile_grants records any revocation left pending at setup; delegated_authority reads the grant (rechecked with the candidate content inside the consent write); authorization.voice_identity_grant removed; websocket htbw/people/caretakers/assign takes operations and htbw/people/caretakers/permissions (require_admin); people.get_person returns each caretaker's operations and whether authority is established. DL-234: person_setup.caretaker_managed (Minor, an active caretaker assignment, or the earlier stored mark) replaces the stored Requires Caretaker step for self-consent and delegated authority; apply_setup refuses setting requires_caretaker; apply_assignment needs no earlier designation and refuses a Minor caretaker (caretaker_minor); inactive_reason gives no standing to a caretaker who becomes a Minor; people.py sends the approved Role values (ROLES) and offers caretaker candidates to administrators without a designation, Minors excluded. DL-235: person_lifecycle.async_assign_caretaker issues the DL-57 grant for delegated_access.CONSENT_OPERATIONS (provide and withdraw consent) with every voice_identity assignment; the assign command takes no operations; people.py shows consent_responsibility per caretaker and the household's roles (household_roles.active_roles); person_setup validates Role against the household role registry.",
+    "frontend": "Person Setup Voice Identity card: enrollment and consent state, Voice Enrollment (its dialog shows the disclosure and gives consent) and Delete (withdraws consent and deletes the Voiceprint, DL-263) (both confirmed in confirm-dialog.js, safe choice focused), Try again for an unconfirmed deletion; Overview shows the consent state. Consent choices are single confirmed actions, not explicit-save forms, so Unsaved Changes Protection has no draft to guard here. DL-231: the Care and responsibility card on Person Setup (administrator actions, each one saved action; removing a caretaker confirmed with the safe choice focused; the Person sees their own read only; nobody else sees it), the Overview care summary, and the caretaker note in the consent block. DL-232: the attribution line (Recorded by a caretaker), the delegated consent block for a currently authorized caretaker (named Person, its own withdrawal confirmation), derived Caretaker in the Overview summary, animal and asset rows under Caretaker of. DL-233: the Care and responsibility card is the one workflow: per caretaker permission checkboxes with Save permissions and Remove, an Add caretaker section with explicit permission checkboxes (nothing granted unless selected), a note for operations not yet grantable, unsaved permission changes guarded by the shared Unsaved Changes mechanism (DL-223/DL-224). DL-234: Care and responsibility is three direct controls and one Save: Role (a dropdown of the values the backend sends, Not set and Household), Minor (Yes or No radio buttons) and Caretaker (a multi-select of eligible People, each selected caretaker with their permission checkboxes); Role, Minor, caretaker selection and permissions are held as unsaved input under the shared Unsaved Changes mechanism and saved in order (Person Setup, removals, new caretakers, permissions); the Save button asks first when it removes a caretaker; the earlier Needs a caretaker mark is shown with a Clear choice only where it was stored. DL-235: Caretaker selection with no permission boxes; an earlier caretaker without the grant shows a Give consent responsibility action (unsaved until Save); Save and leave runs the same confirmed save as the card's Save (_saveCareConfirmed).",
     "tests": "tests/components/htbw/test_person_setup.py (23, real VoiceEvidenceManager against the simulated App); tests/frontend/people.test.mjs and people-panel.test.mjs (consent card and panel actions) DL-231: tests/components/htbw/test_person_care.py (13: records, Store validation, enrollment gate, administrator, non-administrator and Person-deletion paths); tests/frontend/person-care.test.mjs (6) and 3 panel tests in tests/frontend/people-panel.test.mjs. DL-232: tests/components/htbw/test_person_care.py adds the receiving-and-providing-care, derived-status and attribution tests and two websocket tests (the Dad-to-Mom scenario with a test double for the unbuilt grant lookup, and the Core refusal without one); tests/frontend/person-care.test.mjs (3) and people-panel.test.mjs (1). DL-233: tests/components/htbw/test_caretaker_grants.py (16), tests/components/htbw/test_person_care.py (real grants in the Dad/Mom transfer and the in-write recheck), tests/frontend/person-care.test.mjs and tests/frontend/people-panel.test.mjs. DL-235: tests/components/htbw/test_caretaker_grants.py, test_person_care.py; tests/frontend/person-care.test.mjs, people-panel.test.mjs (Save and leave asks before removing a caretaker)."
    },
    "deviations": [
@@ -1812,7 +1813,9 @@
     "DL-233",
     "DL-240",
     "DL-244",
-    "DL-245"
+    "DL-245",
+    "DL-255",
+    "DL-263"
    ],
    "scope": "#163",
    "tests": "App and Core tests",
@@ -1820,7 +1823,7 @@
    "issues": [
     "#163"
    ],
-   "status": "APPROVED_NOT_BUILT",
+   "status": "IN_PROGRESS",
    "track": "T3",
    "objective": "Channel-aware voice enrollment (#163).",
    "deliverables": [
@@ -1856,7 +1859,7 @@
      ],
      "from": "WP-20 (DL-228 Person Setup reset contract, clause 10)",
      "decision": "DL-228",
-     "status": "NOT BUILT",
+     "status": "BUILT: the WP-21 reset withdraws consent and deletes the Voiceprint through Contract D (person_reset.py, DL-244); not yet verified on HA-DEV with an enrolled Voiceprint",
      "tracked_in": "#163"
     },
     {
@@ -1868,9 +1871,8 @@
      ],
      "from": "WP-21 (DL-231 clause 9 (g))",
      "decision": "DL-231",
-     "status": "NOT BUILT",
-     "tracked_in": "#225",
-     "waits_for": "enrollment itself (this package): DL-240 authorized real enrollment at its milestone and approved the recording-retention consent wording"
+     "status": "BUILT with automated tests; not yet verified on HA-DEV",
+     "tracked_in": "#225"
     },
     {
      "obligation": "Caretaker-assisted enrollment under the same current-authority chain (DL-232 clause 4): enrollment only while a caretaker's authority holds, recorded on the Person's one consent record",
@@ -1879,9 +1881,8 @@
      ],
      "from": "WP-21 (DL-232 clause 6 (f))",
      "decision": "DL-232",
-     "status": "NOT BUILT",
-     "tracked_in": "#225",
-     "waits_for": "enrollment itself (this package): DL-240 authorized real enrollment at its milestone and approved the recording-retention consent wording"
+     "status": "BUILT with automated tests; not yet verified on HA-DEV",
+     "tracked_in": "#225"
     },
     {
      "obligation": "Make manage enrollment and request Voiceprint removal grantable caretaker operations once enrollment exists, through the same DL-233 workflow and grant record",
@@ -1891,9 +1892,8 @@
      ],
      "from": "WP-21 (DL-233 clause 2)",
      "decision": "DL-233",
-     "status": "NOT BUILT",
-     "tracked_in": "#225",
-     "waits_for": "enrollment itself (this package): DL-240 authorized real enrollment at its milestone and approved the recording-retention consent wording"
+     "status": "BUILT without new operations: enrolling uses the caretaker's provide_consent permission and Delete uses withdraw_consent (DL-263 clause 6 (c)); not yet verified on HA-DEV",
+     "tracked_in": "#225"
     },
     {
      "obligation": "Voice capture follows consent and is available only to the Person or their currently authorized caretaker, each signed in as themselves, never to an administrator as such; a caretaker works each step while the Person reads the recording script",
@@ -1902,10 +1902,15 @@
      ],
      "from": "DL-245 clause 1",
      "decision": "DL-245",
-     "status": "NOT BUILT",
+     "status": "BUILT with automated tests; not yet verified on HA-DEV",
      "tracked_in": "#163"
     }
-   ]
+   ],
+   "implementation": {
+    "backend": "custom_components/htbw/voice_enrollment.py (who may enroll, prerequisites, the ten recordings), voice_enrollment_view.py (upload), voice_evidence.py (Contract B); apps/htbw_voice_evidence POST /v1/enrollments (0.2.0)",
+    "frontend": "voice-enrollment-dialog.js, voice-recorder.js, recorder-worklet.js; the Voice Identity card in people.js",
+    "remaining": "capture channel, microphone and Room provenance; the ten phrases checked against the running encoder; Owner enrollment on HA-DEV"
+   }
   },
   {
    "id": "WP-23",

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0
+
+- **Enrollment** (issue #163, Contract B): `POST /v1/enrollments` takes a person identifier and exactly
+  ten recordings, creates that person's one Voiceprint, and answers `created` or `enrollment_failed`
+  with a reason. BehavesWell Core sends it only after consent.
+  - The household's setting decides whether the ten recordings are kept with the Voiceprint or
+    deleted once it is created. When enrollment fails they are always deleted.
+  - Contract A status lists `enrollment` in `optional_capabilities`, so BehavesWell Core offers
+    enrollment only with an App that supports it.
+
 ## 0.1.5
 
 - **Storage root selection** (issue #212 HA-DEV remediation; Owner-approved Contract A amendment):

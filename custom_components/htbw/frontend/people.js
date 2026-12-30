@@ -193,56 +193,95 @@ function decidedAtText(consent) {
   return date ? C.decidedAt(date) : "";
 }
 
-const CONSENT_BUTTONS = Object.freeze({
-  grant: (C) => ({ label: C.grant, cls: "button accent", action: "voice-consent", decision: "grant" }),
-  confirm: (C) => ({ label: C.confirmAgain, cls: "button accent", action: "voice-consent", decision: "confirm" }),
-  decline: (C) => ({ label: C.decline, cls: "button outlined", action: "voice-consent", decision: "decline" }),
-  withdraw: (C) => ({ label: C.withdraw, cls: "button plain danger", action: "voice-consent", decision: "withdraw" }),
-  remove_voiceprint: (C) => ({ label: C.removeVoiceprint, cls: "button plain danger", action: "voice-remove", decision: null }),
-  retry_deletion: (C) => ({ label: C.retry, cls: "button outlined", action: "voice-retry", decision: null }),
-});
-
-// The Person's own consent (WP-21, DL-56): only present in their own data, so no one else,
-// an administrator included, ever sees it or its buttons (L-6, DL-187). A currently
-// authorized caretaker gets it too, marked delegated (DL-232), only when the backend found
-// their current authority. The disclosure is shown whenever consent can be given, before
-// the choice is made.
-function consentBlock(consent, person, voice) {
-  const C = P.voiceIdentity.consent;
-  const D = C.delegated;
-  const delegated = Boolean(consent.delegated);
-  const busy = Boolean(voice && voice.pending);
-  const deletion = consent.deletion && consent.deletion.status ? C.deletion[consent.deletion.status] : null;
-  const disclosure = consent.actions.includes("grant") || consent.actions.includes("confirm")
-    ? html`<p class="subject-meta" data-consent-disclosure>${delegated ? D.disclosure(person.name) : C.disclosure}</p>${consent.recordings ? html`<p class="subject-meta" data-consent-recordings="${consent.recordings}">${delegated ? D.recordings[consent.recordings](person.name) : C.recordings[consent.recordings]}</p>` : ""}`
-    : "";
-  // After a restored backup (DL-190): why it must be confirmed, or that it's being checked.
-  const ask = consent.paused ? "confirmPaused" : "confirmNeeded";
-  const restored = consent.restore_check ? C.restoreCheck : consent.confirm ? (delegated ? D[ask](person.name) : C[ask]) : null;
-  const forName = delegated ? html` data-for-name="${person.name}"` : "";
-  const buttons = consent.actions
-    .filter((action) => CONSENT_BUTTONS[action])
-    .map((action) => {
-      const b = CONSENT_BUTTONS[action](C);
-      const decision = b.decision ? html` data-decision="${b.decision}"` : "";
-      return html`<button type="button" class="${b.cls}" data-action="${b.action}"${decision} data-person-id="${person.person_id}"${forName}${busy ? html` disabled` : ""}>${b.label}</button>`;
-    });
-  const error = voice && voice.error ? html`<p class="notice warning-box" role="alert" data-consent-error>${C.errors[voice.error] ?? C.errors.unknown}</p>` : "";
-  const intro = delegated ? html`<p class="notice" data-consent-delegated>${D.intro(person.name)}</p>` : "";
-  return html`${intro}<dl class="setup-rows">${statusRow(delegated ? D.label(person.name) : C.label, html`<span class="setup-value" data-consent="${consent.state}">${consentStateText(consent)}</span>${decidedAtText(consent) ? html`<p class="role-status subject-meta">${decidedAtText(consent)}</p>` : ""}`)}</dl>
-${deletion ? html`<p class="${consent.deletion.status === "failed" ? "notice warning-box" : "subject-meta"}" data-deletion="${consent.deletion.status}">${deletion}</p>` : ""}${consent.caretaker_required ? html`<p class="notice" data-consent-caretaker>${C.caretakerRequired}</p>` : ""}${restored ? html`<p class="notice" data-consent-restored>${restored}</p>` : ""}${disclosure}${error}${busy ? html`<p role="status" class="subject-meta">${C.working}</p>` : ""}${buttons.length ? html`<p class="consent-actions">${buttons}</p>` : ""}`;
+// Where a Person's Voice Enrollment stands (DL-263). Only the Person and their current
+// caretaker get ``enrollment`` and ``consent``; anyone else sees why it isn't theirs.
+function voiceStatus(identity) {
+  const { enrollment, consent } = identity;
+  if (!enrollment?.allowed || !consent) {
+    return null;
+  }
+  if (enrollment.blocker === "voiceprint_exists") {
+    return "enrolled";
+  }
+  if (consent.state !== "granted" && !consent.confirm) {
+    return "not_enrolled";
+  }
+  // Consent stands. Only an app that can answer says whether a voice profile exists.
+  return enrollment.available ? "unfinished" : "unknown";
 }
 
+function voiceBlocker(identity) {
+  const { enrollment } = identity;
+  if (enrollment && !enrollment.allowed && !enrollment.blocker) {
+    return "not_permitted"; // a caretaker who may only withdraw consent
+  }
+  return (enrollment ? enrollment.blocker : identity.blocker) ?? null;
+}
+
+// The Voice Enrollment card (WP-21, WP-22, DL-263): one button that starts enrolling, or,
+// once consent stands, Delete, which deletes the voiceprint and revokes the consent. Consent
+// is only ever in the Person's own data, or in a currently authorized caretaker's, marked
+// delegated (DL-187, DL-232), so an administrator sees the button but can't use it. A
+// deletion is never shown as done until the app confirms it.
 function voiceIdentityCard(person, id, voice = null) {
   const identity = person.voice_identity ?? {};
-  const blocker = identity.blocker ?? null;
-  const consent = identity.consent ? consentBlock(identity.consent, person, voice) : "";
-  return overviewCard(
-    id,
-    P.voiceIdentity.title,
-    P.voiceIdentity.intro,
-    html`${consent}<p class="notice" data-voice-identity="${blocker ?? "ready"}">${voiceIdentityText(blocker)}</p>`,
-  );
+  const { consent = null, enrollment = null } = identity;
+  const T = P.voiceIdentity;
+  const C = T.consent;
+  const blocker = voiceBlocker(identity);
+  const status = voiceStatus(identity);
+  const busy = Boolean(voice && voice.pending);
+  const delegated = Boolean(consent && consent.delegated);
+  const forName = delegated ? html` data-for-name="${person.name}"` : "";
+  const actions = consent ? consent.actions : [];
+  const button = (label, cls, action, decision = null, disabled = false) =>
+    html`<button type="button" class="button ${cls}" data-action="${action}"${decision ? html` data-decision="${decision}"` : ""} data-person-id="${person.person_id}"${forName}${busy || disabled ? html` disabled` : ""}>${label}</button>`;
+  const buttons = [];
+  if (status !== "enrolled") {
+    const available = Boolean(enrollment && enrollment.available);
+    buttons.push(button(T.enroll, available ? "accent" : "outlined", "voice-enroll", null, !available));
+  }
+  // A voice profile whose consent a restore left unconfirmed: enrolling can't confirm it.
+  const unconfirmed = actions.includes("confirm") ? "confirm" : actions.includes("grant") ? "grant" : null;
+  if (status === "enrolled" && unconfirmed) {
+    buttons.push(button(C.confirmAgain, "accent", "voice-consent", unconfirmed));
+  }
+  if (actions.includes("withdraw")) {
+    buttons.push(button(T.delete, "plain danger", "voice-consent", "withdraw"));
+  }
+  if (actions.includes("retry_deletion")) {
+    buttons.push(button(C.retry, "outlined", "voice-retry"));
+  }
+  const parts = [];
+  if (consent) {
+    const decided = decidedAtText(consent);
+    const profile = status ? statusRow(T.profile, html`<span class="setup-value" data-voice-status="${status}">${T.status[status]}</span>`) : "";
+    parts.push(html`<dl class="setup-rows">${profile}${statusRow(delegated ? C.delegated.label(person.name) : C.label, html`<span class="setup-value" data-consent="${consent.state}">${consentStateText(consent)}</span>${decided ? html`<p class="role-status subject-meta">${decided}</p>` : ""}`)}</dl>`);
+    const deletion = consent.deletion && consent.deletion.status ? C.deletion[consent.deletion.status] : null;
+    if (deletion) {
+      parts.push(html`<p class="${consent.deletion.status === "failed" ? "notice warning-box" : "subject-meta"}" data-deletion="${consent.deletion.status}">${deletion}</p>`);
+    }
+    if (consent.caretaker_required) {
+      parts.push(html`<p class="notice" data-consent-caretaker>${C.caretakerRequired}</p>`);
+    }
+    // After a restored backup (DL-190): why it must be confirmed, or that it's being checked.
+    const ask = consent.paused ? "confirmPaused" : "confirmNeeded";
+    const restored = consent.restore_check ? C.restoreCheck : consent.confirm ? (delegated ? C.delegated[ask](person.name) : C[ask]) : null;
+    if (restored) {
+      parts.push(html`<p class="notice" data-consent-restored>${restored}</p>`);
+    }
+  }
+  const said = status === "enrolled" || (consent && consent.caretaker_required && blocker === "caretaker_required");
+  if (blocker && !said) {
+    parts.push(html`<p class="notice" data-voice-identity="${blocker}">${voiceIdentityText(blocker)}</p>`);
+  }
+  if (voice && voice.error) {
+    parts.push(html`<p class="notice warning-box" role="alert" data-consent-error>${C.errors[voice.error] ?? C.errors.unknown}</p>`);
+  }
+  if (busy) {
+    parts.push(html`<p role="status" class="subject-meta">${C.working}</p>`);
+  }
+  return overviewCard(id, T.title, T.intro, html`${parts}<p class="consent-actions">${buttons}</p>`);
 }
 
 function careSummary(care) {
@@ -563,10 +602,12 @@ export function renderPersonOverview(state, { notice = null, collapsed = new Set
       html`<span class="subject-meta">${O.setupUnavailable}</span><p class="role-status subject-meta">${O.setupNote}</p>`,
     ),
   ];
-  const blocker = person.voice_identity ? person.voice_identity.blocker : null;
-  const consent = person.voice_identity ? person.voice_identity.consent : null;
+  const identity = person.voice_identity ?? {};
+  const blocker = voiceBlocker(identity);
+  const consent = identity.consent ?? null;
+  const status = voiceStatus(identity);
   const identityRows = [
-    statusRow(P.voiceIdentity.title, html`<span class="setup-value" data-voice-identity="${blocker ?? "ready"}">${voiceIdentityText(blocker)}</span>`),
+    statusRow(P.voiceIdentity.title, html`<span class="setup-value" data-voice-identity="${status ?? blocker ?? "ready"}">${status ? P.voiceIdentity.status[status] : voiceIdentityText(blocker)}</span>`),
   ];
   if (consent) {
     const label = consent.delegated ? P.voiceIdentity.consent.delegated.label(person.name) : P.voiceIdentity.consent.label;

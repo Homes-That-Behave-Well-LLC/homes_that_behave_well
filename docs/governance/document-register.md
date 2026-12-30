@@ -2041,6 +2041,8 @@ bringing the total to 186: `../models/communication.md` and
 
 **Revised 2026-12-29 (who changes a Person's page, DL-262; WP-21, WP-24, WP-25, WP-83; Issues #225, #251, #248, #261).** No new Markdown file. `decision-ledger.md` records DL-262 and what it supersedes; `../contracts/foundation-contract.md` says who changes what; `../patterns/ui-patterns.md` names who sees a Person's own devices and services. `../blueprint/release-1-implementation-baseline.md` is version 0.63.0.
 
+**Revised 2026-12-29 (Voice Enrollment, DL-263; WP-21, WP-22; Issues #225, #163).** No new Markdown file. `decision-ledger.md` records DL-263 and what it supersedes; `../contracts/identity-contract.md` says how enrolling gives consent and what Delete does; `../patterns/ui-patterns.md` describes the card and the dialog. The App's `README.md`, `DOCS.md` and `CHANGELOG.md` describe version 0.2.0. `../blueprint/release-1-implementation-baseline.md` is version 0.64.0.
+
 ---
 
 ## Related documents

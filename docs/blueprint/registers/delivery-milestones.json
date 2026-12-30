@@ -293,7 +293,7 @@
      "new_result": "MA-2 scenario"
     },
     {
-     "criterion": "DL-56 Voice Identity consent: the Person's own record, withdrawal and Delete my voice profile through Contract D, Person deletion trigger (WP-21)",
+     "criterion": "DL-56 Voice Identity consent: the Person's own record, given by Voice Enrollment, and Delete (withdrawal and deletion) through Contract D, Person deletion trigger (WP-21)",
      "classification": "PARTIAL",
      "evidence": "Built in Core 0.9.0 with automated tests against the simulated App; not yet HA-DEV runtime verified",
      "requirements": "BW-REQ-0530, BW-REQ-0627, BW-REQ-1215 (self only), BW-REQ-1217, BW-REQ-1218, BW-REQ-2116, BW-REQ-2127",

@@ -79,7 +79,6 @@ from .person_connections import (
 from .person_lifecycle import (
     async_assign_caretaker,
     async_decide,
-    async_remove_voiceprint,
     async_retry_deletion,
     async_revoke_caretaker,
     async_set_caretaker_operations,
@@ -128,7 +127,6 @@ COMMAND_ENVIRONMENT_UPDATE = "htbw/places/environment/update"
 COMMAND_PEOPLE_LIST = "htbw/people/list"
 COMMAND_PEOPLE_GET = "htbw/people/get"
 COMMAND_VOICE_CONSENT = "htbw/people/voice_identity/consent"
-COMMAND_VOICE_REMOVE = "htbw/people/voice_identity/remove_voiceprint"
 COMMAND_VOICE_RETRY = "htbw/people/voice_identity/retry_deletion"
 COMMAND_SETUP_UPDATE = "htbw/people/setup/update"
 COMMAND_SETUP_RESET = "htbw/people/setup/reset"
@@ -187,7 +185,6 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_people_list,
         ws_people_get,
         ws_voice_consent,
-        ws_voiceprint_removal,
         ws_voice_retry,
         ws_setup_update,
         ws_setup_reset,
@@ -357,23 +354,6 @@ async def ws_voice_consent(
         lambda entry: async_decide(
             hass, entry, connection.user, msg["person_id"], ConsentDecision(msg["decision"])
         ),
-    )
-
-
-@websocket_api.websocket_command(
-    {probatio.Required("type"): COMMAND_VOICE_REMOVE, probatio.Required("person_id"): str}
-)
-@websocket_api.ws_require_user(allow_system_user=False)
-@websocket_api.async_response
-async def ws_voiceprint_removal(
-    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
-) -> None:
-    """The Person's own Remove my Voiceprint (Contract D; WP-21)."""
-    await _async_person_change(
-        hass,
-        connection,
-        msg,
-        lambda entry: async_remove_voiceprint(hass, entry, connection.user, msg["person_id"]),
     )
 
 

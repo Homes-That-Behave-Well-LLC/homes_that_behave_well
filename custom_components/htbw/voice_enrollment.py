@@ -20,8 +20,11 @@ reasons are never collapsed into one generic failure (DL-41).
 ``htbw.trust`` (``consent.py``, WP-21, Issue #225). An absent record, or a trust Store
 that cannot be read, is :attr:`ConsentState.NOT_GIVEN`: never authorization.
 
-This module decides availability only. It runs no enrollment, captures nothing, and
-sends nothing to the App; the enrollment experience is #163's.
+**Enrollment** (WP-22, #163; DL-263). Going through enrollment is what gives consent:
+``enrollment_offer`` says whether this signed-in user may start, leaving out only the consent
+the first screen asks for. ``async_enroll`` takes the ten recordings the Person made, checks
+every prerequisite again, consent included, and hands them to the App (Contract B). They are
+held in memory only and never kept or logged here (DL-43).
 """
 
 from __future__ import annotations
@@ -30,12 +33,18 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
 
-from .consent import ConsentState, current_state
+from homeassistant.auth.models import User
+from homeassistant.core import HomeAssistant
+
+from .authorization import SubjectRelationship, subject_relationship
+from .consent import ConsentDecision, ConsentError, ConsentState, current_state
 from .const import ExternalStorageOutcome, VoiceEvidenceOutcome
 from .models import HTBWConfigEntry
 from .person_lifecycle import (
+    ERR_CARETAKER_REQUIRED,
     confirmation_needed,
     consent_paused,
+    delegated_authority,
     read_consent,
     self_consent_blocked,
 )
@@ -54,6 +63,8 @@ class EnrollmentBlocker(StrEnum):
     APP_UNREACHABLE = "app_unreachable"
     APP_AUTHENTICATION_FAILED = "app_authentication_failed"
     APP_INCOMPATIBLE = "app_incompatible"
+    APP_UPDATE_NEEDED = "app_update_needed"
+    RETENTION_PENDING = "retention_pending"
     APP_EXTERNAL_STORAGE_UNAVAILABLE = "app_external_storage_unavailable"
     APP_NOT_READY = "app_not_ready"
     MODEL_UNAVAILABLE = "model_unavailable"
@@ -63,6 +74,16 @@ class EnrollmentBlocker(StrEnum):
     CONSENT_UNCONFIRMED = "consent_unconfirmed"
     DELETION_PENDING = "deletion_pending"
     VOICEPRINT_EXISTS = "voiceprint_exists"
+
+
+# Exactly ten recordings (I8). The bounds keep out an empty or runaway recording; they are
+# not a measure of whether a voice can be recognized, which is the App's (DL-36).
+RECORDING_COUNT = 10
+_BYTES_PER_SECOND = 16000 * 2
+MIN_RECORDING_BYTES = _BYTES_PER_SECOND
+MAX_RECORDING_BYTES = 20 * _BYTES_PER_SECOND + 2
+ERR_INVALID_RECORDINGS = "invalid_recordings"
+ERR_ENROLLMENT_FAILED = "enrollment_failed"
 
 
 # Voice Evidence outcome -> the prerequisite it leaves unmet. AVAILABLE is absent.
@@ -207,3 +228,112 @@ def enrollment_readiness(entry: HTBWConfigEntry, person_id: str) -> EnrollmentRe
         caretaker_required=self_consent_blocked(entry, person_id),
         consent_unconfirmed=confirmation_needed(entry, record),
     )
+
+
+@dataclass(frozen=True, slots=True)
+class EnrollmentOffer:
+    """What the Voice Enrollment button is for this user, and why it can't be used."""
+
+    allowed: bool
+    blocker: EnrollmentBlocker | None
+
+    @property
+    def available(self) -> bool:
+        return self.allowed and self.blocker is None
+
+
+def _delegated(hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str) -> bool:
+    """Whether the user acts for the Person as their caretaker; refuses anyone else.
+
+    Enrolling is the consent the caretaker is responsible for (DL-235, DL-245), so it needs
+    the same current authority as giving it. Administrator status is never consulted.
+    """
+    if subject_relationship(hass, user, person_id) is SubjectRelationship.SELF:
+        if self_consent_blocked(entry, person_id):
+            raise ConsentError(ERR_CARETAKER_REQUIRED)
+        return False
+    delegated_authority(hass, entry, user, person_id, ConsentDecision.GRANT)
+    return True
+
+
+def _app_blocker(entry: HTBWConfigEntry) -> EnrollmentBlocker | None:
+    """What an available App still lacks: enrollment itself, or the recordings choice."""
+    evidence = _runtime_outcomes(entry)[2]
+    if evidence is None or not evidence.supports_enrollment():
+        return EnrollmentBlocker.APP_UPDATE_NEEDED
+    return None if evidence.retention_applied() else EnrollmentBlocker.RETENTION_PENDING
+
+
+def enrollment_offer(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
+) -> EnrollmentOffer:
+    """Whether this user may start enrolling the Person now (DL-187 clause 3, DL-245).
+
+    Consent is the first step of enrolling, so its absence doesn't stop it starting; an
+    unreadable consent record does, because it couldn't be recorded.
+    """
+    try:
+        _delegated(hass, entry, user, person_id)
+    except ConsentError as err:
+        required = err.code == ERR_CARETAKER_REQUIRED
+        return EnrollmentOffer(False, EnrollmentBlocker.CARETAKER_REQUIRED if required else None)
+    storage_outcome, evidence_outcome, evidence = _runtime_outcomes(entry)
+    available, record = read_consent(entry, person_id)
+    blocker = evaluate_enrollment_readiness(
+        external_storage=storage_outcome,
+        voice_identity_enabled=_voice_identity_usable(entry),
+        voice_evidence=evidence_outcome,
+        consent=ConsentState.GRANTED if available else ConsentState.NOT_GIVEN,
+        voiceprint_exists=(evidence.voiceprint_exists(person_id) if evidence is not None else None),
+        deletion_outstanding=record is not None and record.deletion_outstanding,
+    ).blocker
+    return EnrollmentOffer(True, blocker or _app_blocker(entry))
+
+
+def _valid_recordings(recordings: list[bytes]) -> bool:
+    return len(recordings) == RECORDING_COUNT and all(
+        MIN_RECORDING_BYTES <= len(pcm) <= MAX_RECORDING_BYTES and len(pcm) % 2 == 0
+        for pcm in recordings
+    )
+
+
+async def async_enroll(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    user: User,
+    person_id: str,
+    recordings: list[bytes],
+) -> None:
+    """Hand the Person's ten recordings to the App, which creates their Voiceprint.
+
+    Who is asking and every prerequisite are checked again here, against the App's current
+    report, whatever the page showed. Raises ``ConsentError`` with the blocker, or
+    ``enrollment_failed_<reason>`` when the App couldn't create it; nothing is kept then.
+    """
+    _delegated(hass, entry, user, person_id)
+    if not _valid_recordings(recordings):
+        raise ConsentError(ERR_INVALID_RECORDINGS)
+    evidence = _runtime_outcomes(entry)[2]
+    if evidence is None:
+        raise ConsentError(EnrollmentBlocker.APP_NOT_INSTALLED.value)
+    async with evidence.enrollment_lock:
+        await evidence.async_refresh()
+        delegated = _delegated(hass, entry, user, person_id)
+        storage_outcome, evidence_outcome, _ = _runtime_outcomes(entry)
+        available, record = read_consent(entry, person_id)
+        blocker = evaluate_enrollment_readiness(
+            external_storage=storage_outcome,
+            voice_identity_enabled=_voice_identity_usable(entry),
+            voice_evidence=evidence_outcome,
+            consent=current_state(record) if available else ConsentState.NOT_GIVEN,
+            voiceprint_exists=evidence.voiceprint_exists(person_id),
+            deletion_outstanding=record is not None and record.deletion_outstanding,
+            caretaker_required=not delegated and self_consent_blocked(entry, person_id),
+            consent_unconfirmed=confirmation_needed(entry, record),
+        ).blocker
+        blocker = blocker or _app_blocker(entry)
+        if blocker is not None:
+            raise ConsentError(blocker.value)
+        outcome, reason = await evidence.async_create_enrollment(person_id, recordings)
+    if outcome != "created":
+        raise ConsentError(f"{ERR_ENROLLMENT_FAILED}_{reason}")

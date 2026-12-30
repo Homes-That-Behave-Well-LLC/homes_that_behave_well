@@ -77,7 +77,6 @@ from .consent import (
     find,
     record_deletion_result,
     records,
-    request_voiceprint_removal,
 )
 from .const import STORE_HOUSEHOLD, STORE_TRUST, StoreCondition
 from .delegated_access import (
@@ -522,21 +521,6 @@ async def async_decide(
     result = await stores.async_commit(STORE_TRUST, _record_only)
     if not result.verified:
         raise ConsentError(ERR_NOT_SAVED)
-
-
-async def async_remove_voiceprint(
-    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
-) -> None:
-    """The Person's own Remove my Voiceprint: Contract D, consent unchanged (I1)."""
-    _require_self(hass, user, person_id)
-    stores = _require_stores(entry)
-    at = _now()
-    _, operation_id = await async_commit_with_deletion(
-        stores,
-        person_id,
-        lambda content: request_voiceprint_removal(content, person_id=person_id, at=at),
-    )
-    await async_resume_deletion(stores, operation_id)
 
 
 async def async_retry_deletion(

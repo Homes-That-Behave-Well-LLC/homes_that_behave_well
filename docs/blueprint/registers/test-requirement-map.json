@@ -911,7 +911,7 @@
    "basis": "Test name and assertions checked against the DL-228 requirement statement (2026-12-23)"
   },
   {
-   "test": "tests/frontend/people.test.mjs::BW-REQ-0530: the Person's own consent is offered with its disclosure before the choice",
+   "test": "tests/frontend/voice-enrollment.test.mjs::BW-REQ-0530: the disclosure comes first, and Continue records consent before the microphone",
    "requirements": [
     "BW-REQ-0530"
    ],
@@ -925,7 +925,7 @@
    "basis": "Test name and assertions checked against the requirement statement (2026-12-24)"
   },
   {
-   "test": "tests/frontend/people-panel.test.mjs::BW-REQ-0530: giving consent is the Person's own click and is read back from the backend",
+   "test": "tests/frontend/voice-enrollment.test.mjs::stopping part way asks first, then discards the recordings and revokes consent",
    "requirements": [
     "BW-REQ-0530"
    ],
@@ -1045,7 +1045,7 @@
    "basis": "Test name and assertions checked against the requirement statement (2026-12-24)"
   },
   {
-   "test": "tests/frontend/person-care.test.mjs::a Person who needs a caretaker is not offered consent choices alone",
+   "test": "tests/frontend/person-care.test.mjs::a Person who needs a caretaker can't enroll alone, but can still delete",
    "requirements": [
     "BW-REQ-2302"
    ],

@@ -26,8 +26,24 @@ export function decideVoiceConsent(hass, personId, decision) {
   return hass.callWS({ type: "htbw/people/voice_identity/consent", person_id: personId, decision });
 }
 
-export function removeVoiceprint(hass, personId) {
-  return hass.callWS({ type: "htbw/people/voice_identity/remove_voiceprint", person_id: personId });
+// The ten recordings go to Home Assistant once, after the last phrase, and nowhere else
+// (WP-22). An HTTP request, because they are larger than one websocket message may be.
+export async function enrollVoice(hass, personId, recordings) {
+  const response = await hass.fetchWithAuth("/api/htbw/voice_enrollment", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ person_id: personId, recordings }),
+  });
+  let body = null;
+  try {
+    body = await response.json();
+  } catch {
+    // No answer in the expected form: reported below as a failure.
+  }
+  if (!response.ok || !body?.person) {
+    throw { code: body?.code ?? "enrollment_failed_unknown" };
+  }
+  return body.person;
 }
 
 export function retryVoiceDeletion(hass, personId) {

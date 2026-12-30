@@ -65,6 +65,7 @@ from .recovery import async_get_recovery, async_remove_recovery
 from .repairs_support import async_check_assignment_health, async_project_ai_source_issue
 from .restore_check import RestoreCheck, async_remove_reference
 from .stores import StoreSet, async_remove_stores
+from .voice_enrollment_view import VoiceEnrollmentView
 from .voice_evidence import async_setup_voice_evidence, voice_identity_enabled
 from .websocket import async_register_websocket_commands
 
@@ -85,6 +86,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """
     await async_register_static_frontend(hass)
     async_register_websocket_commands(hass)
+    hass.http.register_view(VoiceEnrollmentView())
     return True
 
 

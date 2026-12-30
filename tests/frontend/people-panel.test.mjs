@@ -248,9 +248,10 @@ async function withConsent(path, { fail = null, answer = true } = {}) {
   const opened = await openAt(path);
   const { ha, panel } = opened;
   const original = ha.hass.callWS;
-  ha.consent = { state: "not_given", decided_at: null, deletion: null, actions: ["grant", "decline"], recordings: "delete" };
+  ha.blocker = null;
+  ha.consent = { state: "not_given", decided_at: null, deletion: null, actions: ["grant"], recordings: "delete" };
   const withOwn = (person) =>
-    person.is_self ? { ...person, voice_identity: { blocker: "consent_not_granted", consent: structuredClone(ha.consent) } } : person;
+    person.is_self ? { ...person, voice_identity: { blocker: "consent_not_granted", consent: structuredClone(ha.consent), enrollment: { available: ha.blocker === null, allowed: true, blocker: ha.blocker } } } : person;
   ha.hass.callWS = async (msg) => {
     if (msg.type.startsWith("htbw/people/voice_identity/")) {
       ha.calls.push(msg);
@@ -275,25 +276,43 @@ async function withConsent(path, { fail = null, answer = true } = {}) {
 }
 const voiceCalls = (ha) => ha.calls.filter((c) => c.type.startsWith("htbw/people/voice_identity/"));
 
-test("BW-REQ-0530: giving consent is the Person's own click and is read back from the backend", async () => {
-  const { ha, panel, html, asked } = await withConsent("/people/alex/setup");
-  assert.match(html(), /data-consent-disclosure>/);
-  click(panel, { tag: "button", "data-action": "voice-consent", "data-decision": "grant", "data-person-id": "alex" });
-  await settle();
-  assert.deepEqual(voiceCalls(ha), [{ type: "htbw/people/voice_identity/consent", person_id: "alex", decision: "grant" }]);
-  assert.deepEqual(asked, [], "giving consent deletes nothing, so nothing is asked");
-  assert.match(html(), /data-consent="granted">You gave consent\./);
+test("Voice Enrollment opens for the Person it is available to; its result replaces the page", async () => {
+  const { ha, panel, html } = await withConsent("/people/alex/setup");
+  const opened = [];
+  panel._voiceDialog = { open: (args) => opened.push(args) };
+  globalThis.customElements ??= { get: () => true, define() {} };
+  const hadDocument = globalThis.document;
+  globalThis.document ??= {};
+  try {
+    ha.blocker = "app_unreachable";
+    await panel._loadData();
+    click(panel, { tag: "button", "data-action": "voice-enroll", "data-person-id": "alex" });
+    assert.equal(opened.length, 0, "not available: nothing starts, even when asked directly");
+    ha.blocker = null;
+    await panel._loadData();
+    click(panel, { tag: "button", "data-action": "voice-enroll", "data-person-id": "alex" });
+    assert.equal(opened[0].person.person_id, "alex");
+  } finally {
+    globalThis.document = hadDocument;
+  }
+  const person = structuredClone(opened[0].person);
+  person.voice_identity.enrollment = { available: false, allowed: true, blocker: "voiceprint_exists" };
+  person.voice_identity.consent = { ...person.voice_identity.consent, state: "granted", actions: ["withdraw"] };
+  panel._voiceEnrollmentClosed({ personId: "alex", person, error: null });
+  assert.match(html(), /data-voice-status="enrolled">Enrolled\./);
+  panel._voiceEnrollmentClosed({ personId: "alex", person: null, error: "not_saved" });
+  assert.match(html(), /role="alert" data-consent-error>Your choice couldn&#39;t be saved/);
   assert.equal(writes(ha).length, 0, "nothing native is written");
 });
 
-test("withdrawing asks first: keeping consent changes nothing; confirming deletes and says so", async () => {
+test("Delete asks first: canceling changes nothing; confirming revokes consent and is back to Voice Enrollment", async () => {
   const kept = await withConsent("/people/alex/setup", { answer: false });
   kept.ha.consent = { ...kept.ha.consent, state: "granted", actions: ["withdraw"] };
   await kept.panel._loadData();
   await settle();
   click(kept.panel, { tag: "button", "data-action": "voice-consent", "data-decision": "withdraw", "data-person-id": "alex" });
   await settle();
-  assert.deepEqual(kept.asked, ["Withdraw your consent?"]);
+  assert.deepEqual(kept.asked, ["Delete your voice profile?"]);
   assert.equal(voiceCalls(kept.ha).length, 0);
 
   const done = await withConsent("/people/alex/setup");
@@ -304,15 +323,15 @@ test("withdrawing asks first: keeping consent changes nothing; confirming delete
   await settle();
   assert.equal(voiceCalls(done.ha)[0].decision, "withdraw");
   assert.match(done.html(), /data-deletion="deleted">Your voice data was deleted\./);
+  assert.match(done.html(), /class="button accent" data-action="voice-enroll"/);
+  assert.ok(!done.html().includes('data-decision="withdraw"'));
 });
 
-test("Delete my voice profile asks first; a refusal from the backend is shown, not hidden", async () => {
-  const { ha, panel, html, asked } = await withConsent("/people/alex/setup", { fail: "deletion_outstanding" });
-  click(panel, { tag: "button", "data-action": "voice-remove", "data-person-id": "alex" });
+test("a refusal from the backend is shown, not hidden", async () => {
+  const { panel, html } = await withConsent("/people/alex/setup", { fail: "proxy_not_established" });
+  click(panel, { tag: "button", "data-action": "voice-consent", "data-decision": "withdraw", "data-person-id": "alex" });
   await settle();
-  assert.deepEqual(asked, ["Delete your voice profile?"]);
-  assert.deepEqual(voiceCalls(ha), [{ type: "htbw/people/voice_identity/remove_voiceprint", person_id: "alex" }]);
-  assert.match(html(), /role="alert" data-consent-error>Wait until deleting your voice data has been confirmed\./);
+  assert.match(html(), /role="alert" data-consent-error>You can&#39;t make this choice for this Person now\./);
 });
 
 test("BW-REQ-1215: another Person's page offers no consent choice, an administrator included", async () => {
@@ -335,11 +354,10 @@ test("a caretaker's withdrawal names the Person and asks first; the backend deci
   };
   await panel._loadData();
   await settle();
-  assert.match(html(), /data-consent-delegated>You&#39;re making this choice for Sam, as their caretaker/);
   assert.match(html(), /Recorded by Dad, as caretaker\./);
   click(panel, { tag: "button", "data-action": "voice-consent", "data-decision": "withdraw", "data-person-id": "sam", "data-for-name": "Sam" });
   await settle();
-  assert.deepEqual(asked, ["Withdraw consent for Sam?"]);
+  assert.deepEqual(asked, ["Delete Sam's voice profile?"]);
   assert.equal(voiceCalls(ha).length, 0, "keeping consent sends nothing");
 });
 

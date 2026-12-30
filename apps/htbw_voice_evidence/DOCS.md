@@ -20,12 +20,14 @@ The App has two biometric responsibilities:
 1. creating and managing **Voiceprints** (one per household person), and
 2. comparing voice against every enrolled Voiceprint, producing ordinal Match Levels.
 
+Version 0.2.0 adds **enrollment**: it creates one Voiceprint from the ten phrases a person
+records in BehavesWell Core, then keeps or deletes the recordings as the household chose.
+
 Versions 0.1.0 to 0.1.3 are the **runtime foundation** only (0.1.1 changes the displayed
 name; 0.1.2 moves biometric storage to HTBW Connected Storage; 0.1.3 adds governed
 deletion). It installs, secures itself,
 connects to HTBW, acquires and verifies its speaker-embedding model, and manages its storage.
-Enrollment, comparison and Match Levels are **not** available to the household yet; the
-App reports its health to HTBW and nothing more.
+Comparison and Match Levels are **not** available to the household yet.
 
 The App does not resolve who a person is, does not compute identity confidence, and does
 not make trust decisions. Those stay in HTBW.

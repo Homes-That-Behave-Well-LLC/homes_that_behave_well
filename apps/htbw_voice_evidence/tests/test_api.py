@@ -51,7 +51,7 @@ async def test_status_reports_contract_identity_and_capabilities(runtime_factory
     assert status == 200
     assert set(body) == STATUS_KEYS
     assert body["contract_version"] == CONTRACT_VERSION == "1.0"
-    assert body["app_version"] == APP_VERSION == "0.1.5"
+    assert body["app_version"] == APP_VERSION == "0.2.0"
     assert body["status"] == "available"
     assert body["reason_code"] is None
     identity = FakeEncoder().identity
@@ -66,7 +66,7 @@ async def test_status_reports_contract_identity_and_capabilities(runtime_factory
         "sha256": FAKE_MODEL_PIN.sha256,
     }
     assert body["storage"] == {"state": "available"}
-    assert body["optional_capabilities"] == []
+    assert body["optional_capabilities"] == ["enrollment"]
     assert body["retention"] == {"applied_retain_enrollment_recordings": None}
     assert body["voiceprints"] == []
     assert "enrollment_requirements" not in json.dumps(body)

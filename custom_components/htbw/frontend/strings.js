@@ -1318,8 +1318,17 @@ export const STRINGS = Object.freeze({
     }),
     voiceIdentity: Object.freeze({
       title: "Voice Identity",
-      intro: "Whether this Person's voice can be enrolled, so the home can recognize who is speaking.",
-      ready: "Everything Voice Identity needs is ready. Enrolling a voice arrives in a later update.",
+      intro: "Lets the home recognize this Person's voice, as one piece of evidence of who is speaking.",
+      ready: "Everything Voice Enrollment needs is ready.",
+      enroll: "Voice Enrollment",
+      delete: "Delete",
+      profile: "Voice profile",
+      status: Object.freeze({
+        enrolled: "Enrolled.",
+        not_enrolled: "Not enrolled.",
+        unfinished: "Voice Enrollment was started but not finished.",
+        unknown: "Can't be checked right now.",
+      }),
       blockers: Object.freeze({
         external_storage_not_configured:
           "Not available yet: the household's external storage, where voice data is kept, is not " +
@@ -1341,11 +1350,14 @@ export const STRINGS = Object.freeze({
         model_unavailable: "Not available right now: the Voice Evidence app's voice model is not ready.",
         encoder_unavailable: "Not available right now: the Voice Evidence app's voice model is not ready.",
         caretaker_required:
-          "Not available: this Person needs a caretaker, and enrolling them needs a caretaker's " +
-          "permission, which arrives with Operational Trust in a later update.",
-        consent_not_granted:
-          "Not available yet: this Person has not given consent for Voice Identity. Only they " +
-          "can give it, on their own Person Setup.",
+          "This Person has a caretaker, so an assigned caretaker does Voice Enrollment with them.",
+        consent_not_granted: "Not enrolled. Voice Enrollment starts with this Person's own consent.",
+        app_update_needed:
+          "Not available yet: the Voice Evidence app needs an update before it can enroll a voice. " +
+          "An administrator updates it in Home Assistant's Apps.",
+        retention_pending:
+          "Not available yet: the Voice Evidence app hasn't confirmed this household's choice about " +
+          "keeping the ten recordings.",
         consent_unconfirmed:
           "Not available yet: BehavesWell was restored from a backup, so consent has to be " +
           "confirmed again first.",
@@ -1353,6 +1365,7 @@ export const STRINGS = Object.freeze({
           "Not available yet: removing this Person's voice data hasn't been confirmed by the " +
           "Voice Evidence app.",
         voiceprint_exists: "This Person's voice is already enrolled.",
+        not_permitted: "You don't have permission to do Voice Enrollment for this Person.",
         private:
           "The rest of this Person's Voice Identity steps are shown only to them.",
         unknown: "Voice Identity's status could not be determined.",
@@ -1387,7 +1400,7 @@ export const STRINGS = Object.freeze({
           "hasn't been deleted.",
         confirmNeeded:
           "BehavesWell was restored from a backup. Please confirm your consent before a new voice " +
-          "profile is made, or withdraw it.",
+          "profile is made, or select Delete.",
         restoreCheck:
           "BehavesWell is checking a restored backup, so Voice Identity is paused. Home " +
           "Assistant's Repairs says what it's waiting for.",
@@ -1395,32 +1408,11 @@ export const STRINGS = Object.freeze({
         // A currently authorized caretaker managing another Person's consent (DL-232).
         delegated: Object.freeze({
           label: (name) => `${name}'s consent`,
-          intro: (name) =>
-            `You're making this choice for ${name}, as their caretaker. It's recorded as your ` +
-            "choice, not theirs.",
           states: Object.freeze({
             not_given: "Not decided yet.",
             declined: "Declined.",
             granted: "Consent given.",
             withdrawn: "Consent withdrawn.",
-          }),
-          // DL-240: what enrollment records, what is kept and how it is used.
-          disclosure: (name) =>
-            `If you give consent, ${name} records ten short phrases and the Voice Evidence app ` +
-            `creates a voice profile (Voiceprint) from them. It is kept by the Voice Evidence app, ` +
-            `never by BehavesWell Core, for as long as consent stands. After that, ${name}'s voice ` +
-            "when they speak to the Home may be compared with it, as one piece of evidence of " +
-            "who is speaking. Consent can be withdrawn at any time; withdrawing deletes their " +
-            "voice data.",
-          // The household's choice, made in Integration Settings (DL-145); shown, never set here.
-          recordings: Object.freeze({
-            retain: (name) =>
-              `This household keeps ${name}'s ten enrollment recordings after the voice profile ` +
-              "is created, so it can be rebuilt when that is authorized, for example after an " +
-              "update. They are deleted with the voice profile.",
-            delete: (name) =>
-              `This household deletes ${name}'s ten enrollment recordings as soon as the voice ` +
-              "profile is created.",
           }),
           decidedByRestoreCheck: (when) =>
             "A backup was restored. The withdrawal still stands, so there's nothing you need to " +
@@ -1431,42 +1423,20 @@ export const STRINGS = Object.freeze({
             "profile hasn't been deleted.",
           confirmNeeded: (name) =>
             `BehavesWell was restored from a backup. Please confirm consent for ${name} before a ` +
-            "new voice profile is made, or withdraw it.",
+            "new voice profile is made, or select Delete.",
           confirmWithdraw: (name) =>
             Object.freeze({
-              title: `Withdraw consent for ${name}?`,
+              title: `Delete ${name}'s voice profile?`,
               message:
-                `Voice Identity stops recognizing ${name} straight away, and their voice ` +
-                "profile and any enrollment recordings are deleted.",
-              cancel: "Keep consent",
-              confirm: "Withdraw consent",
+                `${name}'s voiceprint and any enrollment recordings will be deleted, and their ` +
+                "voice consent will be revoked. Are you sure you want to do that?",
+              cancel: "Cancel",
+              confirm: "Delete",
             }),
         }),
         caretakerRequired:
-          "You're set up as needing a caretaker, so giving or declining consent for you is done " +
-          "by an assigned caretaker. That arrives in a later update. You can still withdraw " +
-          "consent you gave before.",
-        // DL-240: what enrollment records, what is kept and how it is used.
-        disclosure:
-          "If you give consent, you record ten short phrases and the Voice Evidence app creates a " +
-          "voice profile (Voiceprint) from them. It is kept by the Voice Evidence app, never by " +
-          "BehavesWell Core, for as long as your consent stands. After that, your voice when you speak to the " +
-          "Home may be compared with it, as one piece of evidence that it's you. You can remove " +
-          "it, or withdraw your consent, at any time; withdrawing deletes your voice data.",
-        // The household's choice, made in Integration Settings (DL-145); shown, never set here.
-        recordings: Object.freeze({
-          retain:
-            "This household keeps your ten enrollment recordings after your voice profile is " +
-            "created, so it can be rebuilt when that is authorized, for example after an update. " +
-            "They are deleted with your voice profile.",
-          delete:
-            "This household deletes your ten enrollment recordings as soon as your voice profile " +
-            "is created.",
-        }),
-        grant: "Give consent",
-        decline: "Decline",
-        withdraw: "Withdraw consent",
-        removeVoiceprint: "Delete my voice profile",
+          "An assigned caretaker does Voice Enrollment with you. If you're already enrolled, you " +
+          "can still delete your voice profile.",
         retry: "Try again",
         working: "Saving…",
         deletion: Object.freeze({
@@ -1478,20 +1448,12 @@ export const STRINGS = Object.freeze({
           not_required: "There was no voice data to delete: the Voice Evidence app isn't set up.",
         }),
         confirmWithdraw: Object.freeze({
-          title: "Withdraw your consent?",
-          message:
-            "Voice Identity stops recognizing you straight away, and your voice profile and any " +
-            "enrollment recordings are deleted. You can give consent again later and enroll again.",
-          cancel: "Keep consent",
-          confirm: "Withdraw consent",
-        }),
-        confirmRemove: Object.freeze({
           title: "Delete your voice profile?",
           message:
-            "Your voice profile and any enrollment recordings are deleted. Your consent stays, so " +
-            "you can enroll again once the deletion is confirmed.",
-          cancel: "Keep voice profile",
-          confirm: "Delete voice profile",
+            "Your voiceprint and any enrollment recordings will be deleted, and your voice consent " +
+            "will be revoked. Are you sure you want to do that?",
+          cancel: "Cancel",
+          confirm: "Delete",
         }),
         errors: Object.freeze({
           proxy_not_established: "You can't make this choice for this Person now.",
@@ -1506,6 +1468,121 @@ export const STRINGS = Object.freeze({
           unknown: "Your choice couldn't be saved. Try again.",
         }),
       }),
+    }),
+  }),
+  // Voice Enrollment (WP-22, DL-263): the consent screen, the phrases, then the voice profile.
+  voiceEnrollment: Object.freeze({
+    title: "Voice Enrollment",
+    cancel: "Cancel",
+    continue: "Continue",
+    close: "Close",
+    // The Owner-approved phrases, in their approved order (DL-255, ADR section 33.2).
+    phrases: Object.freeze([
+      "Good morning. What is the weather going to be like this afternoon, and should I bring a jacket?",
+      "Turn on the kitchen lights, and set the dining room to about forty percent.",
+      "I usually have toast and orange juice before I go outside to water the garden.",
+      "Could you play some quiet music in the living room while we finish cooking?",
+      "My brother is driving over with the children, so they should be here by five or six.",
+      "Is the garage door still open, or was that noise just somebody closing it?",
+      "Remind me on Thursday to measure the bathroom shelf and choose a new mirror.",
+      "Nothing beats a long evening on the porch, enjoying the voices of our friends.",
+      "Lower the bedroom shades halfway, then make it two degrees cooler upstairs.",
+      "Thank you, that is enough for now. We are both going to bed, so good night.",
+    ]),
+    // DL-240: what is recorded, what is kept, how it is used, and how to undo it, shown
+    // before the choice is made. The recordings choice is the household's, made in
+    // Integration Settings (DL-145); shown, never set here.
+    self: Object.freeze({
+      records: () =>
+        "You'll read ten short phrases aloud. The Voice Evidence app creates a voice profile " +
+        "(voiceprint) from them and keeps it for as long as your consent stands. BehavesWell Core " +
+        "never keeps it.",
+      use: () =>
+        "After that, your voice when you speak to the Home may be compared with it, as one piece " +
+        "of evidence that it's you.",
+      recordings: Object.freeze({
+        retain: () =>
+          "This household keeps your ten recordings, so your voice profile can be rebuilt when " +
+          "that is authorized, for example after an update. They are deleted with your voice profile.",
+        delete: () => "This household deletes your ten recordings as soon as your voice profile is created.",
+      }),
+      remove: () => "You can delete your voice profile at any time, which also revokes your consent.",
+      consent: () => "By selecting Continue, you give your consent to this.",
+      instruction: () => "Select Record phrase, then read the phrase aloud in your normal voice.",
+      stopMessage: () =>
+        "The phrases you've recorded will be discarded and your voice consent will be revoked. You " +
+        "can start again at any time.",
+      done: () => "Your voice profile has been created.",
+    }),
+    delegated: Object.freeze({
+      records: (name) =>
+        `${name} will read ten short phrases aloud while you work the buttons. The Voice Evidence ` +
+        "app creates a voice profile (voiceprint) from them and keeps it for as long as consent " +
+        "stands. BehavesWell Core never keeps it.",
+      use: (name) =>
+        `After that, ${name}'s voice when they speak to the Home may be compared with it, as one ` +
+        "piece of evidence of who is speaking.",
+      recordings: Object.freeze({
+        retain: (name) =>
+          `This household keeps ${name}'s ten recordings, so the voice profile can be rebuilt when ` +
+          "that is authorized, for example after an update. They are deleted with the voice profile.",
+        delete: (name) => `This household deletes ${name}'s ten recordings as soon as the voice profile is created.`,
+      }),
+      remove: () => "The voice profile can be deleted at any time, which also revokes consent.",
+      consent: (name) =>
+        `By selecting Continue, you give consent for ${name}, as their caretaker. It's recorded as ` +
+        "your choice, not theirs.",
+      instruction: (name) => `Select Record phrase, then have ${name} read the phrase aloud in their normal voice.`,
+      stopMessage: (name) =>
+        `The phrases ${name} has recorded will be discarded and their voice consent will be revoked. ` +
+        "You can start again at any time.",
+      done: (name) => `${name}'s voice profile has been created.`,
+    }),
+    phraseTitle: (n, total) => `Phrase ${n} of ${total}`,
+    progress: "Phrases recorded",
+    record: "Record phrase",
+    recordAgain: "Record again",
+    stop: "Stop recording",
+    starting: "Turning on the microphone…",
+    recording: "Recording. Read the phrase, then select Stop recording.",
+    captured: "Phrase recorded. Select Next to continue, or record it again.",
+    next: "Next",
+    finish: "Next: create voice profile",
+    stopTitle: "Stop Voice Enrollment?",
+    keepGoing: "Keep going",
+    stopEnrolling: "Stop enrolling",
+    buildingTitle: "Creating the voice profile",
+    building: "The Voice Evidence app is creating the voice profile. This can take a minute or two. Keep this page open.",
+    doneTitle: "Voice Enrollment is complete",
+    failedTitle: "The voice profile wasn't created",
+    tryAgain: "Try again",
+    startAgain: "Record the phrases again",
+    microphone: Object.freeze({
+      insecure:
+        "The microphone only works on a secure page. Open Home Assistant with an https address, " +
+        "then start Voice Enrollment again.",
+      unsupported: "This browser can't record audio. Try another browser or device.",
+      permission_denied:
+        "This page isn't allowed to use the microphone. Allow it in your browser or device settings, " +
+        "then try again.",
+      not_found: "No microphone was found. Connect one, then try again.",
+      in_use: "The microphone is being used by something else. Close it, then try again.",
+      too_short: "That recording was too short. Record the whole phrase again.",
+      silent: "No sound was recorded. Check that the microphone isn't muted, then try again.",
+      failed: "The phrase couldn't be recorded. Try again.",
+    }),
+    errors: Object.freeze({
+      invalid_recordings: "The recordings couldn't be used. Record the phrases again.",
+      not_loaded: "BehavesWell Core isn't running right now. Try again in a moment.",
+      enrollment_failed_unsupported_audio: "The recordings couldn't be used. Record the phrases again.",
+      enrollment_failed_invalid_recording_count: "The recordings couldn't be used. Record the phrases again.",
+      enrollment_failed_encoder_failed:
+        "The Voice Evidence app couldn't create a voice profile from these recordings. Nothing was kept.",
+      enrollment_failed_storage_error:
+        "The Voice Evidence app couldn't save the voice profile. Check the household's external storage.",
+      enrollment_failed_connection_failed: "The Voice Evidence app couldn't be reached. Try again.",
+      enrollment_failed_timeout: "The Voice Evidence app took too long to answer. Try again.",
+      enrollment_failed_unknown: "The Voice Evidence app couldn't create the voice profile. Try again.",
     }),
   }),
   // The Add Person and Edit Person dialog (WP-20, DL-227), worded as Home Assistant's own

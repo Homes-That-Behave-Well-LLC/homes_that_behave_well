@@ -77,6 +77,13 @@ Owner-approved 2026-12-28.
 - Voice consent and voice capture are available only to the Person or their currently authorized
   caretaker, each signed in to their own Home Assistant account, never to an administrator as such. A
   caretaker works each step as the Person's proxy while the Person reads the recording script (DL-245).
+- Voice Enrollment must start with a screen that shows this disclosure and says that continuing is consent;
+  consent must be recorded before any phrase is captured (DL-263).
+- Voice Enrollment must record the ten phrases one at a time, and hand them to the App once, after the tenth
+  (DL-263).
+- Stopping Voice Enrollment part way must discard the recordings and withdraw the consent (DL-263).
+- Delete must ask first, then delete the Voiceprint and withdraw the consent, and must be shown as done only
+  when the App confirms the deletion (DL-263).
 - Real Voice Identity enrollment is authorized for implementation when its scheduled milestone is
   reached; this authorizes neither earlier implementation nor Production activation.
 

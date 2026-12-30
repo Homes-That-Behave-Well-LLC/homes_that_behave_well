@@ -282,7 +282,7 @@ def apply_decision(
     stored["history"] = [*copy.deepcopy(list(existing.history)), event]
     if decision is ConsentDecision.WITHDRAW and not existing.deletion_outstanding:
         # DL-43: withdrawal triggers deletion; the floor records that it was triggered.
-        # A deletion already under way (Remove my Voiceprint) simply continues.
+        # A deletion already under way simply continues.
         stored["deletion"] = {
             "status": DeletionStatus.PENDING.value,
             "requested_at": at,
@@ -290,27 +290,6 @@ def apply_decision(
             "reason": None,
             "trigger": "withdrawal" if basis in (BASIS_SELF, BASIS_CARETAKER) else basis,
         }
-    return existing.key
-
-
-def request_voiceprint_removal(content: dict[str, Any], *, person_id: str, at: str) -> str:
-    """Record a Person's own Remove my Voiceprint request on their granted record.
-
-    Consent is unchanged: the Person may enroll again once the deletion is confirmed
-    (identity-contract.md, I1 and Contract D).
-    """
-    existing = find(content, person_id)
-    if existing is None or existing.state is not ConsentState.GRANTED:
-        raise ConsentError("consent_not_granted")
-    if existing.deletion_outstanding:
-        raise ConsentError("deletion_outstanding")
-    content[SECTION_CONSENT][existing.key]["deletion"] = {
-        "status": DeletionStatus.PENDING.value,
-        "requested_at": at,
-        "completed_at": None,
-        "reason": None,
-        "trigger": "voiceprint_removal",
-    }
     return existing.key
 
 

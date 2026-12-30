@@ -339,7 +339,7 @@ async def test_assigning_a_caretaker_gives_exactly_the_consent_responsibility(
     voice = (await _ws(alex, {"type": COMMAND_PEOPLE_GET, "person_id": CHILD}))["result"][
         "voice_identity"
     ]
-    assert voice["consent"]["actions"] == ["grant", "decline"]
+    assert voice["consent"]["actions"] == ["grant"]
     granted = await _ws(
         alex, {"type": COMMAND_VOICE_CONSENT, "person_id": CHILD, "decision": "grant"}
     )

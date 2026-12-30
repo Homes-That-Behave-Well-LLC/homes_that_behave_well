@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Final
 
-APP_VERSION: Final = "0.1.5"
+APP_VERSION: Final = "0.2.0"
 CONTRACT_VERSION: Final = "1.0"
 
 DEFAULT_PORT: Final = 8099
@@ -18,6 +18,10 @@ DISCOVERY_SERVICE: Final = "htbw"
 
 # Governed enrollment workflow cardinality (not a quality threshold).
 ENROLLMENT_RECORDING_COUNT: Final = 10
+# Contract A capability: this App accepts Contract B (POST /v1/enrollments).
+CAPABILITY_ENROLLMENT: Final = "enrollment"
+# Ten recordings of at most 20 s of 16 kHz 16-bit mono PCM, as base64 JSON, fit in this.
+ENROLLMENT_MAX_REQUEST_BYTES: Final = 16 * 1024 * 1024
 
 # Audio contract: signed 16-bit little-endian PCM, 16 kHz, mono.
 AUDIO_CONTRACT_VERSION: Final = "pcm_s16le_16000hz_mono.v1"
@@ -58,6 +62,11 @@ REASON_MODEL_DIGEST_MISMATCH: Final = "model_digest_mismatch"
 REASON_ENCODER_LOAD_FAILED: Final = "encoder_load_failed"
 REASON_ENCODER_CONTRACT_MISMATCH: Final = "encoder_contract_mismatch"
 REASON_STARTING: Final = "starting"
+# Contract B enrollment_failed categories (identity-contract.md, Contract B).
+REASON_APP_UNAVAILABLE: Final = "app_unavailable"
+REASON_VOICEPRINT_EXISTS: Final = "voiceprint_exists"
+REASON_ENROLLMENT_ENCODER_FAILED: Final = "encoder_failed"
+REASON_ENROLLMENT_STORAGE_ERROR: Final = "storage_error"
 # Voice Identity branch in HTBW Connected Storage (DL-151 Decision 7, #212).
 REASON_EXTERNAL_STORAGE_NOT_PROVISIONED: Final = "external_storage_not_provisioned"
 REASON_EXTERNAL_STORAGE_AMBIGUOUS: Final = "external_storage_ambiguous"

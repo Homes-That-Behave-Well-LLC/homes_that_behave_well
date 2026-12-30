@@ -147,10 +147,10 @@ test("Overview: Person Status and Identity & Evidence beside Activity & Evidence
 
 test("Voice Identity: the Person's own steps; anyone else, an administrator included, sees it is private", () => {
   const blocker = (b) => renderPersonOverview(PERSON({ voice_identity: { blocker: b } })).value;
-  assert.match(blocker("consent_not_granted"), /data-voice-identity="consent_not_granted">Not available yet: this Person has not given consent/);
+  assert.match(blocker("consent_not_granted"), /data-voice-identity="consent_not_granted">Not enrolled\. Voice Enrollment starts with this Person&#39;s own consent/);
   assert.match(blocker("external_storage_not_configured"), /external storage, where voice data is kept, is not set up/);
   assert.match(blocker("private"), /steps are shown only to them\./);
-  assert.match(blocker(null), /data-voice-identity="ready">Everything Voice Identity needs is ready/);
+  assert.match(blocker(null), /data-voice-identity="ready">Everything Voice Enrollment needs is ready/);
   assert.match(blocker("something_new"), /could not be determined/);
   assert.equal(personName(PERSON()), "Alex");
   assert.equal(personName({ status: "loading", data: null, error: null }), null);
@@ -220,7 +220,7 @@ test("People routes: cards, a Person's Overview and Setup tabs, Guest, and a rem
   assert.match(page, /data-action="edit-person"[^>]*data-mode="self"/);
   const setup = renderMain(parseRoute("/people/alex/setup"), APP(false), { data: PERSON() }).value;
   assert.match(setup, /aria-current="page"><span>Setup/);
-  assert.match(setup, /Person Setup/);
+  assert.match(setup, /data-action="voice-enroll"/);
   // Earlier Identity links open the Overview.
   assert.match(renderMain(parseRoute("/people/alex/identity"), APP(false), { data: PERSON() }).value, /Person Status/);
   const guest = renderMain(parseRoute(`/people/${GUEST_ID}`), APP(true), { data: READY({ guest: true }) }).value;
@@ -247,42 +247,53 @@ const CONSENT = (extra = {}) => ({
   state: "not_given",
   decided_at: null,
   deletion: null,
-  actions: ["grant", "decline"],
+  actions: ["grant"],
   recordings: "delete",
   ...extra,
 });
-const OWN = (consent, blocker = "consent_not_granted") => PERSON({ voice_identity: { blocker, consent } });
+// ``blocker`` is why Voice Enrollment can't start; null means it can.
+const OWN = (consent, blocker = null, allowed = true) =>
+  PERSON({ voice_identity: { blocker: "consent_not_granted", consent, enrollment: { available: allowed && blocker === null, allowed, blocker } } });
 
-test("BW-REQ-0530: the Person's own consent is offered with its disclosure before the choice", () => {
+test("one Voice Enrollment button starts enrolling; no separate consent choice is offered", () => {
   const view = renderPersonSetup(OWN(CONSENT()), { isAdmin: false }).value;
-  assert.match(view, /data-consent="not_given">You haven&#39;t decided yet\./);
-  assert.match(view, /data-consent-disclosure>If you give consent, you record ten short phrases and the Voice Evidence app creates a voice profile/);
-  assert.match(view, /never by BehavesWell Core/);
-  assert.match(view, /data-consent-recordings="delete">This household deletes your ten enrollment recordings as soon as your voice profile is created\./);
-  // DL-240 (BW-REQ-2359, BW-REQ-2360, BW-REQ-2361): ten phrases, the voice profile kept while
-  // consent stands, later comparison as evidence, and the household's recordings choice.
-  assert.match(view, /you record ten short phrases/);
-  assert.match(view, /for as long as your consent stands/);
-  assert.match(view, /compared with it, as one piece of evidence that it&#39;s you/);
-  assert.match(view, /data-action="voice-consent" data-decision="grant" data-person-id="alex">Give consent/);
-  assert.match(view, /data-action="voice-consent" data-decision="decline" data-person-id="alex">Decline/);
-  assert.ok(view.indexOf("data-consent-disclosure") < view.indexOf('data-decision="grant"'), "disclosure first");
-  const kept = renderPersonSetup(OWN(CONSENT({ recordings: "retain" })), { isAdmin: false }).value;
-  assert.match(kept, /keeps your ten enrollment recordings after your voice profile is created, so it can be rebuilt when that is authorized/);
-  assert.ok(!view.includes("Person Setup, which arrives"), "consent is no longer a later update");
+  assert.match(view, /data-voice-status="not_enrolled">Not enrolled\./);
+  assert.match(view, /class="button accent" data-action="voice-enroll" data-person-id="alex">Voice Enrollment</);
+  assert.ok(!view.includes("voice-consent"), "consent is given on the enrollment's first screen");
+  const blocked = renderPersonSetup(OWN(CONSENT(), "app_update_needed"), { isAdmin: false }).value;
+  assert.match(blocked, /data-action="voice-enroll" data-person-id="alex" disabled>Voice Enrollment</);
+  assert.match(blocked, /data-voice-identity="app_update_needed">Not available yet: the Voice Evidence app needs an update/);
 });
 
-test("granted consent offers Withdraw and, with a voice profile, Delete my voice profile; no disclosure", () => {
+test("an enrolled Person has Delete in place of Voice Enrollment", () => {
   const view = renderPersonSetup(
-    OWN(CONSENT({ state: "granted", decided_at: "2026-01-02T03:04:05+00:00", actions: ["withdraw", "remove_voiceprint"] }), "voiceprint_exists"),
+    OWN(CONSENT({ state: "granted", decided_at: "2026-01-02T03:04:05+00:00", actions: ["withdraw"] }), "voiceprint_exists"),
     { isAdmin: false },
   ).value;
+  assert.match(view, /data-voice-status="enrolled">Enrolled\./);
   assert.match(view, /data-consent="granted">You gave consent\./);
-  assert.match(view, /Recorded [^<]+\./);
-  assert.match(view, /class="button plain danger" data-action="voice-consent" data-decision="withdraw"/);
-  assert.match(view, /class="button plain danger" data-action="voice-remove" data-person-id="alex">Delete my voice profile/);
-  assert.ok(!view.includes("data-consent-disclosure"));
-  assert.ok(!view.includes('data-decision="grant"'));
+  assert.match(view, /class="button plain danger" data-action="voice-consent" data-decision="withdraw" data-person-id="alex">Delete</);
+  assert.ok(!view.includes("voice-enroll"));
+});
+
+test("enrollment left part way says so, and offers both finishing and deleting", () => {
+  const granted = CONSENT({ state: "granted", actions: ["withdraw"] });
+  const view = renderPersonSetup(OWN(granted), { isAdmin: false }).value;
+  assert.match(view, /data-voice-status="unfinished">Voice Enrollment was started but not finished\./);
+  assert.match(view, /class="button accent" data-action="voice-enroll"/);
+  assert.match(view, /data-decision="withdraw"/);
+  // With the app unreachable nobody can say whether a voice profile exists.
+  const away = renderPersonSetup(OWN(granted, "app_unreachable"), { isAdmin: false }).value;
+  assert.match(away, /data-voice-status="unknown">Can&#39;t be checked right now\./);
+  assert.match(away, /data-decision="withdraw"/, "consent can always be revoked");
+});
+
+test("a caretaker who may only revoke consent is told why enrolling isn't available", () => {
+  const consent = CONSENT({ state: "granted", delegated: true, actions: ["withdraw"] });
+  const view = renderPersonSetup(OWN(consent, null, false), { isAdmin: false }).value;
+  assert.match(view, /data-voice-identity="not_permitted">You don&#39;t have permission/);
+  assert.match(view, /data-action="voice-enroll"[^>]* disabled/);
+  assert.match(view, /data-decision="withdraw"/);
 });
 
 test("a deletion not yet confirmed is never shown as done, and can be tried again", () => {
@@ -302,12 +313,13 @@ test("a deletion not yet confirmed is never shown as done, and can be tried agai
 });
 
 test("unreadable consent is unknown and offers nothing; a choice in progress or refused says so", () => {
-  const unknown = renderPersonSetup(OWN(CONSENT({ state: "unknown", actions: [] })), { isAdmin: false }).value;
+  const unknown = renderPersonSetup(OWN(CONSENT({ state: "unknown", actions: [] }), "consent_not_granted"), { isAdmin: false }).value;
   assert.match(unknown, /data-consent="unknown">Your consent can&#39;t be read right now/);
-  assert.ok(!unknown.includes("data-action=\"voice-"));
+  assert.match(unknown, /class="button outlined" data-action="voice-enroll" data-person-id="alex" disabled/);
+  assert.ok(!unknown.includes("voice-consent"));
   const busy = renderPersonSetup(OWN(CONSENT()), { isAdmin: false, voice: { personId: "alex", pending: true, error: null } }).value;
   assert.match(busy, /role="status" class="subject-meta">Saving…/);
-  assert.match(busy, /data-decision="grant" data-person-id="alex" disabled/);
+  assert.match(busy, /data-action="voice-enroll" data-person-id="alex" disabled/);
   const refused = renderPersonSetup(OWN(CONSENT()), { isAdmin: false, voice: { personId: "alex", pending: false, error: "proxy_not_established" } }).value;
   assert.match(refused, /role="alert" data-consent-error>You can&#39;t make this choice for this Person now\./);
   const elsewhere = renderPersonSetup(OWN(CONSENT()), { isAdmin: false, voice: { personId: "sam", pending: true, error: null } }).value;
@@ -322,13 +334,17 @@ test("DL-254: consent given again after the backup says it is paused and the voi
   assert.match(theirs, /Their voice profile hasn&#39;t been deleted/);
 });
 
-test("DL-190: after a restored backup, consent is confirmed with its disclosure, or withdrawn", () => {
-  const view = renderPersonSetup(OWN(CONSENT({ state: "granted", confirm: true, actions: ["confirm", "withdraw"] }), "consent_unconfirmed"), { isAdmin: false }).value;
+test("DL-190: after a restored backup, consent for an existing voice profile is confirmed or deleted", () => {
+  const restored = CONSENT({ state: "granted", confirm: true, actions: ["confirm", "withdraw"] });
+  const view = renderPersonSetup(OWN(restored, "voiceprint_exists"), { isAdmin: false }).value;
   assert.match(view, /data-consent-restored>BehavesWell was restored from a backup\. Please confirm your consent/);
   assert.match(view, /data-action="voice-consent" data-decision="confirm" data-person-id="alex">Confirm consent/);
-  assert.ok(view.indexOf("data-consent-disclosure") < view.indexOf('data-decision="confirm"'), "disclosure first");
-  assert.match(view, /data-voice-identity="consent_unconfirmed">Not available yet: BehavesWell was restored/);
-  const delegated = renderPersonSetup(OWN(CONSENT({ state: "granted", confirm: true, delegated: true, actions: ["confirm", "withdraw"] })), { isAdmin: false }).value;
+  assert.match(view, /data-decision="withdraw"/);
+  // With no voice profile, going through enrollment is what confirms it.
+  const none = renderPersonSetup(OWN(restored), { isAdmin: false }).value;
+  assert.ok(!none.includes('data-decision="confirm"'));
+  assert.match(none, /class="button accent" data-action="voice-enroll"/);
+  const delegated = renderPersonSetup(OWN({ ...restored, delegated: true }, "voiceprint_exists"), { isAdmin: false }).value;
   assert.match(delegated, /data-consent-restored>BehavesWell was restored from a backup\. Please confirm consent for /);
 });
 
@@ -346,6 +362,7 @@ test("BW-REQ-1215: without the Person's own consent data there is no consent blo
     const view = renderPersonSetup(PERSON({ voice_identity: { blocker } }), { isAdmin: true }).value;
     assert.ok(!view.includes("data-consent"));
     assert.ok(!view.includes("voice-consent"));
+    assert.match(view, /data-action="voice-enroll" data-person-id="alex" disabled/, "seen, not available");
   }
   const overview = renderPersonOverview(OWN(CONSENT({ state: "granted", actions: ["withdraw"] }))).value;
   assert.match(overview, /Your consent<\/span><\/dt><dd><span class="setup-value" data-consent="granted">You gave consent\./);

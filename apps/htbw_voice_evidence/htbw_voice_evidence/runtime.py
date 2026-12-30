@@ -23,13 +23,19 @@ from .api import create_app
 from .encoder import (
     Encoder,
     EncoderContractMismatchError,
+    EncoderError,
     EncoderIdentity,
     OnnxSpeakerEncoder,
     governed_identity,
 )
 from .external_storage import discover_branch, valid_root_id
 from .fsutil import read_json
-from .lifecycle import VoiceprintLifecycle
+from .lifecycle import (
+    EncoderUnavailableError,
+    EnrollmentCardinalityError,
+    InvalidRecordingError,
+    VoiceprintLifecycle,
+)
 from .logs import get_logger, log_event
 from .model_artifact import (
     GOVERNED_MODEL_PIN,
@@ -46,6 +52,7 @@ from .storage import (
     EvidenceStore,
     StorageError,
     StorageUnavailableError,
+    VoiceprintAlreadyExistsError,
     VoiceprintState,
 )
 from .supervisor import SupervisorClient, SupervisorError
@@ -548,7 +555,7 @@ class EvidenceRuntime:
                     else "unavailable"
                 )
             },
-            "optional_capabilities": [],
+            "optional_capabilities": [const.CAPABILITY_ENROLLMENT],
             "retention": {
                 "applied_retain_enrollment_recordings": (
                     self.lifecycle.applied_retention if self.lifecycle else None
@@ -559,6 +566,34 @@ class EvidenceRuntime:
             "storage_selection": {"root_id": self.storage_root_id},
             "voiceprints": self._voiceprints_payload(),
         }
+
+    def create_enrollment(self, person_id: str, recordings: list[bytes]) -> dict[str, Any]:
+        """Contract B for one ``person_id`` (blocking; the API runs it off the loop).
+
+        The lifecycle keeps or disposes of the recordings by the household setting, and
+        always disposes of them on failure.
+        """
+        reason: str | None = None
+        if self.lifecycle is None or self.availability()[0] != "available":
+            reason = const.REASON_APP_UNAVAILABLE
+        else:
+            try:
+                self.lifecycle.create_voiceprint(person_id, recordings)
+            except (
+                EnrollmentCardinalityError,
+                InvalidRecordingError,
+                EncoderUnavailableError,
+            ) as err:
+                reason = err.reason_code
+            except VoiceprintAlreadyExistsError:
+                reason = const.REASON_VOICEPRINT_EXISTS
+            except EncoderError:
+                reason = const.REASON_ENROLLMENT_ENCODER_FAILED
+            except (StorageError, OSError, ValueError):
+                reason = const.REASON_ENROLLMENT_STORAGE_ERROR
+        outcome = "created" if reason is None else "enrollment_failed"
+        log_event(_LOGGER, logging.INFO, "contract_b_enrollment", outcome=outcome, reason=reason)
+        return {"person_id": person_id, "outcome": outcome, "reason_code": reason}
 
     def delete_enrollment(self, person_id: str) -> dict[str, Any]:
         """Contract D for one ``person_id`` (blocking; the API runs it off the loop).

@@ -716,7 +716,7 @@ async def test_changing_caretakers_changes_authority_never_the_consent(
     # Dad, the current caretaker with a grant, sees the controls and gives consent.
     voice = (await _get(dad, OTHER))["voice_identity"]
     assert voice["consent"]["delegated"] is True
-    assert voice["consent"]["actions"] == ["grant", "decline"]
+    assert voice["consent"]["actions"] == ["grant"]
     granted = await _ws(
         dad, {"type": COMMAND_VOICE_CONSENT, "person_id": OTHER, "decision": "grant"}
     )

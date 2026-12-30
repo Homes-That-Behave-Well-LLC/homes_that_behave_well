@@ -29,7 +29,6 @@ from custom_components.htbw.consent import (
     apply_decision,
     find,
     record_deletion_result,
-    request_voiceprint_removal,
 )
 from custom_components.htbw.const import DOMAIN, STORE_TRUST
 from custom_components.htbw.diagnostics import async_get_config_entry_diagnostics
@@ -42,7 +41,6 @@ from custom_components.htbw.voice_enrollment import (
 from custom_components.htbw.websocket import (
     COMMAND_PEOPLE_GET,
     COMMAND_VOICE_CONSENT,
-    COMMAND_VOICE_REMOVE,
     COMMAND_VOICE_RETRY,
 )
 
@@ -150,8 +148,6 @@ def test_records_are_per_person_and_never_cross() -> None:
     own, other = find(content, SELF), find(content, OTHER)
     assert own is not None and own.state is ConsentState.GRANTED
     assert other is not None and other.state is ConsentState.DECLINED
-    with pytest.raises(ConsentError, match="consent_not_granted"):
-        request_voiceprint_removal(content, person_id=OTHER, at=AT)
 
 
 def test_an_outstanding_deletion_blocks_enrollment() -> None:
@@ -239,7 +235,8 @@ async def test_a_person_gives_and_declines_their_own_consent(
     voice = await _voice(client)
     assert voice["blocker"] == EnrollmentBlocker.CONSENT_NOT_GRANTED.value
     assert voice["consent"]["state"] == "not_given"
-    assert voice["consent"]["actions"] == ["grant", "decline"]
+    # Declining is leaving the consent screen: nothing separate is offered (DL-263).
+    assert voice["consent"]["actions"] == ["grant"]
 
     declined = await _consent(client, "decline")
     assert declined["success"], declined
@@ -274,7 +271,6 @@ async def test_no_one_decides_for_another_person_not_even_an_administrator(
     for client in (admin, reader):
         for message in (
             {"type": COMMAND_VOICE_CONSENT, "person_id": OTHER, "decision": "grant"},
-            {"type": COMMAND_VOICE_REMOVE, "person_id": OTHER},
             {"type": COMMAND_VOICE_RETRY, "person_id": OTHER},
         ):
             response = await _ws(client, message)
@@ -392,32 +388,6 @@ async def test_without_an_app_connection_nothing_is_held_and_nothing_is_claimed_
     assert deletion["status"] == "not_required"
     assert deletion["reason"] == "app_not_configured"
     assert _pending(entry) == []
-
-
-async def test_remove_my_voiceprint_keeps_consent_and_allows_enrolling_again(
-    hass: HomeAssistant,
-    app: FakeApp,
-    tmp_path: Path,
-    hass_ws_client: WebSocketGenerator,
-    hass_admin_user: MockUser,
-) -> None:
-    """I1: delete first (Contract D), then established absence, then enrollment."""
-    await _household(hass, tmp_path, hass_admin_user)
-    client = await hass_ws_client(hass)
-    granted = await _consent(client, "grant")
-    voice = granted["result"]["voice_identity"]
-    assert voice["blocker"] == EnrollmentBlocker.VOICEPRINT_EXISTS.value
-    assert voice["consent"]["actions"] == ["withdraw", "remove_voiceprint"]
-
-    removed = await _ws(client, {"type": COMMAND_VOICE_REMOVE, "person_id": SELF})
-
-    assert removed["success"], removed
-    voice = removed["result"]["voice_identity"]
-    assert voice["consent"]["state"] == "granted"
-    assert voice["consent"]["deletion"]["status"] == "deleted"
-    assert voice["consent"]["deletion"]["trigger"] == "voiceprint_removal"
-    assert voice["blocker"] is None
-    assert app.deletes == [SELF]
 
 
 @pytest.mark.parametrize("registry_first", [False, True])

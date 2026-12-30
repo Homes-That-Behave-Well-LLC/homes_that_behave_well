@@ -20,6 +20,7 @@ Boundaries this module keeps (docs/contracts/identity-contract.md):
 from __future__ import annotations
 
 import asyncio
+import base64
 import logging
 from dataclasses import dataclass, field
 from datetime import timedelta
@@ -40,6 +41,7 @@ from .const import (
     CONF_VOICE_IDENTITY_ENABLED,
     RETENTION_RETAIN,
     VOICE_EVIDENCE_CONTRACT_MAJOR,
+    VOICE_EVIDENCE_ENROLL_TIMEOUT_SECONDS,
     VOICE_EVIDENCE_REASON_OUTCOMES,
     VOICE_EVIDENCE_REFRESH_INTERVAL_SECONDS,
     VOICE_EVIDENCE_REQUEST_TIMEOUT_SECONDS,
@@ -261,6 +263,54 @@ async def async_fetch_status(
 
 
 DELETE_OUTCOMES = {"deleted", "delete_failed"}
+ENROLL_OUTCOMES = {"created", "enrollment_failed"}
+# What the App lists in ``optional_capabilities`` when it accepts Contract B.
+CAPABILITY_ENROLLMENT = "enrollment"
+
+
+async def async_request_enrollment(
+    hass: HomeAssistant,
+    connection: VoiceEvidenceConnection,
+    person_id: str,
+    recordings: list[bytes],
+) -> tuple[str, str | None]:
+    """Contract B: hand the ten recordings to the App; never assume success.
+
+    Only the stable ``person_id`` and the recordings are sent. ``created`` only on the App's
+    explicit answer for the same Person; anything else is ``enrollment_failed`` with a reason.
+    """
+    body = {
+        "person_id": person_id,
+        "recordings": [base64.b64encode(pcm).decode("ascii") for pcm in recordings],
+    }
+    session = async_get_clientsession(hass)
+    try:
+        async with asyncio.timeout(VOICE_EVIDENCE_ENROLL_TIMEOUT_SECONDS):
+            async with session.post(
+                f"http://{connection.host}:{connection.port}/v1/enrollments",
+                json=body,
+                headers={"Authorization": f"Bearer {connection.api_secret}"},
+                allow_redirects=False,
+            ) as response:
+                if response.status != 200:
+                    return "enrollment_failed", f"http_{response.status}"
+                payload = await response.json(content_type=None)
+    except TimeoutError:
+        return "enrollment_failed", "timeout"
+    except aiohttp.ClientError, OSError:
+        return "enrollment_failed", "connection_failed"
+    except ValueError:
+        return "enrollment_failed", "malformed_response"
+    if (
+        not isinstance(payload, dict)
+        or payload.get("person_id") != person_id
+        or payload.get("outcome") not in ENROLL_OUTCOMES
+    ):
+        return "enrollment_failed", "malformed_response"
+    if payload["outcome"] == "created":
+        return "created", None
+    reason = payload.get("reason_code")
+    return "enrollment_failed", reason if isinstance(reason, str) else "unknown"
 
 
 async def _async_post_delete(
@@ -402,6 +452,47 @@ class VoiceEvidenceManager:
     # is treated as unavailable until it ends, successfully or not.
     removal_in_progress: bool = False
     _lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+    # Held while a Voiceprint is created or deleted: a withdrawal made during enrollment
+    # deletes after the App has finished, so nothing is left behind (Contracts B and D).
+    enrollment_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+
+    def supports_enrollment(self) -> bool:
+        """Whether the installed App accepts Contract B (Contract A optional capability)."""
+        return self.status is not None and CAPABILITY_ENROLLMENT in (
+            self.status.optional_capabilities
+        )
+
+    def retention_applied(self) -> bool:
+        """Whether the App reports the household's choice about recordings as applied.
+
+        Consent says what happens to the recordings, so none are sent until the App will do
+        exactly that. No choice made yet is the household default: they are deleted.
+        """
+        applied = (
+            self.status.applied_retain_enrollment_recordings if self.status is not None else None
+        )
+        return applied is bool(configured_retention(self.entry))
+
+    async def async_create_enrollment(
+        self, person_id: str, recordings: list[bytes]
+    ) -> tuple[str, str | None]:
+        """Contract B for one Person, then the App's own report. Holds ``enrollment_lock``.
+
+        The caller checked that no Voiceprint existed. When the answer was lost, the App's
+        report that one exists now is what says it was created.
+        """
+        connection = VoiceEvidenceConnection.from_entry(self.entry)
+        if connection is None:
+            return "enrollment_failed", "app_not_configured"
+        outcome, reason = await async_request_enrollment(
+            self.hass, connection, person_id, recordings
+        )
+        await self.async_refresh()
+        if self.voiceprint_exists(person_id):
+            return "created", None
+        if outcome != "created":
+            _LOGGER.warning("Voice Evidence enrollment failed (%s)", reason)
+        return outcome, reason
 
     def voiceprint_exists(self, person_id: str) -> bool | None:
         """Return App-authoritative existence; None means unknown (never "not enrolled")."""
@@ -426,7 +517,8 @@ class VoiceEvidenceManager:
         connection = VoiceEvidenceConnection.from_entry(self.entry)
         if connection is None:
             return "delete_failed", "app_not_configured"
-        outcome, reason = await async_request_delete(self.hass, connection, person_id)
+        async with self.enrollment_lock:
+            outcome, reason = await async_request_delete(self.hass, connection, person_id)
         await self.async_refresh()
         if outcome != "deleted":
             _LOGGER.warning("Voice Evidence deletion failed (%s)", reason)
@@ -451,7 +543,8 @@ class VoiceEvidenceManager:
         connection = VoiceEvidenceConnection.from_entry(self.entry)
         if connection is None:
             return False, "app_not_configured"
-        outcome, reason = await async_request_delete_household(self.hass, connection)
+        async with self.enrollment_lock:
+            outcome, reason = await async_request_delete_household(self.hass, connection)
         await self.async_refresh()
         if outcome != "deleted":
             _LOGGER.warning("Voice Evidence household deletion failed (%s)", reason)

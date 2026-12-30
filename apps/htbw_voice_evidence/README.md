@@ -17,8 +17,8 @@ name, and 0.1.2 moves Voiceprints and retained recordings to the Voice Identity 
 Connected Storage, with restore re-validation (issue #212). The foundation covers: packaging, bearer authentication, Supervisor discovery provisioning,
 Contract A status/health, pinned model acquisition and verification, the ONNX speaker encoder,
 App-owned storage, and the Voiceprint lifecycle mechanics (retention, deletion, and encoder migration
-gated on an HTBW-issued household migration authorization). There is no public enrollment or
-comparison API yet, and no Match Level calibration.
+gated on an HTBW-issued household migration authorization). Version 0.2.0 adds enrollment (Contract B, issue #163).
+There is no comparison API yet, and no Match Level calibration.
 
 Household documentation: [DOCS.md](DOCS.md). Model licence: [MODEL_LICENSE.md](MODEL_LICENSE.md).
 
@@ -32,9 +32,12 @@ Household documentation: [DOCS.md](DOCS.md). Model licence: [MODEL_LICENSE.md](M
 | `requirements.txt` | Pinned runtime dependencies (Debian trixie, Python 3.13) |
 | `requirements-test.txt` | Test and lint tooling |
 
-## API (Contract A v1.0, Contract D)
+## API (Contract A v1.0, Contracts B and D)
 
-`GET /v1/status` and `GET /v1/health` on port 8099, internal network only. Contract D:
+`GET /v1/status` and `GET /v1/health` on port 8099, internal network only. Contract B:
+`POST /v1/enrollments` with body `{"person_id": "...", "recordings": [ten base64 strings]}`, each raw
+16 kHz 16-bit mono PCM, answering `{"person_id", "outcome": "created" | "enrollment_failed",
+"reason_code"}`. Contract D:
 `POST /v1/enrollments/delete` with body `{"person_id": "..."}`, answering
 `{"person_id", "outcome": "deleted" | "delete_failed", "reason_code"}`; or, household scope,
 with body `{"scope": "household"}`, answering `{"scope", "outcome", "reason_code"}`. Status

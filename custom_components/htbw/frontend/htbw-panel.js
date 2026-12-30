@@ -19,7 +19,6 @@ import {
   getUnmergePlan,
   listPeople,
   listPlaces,
-  removeVoiceprint,
   retryVoiceDeletion,
   revokeCaretaker,
   saveConcierge,
@@ -46,6 +45,7 @@ import { ENTITY_ICON_STYLE, hydrateEntityIcons, watchEntityIconRenderer, whenEnt
 import { AREA_DIALOG_TAG, defineAreaDialog } from "./area-dialog.js";
 import { domConfirm } from "./confirm-dialog.js";
 import { PERSON_DIALOG_TAG, definePersonDialog } from "./person-dialog.js";
+import { VOICE_ENROLLMENT_TAG, defineVoiceEnrollmentDialog } from "./voice-enrollment-dialog.js";
 import { mergeDirty, mergeEligible, mergeProblem, toggleSelection, unmergeReady } from "./merge.js";
 import { nextActive, normalize } from "./combobox.js";
 import { changedDraft, levelsDirty, levelsPayload } from "./security-levels.js";
@@ -631,6 +631,7 @@ class HtbwPanel extends HTMLElement {
     this._areaDialog = null;
     this._areaOpener = null;
     this._personDialog = null;
+    this._voiceDialog = null;
     this._personOpener = null;
     // The Person's own Voice Identity choice in progress, or its error (WP-21).
     this._voice = null;
@@ -1528,36 +1529,53 @@ class HtbwPanel extends HTMLElement {
     return this._loadData();
   }
 
-  // --- Voice Identity consent (WP-21, DL-56) ----------------------------------------------
+  // --- Voice Enrollment and its consent (WP-21, WP-22, DL-56, DL-263) ---------------------
   //
-  // The Person's own decisions, or a currently authorized caretaker's (DL-232; the button
-  // then names the Person). Withdrawing and removing the voice profile delete voice data,
-  // so they ask first; the safe choice is focused. The backend decides who may act, every
-  // time, and answers with the Person again, which replaces the page's data.
+  // The Person's own steps, or a currently authorized caretaker's (DL-232; the button then
+  // names the Person). Delete deletes the voiceprint and revokes the consent, so it asks
+  // first, with the safe choice focused. The backend decides who may act, every time, and
+  // answers with the Person again, which replaces the page's data.
+  _openVoiceEnrollment(personId) {
+    const person = this._data.key === `person:${personId}` ? this._data.state.data : null;
+    if (!person?.voice_identity?.enrollment?.available || typeof document === "undefined") {
+      return;
+    }
+    defineVoiceEnrollmentDialog();
+    if (!this._voiceDialog) {
+      this._voiceDialog = document.createElement(VOICE_ENROLLMENT_TAG);
+      this._voiceDialog.addEventListener("htbw-voice-enrollment-closed", (event) => this._voiceEnrollmentClosed(event.detail));
+      this.shadowRoot.append(this._voiceDialog);
+    }
+    this._voice = null;
+    this._voiceDialog.open({ hass: this._hass, person });
+  }
+
+  _voiceEnrollmentClosed({ personId, person, error }) {
+    const key = `person:${personId}`;
+    this._voice = error ? { personId, pending: false, error } : null;
+    if (person && this._data.key === key) {
+      this._data = { key, state: { ...this._data.state, status: "ready", data: person } };
+    }
+    this._render();
+    this._focusQuietly(".consent-actions button:not([disabled])", ".consent-actions button");
+  }
+
   async _voiceAction(kind, personId, decision, forName = null) {
     if (!personId || (this._voice && this._voice.pending)) {
       return;
     }
     const C = STRINGS.people.voiceIdentity.consent;
     const confirmation =
-      kind === "voice-remove"
-        ? C.confirmRemove
-        : decision === "withdraw"
-          ? forName
-            ? C.delegated.confirmWithdraw(forName)
-            : C.confirmWithdraw
-          : null;
+      decision === "withdraw" ? (forName ? C.delegated.confirmWithdraw(forName) : C.confirmWithdraw) : null;
     const opener = `[data-action="${kind}"]${decision ? `[data-decision="${decision}"]` : ""}`;
     if (confirmation && !(await this._confirm.ask(confirmation))) {
       this._focus(opener);
       return;
     }
     const request =
-      kind === "voice-remove"
-        ? () => removeVoiceprint(this._hass, personId)
-        : kind === "voice-retry"
-          ? () => retryVoiceDeletion(this._hass, personId)
-          : () => decideVoiceConsent(this._hass, personId, decision);
+      kind === "voice-retry"
+        ? () => retryVoiceDeletion(this._hass, personId)
+        : () => decideVoiceConsent(this._hass, personId, decision);
     const key = `person:${personId}`;
     this._voice = { personId, pending: true, error: null };
     this._render();
@@ -2448,7 +2466,6 @@ class HtbwPanel extends HTMLElement {
         this._focus(".merge-form h2");
       } else if (
         action.dataset.action === "voice-consent" ||
-        action.dataset.action === "voice-remove" ||
         action.dataset.action === "voice-retry"
       ) {
         this._voiceAction(
@@ -2457,6 +2474,8 @@ class HtbwPanel extends HTMLElement {
           action.dataset.decision ?? null,
           action.dataset.forName ?? null,
         );
+      } else if (action.dataset.action === "voice-enroll") {
+        this._openVoiceEnrollment(action.dataset.personId);
       } else if (action.dataset.action === "care-save") {
         this._careAction(action);
       } else if (action.dataset.action === "care-grant") {

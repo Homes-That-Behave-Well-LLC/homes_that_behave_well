@@ -74,6 +74,8 @@ CONF_APP_SLUG = "app_slug"
 # Voice Evidence App boundary (identity-contract.md, Contract A).
 VOICE_EVIDENCE_CONTRACT_MAJOR = 1
 VOICE_EVIDENCE_REQUEST_TIMEOUT_SECONDS = 10
+# Creating a Voiceprint encodes ten recordings, which a small computer does slowly.
+VOICE_EVIDENCE_ENROLL_TIMEOUT_SECONDS = 180
 VOICE_EVIDENCE_REFRESH_INTERVAL_SECONDS = 300
 VOICE_EVIDENCE_UNREACHABLE_ISSUE_THRESHOLD = 3
 

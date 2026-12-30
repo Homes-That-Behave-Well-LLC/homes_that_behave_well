@@ -68,7 +68,11 @@ from .person_setup import (
     relationships,
 )
 from .storage import household_setting
-from .voice_enrollment import enrollment_readiness, household_enrollment_blocker
+from .voice_enrollment import (
+    enrollment_offer,
+    enrollment_readiness,
+    household_enrollment_blocker,
+)
 
 # Shown in place of a Person-specific Voice Identity step to anyone but that Person.
 VOICE_IDENTITY_PRIVATE = "private"
@@ -189,18 +193,12 @@ def _own_consent(
     actions: list[str] = []
     if state is not ConsentState.GRANTED and not outstanding and not caretaker:
         actions.append("grant")
-    if state is ConsentState.NOT_GIVEN and not caretaker:
-        actions.append("decline")
     result["confirm"] = confirmation_needed(entry, record)
     result["paused"] = consent_paused(entry, record)
     if result["confirm"] and not caretaker:
         actions.append("confirm")
     if state is ConsentState.GRANTED:
         actions.append("withdraw")
-    evidence = getattr(getattr(entry, "runtime_data", None), "voice_evidence", None)
-    has_voiceprint = evidence.voiceprint_exists(person_id) if evidence is not None else None
-    if state is ConsentState.GRANTED and not outstanding and has_voiceprint is True:
-        actions.append("remove_voiceprint")
     if outstanding:
         actions.append("retry_deletion")
     result["actions"] = actions
@@ -229,8 +227,6 @@ def _delegated_consent(
     offered: list[ConsentDecision] = []
     if state is not ConsentState.GRANTED and not outstanding:
         offered.append(ConsentDecision.GRANT)
-    if state is ConsentState.NOT_GIVEN:
-        offered.append(ConsentDecision.DECLINE)
     result["confirm"] = confirmation_needed(entry, record)
     result["paused"] = consent_paused(entry, record)
     if result["confirm"]:
@@ -254,18 +250,32 @@ def _delegated_consent(
     return result
 
 
+def _enrollment(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
+) -> dict[str, Any]:
+    """Whether this user may start Voice Enrollment now, and if not, why (DL-263)."""
+    offer = enrollment_offer(hass, entry, user, person_id)
+    return {
+        "available": offer.available,
+        "allowed": offer.allowed,
+        "blocker": offer.blocker.value if offer.blocker is not None else None,
+    }
+
+
 def _voice_identity(
     hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
 ) -> dict[str, Any]:
     if subject_relationship(hass, user, person_id) is SubjectRelationship.SELF:
         readiness = enrollment_readiness(entry, person_id)
         return {
+            "enrollment": _enrollment(hass, entry, user, person_id),
             "blocker": readiness.blocker.value if readiness.blocker is not None else None,
             "consent": _own_consent(entry, person_id, hass),
         }
     if (delegated := _delegated_consent(hass, entry, user, person_id)) is not None:
         household = household_enrollment_blocker(entry)
         return {
+            "enrollment": _enrollment(hass, entry, user, person_id),
             "blocker": household.value if household is not None else None,
             "consent": delegated,
         }

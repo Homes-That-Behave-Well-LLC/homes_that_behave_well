@@ -363,6 +363,12 @@ Home's AI source is a separate card with one choice. A Person's is under Foundat
 Person, their caretakers and administrators only (DL-262); it has no *Show all* either, and no *Add vocabulary* while a caretaker manages
 that Person's consent and they are the one signed in.
 
+**Voice Enrollment (DL-263).** The Voice Identity card has one action for each state: *Voice Enrollment*, or
+*Delete* once enrolled. Someone who may not enroll this Person sees the button disabled with the reason.
+*Voice Enrollment* opens a dialog (`voice-enrollment-dialog.js`): the consent screen with *Continue*, one card
+for each phrase with *Record phrase* and *Next*, then the result. *Next* waits for a recording. Canceling after a
+phrase is recorded asks first. The microphone is on only while a phrase is recorded.
+
 **Shown, not set here (DL-252).** What the household chose in Home Assistant and BehavesWell only reads, such
 as the Energy dashboard's meters in Core Settings, is a plain list with a link to where Home Assistant sets
 it. It has no control and no Save, and it says when nothing is set up or it can't be read.

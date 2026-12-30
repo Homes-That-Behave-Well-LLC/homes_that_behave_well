@@ -1,13 +1,16 @@
-"""Contract A HTTP API (aiohttp). Every route requires the App bearer secret."""
+"""Contracts A, B and D over HTTP (aiohttp). Every route requires the App bearer secret."""
 
 from __future__ import annotations
 
 import asyncio
+import base64
+import binascii
 from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING
 
 from aiohttp import web
 
+from .const import ENROLLMENT_MAX_REQUEST_BYTES
 from .storage import InvalidPersonIdError, validate_person_id
 
 if TYPE_CHECKING:
@@ -77,14 +80,54 @@ async def handle_delete_enrollment(request: web.Request) -> web.Response:
     return web.json_response(result)
 
 
+def _decode_recordings(value: object) -> list[bytes] | None:
+    if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+        return None
+    try:
+        return [base64.b64decode(item, validate=True) for item in value]
+    except (binascii.Error, ValueError):
+        return None
+
+
+async def handle_enrollment(request: web.Request) -> web.Response:
+    """Contract B: ``{"person_id", "recordings"}`` -> ``{"person_id", "outcome", "reason_code"}``.
+
+    ``recordings`` holds the ten recordings as base64 of raw 16 kHz 16-bit mono PCM.
+    Nothing else is accepted: no consent flag, retention choice, name or Room crosses this
+    boundary (identity-contract.md, Contract B). ``outcome`` is ``created`` or
+    ``enrollment_failed``. The person_id travels in the body, never in the URL.
+    """
+    try:
+        body = await request.json()
+    except ValueError:
+        return web.json_response({"error": "invalid_request"}, status=400)
+    if not isinstance(body, dict) or set(body) != {"person_id", "recordings"}:
+        return web.json_response({"error": "invalid_request"}, status=400)
+    person_id = body["person_id"]
+    try:
+        validate_person_id(person_id)
+    except InvalidPersonIdError:
+        return web.json_response({"error": "invalid_person_id"}, status=400)
+    recordings = await asyncio.to_thread(_decode_recordings, body["recordings"])
+    if recordings is None:
+        return web.json_response({"error": "invalid_request"}, status=400)
+    result = await asyncio.to_thread(
+        request.app[RUNTIME_KEY].create_enrollment, person_id, recordings
+    )
+    return web.json_response(result)
+
+
 async def handle_health(request: web.Request) -> web.Response:
     return web.json_response(request.app[RUNTIME_KEY].health_payload())
 
 
 def create_app(runtime: EvidenceRuntime) -> web.Application:
-    app = web.Application(middlewares=[auth_middleware], client_max_size=64 * 1024)
+    app = web.Application(
+        middlewares=[auth_middleware], client_max_size=ENROLLMENT_MAX_REQUEST_BYTES
+    )
     app[RUNTIME_KEY] = runtime
     app.router.add_get("/v1/status", handle_status)
     app.router.add_get("/v1/health", handle_health)
+    app.router.add_post("/v1/enrollments", handle_enrollment)
     app.router.add_post("/v1/enrollments/delete", handle_delete_enrollment)
     return app

@@ -71,7 +71,7 @@ VOICE_IDENTITY_OPERATIONS = (
 # they worked (DL-233 clause 4).
 GRANTABLE_OPERATIONS = (OPERATION_PROVIDE_CONSENT, OPERATION_WITHDRAW_CONSENT)
 # A Person's caretaker's ordinary consent responsibility (DL-235): assigning the caretaker
-# grants exactly these, and nothing else. Enrollment and Voiceprint removal are not here.
+# grants exactly these, and nothing else. Enrolling uses the first, Delete the second (DL-263).
 CONSENT_OPERATIONS = (OPERATION_PROVIDE_CONSENT, OPERATION_WITHDRAW_CONSENT)
 
 REVOKED_BY_ADMINISTRATOR = "revoked"

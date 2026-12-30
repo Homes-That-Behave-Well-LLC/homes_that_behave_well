@@ -277,7 +277,7 @@ test("the Overview summarizes care; a busy or refused change says so", () => {
   assert.match(refused, /role="alert" data-care-error>A minor can&#39;t be a caretaker of a Person\./);
 });
 
-test("a Person who needs a caretaker is not offered consent choices alone", () => {
+test("a Person who needs a caretaker can't enroll alone, but can still delete", () => {
   const consent = {
     state: "granted",
     decided_at: null,
@@ -289,12 +289,12 @@ test("a Person who needs a caretaker is not offered consent choices alone", () =
   const view = renderPersonSetup(
     PERSON(CARE({ setup: SETUP({ minor: true, caretaker_required: true }) }), {
       is_self: true,
-      voice_identity: { blocker: "caretaker_required", consent },
+      voice_identity: { blocker: "caretaker_required", consent, enrollment: { available: false, allowed: false, blocker: "caretaker_required" } },
     }),
     { isAdmin: false },
   ).value;
-  assert.match(view, /data-consent-caretaker>You&#39;re set up as needing a caretaker/);
-  assert.match(view, /data-voice-identity="caretaker_required">Not available: this Person needs a caretaker/);
+  assert.match(view, /data-consent-caretaker>An assigned caretaker does Voice Enrollment with you/);
+  assert.match(view, /data-action="voice-enroll"[^>]* disabled/);
   assert.ok(!view.includes('data-decision="grant"'));
   assert.ok(!view.includes('data-decision="decline"'));
   assert.match(view, /data-decision="withdraw"/);
@@ -350,21 +350,17 @@ test("a currently authorized caretaker sees the Person's consent as theirs to ma
     state: "not_given",
     decided_at: null,
     deletion: null,
-    actions: ["grant", "decline"],
+    actions: ["grant"],
     recordings: "delete",
     delegated: true,
     decided_by: null,
   };
-  const view = renderPersonSetup(PERSON(null, { voice_identity: { blocker: null, consent } }), { isAdmin: false }).value;
-  assert.match(view, /data-consent-delegated>You&#39;re making this choice for Sam &lt;b&gt;, as their caretaker\. It&#39;s recorded as your choice, not theirs\./);
+  const view = renderPersonSetup(PERSON(null, { voice_identity: { blocker: null, consent, enrollment: { available: true, allowed: true, blocker: null } } }), { isAdmin: false }).value;
   assert.match(view, /Sam &lt;b&gt;&#39;s consent/);
   assert.match(view, /data-consent="not_given">Not decided yet\./);
-  // DL-240 (BW-REQ-2362): the same disclosure, in the Person's name, with the household's recordings choice.
-  assert.match(view, /Sam &lt;b&gt; records ten short phrases/);
-  assert.match(view, /data-consent-recordings="delete">This household deletes Sam &lt;b&gt;&#39;s ten enrollment recordings as soon as the voice profile is created\./);
-  assert.ok(!view.includes("your ten enrollment recordings"), "never the caretaker's own recordings");
-  assert.match(view, /data-decision="grant" data-person-id="sam" data-for-name="Sam &lt;b&gt;"/);
-  assert.ok(!view.includes("voice-remove"), "no other Voice Identity operation is offered");
+  // The disclosure in the Person's name is the enrollment dialog's first screen (DL-263).
+  assert.match(view, /class="button accent" data-action="voice-enroll" data-person-id="sam" data-for-name="Sam &lt;b&gt;">Voice Enrollment</);
+  assert.ok(!view.includes("voice-consent"), "no separate consent choice is offered");
   // Without the backend's delegated consent there is nothing: no state and no buttons.
   const none = renderPersonSetup(PERSON(null), { isAdmin: false }).value;
   assert.ok(!none.includes("data-consent"));
