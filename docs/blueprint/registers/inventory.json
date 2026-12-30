@@ -50,7 +50,7 @@
   "source": {
    "MAPPED": 65,
    "CONFLICTING": 0,
-   "ORPHANED": 50,
+   "ORPHANED": 52,
    "SUPERSEDED": 0,
    "PROPOSED": 0,
    "UNVERIFIED": 0
@@ -58,7 +58,7 @@
   "test": {
    "MAPPED": 54,
    "CONFLICTING": 0,
-   "ORPHANED": 50,
+   "ORPHANED": 52,
    "SUPERSEDED": 0,
    "PROPOSED": 0,
    "UNVERIFIED": 0
@@ -5266,6 +5266,12 @@
   },
   {
    "type": "source",
+   "id": "custom_components/htbw/identity_fusion.py",
+   "status": "present",
+   "classification": "ORPHANED"
+  },
+  {
+   "type": "source",
    "id": "custom_components/htbw/interaction.py",
    "status": "present",
    "classification": "MAPPED"
@@ -5465,6 +5471,12 @@
   {
    "type": "source",
    "id": "custom_components/htbw/voice_assistant_capture.py",
+   "status": "present",
+   "classification": "ORPHANED"
+  },
+  {
+   "type": "source",
+   "id": "custom_components/htbw/voice_comparison.py",
    "status": "present",
    "classification": "ORPHANED"
   },
@@ -5950,6 +5962,12 @@
   },
   {
    "type": "test",
+   "id": "tests/components/htbw/test_identity_fusion.py",
+   "status": "present",
+   "classification": "ORPHANED"
+  },
+  {
+   "type": "test",
    "id": "tests/components/htbw/test_init.py",
    "status": "present",
    "classification": "MAPPED"
@@ -6185,6 +6203,12 @@
   {
    "type": "test",
    "id": "tests/components/htbw/test_voice_assistant_capture.py",
+   "status": "present",
+   "classification": "ORPHANED"
+  },
+  {
+   "type": "test",
+   "id": "tests/components/htbw/test_voice_comparison.py",
    "status": "present",
    "classification": "ORPHANED"
   },

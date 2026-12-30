@@ -306,6 +306,8 @@ CAPABILITY_ENROLLMENT = "enrollment"
 CAPABILITY_ENROLLMENT_RESUME = "enrollment_resume"
 # ... and when it scores commands for the household accuracy test (DL-270).
 CAPABILITY_ACCURACY_TEST = "accuracy_test"
+# ... and when its Match Levels are calibrated, so it can answer Contract C (DL-268).
+CAPABILITY_COMPARISON = "comparison"
 
 
 async def async_request_enrollment(
@@ -390,16 +392,26 @@ async def async_request_accuracy(
     path: str,
     body: dict[str, Any] | None,
 ) -> tuple[dict[str, Any] | None, str]:
-    """One accuracy test request (DL-270): the App's answer, or None and why there is none.
+    """One accuracy test request (DL-270). Without a body it reads the results."""
+    return await _async_request_json(
+        hass, connection, f"/v1/accuracy{path}", body, VOICE_EVIDENCE_ENROLL_TIMEOUT_SECONDS
+    )
 
-    Without a body it reads the results. Never raises.
-    """
+
+async def _async_request_json(
+    hass: HomeAssistant,
+    connection: VoiceEvidenceConnection,
+    path: str,
+    body: dict[str, Any] | None,
+    timeout: float,
+) -> tuple[dict[str, Any] | None, str]:
+    """The App's answer, or None and why there is none. Never raises."""
     session = async_get_clientsession(hass)
     try:
-        async with asyncio.timeout(VOICE_EVIDENCE_ENROLL_TIMEOUT_SECONDS):
+        async with asyncio.timeout(timeout):
             async with session.request(
                 "GET" if body is None else "POST",
-                f"http://{connection.host}:{connection.port}/v1/accuracy{path}",
+                f"http://{connection.host}:{connection.port}{path}",
                 json=body,
                 headers={"Authorization": f"Bearer {connection.api_secret}"},
                 allow_redirects=False,
@@ -571,6 +583,38 @@ class VoiceEvidenceManager:
         """Whether the installed App scores commands for the accuracy test (DL-270)."""
         return self.status is not None and CAPABILITY_ACCURACY_TEST in (
             self.status.optional_capabilities
+        )
+
+    def current_voiceprints(self) -> frozenset[str]:
+        """The People a comparison must answer for; empty when that is not known."""
+        if self.outcome is not VoiceEvidenceOutcome.AVAILABLE or self.status is None:
+            return frozenset()
+        return frozenset(
+            v.person_id
+            for v in self.status.voiceprints
+            if v.voiceprint_exists and v.voiceprint_state == "current"
+        )
+
+    def supports_comparison(self) -> bool:
+        """Whether the App can compare a voice: not before its levels are calibrated (DL-268)."""
+        return self.status is not None and CAPABILITY_COMPARISON in (
+            self.status.optional_capabilities
+        )
+
+    async def async_compare(
+        self, request_id: str, observed_at: str, sound: bytes
+    ) -> tuple[dict[str, Any] | None, str]:
+        """One Contract C request, with nothing about who, where or on what device."""
+        connection = VoiceEvidenceConnection.from_entry(self.entry)
+        if connection is None:
+            return None, "app_not_configured"
+        body = {
+            "request_id": request_id,
+            "observed_at": observed_at,
+            "voice_sample": base64.b64encode(sound).decode("ascii"),
+        }
+        return await _async_request_json(
+            self.hass, connection, "/v1/comparisons", body, VOICE_EVIDENCE_REQUEST_TIMEOUT_SECONDS
         )
 
     async def async_accuracy(
