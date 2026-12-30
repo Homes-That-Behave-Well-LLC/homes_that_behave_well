@@ -366,7 +366,7 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-2 | WP-20 | People Slice 3: Person discovery and Add Person | R1-FOUNDATION | CAP-020 | 21 | DEC-08 DL-227 DL-228 | IN_PROGRESS |
 | PH-2 | WP-21 | Person Setup and DL-56 consent records | R1-COMMITTED | CAP-021 | 105 | DEC-08 DL-56 DL-187 DL-228 DL-229 DL-230 DL-231 DL-232 DL-233 DL-234 DL-235 DL-237 DL-239 DL-240 DL-241 DL-244 DL-245 DL-254 DL-262 DL-263 DL-264 DL-265 | IN_PROGRESS |
 | PH-2 | WP-22 | Voice enrollment (channel-aware) | R1-COMMITTED | CAP-031 CAP-032 | 250 | DL-231 DL-232 DL-233 DL-240 DL-244 DL-245 DL-255 DL-263 DL-264 DL-265 DL-266 DL-267 | IN_PROGRESS |
-| PH-2 | WP-23 | Identity Assertion and fusion engine | R1-COMMITTED | CAP-030 | 121 | — | APPROVED_NOT_BUILT |
+| PH-2 | WP-23 | Identity Assertion and fusion engine | R1-COMMITTED | CAP-030 | 121 | DL-38 DL-39 DL-64 DL-268 | IN_PROGRESS |
 | PH-2 | WP-24 | Policy and disclosure evaluation; Delegated Access Grants | R1-COMMITTED | CAP-025 CAP-041 CAP-125 | 257 | DL-190 DL-231 DL-232 DL-233 DL-235 DL-236 DL-237 DL-238 DL-239 DL-240 DL-241 DL-245 DL-246 DL-247 DL-248 DL-249 DL-250 DL-251 DL-254 DL-256 DL-257 DL-258 DL-259 DL-260 DL-261 DL-262 | IN_PROGRESS |
 | PH-2 | WP-25 | Person external-resource associations (email, calendar, sources) | R1-COMMITTED | CAP-022 | 5 | DL-239 DL-242 DL-243 DL-244 DL-247 DL-248 DL-262 DL-264 | IN_PROGRESS |
 | PH-2 | WP-26 | Home identity and Home-owned resource associations | R1-COMMITTED | CAP-012 | 34 | DL-242 DL-243 DL-246 DL-247 DL-248 DL-252 | IN_PROGRESS |

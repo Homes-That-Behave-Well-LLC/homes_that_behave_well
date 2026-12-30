@@ -43445,7 +43445,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -43507,7 +43512,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -43569,7 +43579,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -43631,7 +43646,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -43693,7 +43713,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -43755,7 +43780,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -43817,7 +43847,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -44755,7 +44790,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -44817,7 +44857,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -44879,7 +44924,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -44941,7 +44991,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -45003,7 +45058,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -45065,7 +45125,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -45127,7 +45192,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -45189,7 +45259,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -45253,7 +45328,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -45315,7 +45395,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -45379,7 +45464,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -62503,7 +62593,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -62565,7 +62660,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -62627,7 +62727,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -62689,7 +62794,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -62751,7 +62861,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -62816,7 +62931,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -62878,7 +62998,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -62940,7 +63065,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -63002,7 +63132,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -63064,7 +63199,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -63126,7 +63266,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -63188,7 +63333,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -63250,7 +63400,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -63312,7 +63467,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -63374,7 +63534,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -63436,7 +63601,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -63498,7 +63668,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -63560,7 +63735,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -63622,7 +63802,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -63686,7 +63871,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -63748,7 +63938,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -63810,7 +64005,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -63872,7 +64072,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -63936,7 +64141,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -63998,7 +64208,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -64060,7 +64275,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -64122,7 +64342,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -64186,7 +64411,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -64248,7 +64478,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -64310,7 +64545,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -64372,7 +64612,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -64434,7 +64679,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -64496,7 +64746,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -64558,7 +64813,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -64620,7 +64880,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -64682,7 +64947,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -64744,7 +65014,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -64806,7 +65081,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -64868,7 +65148,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -64930,7 +65215,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -64992,7 +65282,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -65054,7 +65349,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -65116,7 +65416,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -65178,7 +65483,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -65240,7 +65550,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -65302,7 +65617,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -65364,7 +65684,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -65426,7 +65751,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -65488,7 +65818,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -65550,7 +65885,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -65612,7 +65952,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -65674,7 +66019,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -65736,7 +66086,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -65798,7 +66153,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -65860,7 +66220,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -65922,7 +66287,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -65984,7 +66354,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -66046,7 +66421,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -66108,7 +66488,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -66172,7 +66557,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -66234,7 +66624,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -66296,7 +66691,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -66358,7 +66758,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -66422,7 +66827,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -66486,7 +66896,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -66550,7 +66965,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -66614,7 +67034,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -66678,7 +67103,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -66743,7 +67173,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -66808,7 +67243,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -66870,7 +67310,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -66932,7 +67377,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -66994,7 +67444,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -67056,7 +67511,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -67118,7 +67578,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -67180,7 +67645,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -67242,7 +67712,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -67304,7 +67779,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -67366,7 +67846,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -67428,7 +67913,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -67490,7 +67980,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -67552,7 +68047,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -67614,7 +68114,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -67676,7 +68181,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -67738,7 +68248,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -67800,7 +68315,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -67862,7 +68382,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -67924,7 +68449,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -67986,7 +68516,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -68048,7 +68583,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -68110,7 +68650,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -68172,7 +68717,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -68234,7 +68784,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -68296,7 +68851,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -68358,7 +68918,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -68420,7 +68985,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -68482,7 +69052,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -68544,7 +69119,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -68606,7 +69186,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -68668,7 +69253,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-07",
@@ -68730,7 +69320,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -68792,7 +69387,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",
@@ -68854,7 +69454,12 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-268",
+    "DL-38",
+    "DL-39",
+    "DL-64"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-07",

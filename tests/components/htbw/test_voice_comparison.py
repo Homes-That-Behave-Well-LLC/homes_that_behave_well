@@ -1,6 +1,9 @@
 """WP-91 (#164) and WP-23 (#247): Identity's side of Contract C.
 
-Verifies BW-REQ-0720 to 0724, 0728 to 0731, 0912, 0917 and 1753. The App is synthetic and the
+Verifies BW-REQ-0720, BW-REQ-0721, BW-REQ-0722, BW-REQ-0723, BW-REQ-0724, BW-REQ-0728,
+BW-REQ-0729, BW-REQ-0730, BW-REQ-0731, BW-REQ-0912, BW-REQ-1753.
+
+The App is synthetic and the
 sound is generated, never anyone's voice.
 """
 

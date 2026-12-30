@@ -1935,14 +1935,19 @@
    "prerequisites": [
     "WP-21"
    ],
-   "decisions": [],
+   "decisions": [
+    "DL-38",
+    "DL-39",
+    "DL-64",
+    "DL-268"
+   ],
    "scope": "DL-38 deterministic fusion; four bands",
    "tests": "Fusion table tests",
    "acceptance": "Owner scenario run",
    "issues": [
     "#247"
    ],
-   "status": "APPROVED_NOT_BUILT",
+   "status": "IN_PROGRESS",
    "track": "T3",
    "objective": "Identity Assertion and fusion engine (DL-38; four bands, unknown and ambiguous).",
    "deliverables": [
@@ -1951,7 +1956,11 @@
    ],
    "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only; scenario run",
    "definition_of_done": "Owner scenario acceptance",
-   "blocking_decisions": []
+   "blocking_decisions": [],
+   "implementation": {
+    "built": "identity_fusion.py: the Identity Fusion Function as pure rules (DL-38, DL-39, DL-64), with exhaustive table tests. No Fusion Policy ships, so every answer is unavailable (DL-268)",
+    "remaining": "Fusion Policy values, set from the household voice accuracy results (DL-268); evidence from devices and other sources; use by voice requests; htbw.identity records, kept with the Decision Trace they support (DL-47), which does not exist yet"
+   }
   },
   {
    "id": "WP-24",
@@ -3829,8 +3838,8 @@
    "definition_of_done": "Owner acceptance",
    "blocking_decisions": [],
    "implementation": {
-    "built": "Voice Evidence App 0.4.0: Contract C comparison with every current Voiceprint; no Match Level calibration, so it answers uncalibrated. App 0.5.0 and Core voice_accuracy.py with voice-accuracy-dialog.js: the household accuracy test (DL-270), not yet run with real voices",
-    "remaining": "running the accuracy test with real voices, Match Level calibration, continued learning (DL-269), HTBW's side of Contract C, pipeline integration (#165), advanced audio (#166) and conversation-active (#167)"
+    "built": "Voice Evidence App 0.4.0: Contract C comparison with every current Voiceprint; no Match Level calibration, so it answers uncalibrated. App 0.5.0 and Core voice_accuracy.py with voice-accuracy-dialog.js: the household accuracy test (DL-270), not yet run with real voices; Core voice_comparison.py: HTBW's side of Contract C, called by nothing yet",
+    "remaining": "running the accuracy test with real voices, Match Level calibration, continued learning (DL-269), pipeline integration (#165), advanced audio (#166) and conversation-active (#167)"
    }
   },
   {
