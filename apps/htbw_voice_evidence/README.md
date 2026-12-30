@@ -18,7 +18,8 @@ Connected Storage, with restore re-validation (issue #212). The foundation cover
 Contract A status/health, pinned model acquisition and verification, the ONNX speaker encoder,
 App-owned storage, and the Voiceprint lifecycle mechanics (retention, deletion, and encoder migration
 gated on an HTBW-issued household migration authorization). Version 0.2.0 adds enrollment (Contract B, issue #163), and 0.3.0 lets it be finished later (DL-264).
-There is no comparison API yet, and no Match Level calibration.
+Version 0.4.0 adds comparison (Contract C, issue #164). It answers `unavailable` (`uncalibrated`) until
+Match Levels are calibrated from an accuracy test with real voices (DL-268).
 
 Household documentation: [DOCS.md](DOCS.md). Model licence: [MODEL_LICENSE.md](MODEL_LICENSE.md).
 

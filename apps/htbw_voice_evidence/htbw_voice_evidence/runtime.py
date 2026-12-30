@@ -20,11 +20,13 @@ from aiohttp import web
 
 from . import const
 from .api import create_app
+from .comparison import compare
 from .encoder import (
     Encoder,
     EncoderContractMismatchError,
     EncoderError,
     EncoderIdentity,
+    EncoderInputError,
     OnnxSpeakerEncoder,
     governed_identity,
 )
@@ -38,6 +40,11 @@ from .lifecycle import (
     VoiceprintLifecycle,
 )
 from .logs import get_logger, log_event
+from .match_levels import (
+    MatchLevelMapper,
+    MatchLevelUncalibratedError,
+    UncalibratedMatchLevelMapper,
+)
 from .model_artifact import (
     GOVERNED_MODEL_PIN,
     AiohttpDownloader,
@@ -66,6 +73,13 @@ STORAGE_ROOT_OPTION = "voice_identity_root_id"
 ROTATE_SECRET_COMMAND = "rotate-secret"
 
 EncoderFactory = Callable[[bytes, EncoderIdentity], Encoder]
+# The Match Level calibration for one Voiceprint Compatibility Contract, by its identifier.
+MapperFactory = Callable[[str], MatchLevelMapper]
+
+
+def default_mapper_factory(_compatibility_id: str) -> MatchLevelMapper:
+    """No encoder has a calibration yet (DL-268)."""
+    return UncalibratedMatchLevelMapper()
 
 
 def default_encoder_factory(model_bytes: bytes, identity: EncoderIdentity) -> Encoder:
@@ -97,6 +111,7 @@ class EvidenceRuntime:
         settings: Settings,
         *,
         encoder_factory: EncoderFactory = default_encoder_factory,
+        mapper_factory: MapperFactory = default_mapper_factory,
         downloader: Downloader | None = None,
         supervisor: SupervisorClient | None = None,
         model_pin: ModelPin = GOVERNED_MODEL_PIN,
@@ -108,6 +123,7 @@ class EvidenceRuntime:
             self.store.models_dir, model_pin, downloader or AiohttpDownloader()
         )
         self._encoder_factory = encoder_factory
+        self._mapper_factory = mapper_factory
         self._encoder: Encoder | None = None
         self._encoder_reason: str | None = None
         self.lifecycle: VoiceprintLifecycle | None = None
@@ -569,6 +585,11 @@ class EvidenceRuntime:
             "optional_capabilities": [
                 const.CAPABILITY_ENROLLMENT,
                 const.CAPABILITY_ENROLLMENT_RESUME,
+                *(
+                    [const.CAPABILITY_COMPARISON]
+                    if identity and self._mapper_factory(identity.compatibility_id).calibrated
+                    else []
+                ),
             ],
             "retention": {
                 "applied_retain_enrollment_recordings": (
@@ -653,6 +674,67 @@ class EvidenceRuntime:
         outcome = "created" if reason is None else "enrollment_failed"
         log_event(_LOGGER, logging.INFO, "contract_b_enrollment", outcome=outcome, reason=reason)
         return {"person_id": person_id, "outcome": outcome, "reason_code": reason}
+
+    def compare_voice(self, request_id: str, pcm: bytes) -> dict[str, Any]:
+        """Contract C for one voice sample (blocking; the API runs it off the loop).
+
+        Either one Match Level for every current Voiceprint, or one technical outcome. The
+        sample is held in memory only and is never stored or logged.
+        """
+        encoder = self._encoder
+        answer: dict[str, Any] = {
+            "request_id": request_id,
+            "compatibility_id": encoder.identity.compatibility_id if encoder else None,
+        }
+        outcome, reason, matches = self._compare(encoder, pcm)
+        log_event(_LOGGER, logging.INFO, "contract_c_comparison", outcome=outcome, reason=reason)
+        if matches is None:
+            return {**answer, "outcome": outcome, "reason_code": reason}
+        return {**answer, "results": [{"matches": matches}]}
+
+    def _compare(
+        self, encoder: Encoder | None, pcm: bytes
+    ) -> tuple[str, str | None, list[dict[str, str]] | None]:
+        status, reason = self.availability()
+        if encoder is None or status != "available":
+            return status, reason, None
+        active = encoder.identity.compatibility_id
+        try:
+            records = self.store.list_voiceprints()
+            current = [
+                record
+                for record in records
+                if record.state is VoiceprintState.CURRENT and record.compatibility_id == active
+            ]
+            if not current:
+                if records:
+                    return const.OUTCOME_INCOMPATIBLE, const.REASON_VOICEPRINTS_INCOMPATIBLE, None
+                return const.OUTCOME_UNAVAILABLE, const.REASON_NO_CURRENT_VOICEPRINT, None
+            mapper = self._mapper_factory(active)
+            if not mapper.calibrated:
+                return const.OUTCOME_UNAVAILABLE, MatchLevelUncalibratedError.reason_code, None
+            if not any(pcm):
+                raise EncoderInputError("the sample is silent")
+            levels = compare(
+                encoder.embed(pcm),
+                {record.person_id: self.store.load_embeddings(record) for record in current},
+                mapper,
+            )
+        except EncoderInputError:
+            return const.OUTCOME_NO_USABLE_OBSERVATION, const.REASON_UNSUPPORTED_SAMPLE, None
+        except EncoderError:
+            return (
+                const.OUTCOME_COMPARISON_FAILED,
+                const.REASON_ENROLLMENT_ENCODER_FAILED,
+                None,
+            )
+        except (StorageError, OSError, ValueError):
+            return const.OUTCOME_COMPARISON_FAILED, const.REASON_ENROLLMENT_STORAGE_ERROR, None
+        return (
+            "compared",
+            None,
+            [{"person_id": key, "match_level": level.value} for key, level in levels.items()],
+        )
 
     def delete_enrollment(self, person_id: str) -> dict[str, Any]:
         """Contract D for one ``person_id`` (blocking; the API runs it off the loop).

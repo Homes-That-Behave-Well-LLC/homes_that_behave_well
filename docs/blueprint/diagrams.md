@@ -570,7 +570,7 @@ flowchart LR
     D09 --> D24
     D24 --> WP13 --> WP15 --> WP20 --> WP21 --> WP23 --> WP24 --> WP60 --> WP61 --> WP70
     WP24 --> WP83
-    WP23 --> WP91
+    WP21 -->|WP-22 enrollment| WP91
     D09 --> WP30 --> WP31 --> WP40 --> WP41
     WP31 --> WP80
     WP31 --> WP60

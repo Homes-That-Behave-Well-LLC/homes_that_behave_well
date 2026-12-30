@@ -25,28 +25,28 @@
   {
    "n": 1,
    "metric": "Total active requirements",
-   "value": 2480,
+   "value": 2481,
    "source": "requirements.json",
    "rule": "status ACTIVE"
   },
   {
    "n": 2,
    "metric": "Release 1.0 requirements",
-   "value": 2443,
+   "value": 2444,
    "source": "requirements.json",
    "rule": "release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY)"
   },
   {
    "n": 3,
    "metric": "Release 1.0 requirements already implemented (in whole or part)",
-   "value": 1241,
+   "value": 1242,
    "source": "requirements.json implementation.status",
    "rule": "implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table)"
   },
   {
    "n": 4,
    "metric": "Requirements needing refactoring",
-   "value": 273,
+   "value": 274,
    "source": "this register",
    "rule": "implemented, and a module of its feature is REFACTOR or REPLACE in code-map.json while a work package making that change is not COMPLETED (DL-221)"
   },
@@ -67,7 +67,7 @@
   {
    "n": 7,
    "metric": "Cross-cutting or shared requirements",
-   "value": 707,
+   "value": 708,
    "source": "this register",
    "rule": "mapped to more than one Release 1.0 work package"
   },
@@ -1298,8 +1298,8 @@
     "CAP-032"
    ],
    "release": "R1-COMMITTED",
-   "requirements": 249,
-   "requirement_ids": "BW-REQ-0641 to BW-REQ-0817, BW-REQ-1345 to BW-REQ-1347, BW-REQ-1537 to BW-REQ-1554, BW-REQ-1722, BW-REQ-1724, BW-REQ-1726 to BW-REQ-1727, BW-REQ-1729, BW-REQ-1731 to BW-REQ-1750, BW-REQ-1804 to BW-REQ-1806, BW-REQ-1991 to BW-REQ-2004, BW-REQ-2038 to BW-REQ-2042, BW-REQ-2473 to BW-REQ-2476",
+   "requirements": 250,
+   "requirement_ids": "BW-REQ-0641 to BW-REQ-0817, BW-REQ-1345 to BW-REQ-1347, BW-REQ-1537 to BW-REQ-1554, BW-REQ-1722, BW-REQ-1724, BW-REQ-1726 to BW-REQ-1727, BW-REQ-1729, BW-REQ-1731 to BW-REQ-1750, BW-REQ-1804 to BW-REQ-1806, BW-REQ-1991 to BW-REQ-2004, BW-REQ-2038 to BW-REQ-2042, BW-REQ-2473 to BW-REQ-2476, BW-REQ-2484",
    "contracts": [
     "docs/contracts/identity-contract.md",
     "docs/contracts/operational-trust-contract.md"
@@ -1586,8 +1586,8 @@
     "CAP-091"
    ],
    "release": "R1-COMMITTED",
-   "requirements": 264,
-   "requirement_ids": "BW-REQ-0641 to BW-REQ-0817, BW-REQ-1345 to BW-REQ-1347, BW-REQ-1537 to BW-REQ-1548, BW-REQ-1586, BW-REQ-1588, BW-REQ-1596 to BW-REQ-1599, BW-REQ-1682 to BW-REQ-1688, BW-REQ-1791 to BW-REQ-1793, BW-REQ-1804 to BW-REQ-1806, BW-REQ-1991 to BW-REQ-2004, BW-REQ-2128 to BW-REQ-2139, BW-REQ-2145 to BW-REQ-2157, BW-REQ-2176 to BW-REQ-2185, BW-REQ-2473 to BW-REQ-2476",
+   "requirements": 265,
+   "requirement_ids": "BW-REQ-0641 to BW-REQ-0817, BW-REQ-1345 to BW-REQ-1347, BW-REQ-1537 to BW-REQ-1548, BW-REQ-1586, BW-REQ-1588, BW-REQ-1596 to BW-REQ-1599, BW-REQ-1682 to BW-REQ-1688, BW-REQ-1791 to BW-REQ-1793, BW-REQ-1804 to BW-REQ-1806, BW-REQ-1991 to BW-REQ-2004, BW-REQ-2128 to BW-REQ-2139, BW-REQ-2145 to BW-REQ-2157, BW-REQ-2176 to BW-REQ-2185, BW-REQ-2473 to BW-REQ-2476, BW-REQ-2484",
    "contracts": [
     "docs/contracts/foundation-contract.md",
     "docs/contracts/identity-contract.md"
@@ -1650,8 +1650,7 @@
     "#167"
    ],
    "prerequisites": [
-    "WP-22",
-    "WP-23"
+    "WP-22"
    ],
    "blocking_decisions": [],
    "execution_status": "WAITING",
@@ -2251,7 +2250,7 @@
     "WP-22",
     "WP-76"
    ],
-   "requirements": 213
+   "requirements": 214
   },
   {
    "id": "CAP-033",
@@ -57587,6 +57586,30 @@
    "implementation": "PARTIAL",
    "verification": [
     "WP-21"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2484",
+   "feature": "CAP-032",
+   "component": "CMP-VE",
+   "contract": "docs/contracts/identity-contract.md",
+   "work_packages": [
+    "WP-22",
+    "WP-76"
+   ],
+   "issues": [
+    "#163",
+    "#252"
+   ],
+   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "cross_cutting": true,
+   "blocking": [],
+   "existing_tests": "FEATURE-LEVEL ONLY",
+   "implementation": "IMPLEMENTED",
+   "verification": [
+    "WP-22",
+    "WP-76"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   }

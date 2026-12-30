@@ -164,5 +164,5 @@ class OnnxSpeakerEncoder:
         try:
             result = self._session.run([self._output_name], {self._input_name: feats[None, :, :]})
         except Exception as err:
-            raise EncoderInputError("encoder inference failed") from err
+            raise EncoderError("encoder inference failed") from err
         return validate_embedding(np.asarray(result[0]).reshape(-1), self._embedding_dim)

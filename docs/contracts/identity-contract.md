@@ -448,6 +448,8 @@ and return the **complete** set.
 - **Malformed means rejected** (**DL-50** §21). If a result omits a synchronized eligible `person_id`,
   or its `compatibility_id` does not match the synchronized state, HTBW rejects it and
   resynchronizes through Contract A. A partial result is never consumed.
+- Until Match Levels are calibrated for the active encoder, the App must answer `unavailable` with the reason
+  `uncalibrated`, must not list `comparison` among its capabilities, and must never guess a level (DL-268).
 - When Contract A reports no `current` Voiceprint, HTBW does not request a comparison. If one is
   requested anyway, the App returns `unavailable`, naming the missing enrollment (**DL-50** §18).
 

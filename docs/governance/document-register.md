@@ -2051,6 +2051,8 @@ bringing the total to 186: `../models/communication.md` and
 
 **Revised 2026-12-29 (recording enrollment phrases through a voice assistant, DL-267; WP-22; Issue #163).** No new Markdown file. `decision-ledger.md` records DL-267 with its Native-First deviation record; `../contracts/identity-contract.md` states the rules; `../patterns/ui-patterns.md` describes *Record with*. `../blueprint/release-1-implementation-baseline.md` is version 0.68.0.
 
+**Revised 2026-12-29 (voice matching ahead of the fusion rules, DL-268; WP-91; Issue #164).** No new Markdown file. `decision-ledger.md` records DL-268; `../contracts/identity-contract.md` states what the App answers before Match Levels are calibrated; the Voice Evidence App's `README.md`, `DOCS.md` and `CHANGELOG.md` describe version 0.4.0. `../blueprint/release-1-implementation-baseline.md` is version 0.69.0.
+
 ---
 
 ## Related documents

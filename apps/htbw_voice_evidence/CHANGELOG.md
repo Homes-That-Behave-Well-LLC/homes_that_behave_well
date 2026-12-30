@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0
+
+- **Voice comparison** (issue #164, Contract C, DL-268): `POST /v1/comparisons` takes one voice sample
+  and compares it with every current Voiceprint. The answer is one Match Level for each of them, or
+  one technical outcome. It never picks a winner, never includes a score, and the sample is never
+  stored.
+- **Not in use yet.** Match Levels have no calibration until accuracy is tested with real voices, so
+  every comparison answers `unavailable` with the reason `uncalibrated`, and Contract A status
+  doesn't list `comparison` in `optional_capabilities`.
+
 ## 0.3.0
 
 - **Finish an enrollment later** (issue #163, DL-264), only while the household keeps recordings:

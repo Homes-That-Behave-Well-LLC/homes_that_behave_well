@@ -1,4 +1,4 @@
-"""Contracts A, B and D over HTTP (aiohttp). Every route requires the App bearer secret."""
+"""Contracts A to D over HTTP (aiohttp). Every route requires the App bearer secret."""
 
 from __future__ import annotations
 
@@ -6,11 +6,12 @@ import asyncio
 import base64
 import binascii
 from collections.abc import Awaitable, Callable
+from datetime import datetime
 from typing import TYPE_CHECKING
 
 from aiohttp import web
 
-from .const import ENROLLMENT_MAX_REQUEST_BYTES
+from .const import ENROLLMENT_MAX_REQUEST_BYTES, MAX_REQUEST_ID_LENGTH
 from .storage import InvalidPersonIdError, validate_person_id
 
 if TYPE_CHECKING:
@@ -148,6 +149,40 @@ async def handle_save_recording(request: web.Request) -> web.Response:
     return web.json_response(result)
 
 
+def _aware_time(value: object) -> bool:
+    try:
+        return isinstance(value, str) and datetime.fromisoformat(value).tzinfo is not None
+    except ValueError:
+        return False
+
+
+async def handle_comparison(request: web.Request) -> web.Response:
+    """Contract C: ``{"request_id", "observed_at", "voice_sample"}``.
+
+    ``voice_sample`` is base64 of raw 16 kHz 16-bit mono PCM and ``observed_at`` a time with an
+    offset. Nothing else is accepted: no Person, Room, device or conversation crosses this
+    boundary (identity-contract.md, Contract C). Answers ``results`` with a Match Level for
+    every current Voiceprint, or one technical ``outcome`` with its ``reason_code``.
+    """
+    try:
+        body = await request.json()
+    except ValueError:
+        return web.json_response({"error": "invalid_request"}, status=400)
+    if not isinstance(body, dict) or set(body) != {"request_id", "observed_at", "voice_sample"}:
+        return web.json_response({"error": "invalid_request"}, status=400)
+    request_id = body["request_id"]
+    decoded = await asyncio.to_thread(_decode_recordings, [body["voice_sample"]])
+    if (
+        not isinstance(request_id, str)
+        or not 0 < len(request_id) <= MAX_REQUEST_ID_LENGTH
+        or not _aware_time(body["observed_at"])
+        or decoded is None
+    ):
+        return web.json_response({"error": "invalid_request"}, status=400)
+    result = await asyncio.to_thread(request.app[RUNTIME_KEY].compare_voice, request_id, decoded[0])
+    return web.json_response(result)
+
+
 async def handle_health(request: web.Request) -> web.Response:
     return web.json_response(request.app[RUNTIME_KEY].health_payload())
 
@@ -162,4 +197,5 @@ def create_app(runtime: EvidenceRuntime) -> web.Application:
     app.router.add_post("/v1/enrollments", handle_enrollment)
     app.router.add_post("/v1/enrollments/recordings", handle_save_recording)
     app.router.add_post("/v1/enrollments/delete", handle_delete_enrollment)
+    app.router.add_post("/v1/comparisons", handle_comparison)
     return app

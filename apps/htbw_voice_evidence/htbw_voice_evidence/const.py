@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Final
 
-APP_VERSION: Final = "0.3.0"
+APP_VERSION: Final = "0.4.0"
 CONTRACT_VERSION: Final = "1.0"
 
 DEFAULT_PORT: Final = 8099
@@ -22,6 +22,8 @@ ENROLLMENT_RECORDING_COUNT: Final = 10
 CAPABILITY_ENROLLMENT: Final = "enrollment"
 # ... and saves phrases one at a time, so an enrollment can be finished later (DL-264).
 CAPABILITY_ENROLLMENT_RESUME: Final = "enrollment_resume"
+# ... and answers Contract C. Reported only once Match Levels are calibrated for the encoder.
+CAPABILITY_COMPARISON: Final = "comparison"
 # An unfinished enrollment and everything it saved is deleted after this many days (DL-264).
 DRAFT_MAX_AGE_DAYS: Final = 30
 # Ten recordings of at most 20 s of 16 kHz 16-bit mono PCM, as base64 JSON, fit in this.
@@ -71,6 +73,15 @@ REASON_APP_UNAVAILABLE: Final = "app_unavailable"
 REASON_VOICEPRINT_EXISTS: Final = "voiceprint_exists"
 REASON_ENROLLMENT_ENCODER_FAILED: Final = "encoder_failed"
 REASON_ENROLLMENT_STORAGE_ERROR: Final = "storage_error"
+# Contract C technical outcomes and their reasons (identity-contract.md, Contract C).
+OUTCOME_UNAVAILABLE: Final = "unavailable"
+OUTCOME_INCOMPATIBLE: Final = "incompatible"
+OUTCOME_COMPARISON_FAILED: Final = "comparison_failed"
+OUTCOME_NO_USABLE_OBSERVATION: Final = "no_usable_observation"
+REASON_NO_CURRENT_VOICEPRINT: Final = "no_current_voiceprint"
+REASON_VOICEPRINTS_INCOMPATIBLE: Final = "voiceprints_incompatible"
+REASON_UNSUPPORTED_SAMPLE: Final = "unsupported_audio"
+MAX_REQUEST_ID_LENGTH: Final = 128
 # Voice Identity branch in HTBW Connected Storage (DL-151 Decision 7, #212).
 REASON_EXTERNAL_STORAGE_NOT_PROVISIONED: Final = "external_storage_not_provisioned"
 REASON_EXTERNAL_STORAGE_AMBIGUOUS: Final = "external_storage_ambiguous"

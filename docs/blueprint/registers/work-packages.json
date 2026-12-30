@@ -3798,13 +3798,15 @@
    "capabilities": [
     "CAP-033"
    ],
-   "contracts": [],
+   "contracts": [
+    "docs/contracts/identity-contract.md"
+   ],
    "prerequisites": [
-    "WP-22",
-    "WP-23"
+    "WP-22"
    ],
    "decisions": [
-    "DEC-01"
+    "DEC-01",
+    "DL-268"
    ],
    "scope": "#164-#167",
    "tests": "Validation required (#166)",
@@ -3815,7 +3817,7 @@
     "#166",
     "#167"
    ],
-   "status": "APPROVED_NOT_BUILT",
+   "status": "IN_PROGRESS",
    "track": "T3",
    "objective": "Runtime voice matching and speaker plurality (DL-144, DL-147).",
    "deliverables": [
@@ -3823,7 +3825,11 @@
    ],
    "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
    "definition_of_done": "Owner acceptance",
-   "blocking_decisions": []
+   "blocking_decisions": [],
+   "implementation": {
+    "built": "Voice Evidence App 0.4.0: Contract C comparison with every current Voiceprint; no Match Level calibration, so it answers uncalibrated",
+    "remaining": "the accuracy test with real voices, Match Level calibration, HTBW's side of Contract C, pipeline integration (#165), advanced audio (#166) and conversation-active (#167)"
+   }
   },
   {
    "id": "WP-92",

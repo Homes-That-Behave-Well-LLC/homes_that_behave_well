@@ -1,7 +1,7 @@
 """Governed Match Level vocabulary and the (uncalibrated) mapper interface.
 
-Phase 2 defines no numeric thresholds. Calibration is a separately governed step; until
-then every mapping attempt fails explicitly instead of guessing.
+No numeric thresholds are defined yet. They follow an accuracy test with real voices (DL-268);
+until then every mapping attempt fails explicitly instead of guessing.
 """
 
 from __future__ import annotations
@@ -54,7 +54,7 @@ class MatchLevelMapper(Protocol):
 
 
 class UncalibratedMatchLevelMapper:
-    """The only Phase 2 mapper: always reports that no calibration exists."""
+    """The only mapper so far: always reports that no calibration exists."""
 
     calibrated = False
 
