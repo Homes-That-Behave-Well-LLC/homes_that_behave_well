@@ -2,7 +2,7 @@
 
 Three responsibilities, three owners (DL-236 clause 3):
 
-- **Core Settings** keeps the household-wide Room Posture vocabulary, in ``htbw.household``
+- **Entire Home > Setup** keeps the household-wide Room Posture vocabulary, in ``htbw.household``
   beside the Role registry (configuration the household commissions; no new Store).
 - **Place Setup** decides whether a Place uses Room Postures: one flag in the Place's own
   record (``room_postures``), written only by an administrator.

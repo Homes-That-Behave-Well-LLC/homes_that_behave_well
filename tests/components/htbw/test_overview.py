@@ -9,14 +9,16 @@ from typing import Any
 from unittest.mock import patch
 
 import pytest
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
-from pytest_homeassistant.common import CLIENT_ID, MockUser
+from pytest_homeassistant.common import CLIENT_ID, MockConfigEntry, MockUser
 from pytest_homeassistant.typing import WebSocketGenerator
 
 from custom_components.htbw.websocket import (
     COMMAND_CARETAKER_ASSIGN,
     COMMAND_OVERVIEW_GET,
+    COMMAND_PLACE_POSTURES_SETUP,
     COMMAND_ROOMS_CREATE,
     COMMAND_SETTINGS_HOME_SAVE,
     COMMAND_SETTINGS_ROLES_SAVE,
@@ -25,6 +27,7 @@ from custom_components.htbw.websocket import (
 
 from .access_review import confirming
 from .test_home_resources import _call, _entity
+from .test_household_energy import _Manager, _preferences
 from .test_person_connections import (  # noqa: F401
     ALEX,
     SAM,
@@ -218,3 +221,81 @@ async def test_a_device_with_nothing_to_view_is_only_named(
         ("Wall panel", False),
         ("", True),
     ]
+
+
+async def _home_part(client: Any) -> dict[str, Any]:
+    view = await _ok(client, {"type": COMMAND_OVERVIEW_GET, "subject": "home"})
+    part: dict[str, Any] = view["home"]
+    return part
+
+
+async def test_the_homes_meters_are_named_by_to_view_with_the_statistic_to_read(
+    hass: HomeAssistant,
+    home: Home,  # noqa: F811
+    hass_ws_client: WebSocketGenerator,
+) -> None:
+    """DL-273, DL-252: which meters, for whoever may view them; never a reading, never stored."""
+    entry = hass.config_entries.async_entries("htbw")[0]
+    assert (await _home_part(home.admin))["energy"] is None, "no meter, no card"
+    entry.runtime_data.energy = _Manager(
+        _preferences(
+            {"type": "water", "stat_energy_from": "sensor.water", "name": "Garden"},
+            {"type": "gas", "stat_energy_from": "synthetic:gas"},
+        )
+    )
+    both = {"view": ["household", "guest"], "control": []}
+    await _ok(
+        home.admin,
+        {"type": COMMAND_SETTINGS_ROLES_SAVE, "permissions": {"household_energy": both}},
+    )
+    shown = (await _home_part(home.alex))["energy"]
+    assert shown["details"] == "shown"
+    assert [(m["kind"], m["statistic"]) for m in shown["meters"]] == [
+        ("water", "sensor.water"),
+        ("gas", "synthetic:gas"),
+    ]
+    # Home Assistant's own permission decides which entities an account may read.
+    limited = await _client(hass, hass_ws_client, ROBIN, entities={"domains": {"light": True}})
+    seen = (await _home_part(limited))["energy"]
+    assert [m["statistic"] for m in seen["meters"]] == ["synthetic:gas"]
+    none: dict[str, list[str]] = {"view": [], "control": []}
+    response = await confirming(
+        _call,
+        home.admin,
+        {"type": COMMAND_SETTINGS_ROLES_SAVE, "permissions": {"household_energy": none}},
+    )
+    assert response["success"], response
+    assert (await _home_part(home.admin))["energy"] == {"details": "not_permitted", "meters": []}
+    assert (await _home_part(home.alex))["energy"] is None
+
+
+async def test_the_home_names_its_ai_source_and_its_postures_once_they_are_used(
+    hass: HomeAssistant,
+    home: Home,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """DL-273: only what is set up; the AI source only for whoever may ask it something."""
+    assert await _home_part(home.admin) == {"energy": None, "ai_source": None, "postures": []}
+    source = MockConfigEntry(
+        domain="synthetic_ai", title="Synthetic AI", state=ConfigEntryState.LOADED
+    )
+    source.add_to_hass(hass)
+    monkeypatch.setattr(
+        MockConfigEntry,
+        "supported_subentry_types",
+        property(lambda self: {"conversation": {}} if self.domain == "synthetic_ai" else {}),
+    )
+    await _ok(
+        home.admin,
+        {"type": COMMAND_SETTINGS_HOME_SAVE, "changes": {"ai_source": [source.entry_id]}},
+    )
+    named = {"name": "Synthetic AI", "available": True}
+    assert (await _home_part(home.admin))["ai_source"] == named
+    assert (await _home_part(home.alex))["ai_source"] in (named, None)
+    den = ar.async_get(hass).async_create("Synthetic Den")
+    await _ok(home.admin, {"type": COMMAND_ROOMS_CREATE, "area_id": den.id})
+    await _ok(
+        home.admin, {"type": COMMAND_PLACE_POSTURES_SETUP, "area_id": den.id, "enabled": True}
+    )
+    postures = (await _home_part(home.alex))["postures"]
+    assert postures and all(p["posture_id"] and (p["name"] or p["default_name"]) for p in postures)

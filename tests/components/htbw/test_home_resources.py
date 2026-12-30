@@ -1,4 +1,4 @@
-"""The Home's own resources in Core Settings (WP-26, CAP-012; DL-243).
+"""The Home's own resources in Entire Home > Setup (WP-26, CAP-012; DL-243).
 
 What belongs to the Home is set up in the pattern Room vocabulary uses: the capability, what
 the household calls it, then the devices or services (DL-247), beside the Home's one AI
@@ -207,7 +207,7 @@ def test_a_malformed_section_fails_closed(section: Any) -> None:
         records_from_content({SECTION_HOME_RESOURCES: section})
 
 
-# Core Settings -----------------------------------------------------------------------------
+# Entire Home > Setup -----------------------------------------------------------------------------
 async def test_what_is_offered_is_what_belongs_to_the_home(
     hass: HomeAssistant,
     source: dict[str, str],

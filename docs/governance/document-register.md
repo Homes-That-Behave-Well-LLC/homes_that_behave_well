@@ -2061,6 +2061,8 @@ bringing the total to 186: `../models/communication.md` and
 
 **Revised 2026-12-30 (Core Settings decides what is available and new capabilities wait for a review, DL-272; WP-24, WP-25, WP-83; Issue #251).** No new Markdown file. `decision-ledger.md` records DL-272; `../contracts/foundation-contract.md` and `../contracts/operational-trust-contract.md` state the rules; `../patterns/ui-patterns.md` the presentation. `../blueprint/release-1-implementation-baseline.md` is version 0.73.0.
 
+**Revised 2026-12-30 (Entire Home, Framework and the words for the home and the household, DL-273 clauses 7 and 8; WP-13, WP-24, WP-83; Issues #226, #251, #261).** No new Markdown file. `../contracts/foundation-contract.md` gains the navigation, Entire Home and wording obligations; `../patterns/core-object-experience-standard.md` is 0.11.0; `../patterns/ui-patterns.md` gains the wording rule; `../architecture/htbw-framework-aligned-ux-and-information-architecture.md` section 18 gains a dated note; `../user-guide/htbw-in-home-assistant.md` and the App's `DOCS.md` use the current names. Earlier decisions and version histories stay as written.
+
 **Revised 2026-12-30 (Overview is the dashboard, To view decides who sees details, and Entire Home, DL-273; WP-13, WP-24, WP-25, WP-83; Issues #226, #248, #251).** No new Markdown file. `decision-ledger.md` records DL-273; `../contracts/foundation-contract.md`, `../contracts/operational-trust-contract.md` and `../contracts/identity-contract.md` state the rules; `../patterns/core-object-experience-standard.md` is version 0.10.0 and `../patterns/ui-patterns.md` gives the presentation. `../blueprint/release-1-implementation-baseline.md` is version 0.74.0.
 
 ---

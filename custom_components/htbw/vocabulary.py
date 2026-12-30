@@ -66,7 +66,7 @@ follows the Person and is set up in Person Setup; a Place capability lives in a 
 offered by Room Vocabulary. A derived capability belongs wherever its entities do: the Room
 whose Area holds them, else what Home Assistant's integration category suggests
 (``placement.py``, DL-246). Weather is the **Home's** (DL-243):
-it is set up in Core Settings (``home_resources.py``), as the Home's calendars, lists and
+it is set up in Entire Home > Setup (``home_resources.py``), as the Home's calendars, lists and
 mailbox are beside a Person's own.
 """
 
@@ -178,7 +178,7 @@ class Capability:
     # (Room Posture, DL-236; household energy, DL-252).
     behaveswell: bool = False
     # Where it belongs (DL-242, DL-243): a Place (Room Vocabulary), a Person (Person Setup)
-    # or the Home (Core Settings).
+    # or the Home (Entire Home > Setup).
     scope: str = SCOPE_PLACE
     # A Person capability the Home may have its own of too: calendars, lists, mail (DL-243).
     home_too: bool = False
@@ -292,7 +292,7 @@ CATALOG: dict[str, Capability] = {
     # Person capabilities (DL-242): they follow the Person, not a Room, and are set up in
     # Person Setup. Person-private calendars, lists and mailboxes stay governed by their own
     # associations: a permission never reaches another Person's private information (DL-237).
-    # Weather describes where the Home is: a Home resource, set up in Core Settings (DL-243).
+    # Weather describes where the Home is: a Home resource, set up in Entire Home > Setup (DL-243).
     "weather": Capability(
         (CapabilityRule("weather"),),
         category=_INFO,

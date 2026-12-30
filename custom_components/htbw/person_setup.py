@@ -27,7 +27,7 @@ by DL-232):
   registry (``household_roles.py``, DL-235): any active role, referenced by its stable
   identifier. A Person with no role saved has the Guest role (DL-237).
 - **Caretaker eligibility is the role's** (DL-237). A caretaker of a Person holds a role
-  the household has made caretaker-eligible in Core Settings (``household_roles``), and
+  the household has made caretaker-eligible in Entire Home > Setup (``household_roles``), and
   is not a Minor. It is checked live: when the role stops being eligible, or the Person's
   role changes to one that is not, the assignment gives no standing at once, and nothing
   is deleted, transferred or withdrawn. ``caretaker_role`` records the role held when the

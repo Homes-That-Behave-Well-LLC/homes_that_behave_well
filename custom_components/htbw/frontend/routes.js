@@ -2,28 +2,36 @@
 //
 // The panel receives Home Assistant's route object: prefix "/htbw" and the rest of
 // the URL as path. Routes are subject-first:
-//   /htbw                                      Home
+//   /htbw                                      Framework, the page that opens
 //   /htbw/<destination>                        a primary destination
+//   /htbw/entire-home[/<tab>]                  the home itself, with its Overview and Setup (DL-273)
 //   /htbw/<subject type>/<id>                  a selected Person, Place or Asset
 //   /htbw/<subject type>/<id>/<perspective>[/<topic>]
-// The Framework is never a top-level destination: a perspective exists only beneath
-// a selected subject.
+// A Framework stage is never a top-level destination: a perspective exists only beneath
+// a selected subject, and a tab beneath one or beneath Entire Home.
 
 export const PANEL_PREFIX = "/htbw";
 
-// Primary destinations, in navigation order. Home is the panel root.
+// Primary destinations, in navigation order (DL-273). Framework is the panel root.
 export const DESTINATIONS = Object.freeze([
-  "home",
+  "framework",
   "people",
   "places",
   "assets",
+  "entire-home",
   "readiness",
-  "settings",
   "help",
 ]);
 
 // The three commissioning subjects (UX/IA §18).
 export const SUBJECT_DESTINATIONS = Object.freeze(["people", "places", "assets"]);
+
+// One subject of its own, so its tabs follow the destination directly.
+export const TABBED_DESTINATIONS = Object.freeze(["entire-home"]);
+
+// Where what is allowed in the home is set. Links to the earlier Settings page open it.
+export const HOME_SETUP = Object.freeze({ destination: "entire-home", perspective: "setup" });
+const FORMER_SETTINGS = "settings";
 
 const SEGMENT = /^[A-Za-z0-9._~-]+$/;
 
@@ -55,7 +63,7 @@ export function parseRoute(path) {
     return Object.freeze({
       valid: true,
       path: text,
-      destination: "home",
+      destination: "framework",
       subjectId: null,
       perspective: null,
       topic: null,
@@ -66,7 +74,15 @@ export function parseRoute(path) {
     return notFound(text);
   }
   const [destination, subjectId = null, perspective = null, topic = null] = segments;
-  if (destination === "home" || !DESTINATIONS.includes(destination)) {
+  if (destination === FORMER_SETTINGS && segments.length === 1) {
+    return Object.freeze({ valid: true, path: text, subjectId: null, topic: null, ...HOME_SETUP });
+  }
+  if (TABBED_DESTINATIONS.includes(destination)) {
+    return segments.length > 2
+      ? notFound(text)
+      : Object.freeze({ valid: true, path: text, destination, subjectId: null, perspective: subjectId, topic: null });
+  }
+  if (destination === "framework" || !DESTINATIONS.includes(destination)) {
     return notFound(text);
   }
   const isSubject = SUBJECT_DESTINATIONS.includes(destination);
@@ -80,10 +96,13 @@ export function buildPath({ destination, subjectId = null, perspective = null, t
   if (!DESTINATIONS.includes(destination)) {
     throw new Error(`Unknown destination: ${destination}`);
   }
-  if (destination === "home") {
+  if (destination === "framework") {
     return PANEL_PREFIX;
   }
   const parts = [destination];
+  if (TABBED_DESTINATIONS.includes(destination) && perspective !== null) {
+    parts.push(perspective);
+  }
   if (subjectId !== null) {
     if (!SUBJECT_DESTINATIONS.includes(destination)) {
       throw new Error(`${destination} has no subjects`);
@@ -102,7 +121,7 @@ export function buildPath({ destination, subjectId = null, perspective = null, t
 // Breadcrumbs for a route (UX/IA §19). Labels are supplied by the caller so that
 // subject names come from Home Assistant, never from the route itself.
 export function breadcrumbs(route, { destinationLabel, subjectLabel, perspectiveLabel } = {}) {
-  if (!route.valid || route.destination === "home") {
+  if (!route.valid || route.destination === "framework") {
     return [];
   }
   const crumbs = [

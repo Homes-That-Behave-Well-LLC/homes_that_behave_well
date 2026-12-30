@@ -14,7 +14,7 @@ import { subjectIcon } from "./glyphs.js";
 import { html } from "./html.js";
 import { setupOverviewCard } from "./overview.js";
 import { mergeEligible, placeCards, unmergeReady } from "./merge.js";
-import { buildPath } from "./routes.js";
+import { HOME_SETUP, buildPath } from "./routes.js";
 import { securityLevelsCard } from "./security-levels.js";
 import { STRINGS } from "./strings.js";
 import { SAVE_STATE, saveActionClass, saveState } from "./unsaved-changes.js";
@@ -994,7 +994,7 @@ function postureStatusRow(place, isAdmin, change) {
   const O = STRINGS.overview;
   if (!posture.can_view) {
     const admin = isAdmin
-      ? html`<p class="role-status subject-meta">${O.postureHiddenAdmin} <a href="${buildPath({ destination: "settings" })}" data-nav>${O.openSettings}</a></p>`
+      ? html`<p class="role-status subject-meta">${O.postureHiddenAdmin} <a href="${buildPath(HOME_SETUP)}" data-nav>${O.openSettings}</a></p>`
       : "";
     return statusRow(O.posture, html`<span class="subject-meta" data-posture-hidden>${O.postureHidden}</span>${admin}`);
   }
@@ -1015,7 +1015,7 @@ function postureStatusRow(place, isAdmin, change) {
     const why = O.postureControlBlocked[posture.control_blocked] ?? O.postureControlBlocked.unavailable;
     const admin =
       isAdmin && posture.control_blocked === "not_permitted"
-        ? html` ${O.postureControlAdmin} <a href="${buildPath({ destination: "settings" })}" data-nav>${O.openSettings}</a>`
+        ? html` ${O.postureControlAdmin} <a href="${buildPath(HOME_SETUP)}" data-nav>${O.openSettings}</a>`
         : "";
     control = html`<p class="role-status subject-meta" data-posture-control-blocked="${posture.control_blocked}">${why}</p>${admin ? html`<p class="role-status subject-meta">${admin}</p>` : ""}`;
   } else if (posture.can_control && !options.length) {

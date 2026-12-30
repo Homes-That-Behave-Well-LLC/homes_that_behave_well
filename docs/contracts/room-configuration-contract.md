@@ -208,7 +208,7 @@ A Room Posture is the household's name for how a Room is currently being used, s
 the current Posture is operational state, not configuration.
 
 - **Vocabulary.** The household's Room Postures are household configuration in `htbw.household`,
-  managed by an administrator in Core Settings, each with a stable identifier that a rename never
+  managed by an administrator in Entire Home > Setup, each with a stable identifier that a rename never
   changes. They are seeded awake, night and disrupted. Adding one creates no behaviour and grants no
   permission. Retiring one keeps its record and is refused while it is any Place's current Posture.
 - **Participation.** A Place records `room_postures` (true or false) in its own record, set only by an

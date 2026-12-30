@@ -18,7 +18,7 @@ import { parseRoute } from "../../custom_components/htbw/frontend/routes.js";
 test("primary navigation is the seven approved destinations, in order", () => {
   assert.deepEqual(
     PRIMARY.map((item) => item.key),
-    ["home", "people", "places", "assets", "readiness", "settings", "help"],
+    ["framework", "people", "places", "assets", "entire-home", "readiness", "help"],
   );
   assert.equal(PRIMARY[0].path, "/htbw");
   assert.equal(PRIMARY[2].path, "/htbw/places");
@@ -27,18 +27,19 @@ test("primary navigation is the seven approved destinations, in order", () => {
 test("subject tabs carry canon subject icons; Places uses its small optical size", () => {
   const icons = Object.fromEntries(PRIMARY.map((item) => [item.key, item.icon]));
   assert.deepEqual(icons, {
-    home: null,
+    framework: null,
     people: "people",
     places: "places-small",
     assets: "assets",
+    "entire-home": null,
     readiness: null,
-    settings: null,
     help: null,
   });
 });
 
 test("the active destination follows the route, including beneath a subject", () => {
-  assert.equal(activeDestination(parseRoute("")), "home");
+  assert.equal(activeDestination(parseRoute("")), "framework");
+  assert.equal(activeDestination(parseRoute("/settings")), "entire-home");
   assert.equal(activeDestination(parseRoute("/places/area_den/foundation")), "places");
   assert.equal(activeDestination(parseRoute("/nope")), null);
 });
@@ -58,7 +59,7 @@ test("Foundation is Layer 0 and the six stages follow in order", () => {
   );
 });
 
-test("the Home stack reads stage 6 down to stage 1, with Foundation beneath", () => {
+test("the Framework stack reads stage 6 down to stage 1, with Foundation beneath", () => {
   assert.deepEqual(
     stackOrder().map((layer) => layer.layer),
     [6, 5, 4, 3, 2, 1, 0],

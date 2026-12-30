@@ -1,4 +1,4 @@
-// Core Settings (DL-235 to DL-237): the household's roles, each saying whether its holders
+// Entire Home > Setup (DL-235 to DL-237): the household's roles, each saying whether its holders
 // may be caretakers; function by function, the roles that may view and control each
 // function of the one capability catalog; and the household's Room Postures.
 // Pure functions from state to escaped markup, so they are testable without a browser. Only

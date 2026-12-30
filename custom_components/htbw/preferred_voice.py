@@ -1,6 +1,6 @@
 """The voices Home Assistant can speak with, for a Person's preferred voice (WP-83; DL-240).
 
-Only the voices of the Home's AI source, as chosen in Core Settings (DL-272), read live from
+Only the voices of the Home's AI source, as chosen in Entire Home > Setup (DL-272), read live from
 Home Assistant's own text-to-speech entities, in the Home's language; nothing is copied. A voice is
 stored by its engine's stable registry identifier, its language and
 the engine's own voice identifier. One that is no longer offered is kept and shown as such,

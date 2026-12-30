@@ -12,26 +12,27 @@ import {
   parseRoute,
 } from "../../custom_components/htbw/frontend/routes.js";
 
-test("the panel root is Home", () => {
+test("the panel root is Framework, the page that opens", () => {
   for (const path of ["", "/", undefined]) {
     const route = parseRoute(path);
     assert.equal(route.valid, true);
-    assert.equal(route.destination, "home");
+    assert.equal(route.destination, "framework");
     assert.equal(route.subjectId, null);
   }
 });
 
-test("every primary destination except Home has its own route", () => {
-  for (const destination of DESTINATIONS.filter((d) => d !== "home")) {
+test("every primary destination except Framework has its own route", () => {
+  for (const destination of DESTINATIONS.filter((d) => d !== "framework")) {
     const route = parseRoute(`/${destination}`);
     assert.equal(route.valid, true, destination);
     assert.equal(route.destination, destination);
   }
 });
 
-test("Home has one canonical URL, the panel root", () => {
+test("Framework has one canonical URL, the panel root", () => {
   assert.equal(parseRoute("/home").valid, false);
-  assert.equal(buildPath({ destination: "home" }), PANEL_PREFIX);
+  assert.equal(parseRoute("/framework").valid, false);
+  assert.equal(buildPath({ destination: "framework" }), PANEL_PREFIX);
 });
 
 test("a selected subject, perspective and topic are parsed", () => {
@@ -82,8 +83,8 @@ test("buildPath round-trips through parseRoute", () => {
 });
 
 test("buildPath refuses unknown destinations and subjects of non-subject destinations", () => {
-  assert.throws(() => buildPath({ destination: "framework" }));
-  assert.throws(() => buildPath({ destination: "settings", subjectId: "x" }));
+  assert.throws(() => buildPath({ destination: "home" }));
+  assert.throws(() => buildPath({ destination: "entire-home", subjectId: "x" }));
 });
 
 test("breadcrumbs use supplied labels, never raw identifiers when labels exist", () => {

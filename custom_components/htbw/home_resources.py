@@ -1,4 +1,4 @@
-"""What belongs to the whole Home, set up in Core Settings (WP-26, CAP-012; DL-243, DL-247).
+"""What belongs to the whole Home, set up in Entire Home > Setup (WP-26, CAP-012; DL-243, DL-247).
 
 The Home's vocabulary is set up as a Room's is: the category, what the household calls it,
 then the devices or services that belong. Beside it is the Home's AI source, one provider.
@@ -216,7 +216,7 @@ def owner_offers(
 
 
 def ai_source_view(hass: HomeAssistant, content: Mapping[str, Any]) -> dict[str, Any]:
-    """The Home's AI source for Core Settings: the providers and the one chosen.
+    """The Home's AI source for Entire Home > Setup: the providers and the one chosen.
 
     A chosen provider Home Assistant no longer has stays listed, unavailable.
     """

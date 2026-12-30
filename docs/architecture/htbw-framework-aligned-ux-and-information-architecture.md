@@ -463,6 +463,11 @@ precedent) — settings are never invented merely for visual symmetry across sub
 > section 2 rule 5, and open detail L-1). Assets keep the Asset Intelligence experience. This note changes
 > no other rule here.
 
+> *Note added 2026-12-30 (DL-273, Owner decision).* The primary navigation is now, in order: **Framework** (the
+> former Home page, which still opens first), **People**, **Places**, **Assets**, **Entire Home**, **Review &
+> Readiness** and **Help / About**. Entire Home has the same two tabs as a Place or Person, Overview and Setup, and
+> its Setup holds what was Settings. The list above is kept as first approved; subject-first navigation is unchanged.
+
 ## 19. Breadcrumbs, context preservation, and cross-Framework discoverability
 
 Persistent breadcrumbs are a standard part of the HTBW experience, reusing and extending

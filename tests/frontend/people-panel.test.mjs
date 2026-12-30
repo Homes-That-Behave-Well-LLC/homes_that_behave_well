@@ -209,11 +209,11 @@ test("BW-REQ-2291: the panel has no Person deletion path", async () => {
   assert.equal(typeof panel._personDeleted, "undefined");
 });
 
-test("Guest is a household setting: its page reads nothing from Home Assistant", async () => {
+test("Guest is a setting for the home: its page reads nothing from Home Assistant", async () => {
   const { ha, html } = await openAt("/people/~guest");
   assert.ok(!ha.calls.some((c) => c.type === "htbw/people/get"), "no Person is looked up");
   assert.match(html(), /<h1 id="main-heading" tabindex="-1">Guest<\/h1>/);
-  assert.match(html(), /Guest is a household setting, not a Person\./);
+  assert.match(html(), /Guest is a setting for the home, not a Person\./);
   assert.ok(!html().includes('data-action="edit-person"'));
   assert.equal(writes(ha).length, 0);
 });
@@ -581,7 +581,7 @@ test("Save and leave asks before removing a caretaker, exactly as the card's Sav
   assert.equal(lastPath, "/htbw/people", "confirmed, saved, then the navigation continues");
 });
 
-// Core Settings (DL-235, DL-236) through the panel: each card has its own Save and its own
+// Entire Home > Setup (DL-235, DL-236) through the panel: each card has its own Save and its own
 // source, the same path when leaving, and removing a role or a posture asks first either way.
 // The backend's answer replaces the page; only the saved card's input is cleared.
 async function withSettings({ fail = null, answer = true } = {}) {
@@ -757,7 +757,7 @@ test("Settings: a refused Home entry keeps its input and says why", async () => 
   const { panel, html } = await withSettings({ fail: "home_resource_not_offered" });
   panel._chooseOption("gt:0", "c2");
   assert.equal(await panel._saveGroup(0), false);
-  assert.match(html(), /id="group-0-feedback"[^>]*>Something chosen can&#39;t be used for the Home\./);
+  assert.match(html(), /id="group-0-feedback"[^>]*>Something chosen can&#39;t be used for the home\./);
   assert.equal(panel._setupSource.isDirty(), true);
 });
 
@@ -1085,7 +1085,7 @@ test("BW-REQ-2403: a new AI source moves the agents only after the household con
   pick(kept.panel);
   click(kept.panel, CARD_SAVE("ai_source"));
   await settle();
-  assert.deepEqual(kept.asked, ["Change the Home's AI source?"]);
+  assert.deepEqual(kept.asked, ["Change the home's AI source?"]);
   assert.equal(settingsSaves(kept.ha).length, 1, "not sent again");
   assert.match(kept.html(), /The AI source wasn&#39;t changed\./);
   assert.equal(kept.panel._settingsSources.ai_source.isDirty(), true);
@@ -1170,7 +1170,7 @@ test("BW-REQ-2417, BW-REQ-2389: a Person sets up their own in the Room pattern; 
 
 test("BW-REQ-2406: an administrator sets up another Person's own, worded about that Person", async () => {
   const { ha, panel, html } = await withConnections("/people/alex/setup", { isAdmin: true, view: { access: "administrator" } });
-  assert.match(html(), /What is Alex(&#39;|')s own rather than the Home/);
+  assert.match(html(), /What is Alex(&#39;|')s own rather than the home/);
   assert.match(html(), /say what Alex calls it/);
   panel._chooseOption("gt:0", "c1");
   assert.equal(await panel._saveGroup(0), true);

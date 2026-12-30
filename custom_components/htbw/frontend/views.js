@@ -32,7 +32,8 @@ import {
   renderPersonOverview,
   renderPersonSetup,
 } from "./people.js";
-import { SUBJECT_DESTINATIONS, breadcrumbs, buildPath } from "./routes.js";
+import { HOME_SETUP, SUBJECT_DESTINATIONS, breadcrumbs, buildPath } from "./routes.js";
+import { givenHomeName, renderEntireHomeOverview } from "./entire-home.js";
 import { renderSettings } from "./settings.js";
 import { STRINGS } from "./strings.js";
 import { INITIAL } from "./view-state.js";
@@ -101,11 +102,11 @@ function renderBreadcrumbs(crumbs) {
 function reviewNotice(appState) {
   const count = appState.status === "ready" ? (appState.data.new_capabilities ?? 0) : 0;
   return count
-    ? html`<p class="notice warning-box" data-capabilities-to-review>${STRINGS.capabilitiesToReview(count)} <a href="${buildPath({ destination: "settings" })}" data-nav>${STRINGS.reviewCapabilities}</a></p>`
+    ? html`<p class="notice warning-box" data-capabilities-to-review>${STRINGS.capabilitiesToReview(count)} <a href="${buildPath(HOME_SETUP)}" data-nav>${STRINGS.reviewCapabilities}</a></p>`
     : "";
 }
 
-export function renderHome(appState) {
+export function renderFramework(appState) {
   const layers = stackOrder().map(
     (layer) =>
       html`<li class="${layer.layer === 0 ? "layer-zero" : "stage"}">${icon(layer.key, 24)}<div class="layer-text">
@@ -115,8 +116,8 @@ export function renderHome(appState) {
 </div></li>`,
   );
   const version = appState.status === "ready" ? appState.data.version : null;
-  return html`${heading(STRINGS.destinations.home)}
-<p>${STRINGS.homeIntro}</p>
+  return html`${heading(STRINGS.destinations.framework)}
+<p>${STRINGS.mainIntro}</p>
 ${reviewNotice(appState)}<section class="framework" aria-labelledby="framework-title">
   <h2 id="framework-title">${STRINGS.frameworkTitle}</h2>
   <p>${STRINGS.frameworkIntro}</p>
@@ -151,10 +152,9 @@ export function renderPerspectives(route) {
   if (links.length === 0) {
     return "";
   }
+  const tabLabels = { people: STRINGS.people.tabsNavigation, "entire-home": STRINGS.entireHome.tabsNavigation };
   const label = tabs
-    ? route.destination === "people"
-      ? STRINGS.people.tabsNavigation
-      : STRINGS.tabs.navigation
+    ? (tabLabels[route.destination] ?? STRINGS.tabs.navigation)
     : STRINGS.perspectiveNavigation;
   return html`<nav class="perspectives${tabs ? " subject-tabs" : ""}" aria-label="${label}"><ul>${links}</ul></nav>`;
 }
@@ -182,7 +182,7 @@ ${content ?? html`<p class="notice">${STRINGS.subjectNotAvailable}</p>`}`;
 export function renderNotFound() {
   return html`${heading(STRINGS.notFoundTitle)}
 <p>${STRINGS.notFound}</p>
-<p><a href="${PRIMARY[0].path}" data-nav>${STRINGS.goHome}</a></p>`;
+<p><a href="${PRIMARY[0].path}" data-nav>${STRINGS.goToFramework}</a></p>`;
 }
 
 export function renderError(appState) {
@@ -207,8 +207,8 @@ export function renderMain(route, appState, context = {}) {
   if (perspectiveUnknown) {
     return renderNotFound();
   }
-  if (route.destination === "home") {
-    return renderHome(appState);
+  if (route.destination === "framework") {
+    return renderFramework(appState);
   }
   if (route.destination === "places") {
     return renderPlaces(route, appState, context);
@@ -216,14 +216,27 @@ export function renderMain(route, appState, context = {}) {
   if (route.destination === "people") {
     return renderPeople(route, appState, context);
   }
-  if (route.destination === "settings") {
-    const isAdmin = Boolean(appState.data && appState.data.is_admin);
-    return html`<div class="title-row">${heading(STRINGS.destinations.settings)}</div>${renderSettings(context.data ?? INITIAL, { isAdmin, settings: context.settings ?? null, form: context.form ?? null, trust: context.trust ?? null, levels: context.levels ?? null, collapsed: context.collapsed })}`;
+  if (route.destination === "entire-home") {
+    return renderEntireHome(route, appState, context);
   }
   if (route.subjectId !== null) {
     return renderSubject(route);
   }
   return renderDestination(route);
+}
+
+// Entire Home (DL-273): its Overview for everybody, its Setup for administrators.
+function renderEntireHome(route, appState, context) {
+  const isAdmin = Boolean(appState.data && appState.data.is_admin);
+  const collapsed = context.collapsed ?? new Set();
+  const name = givenHomeName(context.live?.hass);
+  const content =
+    currentPerspective(route).key === "setup"
+      ? renderSettings(context.data ?? INITIAL, { isAdmin, settings: context.settings ?? null, form: context.form ?? null, trust: context.trust ?? null, levels: context.levels ?? null, collapsed })
+      : renderEntireHomeOverview({ isAdmin, setupPath: buildPath(HOME_SETUP), overview: context.overview ?? null, live: context.live ?? null, trust: context.trust ?? null, collapsed });
+  return html`<div class="title-row">${heading(STRINGS.destinations["entire-home"])}</div>${name ? html`<p class="subject-meta" data-home-name>${name}</p>` : ""}
+${renderPerspectives(route)}
+${content}`;
 }
 
 function renderPlaces(route, appState, context) {

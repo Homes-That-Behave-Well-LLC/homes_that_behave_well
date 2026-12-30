@@ -28,21 +28,31 @@ from typing import Any
 
 from homeassistant.auth.models import User
 from homeassistant.auth.permissions.const import POLICY_READ
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, valid_entity_id
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
 from .authorization import linked_person_id
 from .capability_catalog import async_capability_names
-from .function_permissions import OPERATION_VIEW, OPERATIONS, FunctionOutcome, evaluate_function
-from .home_resources import NamedResources
+from .function_permissions import (
+    OPERATION_CONTROL,
+    OPERATION_VIEW,
+    OPERATIONS,
+    FunctionOutcome,
+    evaluate_function,
+)
+from .home_resources import NamedResources, ai_source_view
+from .household_energy import FUNCTION_HOUSEHOLD_ENERGY, energy_view
 from .models import HTBWConfigEntry
-from .operational_trust_setup import subject_vocabulary
+from .operational_trust_setup import GENERAL_KNOWLEDGE, subject_vocabulary
 from .person_access import is_administrator
 from .person_lifecycle import acts_as_caretaker, trust_content
 from .person_setup import household_content
+from .posture_control import participating_places
+from .room_postures import active_postures
 from .security_levels import (
     BAND_NONE,
+    OWNER_HOME,
     applicable_operations,
     entry_key,
     own_capability,
@@ -95,6 +105,63 @@ def _open_to_all(trust: Mapping[str, Any], group: NamedResources, owner: str) ->
     )
 
 
+def _energy(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, details: str
+) -> dict[str, Any]:
+    """The home's meters, each with the statistic the panel reads as this user."""
+    meters: list[dict[str, Any]] = []
+    if details == DETAILS_SHOWN:
+        meters = [
+            meter
+            for meter in energy_view(hass, entry.runtime_data.energy, statistics=True)["meters"]
+            if not valid_entity_id(meter["statistic"])
+            or user.permissions.check_entity(meter["statistic"], POLICY_READ)
+        ]
+    return {"details": details if meters or details != DETAILS_SHOWN else DETAILS_PRIVATE} | {
+        "meters": meters
+    }
+
+
+def _home(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    user: User,
+    household: Mapping[str, Any],
+    trust: Mapping[str, Any],
+    energy: dict[str, Any] | None,
+) -> dict[str, Any]:
+    """What else is set up for the entire home: its meters, AI source and Room Postures.
+
+    The AI source is named for administrators and for whoever may ask it something.
+    """
+    asks = is_administrator(user) or (
+        evaluate_function(
+            household,
+            trust,
+            {GENERAL_KNOWLEDGE: OPERATIONS},
+            resolved_person_id=linked_person_id(hass, user),
+            function=GENERAL_KNOWLEDGE,
+            operation=OPERATION_CONTROL,
+        ).outcome
+        is FunctionOutcome.ROLE_PERMITS
+    )
+    source = ai_source_view(hass, household)
+    chosen = [c for c in source["choices"] if asks and c["id"] in source["chosen"]]
+    postures = active_postures(household) if participating_places(entry) else []
+    return {
+        "energy": energy,
+        "ai_source": {k: chosen[0][k] for k in ("name", "available")} if chosen else None,
+        "postures": [
+            {
+                "posture_id": p.posture_id,
+                "name": p.name,
+                "default_name": None if p.name else p.shown_name,
+            }
+            for p in postures
+        ],
+    }
+
+
 def overview_view(
     hass: HomeAssistant, entry: HTBWConfigEntry, user: User, subject: str
 ) -> dict[str, Any]:
@@ -114,9 +181,12 @@ def overview_view(
     try:
         owner, groups = subject_vocabulary(hass, entry, trust, subject)
         items = []
+        energy = None
         for group in groups:
-            # Energy, Room Posture and General Knowledge have a card of their own.
-            if any(own_capability(resource) for resource in group.resources):
+            # Room Posture and General Knowledge have a card of their own; so has energy, by
+            # the same rule.
+            own_card = {own_capability(resource) for resource in group.resources} - {None}
+            if own_card and own_card != {FUNCTION_HOUSEHOLD_ENERGY}:
                 continue
             viewable = OPERATION_VIEW in applicable_operations(group.capability)
             permitted = viewable and (
@@ -143,6 +213,9 @@ def overview_view(
                 person_id is not None or not is_administrator(user)
             ):
                 continue
+            if own_card:
+                energy = _energy(hass, entry, user, details)
+                continue
             found = (
                 [_resource(hass, user, resource) for resource in group.resources]
                 if details in (DETAILS_SHOWN, DETAILS_NONE)
@@ -160,9 +233,11 @@ def overview_view(
                     "resources": resources,
                 }
             )
+        if subject != OWNER_HOME:
+            return {"items": items}
+        return {"items": items, "home": _home(hass, entry, user, household, trust, energy)}
     except ValueError:
         return {"items": None}
-    return {"items": items}
 
 
 async def async_overview_view(

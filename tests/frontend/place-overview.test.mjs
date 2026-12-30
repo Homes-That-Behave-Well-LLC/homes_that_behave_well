@@ -322,8 +322,8 @@ test("Room Posture: Room Status shows the current posture to permitted roles onl
   // Not permitted to see it: said so; an administrator is pointed to Settings.
   const hidden = { ...STUDY, posture: { supported: true, readable: true, enabled: true, can_view: false, can_control: false } };
   assert.match(status(hidden, USER), /<span>Room Posture<\/span>.*data-posture-hidden>Your role isn&#39;t permitted to see this Place&#39;s Room Posture\./s);
-  assert.ok(!status(hidden, USER).includes("/htbw/settings"));
-  assert.match(status(hidden), /href="\/htbw\/settings" data-nav>Open Settings<\/a>/);
+  assert.ok(!status(hidden, USER).includes("/htbw/entire-home"));
+  assert.match(status(hidden), /href="\/htbw\/entire-home\/setup" data-nav>Open Entire Home Setup<\/a>/);
   // Permitted to see, not to change: the current posture without a control.
   const seen = { ...STUDY, posture: { supported: true, readable: true, enabled: true, can_view: true, can_control: false, current: { posture_id: "night", name: "Night" }, options: [{ posture_id: "night", name: "Night" }] } };
   assert.match(status(seen, USER), /data-posture-current="night">Night<\/span>/);
@@ -332,8 +332,8 @@ test("Room Posture: Room Status shows the current posture to permitted roles onl
   // administrator is told where Control is granted; nobody else is sent to Settings.
   const blocked = { ...STUDY, posture: { ...seen.posture, current: null, control_blocked: "not_permitted" } };
   assert.match(status(blocked, USER), /data-posture-control-blocked="not_permitted">Your role can see this posture but isn&#39;t permitted to change it\.<\/p>/);
-  assert.ok(!status(blocked, USER).includes("/htbw/settings"));
-  assert.match(status(blocked), /Room Posture under Can control.*href="\/htbw\/settings" data-nav>Open Settings<\/a>/s);
+  assert.ok(!status(blocked, USER).includes("/htbw/entire-home"));
+  assert.match(status(blocked), /Room Posture under Can control.*href="\/htbw\/entire-home\/setup" data-nav>Open Entire Home Setup<\/a>/s);
   assert.ok(!status(blocked).includes("data-posture-select"), "explaining grants nothing");
   const unwritable = { ...STUDY, posture: { ...seen.posture, control_blocked: "unavailable" } };
   assert.match(status(unwritable, USER), /data-posture-control-blocked="unavailable">The posture can&#39;t be changed right now because its records can&#39;t be saved\. Home Assistant&#39;s Repairs says why\./);
@@ -342,7 +342,7 @@ test("Room Posture: Room Status shows the current posture to permitted roles onl
   assert.match(status(none, USER), /data-posture-current="">Not established<\/span><p class="role-status subject-meta">No posture has been chosen/);
   // Permitted to change, with nothing to choose from: said so.
   const empty = { ...STUDY, posture: { ...seen.posture, can_control: true, options: [] } };
-  assert.match(status(empty), /The household has no Room Postures to choose from\./);
+  assert.match(status(empty), /This home has no Room Postures to choose from\./);
   // Permitted to change: the choices, the current one selected.
   const control = { ...STUDY, posture: { ...seen.posture, can_control: true } };
   assert.match(status(control), /<select id="posture-select" class="care-select" data-posture-select data-posture-current="night"><option value="night" selected>Night<\/option><\/select>/);

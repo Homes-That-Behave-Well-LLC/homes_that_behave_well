@@ -1,4 +1,4 @@
-// Core Settings (DL-235 to DL-237; Issue #225): the household's roles, each saying whether
+// Entire Home > Setup (DL-235 to DL-237; Issue #225): the household's roles, each saying whether
 // its holders may be caretakers; function first, the roles that may view and control each
 // function of the one capability catalog, in a Can view card and a Can control card saved
 // together; Refresh Capabilities; and the household's Room Postures. Each card has its own
@@ -110,7 +110,7 @@ test("roles: the household's own, with stable ids, where each is used, and which
   assert.match(view, /id="settings-roles-title"[^>]*>Roles/);
   assert.match(view, /data-role="household">.*value="Household" data-settings-rename="household" data-card="roles">/s);
   assert.match(view, /data-role="household">.*<\/div><p class="subject-meta settings-role-note">Assigned to Alex<\/p>/s);
-  assert.match(view, /data-role="guest">.*Used when the Home hasn&#39;t recognized who&#39;s there, and for anyone without another role · Not assigned to anyone/s);
+  assert.match(view, /data-role="guest">.*Used when the home hasn&#39;t recognized who&#39;s there, and for anyone without another role · Not assigned to anyone/s);
   // Caretaker eligibility is a checkbox on each role, never on a Person (DL-237): not only
   // Household, and Guest can be ticked too.
   assert.match(view, /data-settings-eligible="household" data-card="roles" aria-label="People with the Household role can be chosen as a caretaker" checked> Eligible as caretaker/);

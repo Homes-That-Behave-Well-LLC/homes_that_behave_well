@@ -1146,7 +1146,7 @@ async def ws_environment_update(
 async def ws_settings_roles_get(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """Core Settings: household roles and function permissions (administrators; DL-235)."""
+    """Entire Home > Setup: household roles and function permissions (administrators; DL-235)."""
     if (entry := household_entry(hass)) is None:
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
         return

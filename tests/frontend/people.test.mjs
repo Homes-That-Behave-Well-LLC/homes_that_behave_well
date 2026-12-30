@@ -72,10 +72,10 @@ test("People cards never show Home Assistant user ids; sign-in status is an admi
   assert.ok(!/voiceprint/i.test(admin));
 });
 
-test("Guest: its own card, drawn apart, a household setting and never a Person", () => {
+test("Guest: its own card, drawn apart, a setting for the home and never a Person", () => {
   const view = renderPeopleList(READY({ people: PEOPLE }), { isAdmin: true }).value;
   assert.match(view, /<li class="guest"><a class="place-card guest-card" href="\/htbw\/people\/~guest" data-nav>/);
-  assert.match(view, /<span class="subject-name">Guest<\/span><span class="subject-meta">Household setting, not a Person<\/span><span class="status">Not available yet<\/span>/);
+  assert.match(view, /<span class="subject-name">Guest<\/span><span class="subject-meta">A setting for the home, not a Person<\/span><span class="status">Not available yet<\/span>/);
   assert.ok(view.indexOf('class="guest"') > view.indexOf("/htbw/people/robin"), "after the People");
   const empty = renderPeopleList(READY({ people: [] }), { isAdmin: true }).value;
   assert.match(empty, /Home Assistant has no People yet\. Use Add Person/);
@@ -88,7 +88,7 @@ test("BW-REQ-2289, BW-REQ-2290: Guest's pages use the approved wording and show 
   const overview = renderGuestOverview().value;
   assert.ok(
     overview.includes(
-      "Guest is a household setting, not a Person. It describes how the Home treats someone who " +
+      "Guest is a setting for the home, not a Person. It describes how the home treats someone who " +
         "hasn&#39;t been identified as a known Person. It doesn&#39;t create a Home Assistant Person " +
         "or User, and it never assumes a named Person&#39;s permissions.",
     ),
@@ -102,11 +102,11 @@ test("BW-REQ-2289, BW-REQ-2290: Guest's pages use the approved wording and show 
     "the corrected Activity & Evidence wording (DL-228)",
   );
   assert.ok(!/will never be attributed|visitor|non-household|not a member of the household/i.test(overview));
-  // DL-235: Guest uses the household's Guest role; what it may use is chosen in Settings.
+  // DL-235: Guest uses the household's Guest role; what it may use is chosen in Entire Home > Setup.
   assert.match(overview, /data-guest-role>Uses the Guest role<\/span>/);
   assert.match(overview, /A capability nobody chose for it can&#39;t be used, and identity checks and confirmations still apply\./);
   assert.ok(!overview.includes("data-guest-settings"), "no Settings link for a viewer who can't change it");
-  assert.match(renderGuestOverview({ isAdmin: true }).value, /<a href="\/htbw\/settings" data-nav data-guest-settings>Open Settings<\/a>/);
+  assert.match(renderGuestOverview({ isAdmin: true }).value, /<a href="\/htbw\/entire-home\/setup" data-nav data-guest-settings>Open Entire Home Setup<\/a>/);
   assert.match(overview, /<aside class="overview-side"[\s\S]*No activity to show for guests yet\./);
   const setup = renderGuestSetup().value;
   assert.match(setup, /Guest Configuration/);
@@ -153,7 +153,7 @@ test("Overview: Person Status and Identity & Evidence beside Activity & Evidence
 test("Voice Identity: the Person's own steps; anyone else, an administrator included, sees it is private", () => {
   const blocker = (b) => renderPersonOverview(PERSON({ voice_identity: { blocker: b } })).value;
   assert.match(blocker("consent_not_granted"), /data-voice-identity="consent_not_granted">Not enrolled\. Voice Enrollment starts with this Person&#39;s own consent/);
-  assert.match(blocker("external_storage_not_configured"), /external storage, where voice data is kept, is not set up/);
+  assert.match(blocker("external_storage_not_configured"), /Connected Storage, where voice data is kept, is not set up/);
   assert.match(blocker("private"), /steps are shown only to them\./);
   assert.match(blocker(null), /data-voice-identity="ready">Everything Voice Enrollment needs is ready/);
   assert.match(blocker("something_new"), /could not be determined/);

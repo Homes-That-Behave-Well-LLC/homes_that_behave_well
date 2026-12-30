@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1532,
-  "cited": 225,
-  "file_level_only": 1307
+  "cases": 1541,
+  "cited": 227,
+  "file_level_only": 1314
  },
  "entries": [
   {
@@ -8486,6 +8486,49 @@
    "runner": "pytest",
    "behaviour": "test_a_device_with_nothing_to_view_is_only_named",
    "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_overview.py::test_the_homes_meters_are_named_by_to_view_with_the_statistic_to_read",
+   "file": "tests/components/htbw/test_overview.py",
+   "runner": "pytest",
+   "behaviour": "DL-273, DL-252: which meters, for whoever may view them; never a reading, never stored.",
+   "cites": [
+    "DL-252",
+    "DL-273"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_overview.py::test_the_home_names_its_ai_source_and_its_postures_once_they_are_used",
+   "file": "tests/components/htbw/test_overview.py",
+   "runner": "pytest",
+   "behaviour": "DL-273: only what is set up; the AI source only for whoever may ask it something.",
+   "cites": [
+    "DL-273"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -24583,6 +24626,139 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/entire-home.test.mjs::Entire Home has an Overview, which opens, and a Setup; earlier Settings links open Setup",
+   "file": "tests/frontend/entire-home.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Entire Home has an Overview, which opens, and a Setup; earlier Settings links open Setup",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/entire-home.test.mjs::the heading is plain, with the home's own name beneath only when somebody gave it one",
+   "file": "tests/frontend/entire-home.test.mjs",
+   "runner": "node:test",
+   "behaviour": "the heading is plain, with the home's own name beneath only when somebody gave it one",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/entire-home.test.mjs::the Overview shows what is set up for the home: services, use, AI source and postures",
+   "file": "tests/frontend/entire-home.test.mjs",
+   "runner": "node:test",
+   "behaviour": "the Overview shows what is set up for the home: services, use, AI source and postures",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/entire-home.test.mjs::only what is set up appears, and what may not be seen says so without its details",
+   "file": "tests/frontend/entire-home.test.mjs",
+   "runner": "node:test",
+   "behaviour": "only what is set up appears, and what may not be seen says so without its details",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/entire-home.test.mjs::every section of Entire Home's Setup has been given its place on the Overview",
+   "file": "tests/frontend/entire-home.test.mjs",
+   "runner": "node:test",
+   "behaviour": "every section of Entire Home's Setup has been given its place on the Overview",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/entire-home.test.mjs::today's use adds Home Assistant's hourly changes since local midnight, and changes nothing",
+   "file": "tests/frontend/entire-home.test.mjs",
+   "runner": "node:test",
+   "behaviour": "today's use adds Home Assistant's hourly changes since local midnight, and changes nothing",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/entire-home.test.mjs::no text anyone reads uses the former names",
+   "file": "tests/frontend/entire-home.test.mjs",
+   "runner": "node:test",
+   "behaviour": "no text anyone reads uses the former names",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/entity-icon.test.mjs::only entity IDs reach ha-state-icon; devices, Labels and anything else do not",
    "file": "tests/frontend/entity-icon.test.mjs",
    "runner": "node:test",
@@ -24951,10 +25127,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/framework-sections.test.mjs::1: sections follow the Home page's order, Concierge (stage 6) at the top to Foundation (Layer 0)",
+   "id": "tests/frontend/framework-sections.test.mjs::1: sections follow the Framework page's order, Concierge (stage 6) at the top to Foundation (Layer 0)",
    "file": "tests/frontend/framework-sections.test.mjs",
    "runner": "node:test",
-   "behaviour": "1: sections follow the Home page's order, Concierge (stage 6) at the top to Foundation (Layer 0)",
+   "behaviour": "1: sections follow the Framework page's order, Concierge (stage 6) at the top to Foundation (Layer 0)",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -24972,10 +25148,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/framework-sections.test.mjs::2: each heading is the Home page's icon, name, stage, question and description, word for word",
+   "id": "tests/frontend/framework-sections.test.mjs::2: each heading is the Framework page's icon, name, stage, question and description, word for word",
    "file": "tests/frontend/framework-sections.test.mjs",
    "runner": "node:test",
-   "behaviour": "2: each heading is the Home page's icon, name, stage, question and description, word for word",
+   "behaviour": "2: each heading is the Framework page's icon, name, stage, question and description, word for word",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -25701,10 +25877,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/navigation.test.mjs::the Home stack reads stage 6 down to stage 1, with Foundation beneath",
+   "id": "tests/frontend/navigation.test.mjs::the Framework stack reads stage 6 down to stage 1, with Foundation beneath",
    "file": "tests/frontend/navigation.test.mjs",
    "runner": "node:test",
-   "behaviour": "the Home stack reads stage 6 down to stage 1, with Foundation beneath",
+   "behaviour": "the Framework stack reads stage 6 down to stage 1, with Foundation beneath",
    "cites": [],
    "components": [
     "CMP-APP"
@@ -26130,10 +26306,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/people-panel.test.mjs::Guest is a household setting: its page reads nothing from Home Assistant",
+   "id": "tests/frontend/people-panel.test.mjs::Guest is a setting for the home: its page reads nothing from Home Assistant",
    "file": "tests/frontend/people-panel.test.mjs",
    "runner": "node:test",
-   "behaviour": "Guest is a household setting: its page reads nothing from Home Assistant",
+   "behaviour": "Guest is a setting for the home: its page reads nothing from Home Assistant",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -27265,10 +27441,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/people.test.mjs::Guest: its own card, drawn apart, a household setting and never a Person",
+   "id": "tests/frontend/people.test.mjs::Guest: its own card, drawn apart, a setting for the home and never a Person",
    "file": "tests/frontend/people.test.mjs",
    "runner": "node:test",
-   "behaviour": "Guest: its own card, drawn apart, a household setting and never a Person",
+   "behaviour": "Guest: its own card, drawn apart, a setting for the home and never a Person",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -31840,10 +32016,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/routes.test.mjs::the panel root is Home",
+   "id": "tests/frontend/routes.test.mjs::the panel root is Framework, the page that opens",
    "file": "tests/frontend/routes.test.mjs",
    "runner": "node:test",
-   "behaviour": "the panel root is Home",
+   "behaviour": "the panel root is Framework, the page that opens",
    "cites": [],
    "components": [
     "CMP-APP"
@@ -31863,10 +32039,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/routes.test.mjs::every primary destination except Home has its own route",
+   "id": "tests/frontend/routes.test.mjs::every primary destination except Framework has its own route",
    "file": "tests/frontend/routes.test.mjs",
    "runner": "node:test",
-   "behaviour": "every primary destination except Home has its own route",
+   "behaviour": "every primary destination except Framework has its own route",
    "cites": [],
    "components": [
     "CMP-APP"
@@ -31886,10 +32062,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/routes.test.mjs::Home has one canonical URL, the panel root",
+   "id": "tests/frontend/routes.test.mjs::Framework has one canonical URL, the panel root",
    "file": "tests/frontend/routes.test.mjs",
    "runner": "node:test",
-   "behaviour": "Home has one canonical URL, the panel root",
+   "behaviour": "Framework has one canonical URL, the panel root",
    "cites": [],
    "components": [
     "CMP-APP"
@@ -33221,10 +33397,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/views.test.mjs::Home explains the Framework stack with Foundation as Layer 0",
+   "id": "tests/frontend/views.test.mjs::the Framework page explains the Framework stack with Foundation as Layer 0",
    "file": "tests/frontend/views.test.mjs",
    "runner": "node:test",
-   "behaviour": "Home explains the Framework stack with Foundation as Layer 0",
+   "behaviour": "the Framework page explains the Framework stack with Foundation as Layer 0",
    "cites": [],
    "components": [
     "CMP-APP"
@@ -33245,10 +33421,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/views.test.mjs::Home shows all seven Framework rows, top to bottom, with their numbers",
+   "id": "tests/frontend/views.test.mjs::the Framework page shows all seven Framework rows, top to bottom, with their numbers",
    "file": "tests/frontend/views.test.mjs",
    "runner": "node:test",
-   "behaviour": "Home shows all seven Framework rows, top to bottom, with their numbers",
+   "behaviour": "the Framework page shows all seven Framework rows, top to bottom, with their numbers",
    "cites": [],
    "components": [
     "CMP-APP"
@@ -33293,10 +33469,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/views.test.mjs::Home rows keep their existing canon icons",
+   "id": "tests/frontend/views.test.mjs::Framework rows keep their existing canon icons",
    "file": "tests/frontend/views.test.mjs",
    "runner": "node:test",
-   "behaviour": "Home rows keep their existing canon icons",
+   "behaviour": "Framework rows keep their existing canon icons",
    "cites": [],
    "components": [
     "CMP-APP"
@@ -34057,7 +34233,7 @@
  ],
  "requirement_counts": {
   "REQUIREMENT": 375,
-  "UNRESOLVED": 521,
+  "UNRESOLVED": 530,
   "FEATURE-LEVEL ONLY": 636
  }
 }

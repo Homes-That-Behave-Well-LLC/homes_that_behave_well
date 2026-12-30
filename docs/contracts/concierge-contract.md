@@ -194,7 +194,7 @@ other DL-93 decision stands.
   Settings and evaluated by Operational Trust; there is no separate Allow General Questions setting.
 - Person Setup, under Concierge, holds the Person's Knowledge Concierge configuration: the preferred
   voice, the Persona and, for a Minor, Person-specific instructions. The reasoning provider is the
-  Home's AI source, chosen once in Core Settings (DL-243).
+  Home's AI source, chosen once in Entire Home > Setup (DL-243).
   The Guest profile holds the configuration used when no Person is identified; no Guest Person is
   created.
 - A provider is chosen only from configured, available Home Assistant capabilities. A request never

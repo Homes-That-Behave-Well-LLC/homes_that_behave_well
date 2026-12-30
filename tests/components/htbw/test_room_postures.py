@@ -1,6 +1,6 @@
 """Room Postures: household vocabulary, Place participation and current posture (DL-236).
 
-Core Settings keeps the household's Room Posture vocabulary (seeded Awake, Night and
+Entire Home > Setup keeps the household's Room Posture vocabulary (seeded Awake, Night and
 Disrupted, the vocabulary the Reference Home operates); Place Setup says whether a Room
 uses it; Place Overview shows the current posture and lets a Person whose role is permitted
 the Room Posture function change it. No default posture is invented and adding a posture

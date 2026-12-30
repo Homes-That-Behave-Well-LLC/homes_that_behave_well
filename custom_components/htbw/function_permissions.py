@@ -1,6 +1,6 @@
-"""Function-first role permissions and the function catalog (Core Settings; DL-235; #225).
+"""Function-first role permissions and the function catalog (Entire Home > Setup; DL-235; #225).
 
-Core Settings presents each household **function** and the household roles permitted to
+Entire Home > Setup presents each household **function** and the household roles permitted to
 use it: one function, many roles; a role may appear under many functions (DL-235). The
 permissions are access-granting records, so they live in ``htbw.trust`` (DEC-08, DL-193),
 never in a new Store or a second policy engine.

@@ -90,7 +90,8 @@ import {
   resourcesPayload,
 } from "./vocabulary.js";
 import { applySectionState } from "./framework-section.js";
-import { currentPerspective } from "./navigation.js";
+import { currentPerspective, resolvePerspective } from "./navigation.js";
+import { meterStatistics, readUsage } from "./entire-home.js";
 import { calendarEntities, hydrateLive, readEvents } from "./overview.js";
 import { GUEST_ID, careDirty, draftOperations, emptyCareDraft, personPath, setupChanges } from "./people.js";
 import { SETTINGS_CARDS, addItem, homePlace, cardDirty, cardPayload, emptyCardDraft, emptySettingsDraft, newCapabilities, removingNames, shownEligible, shownPermission } from "./settings.js";
@@ -617,8 +618,10 @@ function dataKeyFor(route) {
     }
     return route.subjectId === null ? "people" : `person:${route.subjectId}`;
   }
-  if (route.destination === "settings") {
-    return "settings";
+  if (route.destination === "entire-home") {
+    // Setup is an administrator's, read whole; Overview is read for whoever is looking.
+    const tab = currentPerspective(route)?.key;
+    return route.perspective && resolvePerspective(route.destination, route.perspective) === null ? null : tab === "setup" ? "settings" : "home";
   }
   return null;
 }
@@ -682,7 +685,7 @@ class HtbwPanel extends HTMLElement {
     // layer. Held only while the panel is open: nothing is stored.
     this._collapsed = new Set();
     this._settingsFilter = null;
-    // Core Settings input and its save state (DL-235).
+    // Entire Home > Setup input and its save state (DL-235).
     this._settings = null;
     // A Room Posture change in progress on the Overview, or its outcome (DL-236).
     this._postureChange = null;
@@ -737,7 +740,7 @@ class HtbwPanel extends HTMLElement {
     this._guard.register(this._setupSource);
     this._guard.register(this._mergeSource);
     this._guard.register(this._careSource);
-    // Core Settings (DL-235, DL-236): each card is its own source with its own save path,
+    // Entire Home > Setup (DL-235, DL-236): each card is its own source with its own save path,
     // asking first before removing a role or a posture, so leaving with several cards
     // changed saves or discards each of them, and never one through another.
     this._settingsSources = Object.fromEntries(
@@ -935,6 +938,8 @@ class HtbwPanel extends HTMLElement {
           ? () => listPeople(this._hass)
           : key === "guest"
             ? () => Promise.resolve({ guest: true })
+            : key === "home"
+            ? () => Promise.resolve({ home: true })
           : key === "settings"
             ? // Only an administrator's panel reads Settings, so wait to know who is viewing.
               () => Promise.resolve(this._appInfoLoaded).then(() => (this._isAdmin() ? getSettings(this._hass) : { available: false }))
@@ -2030,7 +2035,7 @@ class HtbwPanel extends HTMLElement {
   // unsaved input until Save. Whoever may not see it is answered with nothing.
   _trustSubject() {
     const key = this._data.key;
-    if (key === "settings") {
+    if (key === "settings" || key === "home") {
       return "home";
     }
     return key === "guest" || /^(person|place):/.test(key ?? "") ? key : null;
@@ -2050,9 +2055,19 @@ class HtbwPanel extends HTMLElement {
     if (this._data.key !== key) {
       return;
     }
-    const overview = { key, view, events: this._overview?.key === key ? { ...this._overview.events } : {} };
+    const shown = this._overview?.key === key ? this._overview : null;
+    const overview = { key, view, events: { ...shown?.events }, usage: shown?.usage };
     this._overview = overview;
     this._renderKeepingFocus();
+    const meters = meterStatistics(view);
+    if (meters.length) {
+      readUsage(this._hass, meters).then((usage) => {
+        overview.usage = usage;
+        if (this._overview === overview) {
+          this._renderKeepingFocus();
+        }
+      });
+    }
     await Promise.all(
       calendarEntities(view).map(async (entityId) => {
         overview.events[entityId] = await readEvents(this._hass, entityId);
@@ -2232,7 +2247,7 @@ class HtbwPanel extends HTMLElement {
     this._focusQuietly("[data-reset-error]", "[data-reset-done]");
   }
 
-  // --- Core Settings (DL-235, DL-236) -------------------------------------------------------
+  // --- Entire Home > Setup (DL-235, DL-236) -------------------------------------------------------
   //
   // Roles, function permissions and Room Postures, each held as its own card's unsaved input
   // until that card's Save. The backend checks every part again and answers with the
@@ -2754,7 +2769,7 @@ class HtbwPanel extends HTMLElement {
     const sources = [];
     const staysInSetup =
       places && this._form && target.subjectId === this._form.areaId && currentPerspective(target)?.key === "setup";
-    const staysInSettings = Boolean(target?.valid) && target.destination === "settings" && this._data.key === "settings";
+    const staysInSettings = Boolean(target?.valid) && dataKeyFor(target) === "settings" && this._data.key === "settings";
     // What is a Person's own stays with the other input on their page.
     const person = this._currentPerson();
     const samePerson = Boolean(target?.valid) && target.destination === "people" && person && target.subjectId === person.person_id;
@@ -2777,7 +2792,7 @@ class HtbwPanel extends HTMLElement {
     if (!(Boolean(target?.valid) && target.destination === "people" && concierge && dataKeyFor(target) === concierge.key)) {
       sources.push(this._conciergeSource);
     }
-    if (!(Boolean(target?.valid) && target.destination === "settings")) {
+    if (!(Boolean(target?.valid) && dataKeyFor(target) === "settings")) {
       sources.push(...Object.values(this._settingsSources));
     }
     if (path === null && this._areaDialog?.leaveSource) {

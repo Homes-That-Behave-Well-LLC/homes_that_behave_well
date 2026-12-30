@@ -10,7 +10,7 @@ const PERSONAL_WORDS = Object.freeze({
   noMoreHere: "Nothing else with this capability can be chosen.",
   noneWithLabels: "Nothing else has a chosen Label. Clear a Label to see more.",
   notChoosable:
-    "Something that already belongs to the Home or to another Person isn't listed. What everyone shares belongs to the Home, in Settings.",
+    "Something that already belongs to the home or to another Person isn't listed. What everyone shares belongs to the home, in Entire Home > Setup.",
 });
 
 export const STRINGS = Object.freeze({
@@ -49,12 +49,12 @@ export const STRINGS = Object.freeze({
     saving: "Saving…",
   }),
   destinations: Object.freeze({
-    home: "Home",
+    framework: "Framework",
     people: "People",
     places: "Places",
     assets: "Assets",
+    "entire-home": "Entire Home",
     readiness: "Review & Readiness",
-    settings: "Settings",
     help: "Help / About",
   }),
   layers: Object.freeze({
@@ -117,8 +117,8 @@ export const STRINGS = Object.freeze({
   }),
   // On the main page, for administrators (DL-272).
   capabilitiesToReview: (n) => `${n} new ${n === 1 ? "capability" : "capabilities"} to review.`,
-  reviewCapabilities: "Review in Settings",
-  homeIntro: "Choose People, Places or Assets to work with a part of your home.",
+  reviewCapabilities: "Review in Entire Home Setup",
+  mainIntro: "Choose People, Places, Assets or Entire Home to work with a part of your home.",
   frameworkTitle: "The BehavesWell Framework",
   frameworkIntro:
     "Foundation is Layer 0: the platform the six Framework stages operate on. " +
@@ -129,7 +129,7 @@ export const STRINGS = Object.freeze({
     "This page is not available yet. It arrives in a later update of BehavesWell Core.",
   notFoundTitle: "Page not found",
   notFound: "This BehavesWell Core page does not exist.",
-  goHome: "Go to Home",
+  goToFramework: "Go to Framework",
   loading: "Loading…",
   errorTitle: "BehavesWell Core could not load",
   retry: "Try again",
@@ -292,7 +292,7 @@ export const STRINGS = Object.freeze({
     }),
     notChoosable:
       "General questions to AI follow the Person, not the Room, so AI isn't chosen here. The " +
-      "Home's AI source is in Settings, and each Person's Persona is on their Setup page.",
+      "Home's AI source is in Entire Home > Setup, and each Person's Persona is on their Setup page.",
     unavailableTag: "unavailable",
     attentionTag: "needs attention: no longer eligible",
     addTargetLabel: (group) => `Add to ${group}`,
@@ -310,6 +310,18 @@ export const STRINGS = Object.freeze({
     navigation: "Place views",
     overview: "Overview",
     setup: "Setup",
+  }),
+  // Entire Home (DL-273): the page for what belongs to the home. Its Setup's words are under settings.
+  entireHome: Object.freeze({
+    title: "Entire Home",
+    tabsNavigation: "Entire Home views",
+    empty: "Nothing here for you to view yet.",
+    today: (amount) => `${amount} so far today`,
+    noUse: "Nothing recorded today",
+    useNote: "From Home Assistant's own statistics, which it updates every hour.",
+    posturesIntro: "The postures a Place can be in. Each Place's Overview shows its own.",
+    activityEmpty: "No activity to show for the home yet.",
+    activityEmptyNote: "BehavesWell Core does not record the home's activity yet. When it does, it will appear in this column.",
   }),
   // The Place Overview (WP-19). It presents what Room Setup already holds and what Home
   // Assistant already reports; it never invents a state, a reading or an event.
@@ -366,7 +378,7 @@ export const STRINGS = Object.freeze({
     postureMembersDiffer: "The Areas of this Merged Place hold different postures. Choose one for all of them.",
     postureUnavailable: "The current posture can't be read right now. Check Repairs in Home Assistant.",
     postureHidden: "Your role isn't permitted to see this Place's Room Posture.",
-    postureHiddenAdmin: "Choose the roles that may see and change it in Settings, under Capability settings and permissions.",
+    postureHiddenAdmin: "Choose the roles that may see and change it in Entire Home > Setup, under Capability settings and permissions.",
     // GAP-54 (DL-240): seen, but no choice offered, and why.
     postureControlBlocked: Object.freeze({
       not_permitted: "Your role can see this posture but isn't permitted to change it.",
@@ -376,11 +388,11 @@ export const STRINGS = Object.freeze({
     }),
     postureControlAdmin:
       "To let a role change it, tick that role for Room Posture under Can control in " +
-      "Settings, Capability settings and permissions.",
+      "Entire Home > Setup, Capability settings and permissions.",
     postureChange: "Change Room Posture",
     postureChanging: "Changing…",
     postureChanged: (name) => `Room Posture is now ${name}.`,
-    postureNoOptions: "The household has no Room Postures to choose from. An administrator can add them in Settings.",
+    postureNoOptions: "This home has no Room Postures to choose from. An administrator can add them in Entire Home > Setup.",
     postureErrors: Object.freeze({
       not_authorized: "Your role isn't permitted to change this Place's Room Posture. Nothing changed.",
       posture_not_participating: "This Place no longer uses Room Postures. Nothing changed.",
@@ -390,7 +402,7 @@ export const STRINGS = Object.freeze({
       not_saved: "The posture couldn't be saved. Nothing changed. Try again.",
       unknown: "The Room Posture couldn't be changed. Try again.",
     }),
-    openSettings: "Open Settings",
+    openSettings: "Open Entire Home Setup",
     activityTitle: "Activity & Evidence",
     activityEmpty: "No activity to show for this Place yet.",
     activityEmptyNote:
@@ -568,7 +580,7 @@ export const STRINGS = Object.freeze({
   }),
   // People (WP-20, CAP-020): Home Assistant's own People, read live (DL-31, DL-166), laid
   // out as Places are (DL-227), and the household's Guest setting.
-  // Core Settings (DL-235): the household's roles and, function by function, which roles may
+  // Entire Home > Setup (DL-235): the household's roles and, function by function, which roles may
   // view and control each function Home Assistant has. Administrators only.
   // How sure to be who asks by voice, where something is set up (DL-39, DL-248, DL-259, DL-260).
   securityLevels: Object.freeze({
@@ -609,20 +621,20 @@ export const STRINGS = Object.freeze({
     }),
   }),
   settings: Object.freeze({
-    title: "Settings",
-    intro: "Household settings for BehavesWell Core. Integration setup stays in Home Assistant.",
+    title: "Entire Home Setup",
+    intro: "What's allowed in this home, and what belongs to everyone in it. Integration setup stays in Home Assistant.",
     adminOnly: "Only a Home Assistant administrator can change these settings.",
     unavailable: "These settings can't be read right now.",
     rolesTitle: "Roles",
     rolesIntro:
-      "The household's own roles. Person Setup gives each Person one. Renaming a role keeps " +
+      "Your household's own roles. Person Setup gives each Person one. Renaming a role keeps " +
       "every Person and permission that uses it.",
     roleName: "Role name",
     roleNameFor: (name) => `Name of the ${name} role`,
     newRoleName: "New role name",
     usedBy: (names) => `Assigned to ${names.join(", ")}`,
     notAssigned: "Not assigned to anyone",
-    guestRole: "Used when the Home hasn't recognized who's there, and for anyone without another role",
+    guestRole: "Used when the home hasn't recognized who's there, and for anyone without another role",
     // Caretaker eligibility is the role's (DL-237).
     eligible: "Eligible as caretaker",
     eligibleFor: (name) => `People with the ${name} role can be chosen as a caretaker`,
@@ -640,15 +652,15 @@ export const STRINGS = Object.freeze({
     addRole: "Add role",
     unnamed: "New role",
     home: Object.freeze({
-      title: "Home",
-      intro: "What belongs to the whole household rather than to one Person or Place, such as the weather, shared calendars and lists, and the household mailbox. Choosing something here gives nobody access: the roles chosen under Capability settings and permissions decide who may view or use it.",
+      title: "Shared devices and services",
+      intro: "What belongs to the entire home rather than to one Person or Place, such as the weather, shared calendars and lists, and the home's mailbox. Choosing something here gives nobody access: the roles chosen under Capability settings and permissions decide who may view or use it.",
       // The vocabulary editor's words where the Home's differ from a Place's.
       words: Object.freeze({
         vocabularyTitle: "Home vocabulary",
         vocabularyIntro: "Choose a capability, say what your household calls it, then choose the devices or services that answer to that name.",
-        noCapabilities: "Home Assistant has nothing that belongs to the whole Home yet.",
-        noneHere: "Nothing with this capability can be chosen for the Home.",
-        noMoreHere: "Nothing else with this capability can be chosen for the Home.",
+        noCapabilities: "Home Assistant has nothing that belongs to the entire home yet.",
+        noneHere: "Nothing with this capability can be chosen for the home.",
+        noMoreHere: "Nothing else with this capability can be chosen for the home.",
         noneWithLabels: "Nothing else has a chosen Label. Clear a Label to see more.",
         notChoosable: "A device in an Area is set up in its Room, and what a Person connected as their own isn't listed. To move a capability here, choose Entire Home under Belongs to in Capability settings and permissions.",
       }),
@@ -669,12 +681,12 @@ export const STRINGS = Object.freeze({
       }),
       meterUnavailable: "(unavailable)",
       notSetUp: "The Energy dashboard has no meters yet. Add them in Home Assistant and they appear here.",
-      unavailable: "Home Assistant's Energy dashboard settings can't be read right now, so household energy isn't available. Nothing else is affected.",
+      unavailable: "Home Assistant's Energy dashboard settings can't be read right now, so the home's energy use isn't available. Nothing else is affected.",
       open: "Open Energy settings in Home Assistant",
     }),
     aiSource: Object.freeze({
       title: "AI source",
-      intro: "The AI service that answers general questions for everyone in the Home.",
+      intro: "The AI service that answers general questions for everyone in the home.",
       label: "AI service",
       save: "Save AI source",
       notChosen: "Not chosen",
@@ -802,11 +814,11 @@ export const STRINGS = Object.freeze({
 
         news: "News feeds.",
 
-        calendar: "The household's calendars and their events.",
+        calendar: "Calendars and their events.",
 
         todo: "To-do and shopping lists.",
 
-        assets: "The household's assets, as Asset Intelligence records them.",
+        assets: "The home's assets, as Asset Intelligence records them.",
 
         alarm_control_panel: "Shows and changes the state of alarm control panels.",
 
@@ -830,9 +842,9 @@ export const STRINGS = Object.freeze({
 
         water_heater: "Shows and sets water heaters.",
 
-        household_energy: "The electricity, solar, battery, gas and water use your household's meters record. It can only be viewed.",
+        household_energy: "The electricity, solar, battery, gas and water use the home's meters record. It can only be viewed.",
 
-        room_posture: "A Place's current Room Posture, such as Night, which later household behaviour follows.",
+        room_posture: "A Place's current Room Posture, such as Night, which the home can follow later.",
 
       }),
       belongsTo: "Choose where to make this capability available.",
@@ -860,7 +872,7 @@ export const STRINGS = Object.freeze({
         "own permissions. It doesn't put the capability in any Place or Person: their Setup does that. " +
         "Operational Trust checks every request, and identity checks and confirmations still apply.",
       whereScopes: Object.freeze({
-        home: "Core Settings, on this page",
+        home: "Entire Home: Setup, on this page",
         place: "Places: each Place's Setup",
         person: "People: each Person's Setup",
       }),
@@ -932,7 +944,7 @@ export const STRINGS = Object.freeze({
     noPosturePlaces: "No Place uses Room Postures yet. Turn them on in a Place's Setup.",
     // A new AI source moves the conversation agents BehavesWell created (DL-243 clause 7).
     confirmMoveAgents: Object.freeze({
-      title: "Change the Home's AI source?",
+      title: "Change the home's AI source?",
       message:
         "BehavesWell's conversation agents will be removed from the current AI source. If you " +
         "chose another one, they are created there. Every Persona is kept.",
@@ -980,7 +992,7 @@ export const STRINGS = Object.freeze({
         "posture first.",
       no_such_posture: "That posture no longer exists. The settings were read again.",
       postures_not_saved: "The Room Postures couldn't be saved. Nothing changed.",
-      home_not_saved: "The Home's resources couldn't be saved. Nothing changed.",
+      home_not_saved: "The home's resources couldn't be saved. Nothing changed.",
       agents_move_unconfirmed: "The AI source wasn't changed.",
       home_resource_not_offered: "Home Assistant no longer has something you chose. Nothing changed. Choose again.",
       unknown: "The settings couldn't be saved. Try again.",
@@ -1078,7 +1090,7 @@ export const STRINGS = Object.freeze({
       title: "Care and responsibility",
       intro:
         "This Person's role, whether they're a minor, and who their caretakers are. Only an " +
-        "administrator changes the role and minor. These are household settings, not legal determinations.",
+        "administrator changes the role and minor. These are settings for the home, not legal determinations.",
       ownIntro:
         "Your role, whether you're set up as a minor, and who your caretakers are. Only an " +
         "administrator changes the role and minor.",
@@ -1146,7 +1158,7 @@ export const STRINGS = Object.freeze({
         "They arrive with voice enrollment.",
       noCandidates:
         "No one else can be chosen. A caretaker is another Person whose role is eligible as " +
-        "caretaker in Settings, and who isn't a minor.",
+        "caretaker in Entire Home > Setup, and who isn't a minor.",
       save: "Save",
       saveLabel: (name) => `Save care and responsibility for ${name}`,
       caretakerOf: "Caretaker of",
@@ -1194,9 +1206,9 @@ export const STRINGS = Object.freeze({
     // The Concierge card of Person Setup and Guest Setup (DL-240, DL-243).
     concierge: Object.freeze({
       title: "Personal Concierge",
-      intro: "How the home's AI talks with this Person. The AI source itself is chosen once for the Home, in Settings.",
+      intro: "How the home's AI talks with this Person. The AI source itself is chosen once for the home, in Entire Home > Setup.",
       guestIntro:
-        "How the home's AI talks with someone it hasn't identified. The AI source itself is chosen once for the Home, in Settings.",
+        "How the home's AI talks with someone it hasn't identified. The AI source itself is chosen once for the home, in Entire Home > Setup.",
       unavailable: "These settings can't be read right now.",
       fields: Object.freeze({
         persona: Object.freeze({
@@ -1232,9 +1244,9 @@ export const STRINGS = Object.freeze({
         ready: (source) => `Ready in ${source}, with these instructions and no control of Home Assistant.`,
         not_permitted:
           "None: the role used here isn't allowed to control AI Conversation. An administrator " +
-          "chooses that under Capability settings and permissions in Settings. This text is kept.",
-        no_source: "None yet: choose the Home's AI source in Settings.",
-        source_unavailable: "The Home's AI source isn't available in Home Assistant right now. Everything here is kept.",
+          "chooses that under Capability settings and permissions in Entire Home > Setup. This text is kept.",
+        no_source: "None yet: choose the home's AI source in Entire Home > Setup.",
+        source_unavailable: "The home's AI source isn't available in Home Assistant right now. Everything here is kept.",
         not_created: "Not created yet.",
         out_of_date: "The conversation agent doesn't have these settings yet.",
         changed_in_home_assistant:
@@ -1300,11 +1312,11 @@ export const STRINGS = Object.freeze({
       // Worded for the Person themselves, or for whoever sets them up for them (DL-244, DL-262).
       self: Object.freeze({
         intro:
-          "What is yours rather than the Home's, such as your calendars, lists and mailboxes. Only " +
+          "What is yours rather than the home's, such as your calendars, lists and mailboxes. Only " +
           "you, a caretaker of yours and an administrator can see or change it.",
         noneOffered:
           "There is nothing you can set up yet. Your role has to be allowed to use a capability that " +
-          "belongs to a Person: an administrator chooses that under Capability settings and permissions in Settings.",
+          "belongs to a Person: an administrator chooses that under Capability settings and permissions in Entire Home > Setup.",
         words: Object.freeze({
           ...PERSONAL_WORDS,
           vocabularyIntro: "Choose a capability, say what you call it, then choose the devices or services that answer to that name.",
@@ -1313,11 +1325,11 @@ export const STRINGS = Object.freeze({
       other: (name) =>
         Object.freeze({
           intro:
-            `What is ${name}'s own rather than the Home's, such as calendars, lists and mailboxes. Only ` +
+            `What is ${name}'s own rather than the home's, such as calendars, lists and mailboxes. Only ` +
             `${name}, their caretakers and an administrator can see or change it.`,
           noneOffered:
             `There is nothing to set up yet. ${name}'s role has to be allowed to use a capability that belongs to ` +
-            "a Person: an administrator chooses that under Capability settings and permissions in Settings.",
+            "a Person: an administrator chooses that under Capability settings and permissions in Entire Home > Setup.",
           words: Object.freeze({
             ...PERSONAL_WORDS,
             vocabularyIntro: `Choose a capability, say what ${name} calls it, then choose the devices or services that answer to that name.`,
@@ -1335,22 +1347,22 @@ export const STRINGS = Object.freeze({
     // Guest (DL-33, DL-227): a household setting, never a Person, a user or an identity.
     guest: Object.freeze({
       name: "Guest",
-      cardMeta: "Household setting, not a Person",
+      cardMeta: "A setting for the home, not a Person",
       status: "Not available yet",
       // Owner-approved wording (DL-228).
       intro:
-        "Guest is a household setting, not a Person. It describes how the Home treats someone " +
+        "Guest is a setting for the home, not a Person. It describes how the home treats someone " +
         "who hasn't been identified as a known Person. It doesn't create a Home Assistant " +
         "Person or User, and it never assumes a named Person's permissions.",
       statusTitle: "Guest Status",
       kind: "Kind",
-      kindValue: "Household setting",
+      kindValue: "A setting for the home",
       treatment: "Guest treatment",
       treatmentValue: "Uses the Guest role",
       treatmentNote:
-        "What the Guest role may use is chosen in Settings, capability by capability. A capability " +
+        "What the Guest role may use is chosen in Entire Home > Setup, capability by capability. A capability " +
         "nobody chose for it can't be used, and identity checks and confirmations still apply.",
-      openSettings: "Open Settings",
+      openSettings: "Open Entire Home Setup",
       experience: "Guest experience",
       experienceNote:
         "How a guest's experience is restored, without anyone's personal preferences, is part " +
@@ -1434,12 +1446,12 @@ export const STRINGS = Object.freeze({
       }),
       blockers: Object.freeze({
         external_storage_not_configured:
-          "Not available yet: the household's external storage, where voice data is kept, is not " +
+          "Not available yet: the home's Connected Storage, where voice data is kept, is not " +
           "set up. An administrator sets it up under Connected Storage in BehavesWell Core's options.",
         external_storage_unhealthy:
-          "Not available right now: the household's external storage can't be reached. Home " +
+          "Not available right now: the home's Connected Storage can't be reached. Home " +
           "Assistant's Repairs says what to check.",
-        voice_identity_disabled: "Not available: Voice Identity is turned off for this household.",
+        voice_identity_disabled: "Not available: Voice Identity is turned off for this home.",
         app_not_installed: "Not available yet: the Voice Evidence app is not installed.",
         app_unreachable: "Not available right now: the Voice Evidence app can't be reached.",
         app_authentication_failed:
@@ -1447,8 +1459,8 @@ export const STRINGS = Object.freeze({
           "connection.",
         app_incompatible: "Not available: the installed Voice Evidence app is not a compatible version.",
         app_external_storage_unavailable:
-          "Not available right now: the Voice Evidence app can't reach the household's external " +
-          "storage.",
+          "Not available right now: the Voice Evidence app can't reach the home's Connected " +
+          "Storage.",
         app_not_ready: "Not available yet: the Voice Evidence app is still starting.",
         model_unavailable: "Not available right now: the Voice Evidence app's voice model is not ready.",
         encoder_unavailable: "Not available right now: the Voice Evidence app's voice model is not ready.",
@@ -1459,7 +1471,7 @@ export const STRINGS = Object.freeze({
           "Not available yet: the Voice Evidence app needs an update before it can enroll a voice. " +
           "An administrator updates it in Home Assistant's Apps.",
         retention_pending:
-          "Not available yet: the Voice Evidence app hasn't confirmed this household's choice about " +
+          "Not available yet: the Voice Evidence app hasn't confirmed this home's choice about " +
           "keeping the ten recordings.",
         consent_unconfirmed:
           "Not available yet: BehavesWell was restored from a backup, so consent has to be " +
@@ -1615,13 +1627,13 @@ export const STRINGS = Object.freeze({
         "(voiceprint) from them and keeps it for as long as your consent stands. BehavesWell Core " +
         "never keeps it.",
       use: () =>
-        "After that, your voice when you speak to the Home may be compared with it, as one piece " +
+        "After that, your voice when you speak to the home may be compared with it, as one piece " +
         "of evidence that it's you.",
       recordings: Object.freeze({
         retain: () =>
-          "This household keeps your ten recordings, so your voice profile can be rebuilt when " +
+          "This home keeps your ten recordings, so your voice profile can be rebuilt when " +
           "that is authorized, for example after an update. They are deleted with your voice profile.",
-        delete: () => "This household deletes your ten recordings as soon as your voice profile is created.",
+        delete: () => "This home deletes your ten recordings as soon as your voice profile is created.",
       }),
       remove: () => "You can delete your voice profile at any time, which also revokes your consent.",
       consent: () => "By selecting Continue, you give your consent to this.",
@@ -1640,13 +1652,13 @@ export const STRINGS = Object.freeze({
         "app creates a voice profile (voiceprint) from them and keeps it for as long as consent " +
         "stands. BehavesWell Core never keeps it.",
       use: (name) =>
-        `After that, ${name}'s voice when they speak to the Home may be compared with it, as one ` +
+        `After that, ${name}'s voice when they speak to the home may be compared with it, as one ` +
         "piece of evidence of who is speaking.",
       recordings: Object.freeze({
         retain: (name) =>
-          `This household keeps ${name}'s ten recordings, so the voice profile can be rebuilt when ` +
+          `This home keeps ${name}'s ten recordings, so the voice profile can be rebuilt when ` +
           "that is authorized, for example after an update. They are deleted with the voice profile.",
-        delete: (name) => `This household deletes ${name}'s ten recordings as soon as the voice profile is created.`,
+        delete: (name) => `This home deletes ${name}'s ten recordings as soon as the voice profile is created.`,
       }),
       remove: () => "The voice profile can be deleted at any time, which also revokes consent.",
       consent: (name) =>
@@ -1733,12 +1745,12 @@ export const STRINGS = Object.freeze({
       enrollment_failed_encoder_failed:
         "The Voice Evidence app couldn't create a voice profile from these recordings. Try again.",
       enrollment_failed_storage_error:
-        "The Voice Evidence app couldn't write to the household's Connected Storage. Check that it's connected, then try again.",
+        "The Voice Evidence app couldn't write to the home's Connected Storage. Check that it's connected, then try again.",
       enrollment_failed_voice_data_deleted:
         "Voice Identity was turned off and its voice data deleted, so nothing can be saved. An administrator can turn " +
         "it off and on again in BehavesWell Core's integration settings.",
       enrollment_failed_recordings_not_kept:
-        "This household no longer keeps recordings, so the phrases can't be saved for later. Cancel, " +
+        "This home no longer keeps recordings, so the phrases can't be saved for later. Cancel, " +
         "then start Voice Enrollment again.",
       enrollment_failed_connection_failed: "The Voice Evidence app couldn't be reached. Try again.",
       enrollment_failed_timeout: "The Voice Evidence app took too long to answer. Try again.",
@@ -1845,7 +1857,7 @@ export const STRINGS = Object.freeze({
       accuracy_failed_no_current_voiceprint: "There's no voice profile to test. Finish Voice Enrollment first.",
       accuracy_failed_unsupported_audio: "The recording couldn't be used. Read the command again.",
       accuracy_failed_storage_error:
-        "The Voice Evidence app couldn't use its storage. Check the household's external storage.",
+        "The Voice Evidence app couldn't use its storage. Check the home's Connected Storage.",
       accuracy_failed_connection_failed: "The Voice Evidence app couldn't be reached. Try again.",
       accuracy_failed_timeout: "The Voice Evidence app took too long to answer. Try again.",
       unknown: "That didn't work. Try again.",
@@ -1979,7 +1991,7 @@ export const STRINGS = Object.freeze({
       "Something chosen can't be used for this Person any more. Open this page again to see what can. Nothing was changed.",
     connections_unavailable: "These settings can't be read right now. Nothing was changed.",
     home_not_offered:
-      "Something chosen can't be used for the Home. It may have been removed, moved to a Room, or " +
+      "Something chosen can't be used for the home. It may have been removed, moved to a Room, or " +
       "connected by a Person. Nothing was changed.",
     interaction_not_commissioned:
       "A Room Interaction choice isn't commissioned under Devices & Capabilities. Nothing was " +
@@ -2005,13 +2017,13 @@ export const STRINGS = Object.freeze({
   postureSetup: Object.freeze({
     title: "Room Postures",
     intro:
-      "Whether this Place uses the household's Room Postures. When it does, its current posture " +
-      "is shown and changed on the Overview. The postures themselves are set in Settings.",
+      "Whether this Place uses the home's Room Postures. When it does, its current posture " +
+      "is shown and changed on the Overview. The postures themselves are set in Entire Home > Setup.",
     use: "Use Room Postures",
     enabled: "Enabled",
     unreadable: "This Place's Room Posture choice can't be read.",
     mergedIntro:
-      "Whether this Merged Place uses the household's Room Postures. It decides for all of its " +
+      "Whether this Merged Place uses the home's Room Postures. It decides for all of its " +
       "Areas, which then share one posture, changed here on the Overview. When the Areas are " +
       "unmerged, each keeps the posture it has.",
     membersNow: "Each Area's posture now:",

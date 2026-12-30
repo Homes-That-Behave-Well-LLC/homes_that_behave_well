@@ -278,6 +278,21 @@ needs its own approval (DL-175).
 - **Deviations: none new.** The DL-177/DL-178 native icon stays on Room Setup's Room Environment rows
   only.
 
+### Words for the home and the household (DL-273)
+
+| Word | Means |
+|---|---|
+| **household / Household** | The people who live in the home, and the role they start with |
+| **the home** | The place, its settings, devices and data |
+| **Entire Home** | The page, and the "Belongs to" choice |
+| **Home / Away** | Presence only, in Home Assistant's own words |
+| **Settings** | Home Assistant's own Settings only |
+
+A page is named with its tab: *Entire Home > Setup*, *Entire Home > Overview*. A message that means a role uses the
+name the home gave it and never assumes *Household*. The product is *BehavesWell Core* in anything people read, not
+HTBW. File and code names keep the earlier words. `tests/frontend/entire-home.test.mjs` fails when text people read
+uses a former name.
+
 ### Unsaved Changes Protection (CAP-115, DL-223, DL-224)
 
 > *Added 2026-12-22 (Issue #226); revised 2026-12-23 (WP-19A, Issue #266). Owner-approved standard
@@ -340,11 +355,11 @@ not saved yet" notice remains only as a fallback.
 
 **Several surfaces on one page (DL-236).** Each independently editable card has its own Save, unsaved
 state, error and discard, and registers its own source with the guard; saving one card never commits
-or discards another. Core Settings' Roles, Capability settings and permissions (Function permissions before DL-242, Capability permissions before DL-250) and Room Postures cards follow this.
+or discards another. Entire Home > Setup's Roles, Capability settings and permissions (Function permissions before DL-242, Capability permissions before DL-250) and Room Postures cards follow this.
 *Save and leave* runs each unsaved card's own save, with that card's own confirmation (for example a
 role, Posture or caretaker removal), and moves only after all succeed.
 
-**One card for each capability (DL-249).** Core Settings' Capability settings and permissions card holds one card for each
+**One card for each capability (DL-249).** Entire Home > Setup's Capability settings and permissions card holds one card for each
 capability, in one alphabetical list by name with no category groups (DL-242), as many across as fit. Each
 card gives, from the top (DL-272), the capability's bannered name with its information, the integration that
 provides it, and where it belongs (DL-247); then, when learned behavior is built, its checkbox and learning
@@ -364,14 +379,14 @@ colour. A capability's band is green when new and grey when ignored; *Belongs to
 colour is never the only signal. Framework section headings have none. Rooms, the Home, People and Guest use the
 same bands.
 
-**Only what is available (DL-272).** Places and People show only what Core Settings makes available there. What
+**Only what is available (DL-272).** Places and People show only what Entire Home > Setup makes available there. What
 isn't available is neither shown nor explained; a device that is only offline is still shown, as unavailable. An
 inactive button keeps readable text.
 
 **One vocabulary editor (DL-247).** What belongs to a Room, to the Home and to a Person are set up with the
 same editor (`vocabulary.js`): one card for each entry with its capability, *What do you call this?*, the
 optional Label filter and the devices or services, each entry with its own Save and Delete. The Home's is
-under Foundation in Core Settings, whose cards follow the Framework (DL-272). It has no *Show all*, because everything it offers belongs to the Home. The
+under Foundation in Entire Home > Setup, whose cards follow the Framework (DL-272). It has no *Show all*, because everything it offers belongs to the Home. The
 Home's AI source is a separate card with one choice. A Person's is under Foundation in Person Setup, for that
 Person, their caretakers and administrators only (DL-262); it has no *Show all* either. Somebody with a caretaker sees
 their own as a plain list, with nothing to change (DL-264).
@@ -401,7 +416,7 @@ longer commands and for each distance, and never a score. They say when there wa
 Closing keeps what was read; *Delete results* asks first.
 
 **Shown, not set here (DL-252).** What the household chose in Home Assistant and BehavesWell only reads, such
-as the Energy dashboard's meters in Core Settings, is a plain list with a link to where Home Assistant sets
+as the Energy dashboard's meters in Entire Home > Setup, is a plain list with a link to where Home Assistant sets
 it. It has no control and no Save, and it says when nothing is set up or it can't be read.
 
 **Operational state is not configuration (DL-236).** A control that changes current operational
@@ -1331,7 +1346,7 @@ confirmation dialog.
 
 **Permission Change Impact Review (DL-239).** Before a change that removes authorization for an already
 configured capability is committed (a Person's role change in Person Setup, or a Function Permissions
-change in Core Settings), the confirmation names the People affected and the configured capabilities
+change in Entire Home > Setup), the confirmation names the People affected and the configured capabilities
 that lose access, explains the consequences, and requires the administrator's explicit confirmation. The
 change then follows the approved deactivation lifecycle, keeps historical evidence and never silently
 deletes a Person-private resource. It appears only where the capability is set up or in use, and says where

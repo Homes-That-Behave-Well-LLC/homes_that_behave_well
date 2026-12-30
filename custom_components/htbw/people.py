@@ -443,7 +443,7 @@ def _care(
         "is_caretaker": is_caretaker(records, person_id),
         "grants_available": held is not None,
     }
-    # The household's own roles, from Core Settings (DL-235): stable identifiers, with the
+    # The household's own roles, from Entire Home > Setup (DL-235): stable identifiers, with the
     # household's name for each (None: a seeded role's default name). Shown to whoever sees
     # this card, so a renamed role reads the same everywhere.
     try:

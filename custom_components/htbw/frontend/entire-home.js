@@ -1,0 +1,121 @@
+// The Entire Home page (DL-273): what belongs to the home rather than to one Person or Place.
+// Overview is its dashboard, for everybody, by To view; Setup (settings.js) holds everything
+// that is allowed in the home, for administrators.
+//
+// Pure functions to escaped markup, plus how today's use is read: from Home Assistant's own
+// long-term statistics, the ones its Energy dashboard shows, as the signed-in user. Nothing is
+// stored and no meter is ever changed (DL-252).
+
+import { frameworkSections } from "./framework-section.js";
+import { html } from "./html.js";
+import { setupOverviewCard } from "./overview.js";
+import { activityColumn, overviewCard, setupLink, statusRow } from "./places.js";
+import { securityLevelsCard } from "./security-levels.js";
+import { postureName } from "./settings.js";
+import { STRINGS } from "./strings.js";
+
+const H = STRINGS.entireHome;
+const E = STRINGS.settings.energy;
+
+// The home's own name in Home Assistant, only when somebody has given it one.
+export function givenHomeName(hass) {
+  const name = (hass?.config?.location_name ?? "").trim();
+  return name && name !== "Home" && name !== H.title ? name : "";
+}
+
+export function meterStatistics(view) {
+  return [...new Set((view?.home?.energy?.meters ?? []).map((meter) => meter.statistic))];
+}
+
+// What each meter counted since midnight, by statistic: { value, unit }, or null where Home
+// Assistant has nothing to say. Hours are added up, so no time zone's day has to match.
+export async function readUsage(hass, statistics, now = new Date()) {
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const usage = Object.fromEntries(statistics.map((id) => [id, null]));
+  if (!statistics.length) {
+    return usage;
+  }
+  try {
+    const [hours, known] = await Promise.all([
+      hass.callWS({ type: "recorder/statistics_during_period", start_time: midnight.toISOString(), statistic_ids: statistics, period: "hour", types: ["change"] }),
+      hass.callWS({ type: "recorder/get_statistics_metadata", statistic_ids: statistics }),
+    ]);
+    for (const { statistic_id: id, display_unit_of_measurement: shown, statistics_unit_of_measurement: unit } of known) {
+      const changes = (hours[id] ?? []).map((hour) => hour.change).filter((change) => typeof change === "number");
+      if (id in usage && changes.length) {
+        usage[id] = { value: changes.reduce((sum, change) => sum + change, 0), unit: shown ?? unit ?? "" };
+      }
+    }
+  } catch (_err) {
+    // Said on the page as not available: never shown as nothing used.
+  }
+  return usage;
+}
+
+function amount(hass, used) {
+  if (used === undefined) {
+    return STRINGS.liveOverview.reading;
+  }
+  if (used === null) {
+    return H.noUse;
+  }
+  const number = used.value.toLocaleString(hass?.locale?.language ?? hass?.language, { maximumFractionDigits: 1 });
+  return H.today(`${number} ${used.unit}`.trim());
+}
+
+function energyCard(energy, usage, hass, link) {
+  if (!energy) {
+    return "";
+  }
+  if (energy.details !== "shown") {
+    const why = energy.details === "private" ? STRINGS.liveOverview.private : STRINGS.liveOverview.notPermitted;
+    return overviewCard("home-energy-overview-title", E.title, "", html`<p class="subject-meta" data-overview-private>${why}</p>`, link);
+  }
+  const rows = energy.meters.map((meter) =>
+    statusRow(
+      html`${E.kinds[meter.kind] ?? E.kinds.other}${meter.name ? html` <span class="subject-meta">${meter.name}</span>` : ""}`,
+      html`<span class="setup-value" data-energy-use="${meter.statistic}">${amount(hass, usage?.[meter.statistic])}</span>`,
+    ),
+  );
+  return overviewCard("home-energy-overview-title", E.title, "", html`<dl class="setup-rows">${rows}</dl><p class="subject-meta">${H.useNote}</p>`, link);
+}
+
+function sourceCard(source, link) {
+  if (!source) {
+    return "";
+  }
+  const name = source.name || STRINGS.places.goneFromHomeAssistant;
+  const value = source.available || !source.name ? name : STRINGS.settings.aiSource.unavailable(name);
+  return overviewCard("home-ai-overview-title", STRINGS.settings.aiSource.title, "", html`<dl class="setup-rows">${statusRow(STRINGS.settings.aiSource.label, html`<span class="setup-value">${value}</span>`)}</dl>`, link);
+}
+
+function posturesCard(postures, link) {
+  if (!postures?.length) {
+    return "";
+  }
+  return overviewCard("home-postures-overview-title", STRINGS.settings.posturesTitle, H.posturesIntro, html`<ul class="references plain">${postures.map((p) => html`<li>${postureName(p)}</li>`)}</ul>`, link);
+}
+
+// ``overview``: { view, events, usage } as the panel read it; ``live``: { hass }.
+export function renderEntireHomeOverview({ isAdmin = false, setupPath, overview = null, live = null, trust = null, collapsed = new Set() }) {
+  const link = (section) => setupLink(setupPath, section, isAdmin);
+  const home = overview?.view?.home;
+  const hass = live?.hass ?? null;
+  const main = frameworkSections(
+    "home-overview",
+    {
+      "operational-trust": isAdmin ? securityLevelsCard(trust, null, { editable: false, link: link(STRINGS.securityLevels.title) }) : "",
+      truth: energyCard(home?.energy, overview?.usage, hass, link(E.title)),
+      foundation: html`${setupOverviewCard({
+        id: "home-services-overview-title",
+        title: STRINGS.settings.home.title,
+        overview,
+        live,
+        link: link(STRINGS.settings.home.title),
+        empty: H.empty,
+      })}${sourceCard(home?.ai_source, link(STRINGS.settings.aiSource.title))}${posturesCard(home?.postures, link(STRINGS.settings.posturesTitle))}`,
+    },
+    collapsed,
+  );
+  return html`<section class="room overview" aria-label="${STRINGS.tabs.overview}"><div class="overview-layout"><div class="overview-main">${main}</div>${activityColumn({ empty: H.activityEmpty, note: H.activityEmptyNote })}</div></section>`;
+}

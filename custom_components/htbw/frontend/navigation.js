@@ -1,11 +1,11 @@
 // Navigation model for the BehavesWell Core panel (Issue #226).
 //
 // Primary navigation: seven horizontal destinations (Owner navigation decision,
-// 2026-12-08). Secondary navigation: the Framework perspectives applicable to the
+// 2026-12-08; named and ordered by DL-273). Secondary navigation: the Framework perspectives applicable to the
 // selected subject, with the subject held stable while the perspective changes
 // (UX/IA §18). Foundation is Layer 0, never a seventh stage (DL-153).
 
-import { DESTINATIONS, buildPath } from "./routes.js";
+import { DESTINATIONS, TABBED_DESTINATIONS, buildPath } from "./routes.js";
 
 // Canon subject icons on the subject tabs. Tabs draw icons at 20 px, so Places uses
 // its 16-20 px optical size (visual identity specification §15.7).
@@ -50,6 +50,10 @@ export const SUBJECT_TABS = Object.freeze({
     Object.freeze({ key: "overview", tab: true }),
     Object.freeze({ key: "setup", tab: true }),
   ]),
+  "entire-home": Object.freeze([
+    Object.freeze({ key: "overview", tab: true }),
+    Object.freeze({ key: "setup", tab: true }),
+  ]),
   people: Object.freeze([
     Object.freeze({ key: "overview", tab: true }),
     Object.freeze({ key: "setup", tab: true }),
@@ -79,10 +83,15 @@ export function resolvePerspective(destination, key) {
   return perspectivesFor(destination).find((entry) => entry.key === canonical) ?? null;
 }
 
+// Entire Home is one subject, so its tabs need none selected.
+function hasTabs(route) {
+  return route.valid && (route.subjectId !== null || TABBED_DESTINATIONS.includes(route.destination));
+}
+
 // The perspective shown for a selected subject: the requested one if applicable,
 // otherwise the first applicable perspective (a Place's Overview), otherwise none.
 export function currentPerspective(route) {
-  if (!route.valid || route.subjectId === null) {
+  if (!hasTabs(route)) {
     return null;
   }
   const available = perspectivesFor(route.destination);
@@ -92,7 +101,7 @@ export function currentPerspective(route) {
 
 // Path to another perspective of the same subject: the subject never changes.
 export function perspectivePath(route, perspectiveKey) {
-  if (!route.valid || route.subjectId === null) {
+  if (!hasTabs(route)) {
     throw new Error("A perspective needs a selected subject");
   }
   if (!perspectivesFor(route.destination).some((layer) => layer.key === perspectiveKey)) {
@@ -105,7 +114,7 @@ export function perspectivePath(route, perspectiveKey) {
   });
 }
 
-// Overview order for the Home explainer: the stack read top to bottom, stage 6 to
+// Overview order for the Framework page: the stack read top to bottom, stage 6 to
 // stage 1, with Layer 0 Foundation beneath (DL-153).
 export function stackOrder() {
   return [...LAYERS.slice(1)].reverse().concat(LAYERS[0]);

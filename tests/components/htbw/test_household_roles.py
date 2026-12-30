@@ -1,6 +1,6 @@
-"""Core Settings: household roles, function-first permissions and the Guest role (DL-235).
+"""Entire Home > Setup: household roles, function-first permissions and the Guest role (DL-235).
 
-The household defines its roles in Core Settings (seeded with the governed Household and
+The household defines its roles in Entire Home > Setup (seeded with the governed Household and
 Guest roles), assigns one to each Person in Person Setup, and chooses, function by
 function, which roles may view and control it. Functions are the capabilities
 of the one capability catalog (DL-237), recorded by an administrator's Refresh
@@ -401,7 +401,7 @@ async def test_core_settings_manages_roles_and_function_permissions(
         "code"
     ] == "invalid_settings"
 
-    # Room configuration and vocabulary are never touched by Core Settings.
+    # Room configuration and vocabulary are never touched by Entire Home > Setup.
     household, _ = _contents(entry)
     assert {k: v for k, v in household.items() if k in places_before and k != "people"} == {
         k: v for k, v in places_before.items() if k != "people"

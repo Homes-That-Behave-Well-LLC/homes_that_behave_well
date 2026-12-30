@@ -100,7 +100,7 @@ test("BW-REQ-0530: the disclosure comes first, and Continue records consent befo
   assert.match(html(), /read ten short phrases aloud/);
   assert.match(html(), /for as long as your consent stands/);
   assert.match(html(), /one piece of evidence that it&#39;s you/);
-  assert.match(html(), /data-enroll-retention="delete">This household deletes your ten recordings as soon as/);
+  assert.match(html(), /data-enroll-retention="delete">This home deletes your ten recordings as soon as/);
   assert.match(html(), /By selecting Continue, you give your consent/);
   assert.match(html(), /data-enroll-sitting="single">Record all ten in one sitting/);
   assert.deepEqual(sent, []);
@@ -110,13 +110,13 @@ test("BW-REQ-0530: the disclosure comes first, and Continue records consent befo
   assert.deepEqual(sent, ["grant"]);
   assert.match(html(), /Phrase 1 of 10/);
   const kept = start({ person: PERSON({ recordings: "retain" }) });
-  assert.match(kept.html(), /data-enroll-retention="retain">This household keeps your ten recordings/);
+  assert.match(kept.html(), /data-enroll-retention="retain">This home keeps your ten recordings/);
 });
 
 test("BW-REQ-2362: a caretaker sees the same disclosure in the Person's name", async () => {
   const { dialog, html } = start({ person: PERSON({ delegated: true }, "Sam <b>") });
   assert.match(html(), /Sam &lt;b&gt; will read ten short phrases/);
-  assert.match(html(), /This household deletes Sam &lt;b&gt;&#39;s ten recordings/);
+  assert.match(html(), /This home deletes Sam &lt;b&gt;&#39;s ten recordings/);
   assert.match(html(), /you give consent for Sam &lt;b&gt;, as their caretaker\. It&#39;s recorded as your choice, not theirs/);
   await dialog.act("continue");
   assert.match(html(), /have Sam &lt;b&gt; read the phrase aloud/);

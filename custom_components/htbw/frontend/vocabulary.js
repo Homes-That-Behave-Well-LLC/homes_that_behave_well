@@ -285,7 +285,7 @@ export function capabilityLabel(id, place = null) {
 }
 
 // True for a saved group whose capability is no longer a Room capability, such as one that
-// now follows the Person (DL-242). It is kept and not shown here: Core Settings decides what is
+// now follows the Person (DL-242). It is kept and not shown here: Entire Home > Setup decides what is
 // available, and the capability's card there says where it is still set up (DL-272).
 export function capabilityRetired(place, group) {
   const ids = place.capability_ids;

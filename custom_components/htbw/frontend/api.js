@@ -118,7 +118,7 @@ export function revokeCaretaker(hass, personId, relationshipId) {
   return hass.callWS({ type: "htbw/people/caretakers/revoke", person_id: personId, relationship_id: relationshipId });
 }
 
-// --- Core Settings: household roles and function permissions (DL-235) --------------------
+// --- Entire Home > Setup: household roles and function permissions (DL-235) --------------------
 // Administrators only, enforced by the backend. The save resolves with the settings again.
 export function getSettings(hass) {
   return hass.callWS({ type: "htbw/settings/roles/get" });

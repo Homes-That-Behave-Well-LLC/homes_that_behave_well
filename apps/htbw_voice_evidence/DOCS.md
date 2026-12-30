@@ -7,8 +7,7 @@
 runtime. It produces governed Voiceprint comparison evidence and never decides who is speaking. In Home
 Assistant it is installed as the **BehavesWell Voice Evidence App**, runs next to Home Assistant under
 the Supervisor, and is used only by its one current consumer: the **BehavesWell Core, Home Assistant
-Edition** integration (domain `htbw`). In the rest of this document, "HTBW" means that integration and
-its household configuration entry.
+Edition** integration (domain `htbw`).
 
 The App's technical identifiers keep the former name (slug `htbw_voice_evidence`), so existing
 installations, settings and stored Voiceprints are unaffected by the rename.
@@ -28,35 +27,35 @@ Version 0.5.0 adds the App's part of that test. It keeps results, never the soun
 with the Voiceprint.
 
 Versions 0.1.0 to 0.1.3 are the **runtime foundation** only (0.1.1 changes the displayed
-name; 0.1.2 moves biometric storage to HTBW Connected Storage; 0.1.3 adds governed
+name; 0.1.2 moves biometric storage to BehavesWell Core Connected Storage; 0.1.3 adds governed
 deletion). It installs, secures itself,
-connects to HTBW, acquires and verifies its speaker-embedding model, and manages its storage.
+connects to BehavesWell Core, acquires and verifies its speaker-embedding model, and manages its storage.
 Comparison and Match Levels are **not** available to the household yet.
 
 The App does not resolve who a person is, does not compute identity confidence, and does
-not make trust decisions. Those stay in HTBW.
+not make trust decisions. Those stay in BehavesWell Core.
 
 ## Installation
 
 1. Add this repository to Home Assistant: **Settings** > **Apps** > **Install app** >
    menu > **Repositories**, then enter the repository URL.
 2. Install **BehavesWell Voice Evidence** and start it.
-3. Home Assistant discovers the App for the HTBW integration. Confirm it under
+3. Home Assistant discovers the App for the BehavesWell Core integration. Confirm it under
    **Settings** > **Devices & services**.
 
 On first start the App downloads its model (about 25 MB) once. Until the download has
-been verified, HTBW shows the App as unavailable.
+been verified, BehavesWell Core shows the App as unavailable.
 
 ## Where Voiceprints are stored
 
 Voiceprints, and kept enrollment recordings, are stored in the **Voice Identity** folder of the
-household's HTBW Connected Storage. That is the external storage you connect once in Home
-Assistant (**Settings** > **System** > **Storage**, with the **Share** usage) and select in HTBW.
+home's Connected Storage. That is the external storage you connect once in Home
+Assistant (**Settings** > **System** > **Storage**, with the **Share** usage) and select in BehavesWell Core.
 They are never stored in the App's own private storage.
 
-- HTBW creates the Voice Identity folder when you enable Voice Identity. HTBW also tells the App
+- BehavesWell Core creates the Voice Identity folder when you enable Voice Identity. BehavesWell Core also tells the App
   which storage you selected, using an identifier rather than a folder path. The App uses only the
-  Voice Identity folder on that storage. Other HTBW folders on other storage, such as one from an
+  Voice Identity folder on that storage. Other BehavesWell Core folders on other storage, such as one from an
   earlier selection, are ignored and left untouched. Until then the App shows
   `external_storage_not_provisioned` and stores nothing.
 - If the same storage is reachable under two names, the App first checks that they really are the
@@ -71,13 +70,13 @@ They are never stored in the App's own private storage.
   compatibility and its file integrity all still check out. Otherwise it is kept, reported as
   incompatible, and never used.
 
-## Settings are managed by HTBW
+## Settings are managed by BehavesWell Core
 
-The App has two options, both **managed by HTBW**: set them in the HTBW Household configuration.
-HTBW copies them into the App, and any change made directly on the App's Configuration tab is
+The App has two options, both **managed by BehavesWell Core**: set them in BehavesWell Core's Integration Settings.
+BehavesWell Core copies them into the App, and any change made directly on the App's Configuration tab is
 overwritten.
 
-**Voice Identity storage** identifies the External Storage selected in HTBW. It is an identifier,
+**Voice Identity storage** identifies the External Storage selected in BehavesWell Core. It is an identifier,
 not a folder path, and it is not a password. It is empty while Voice Identity is off.
 
 **Retain enrollment recordings**:
@@ -97,7 +96,7 @@ The setting never deletes a Voiceprint.
 
 ## Deleting Voiceprints
 
-Only the App deletes Voiceprints and recordings, and only when HTBW asks it to.
+Only the App deletes Voiceprints and recordings, and only when BehavesWell Core asks it to.
 
 - **For one person** (for example when they withdraw consent): the App deletes that person's
   Voiceprint and every kept recording, then checks that nothing remains. If anything remains, it
@@ -107,15 +106,15 @@ Only the App deletes Voiceprints and recordings, and only when HTBW asks it to.
   App deletes all biometric evidence it holds. That includes every Voiceprint and recording, any it
   cannot read or match to a person, and leftovers from earlier App versions in its private
   storage. It then checks that nothing biometric remains before reporting success. The speaker
-  model, the App's settings and its HTBW credential are kept. Until Voice Identity is turned on
+  model, the App's settings and its BehavesWell Core credential are kept. Until Voice Identity is turned on
   again, the App accepts no new enrollment.
 
 ## Speaker model changes
 
 When a new speaker model makes existing Voiceprints incompatible, the App does **not**
 rebuild or remove anything on its own. Each affected Voiceprint is kept but reported to
-HTBW as incompatible (`migration_not_authorized`) and is never used. Only after the
-household administrator acknowledges the change in HTBW, and HTBW authorizes the migration
+BehavesWell Core as incompatible (`migration_not_authorized`) and is never used. Only after the
+household administrator acknowledges the change in BehavesWell Core, and BehavesWell Core authorizes the migration
 for the new model, does the App rebuild Voiceprints from kept recordings. A person without
 kept recordings then has their old Voiceprint removed and needs to enroll again. If a
 rebuild fails, the old Voiceprint stays (marked incompatible) and the failure is reported.
@@ -127,23 +126,23 @@ simply stay incompatible.
 - The App's API is reachable only on Home Assistant's internal network; it publishes no
   port on the host.
 - The App creates a random API secret on first start, keeps it in its private storage,
-  and hands it to HTBW through Home Assistant discovery. Every request must present it.
+  and hands it to BehavesWell Core through Home Assistant discovery. Every request must present it.
 - To rotate the secret, call the `hassio.app_stdin` action with `input: "rotate-secret"`
-  for this App. The old secret stops working immediately and HTBW receives the new one
+  for this App. The old secret stops working immediately and BehavesWell Core receives the new one
   through discovery.
 - The App asks for no Home Assistant or Supervisor API permissions beyond its own
   information and discovery, no host network, and no privileged access. It maps only the
   **share** folder (for the Voice Identity folder) and does not map the Home Assistant
   configuration folder.
 
-Outside the Supervisor (for development) discovery is skipped; HTBW must then be given the
+Outside the Supervisor (for development) discovery is skipped; BehavesWell Core must then be given the
 host, port and secret manually.
 
 ## Privacy (local only, DL-120)
 
 All voice processing happens on this Home Assistant host. Recordings, Voiceprints and
-embeddings are stored only in the Voice Identity folder of your HTBW Connected Storage, are
-handled only by the App, and are never sent to HTBW or anywhere else. The
+embeddings are stored only in the Voice Identity folder of your BehavesWell Core Connected Storage, are
+handled only by the App, and are never sent to BehavesWell Core or anywhere else. The
 App contacts the internet only to download its pinned model file from Hugging Face; it
 never uploads anything. Logs never contain the API secret, audio, embeddings, or person
 identifiers in file paths.
@@ -165,7 +164,7 @@ downloaded at runtime, not shipped with the App. Details are in `MODEL_LICENSE.m
 
 ## Status reasons
 
-When HTBW shows the App as unavailable, the reason is one of:
+When BehavesWell Core shows the App as unavailable, the reason is one of:
 
 | Reason | Meaning |
 | --- | --- |
@@ -176,8 +175,8 @@ When HTBW shows the App as unavailable, the reason is one of:
 | `encoder_load_failed` | The verified model could not be loaded. |
 | `encoder_contract_mismatch` | The model does not fit the governed feature contract (reported as incompatible). |
 | `storage_unavailable` | The App's private storage cannot be used. |
-| `external_storage_not_provisioned` | Voice Identity is not set up: it is off in HTBW, or its folder does not exist yet on the selected storage. |
-| `external_storage_ambiguous` | Two different storage locations both claim to be the selected storage (for example, a copied HTBW folder); the App uses neither. |
+| `external_storage_not_provisioned` | Voice Identity is not set up: it is off in BehavesWell Core, or its folder does not exist yet on the selected storage. |
+| `external_storage_ambiguous` | Two different storage locations both claim to be the selected storage (for example, a copied BehavesWell Core folder); the App uses neither. |
 | `external_storage_unavailable` | The selected storage cannot be found or used (disconnected, not writable, or not mounted). The App never uses other storage instead. |
 | `starting` | The App is still starting. |
 

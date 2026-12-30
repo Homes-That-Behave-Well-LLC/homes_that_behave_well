@@ -1,10 +1,10 @@
-"""Core Settings: roles, function permissions and Room Postures, read and saved (DL-235 to DL-237).
+"""Entire Home > Setup: roles, function permissions and Room Postures (DL-235 to DL-237).
 
-Core Settings owns the household's role definitions, their lifecycle, the function
+Entire Home > Setup owns the household's role definitions, their lifecycle, the function
 catalog's presentation, the function-to-role permissions and the Guest profile's role
 (DL-235 clause 17). Person Setup assigns a Person's role; Room Setup keeps Room
-vocabulary; Integration Settings keeps provisioning. Core Settings also holds the Home's
-own resources (``home_resources.py``, DL-243). Core Settings also owns the
+vocabulary; Integration Settings keeps provisioning. Entire Home > Setup also holds the Home's
+own resources (``home_resources.py``, DL-243). Entire Home > Setup also owns the
 household's Room Posture vocabulary (DL-236 clause 3). Only a native Home Assistant
 administrator changes these settings (DL-227: native administration boundaries).
 
@@ -123,7 +123,7 @@ NEW_POSTURE_KEY_PREFIX = "new:"
 
 
 class SettingsError(Exception):
-    """A Core Settings change that is not allowed or not saved; ``code`` says why."""
+    """A Entire Home > Setup change that is not allowed or not saved; ``code`` says why."""
 
     def __init__(self, code: str) -> None:
         """Keep the error code."""

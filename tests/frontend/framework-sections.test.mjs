@@ -13,7 +13,7 @@ import { stackOrder } from "../../custom_components/htbw/frontend/navigation.js"
 import { renderGuestOverview, renderGuestSetup, renderPersonOverview, renderPersonSetup } from "../../custom_components/htbw/frontend/people.js";
 import { renderPlaceFoundation, renderPlaceOverview } from "../../custom_components/htbw/frontend/places.js";
 import { STRINGS } from "../../custom_components/htbw/frontend/strings.js";
-import { renderHome } from "../../custom_components/htbw/frontend/views.js";
+import { renderFramework } from "../../custom_components/htbw/frontend/views.js";
 
 const ready = (data) => ({ status: "ready", data, error: null });
 const ALL = Object.fromEntries(stackOrder().map((layer) => [layer.key, html`<p data-owner="${layer.key}">x</p>`]));
@@ -27,17 +27,17 @@ const sectionMarkup = (markup, key) => {
 
 // --- The shared component -------------------------------------------------------------
 
-test("1: sections follow the Home page's order, Concierge (stage 6) at the top to Foundation (Layer 0)", () => {
+test("1: sections follow the Framework page's order, Concierge (stage 6) at the top to Foundation (Layer 0)", () => {
   // BW-REQ-2372 (DL-241).
   const markup = html`${frameworkSections("test", ALL)}`.value;
   assert.deepEqual(sectionsOf(markup), ["concierge", "continuity", "stewardship", "operational-trust", "identity", "truth", "foundation"]);
-  assert.deepEqual(sectionsOf(markup), stackOrder().map((layer) => layer.key), "the Home page's own order, not a copy");
+  assert.deepEqual(sectionsOf(markup), stackOrder().map((layer) => layer.key), "the Framework page's own order, not a copy");
 });
 
-test("2: each heading is the Home page's icon, name, stage, question and description, word for word", () => {
+test("2: each heading is the Framework page's icon, name, stage, question and description, word for word", () => {
   // BW-REQ-2373 (DL-241).
   const markup = html`${frameworkSections("test", ALL)}`.value;
-  const home = renderHome({ status: "ready", data: { version: "x" } }).value;
+  const home = renderFramework({ status: "ready", data: { version: "x" } }).value;
   for (const layer of stackOrder()) {
     const part = sectionMarkup(markup, layer.key);
     const tag = layer.layer === 0 ? "Layer 0" : `Stage ${layer.layer}`;
@@ -242,7 +242,7 @@ test("Guest: what Guest is under Identity, how it is treated under Operational T
   // BW-REQ-2378 (DL-241).
   const overview = renderGuestOverview().value;
   assert.deepEqual(sectionsOf(overview), ["operational-trust", "identity"]);
-  assert.ok(sectionMarkup(overview, "identity").includes("Guest is a household setting, not a Person."));
+  assert.ok(sectionMarkup(overview, "identity").includes("Guest is a setting for the home, not a Person."));
   assert.ok(sectionMarkup(overview, "operational-trust").includes("data-guest-role"));
   assert.deepEqual(sectionsOf(renderGuestSetup().value), ["operational-trust"]);
 });

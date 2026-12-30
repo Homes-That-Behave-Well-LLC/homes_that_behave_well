@@ -1,7 +1,7 @@
-"""The household's Role registry (Core Settings; DL-235, DL-71; #225).
+"""The household's Role registry (Entire Home > Setup; DL-235, DL-71; #225).
 
 Roles are household-defined (DL-71; glossary *Role*): the household adds, renames and
-retires its own roles in Core Settings, and Person Setup assigns one of them to a Person
+retires its own roles in Entire Home > Setup, and Person Setup assigns one of them to a Person
 (single-role assignment, DL-231). Foundation keeps roles (DL-31, DL-71), so the registry
 lives in ``htbw.household`` beside the Person partition, never in a new Store.
 

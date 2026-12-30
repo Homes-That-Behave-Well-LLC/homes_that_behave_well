@@ -91,16 +91,16 @@ test("main content: loading, error and retry, not found", () => {
   assert.match(renderMain(parseRoute("/places/area_den/identity"), READY).value, /Page not found/);
 });
 
-test("Home explains the Framework stack with Foundation as Layer 0", () => {
+test("the Framework page explains the Framework stack with Foundation as Layer 0", () => {
   const home = renderMain(parseRoute(""), READY).value;
-  assert.match(home, /id="main-heading" tabindex="-1">Home</);
+  assert.match(home, /id="main-heading" tabindex="-1">Framework</);
   assert.ok(home.indexOf("Concierge") < home.indexOf("Truth"));
   assert.ok(home.indexOf("Truth") < home.indexOf("Foundation</span>"));
   assert.match(home, /Foundation<\/span> <span class="layer-tag">Layer 0/);
   assert.match(home, /Version 0\.3\.0/);
 });
 
-// Each Home row: canon icon, name and number, guiding question, purpose (#226).
+// Each Framework row: canon icon, name and number, guiding question, purpose (#226).
 const FRAMEWORK_ROWS = [
   ["concierge", "Concierge", "Stage 6", "What Should Happen Now?",
     "Orchestrates experiences, actions, recommendations, and responses."],
@@ -126,7 +126,7 @@ function homeRows() {
   return stack.split("<li ").slice(1);
 }
 
-test("Home shows all seven Framework rows, top to bottom, with their numbers", () => {
+test("the Framework page shows all seven Framework rows, top to bottom, with their numbers", () => {
   const rows = homeRows();
   assert.equal(rows.length, 7);
   rows.forEach((row, index) => {
@@ -149,7 +149,7 @@ test("every row carries its guiding question and purpose, in reading order", () 
   });
 });
 
-test("Home rows keep their existing canon icons", () => {
+test("Framework rows keep their existing canon icons", () => {
   homeRows().forEach((row, index) => {
     const [key] = FRAMEWORK_ROWS[index];
     assert.ok(row.startsWith(`class="${key === "foundation" ? "layer-zero" : "stage"}">${icon(key, 24).value}`), key);
@@ -162,8 +162,8 @@ test("unbuilt destinations say so rather than presenting future functionality", 
   for (const path of ["/assets", "/readiness", "/help"]) {
     assert.match(renderMain(parseRoute(path), READY).value, /not available yet/, path);
   }
-  // Settings is built for roles and function permissions (DL-235, settings.test.mjs).
-  for (const path of ["/people", "/people/alex", "/settings"]) {
+  // Entire Home is built (DL-273, entire-home.test.mjs).
+  for (const path of ["/people", "/people/alex", "/entire-home", "/entire-home/setup", "/settings"]) {
     assert.doesNotMatch(renderMain(parseRoute(path), READY).value, /not available yet/, path);
   }
 });

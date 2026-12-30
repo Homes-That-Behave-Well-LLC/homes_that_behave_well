@@ -52,7 +52,7 @@ test("both headers keep every destination, in order, with the current one marked
   // Verifies BW-REQ-2273 (DEC-15, DL-218; WP-11).
   for (const narrow of [false, true]) {
     for (const item of PRIMARY) {
-      const markup = renderHeader(parseRoute(item.key === "home" ? "/" : `/${item.key}`), { narrow }).value;
+      const markup = renderHeader(parseRoute(item.key === "framework" ? "/" : `/${item.key}`), { narrow }).value;
       const hrefs = [...markup.matchAll(/<a href="([^"]+)" data-nav/g)].map((m) => m[1]);
       assert.deepEqual(hrefs, PRIMARY.map((p) => p.path), `narrow=${narrow}`);
       const current = [...markup.matchAll(/<a href="([^"]+)" data-nav aria-current="page"/g)].map((m) => m[1]);

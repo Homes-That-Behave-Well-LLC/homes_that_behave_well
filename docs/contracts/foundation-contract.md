@@ -265,7 +265,7 @@ BehavesWell Core UI applies the BehavesWell Framework. These are distinct respon
 Owner-approved 2026-12-28. It records direction for the packages that implement it; nothing here is
 implemented yet, and it changes no Store.
 
-- Core Settings holds the household-wide BehavesWell choices: Household Roles, Function Permissions,
+- Entire Home > Setup holds the household-wide BehavesWell choices: Household Roles, Function Permissions,
   the Room Posture vocabulary, general household behaviour defaults that belong to no one Place or
   Person, and the household's Explainability retention duration, evidence collection scope and
   presentation preferences. Room vocabulary stays in Place Setup, Person configuration in Person Setup,
@@ -358,13 +358,13 @@ unavailable one is kept but ineffective, and Operational Trust evaluates every r
   Tasks.
 - Each capability has a scope. A Person capability follows the Person and is set up for a Person: mail,
   calendars, to-do lists, news, AI Conversation, AI Tasks and phone notifications. A Home capability
-  (weather, DL-243) serves the whole household and is set up in Core Settings. A Place
+  (weather, DL-243) serves the whole household and is set up in Entire Home > Setup. A Place
   capability lives in a Room and is offered by Room Vocabulary: devices, sensors, scenes, speech and
   Asset readings. A derived capability belongs wherever the entities providing it do, which may be more
   than one of these, by the placement rules below (DL-246).
 - A Room's saved vocabulary group whose capability is no longer a Room capability is kept, shown as no
   longer used by the Room, and removed only by the household.
-- Core Settings presents these as *Capability settings and permissions*, one alphabetical list by shown name,
+- Entire Home > Setup presents these as *Capability settings and permissions*, one alphabetical list by shown name,
   a card for each capability with its Can view and Can control roles.
 - A device the household has put in a Home Assistant Area belongs to that Room, whatever its category: a
   printer in an Office or a rack in a Data Closet stays there.
@@ -395,7 +395,7 @@ unavailable one is kept but ineffective, and Operational Trust evaluates every r
   capabilities they were shown (DL-272).
 - While authorization is under restore review, no starting permission may be saved (DL-272).
 - Something set up where its capability no longer belongs must be kept, must not be shown there, and must be
-  named on that capability's card in Core Settings (DL-272).
+  named on that capability's card in Entire Home > Setup (DL-272).
 - Each capability's card must name the integration that provides it (DL-272).
 - A Person's preferred voice must be chosen only from the voices of the Home's AI source (DL-272).
 - An integration with no Home Assistant category is placed by the type of device or service it provides,
@@ -408,7 +408,7 @@ bindings are household configuration in `htbw.household`; a Person's connections
 records in `htbw.trust`, as the People boundary (DEC-08, DL-193) requires. (Corrected 2026-12-28: this
 paragraph first placed them in the Person partition, against that boundary; nothing was built that way.)
 
-- Core Settings defines the Home's own mailbox and calendar, independent of any Room and of any Person.
+- Entire Home > Setup defines the Home's own mailbox and calendar, independent of any Room and of any Person.
   The Guest profile is not their owner and no Guest Person is created (DL-228).
 - Who may view or act on the Home's mailbox and calendar is decided by Capability permissions for Mail
   and Calendar, role by role; nothing is granted by defining them.
@@ -448,7 +448,7 @@ bindings are household configuration in `htbw.household`.
   internet services (air quality, pollen, daylight); household calendars; shared to-do and shopping
   lists; its mailbox; and its AI source. Calendars, lists and outdoor conditions may name more than
   one.
-- Whatever belongs to the Home is set up in Core Settings in the pattern Room vocabulary uses: the
+- Whatever belongs to the Home is set up in Entire Home > Setup in the pattern Room vocabulary uses: the
   category, what the household calls it, then the entities that belong, with Labels as a filter; the AI
   source stays a single choice of provider (DL-247).
 - Only what Home Assistant has is offered. An outdoor sensor on a physical device is not offered as a
@@ -517,6 +517,14 @@ arrives with the capability that owns it.
   there. A change made by voice or in Home Assistant shows as the same value.
 - Everything set up on a Setup page must also appear on that page's Overview, with its current value or details
   where there is one, and nothing that is not set up may appear there (DL-273).
+- Core's primary navigation must be Framework, People, Places, Assets, Entire Home, Review & Readiness and Help / About,
+  in that order, opening on Framework, and a link to the former Settings must open Entire Home > Setup, which is
+  what *Core Settings* means where this contract still says it (DL-273).
+- Entire Home must have an Overview for everybody and a Setup for administrators only (DL-273).
+- Entire Home's Overview must show the home's devices and services, its energy, water and gas use so far today, its
+  AI source and its Room Postures, each only when set up; use must come from Home Assistant's own statistics (DL-273).
+- Text people read must use "household" only for the people who live in the home and the role they start with, and
+  "the home" for the place, its settings, devices and data (DL-273).
 - Details shown on an Overview must be read from Home Assistant as the signed-in user and never stored; a mail
   count must be labelled as what the integration reports (DL-273).
 - A Person's Overview must name the People they are a caretaker of and their own caretakers (DL-273).
@@ -694,8 +702,8 @@ Never restored from configuration snapshots: revoked permissions, grants and rol
 | Voiceprint associations (identity association) | Household (Person partition) | FR-04; Voiceprints in App storage (FR-07) | Enrollment flow (OP-08) | Core-minted voice subject identifier to Person: says whose voice it is, confers no authority. Recovered only with explicit household confirmation; the App holds the Voiceprint. |
 | Voice authorization | Trust | FR-08 | Admin; the Person with consent | Whether a voice-identified Person may act or receive private content by voice. Never recovered (DEC-05). |
 | Delegated access | Trust | FR-08 (DL-233, DL-235) | Admin; the delegating Person | Never recovered. A caretaker's grant names its relationship and operations. |
-| Household roles | Household | FR-04 (DL-31, DL-71, DL-235, DL-237) | Admin, in Core Settings | The household's own roles by stable identifier: name, status, whether the role is eligible as caretaker (Household yes, Guest and added roles no until chosen; DL-237) and history; Household and Guest seeded, renamable, never removed; a role is retired, never deleted, and not while assigned. |
-| Function permissions | Trust | FR-08 (DL-36, DL-235, DL-237) | Admin, in Core Settings | Per catalog function (DL-237), the roles that may view it and those that may control it, with history; default none until a Refresh starts it with the Household role (DL-251); ineffective while the function is unavailable or not in the stored catalog; never recovered. |
+| Household roles | Household | FR-04 (DL-31, DL-71, DL-235, DL-237) | Admin, in Entire Home > Setup | The household's own roles by stable identifier: name, status, whether the role is eligible as caretaker (Household yes, Guest and added roles no until chosen; DL-237) and history; Household and Guest seeded, renamable, never removed; a role is retired, never deleted, and not while assigned. |
+| Function permissions | Trust | FR-08 (DL-36, DL-235, DL-237) | Admin, in Entire Home > Setup | Per catalog function (DL-237), the roles that may view it and those that may control it, with history; default none until a Refresh starts it with the Household role (DL-251); ineffective while the function is unavailable or not in the stored catalog; never recovered. |
 | Capability catalog | Household | FR-04 (DL-237) | Admin, by Refresh Capabilities | The capabilities Home Assistant offered at the last Refresh, by catalog identifier, with View and Take Action applicability and contributing integrations; written only by Refresh, which BehavesWell also runs automatically (DL-272) and which changes no saved permission (DL-251); a returning capability is effective only after a Refresh. |
 | Messaging preferences | Household (Person partition) | FR-04 | The Person | Channels, quiet hours, preferred surfaces; private-content eligibility is trust policy. |
 | Person Environmental Requirements | Household (Person partition) | FR-04 | The Person; admin with consent | Sensitive: redacted in diagnostics; no entity without DEC-20. |
@@ -742,7 +750,7 @@ and *Advanced Explainability* of Extended Explainability; the two modes above ar
   required reason and the hold status. A hold never overrides a separately governed mandatory deletion,
   such as Voice Identity deletion on consent withdrawal.
 - The App owns durable storage, retention and purge enforcement; Core owns the household experience.
-- Where the App is configured, Core Settings shows its operational statistics beside the retention
+- Where the App is configured, Entire Home > Setup shows its operational statistics beside the retention
   setting: current record count, average daily and hourly transactions, current storage use, average
   stored bytes per record, records within the retention window, and the storage the configured
   retention needs. Measured values are preferred and are shown apart from estimates; nothing is

@@ -1,6 +1,6 @@
 """The Operational Trust question where something is set up (WP-24, CAP-023; DL-259).
 
-One reader and one writer for every place something is set up: the Home (Core Settings), a
+One reader and one writer for every place something is set up: the Home (Entire Home > Setup), a
 Room or Merged Place, a Person, and Guest. What is asked is in ``security_levels``; this finds
 what each of them has.
 

@@ -228,7 +228,7 @@ test("a caretaker without standing says why, and losing every caretaker is a vis
   assert.match(view, /Earlier caretakers.*data-caretaker-earlier="robin"><span class="setup-value">Robin<\/span> <span class="subject-meta">Removed /s);
   assert.ok(!view.includes('data-care-select="robin"'), "a removed caretaker is history, not a choice");
   const empty = renderPersonSetup(PERSON(ADMIN_CARE()), { isAdmin: true }).value;
-  assert.match(empty, /data-care-no-candidates>No one else can be chosen\. A caretaker is another Person whose role is eligible as caretaker in Settings, and who isn&#39;t a minor\./);
+  assert.match(empty, /data-care-no-candidates>No one else can be chosen\. A caretaker is another Person whose role is eligible as caretaker in Entire Home &gt; Setup, and who isn&#39;t a minor\./);
 });
 
 test("the Person sees their own care read only; another viewer sees no card at all", () => {

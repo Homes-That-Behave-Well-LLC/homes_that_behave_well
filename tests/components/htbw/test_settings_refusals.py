@@ -1,4 +1,4 @@
-"""Core Settings, Room Posture and conversation agents when something can't be read or saved.
+"""Entire Home > Setup, Room Posture and conversation agents when something can't be read or saved.
 
 A refusal changes nothing and names its reason; an unreadable record is never read as "none"
 (DL-235 to DL-243, DL-251). Synthetic data only.
@@ -58,7 +58,7 @@ def _failing(module: Any, error: Exception) -> Any:
     return patch.object(module, "async_commit_household", AsyncMock(side_effect=error))
 
 
-# Core Settings ------------------------------------------------------------------------------
+# Entire Home > Setup ------------------------------------------------------------------------------
 def _save(hass: HomeAssistant, entry: Any, user: Any, **changes: Any) -> Any:
     values: dict[str, Any] = {"adds": {}, "renames": {}, "retires": [], "permissions": {}}
     return settings.async_save_settings(hass, entry, user, **{**values, **changes})

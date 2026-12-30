@@ -23,7 +23,7 @@ import { trackerEvidenceCard } from "./tracker-evidence.js";
 import { html } from "./html.js";
 import { setupOverviewCard } from "./overview.js";
 import { activityColumn, loading, overviewCard, retryBlock, safePicture, setupLink, statusRow } from "./places.js";
-import { buildPath } from "./routes.js";
+import { HOME_SETUP, buildPath } from "./routes.js";
 import { STRINGS } from "./strings.js";
 
 const P = STRINGS.people;
@@ -474,7 +474,7 @@ function caretakerStanding(caretaker, care) {
   return K.inactive[caretaker.inactive_reason] ?? K.inactive.person_missing;
 }
 
-// Role: one dropdown of the household's roles from Core Settings (DL-235), never a list of
+// Role: one dropdown of the household's roles from Entire Home > Setup (DL-235), never a list of
 // its own. A Person with no role saved shows the Guest role, by the household's name for it
 // (DL-237). A saved value the backend no longer offers is still shown, so it is not lost.
 function roleControl(person, care, shown, busy) {
@@ -500,7 +500,7 @@ function minorControl(person, shown, busy) {
 
 // Caretaker: one multi-select of People (DL-234). Every current caretaker is listed, and
 // every other Person who may be chosen: another Person whose role is eligible as caretaker
-// (Core Settings, DL-237) and who isn't a minor. Choosing a Person makes them responsible for this Person's Voice Identity consent
+// (Entire Home > Setup, DL-237) and who isn't a minor. Choosing a Person makes them responsible for this Person's Voice Identity consent
 // when saved, with no separate permission step (DL-235). A caretaker assigned before that
 // can be given it here. Unticking a caretaker removes them when saved, after asking.
 function caretakerControl(person, care, draft, { busy, readable }) {
@@ -791,7 +791,7 @@ function resetCard(person, reset) {
 // How Guest is treated (DL-235): the Guest role, whose functions are chosen in Settings.
 function guestTreatment(isAdmin) {
   const G = P.guest;
-  const link = isAdmin ? html` <a href="/htbw/settings" data-nav data-guest-settings>${G.openSettings}</a>` : "";
+  const link = isAdmin ? html` <a href="${buildPath(HOME_SETUP)}" data-nav data-guest-settings>${G.openSettings}</a>` : "";
   return html`<span class="setup-value" data-guest-role>${G.treatmentValue}</span><p class="role-status subject-meta">${G.treatmentNote}${link}</p>`;
 }
 

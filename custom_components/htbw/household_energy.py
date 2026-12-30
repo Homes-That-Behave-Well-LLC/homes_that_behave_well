@@ -9,7 +9,7 @@ that choice and never asks for it again, copies it, or changes it.
   is exported by Home Assistant's Energy integration, but its documentation does not describe
   reading the chosen meters. A test checks it against the pinned Home Assistant version.
 - **Fails safe.** If it cannot be read, household energy is unavailable and nothing else is
-  affected. With no meter chosen, the capability is not available and Core Settings says so.
+  affected. With no meter chosen, the capability is not available and Entire Home > Setup says so.
 - Individual devices the dashboard tracks are not household meters: what they use is already
   inside the whole home's figure, so they are not listed.
 """
@@ -92,8 +92,11 @@ def energy_configured(manager: Any) -> bool:
     return bool(household_meters(manager))
 
 
-def energy_view(hass: HomeAssistant, manager: Any) -> dict[str, Any]:
-    """The household's meters for Core Settings, or why there are none."""
+def energy_view(hass: HomeAssistant, manager: Any, *, statistics: bool = False) -> dict[str, Any]:
+    """The home's meters for Entire Home, or why there are none.
+
+    ``statistics`` adds Home Assistant's identifier of each, to read how much it counted.
+    """
     meters = household_meters(manager)
     if meters is None:
         return {"status": STATUS_UNAVAILABLE, "meters": []}
@@ -106,5 +109,6 @@ def energy_view(hass: HomeAssistant, manager: Any) -> dict[str, Any]:
             state = hass.states.get(meter.statistic)
             name = name or (state.name if state is not None else None)
             available = state is not None and state.state != STATE_UNAVAILABLE
-        shown.append({"kind": meter.kind, "name": name, "available": available})
+        view = {"kind": meter.kind, "name": name, "available": available}
+        shown.append(view | ({"statistic": meter.statistic} if statistics else {}))
     return {"status": STATUS_READY if shown else STATUS_NOT_SET_UP, "meters": shown}
