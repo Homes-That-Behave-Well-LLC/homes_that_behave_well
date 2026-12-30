@@ -4547,7 +4547,12 @@
     "BW-REQ-2480",
     "BW-REQ-2481",
     "BW-REQ-2482",
-    "BW-REQ-2483"
+    "BW-REQ-2483",
+    "BW-REQ-2485",
+    "BW-REQ-2486",
+    "BW-REQ-2487",
+    "BW-REQ-2488",
+    "BW-REQ-2489"
    ],
    "work_packages": [
     "WP-21",

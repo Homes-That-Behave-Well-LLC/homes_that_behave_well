@@ -2053,6 +2053,8 @@ bringing the total to 186: `../models/communication.md` and
 
 **Revised 2026-12-29 (voice matching ahead of the fusion rules, DL-268; WP-91; Issue #164).** No new Markdown file. `decision-ledger.md` records DL-268; `../contracts/identity-contract.md` states what the App answers before Match Levels are calibrated; the Voice Evidence App's `README.md`, `DOCS.md` and `CHANGELOG.md` describe version 0.4.0. `../blueprint/release-1-implementation-baseline.md` is version 0.69.0.
 
+**Revised 2026-12-29 (a Voiceprint keeps improving, DL-269; WP-91; Issue #164).** No new Markdown file. `decision-ledger.md` records DL-269; `../contracts/identity-contract.md` states the rules for continued learning. `../blueprint/release-1-implementation-baseline.md` is version 0.70.0.
+
 ---
 
 ## Related documents

@@ -108,6 +108,14 @@ Owner-approved 2026-12-28.
   the Voiceprint as they are (DL-264).
 - Delete must ask first, then delete the Voiceprint and withdraw the consent, and must be shown as done only
   when the App confirms the deletion (DL-263).
+- Continued learning must add an everyday voice request to a Voiceprint only when evidence other than the voice
+  establishes that the Person is the one speaking; a voice match alone must never be enough (DL-269).
+- A Person's watch or phone must count as that evidence only while no one else could be the one speaking
+  (DL-269).
+- A Voiceprint must hold at most 40 voice elements; the ten from enrollment must always be kept (DL-269).
+- Continued learning must keep no recording of an everyday request (DL-269).
+- Continued learning must be a choice explained where consent is given, must be resettable to the ten
+  enrollment phrases, and must be deleted with the Voiceprint (DL-269).
 - Real Voice Identity enrollment is authorized for implementation when its scheduled milestone is
   reached; this authorizes neither earlier implementation nor Production activation.
 

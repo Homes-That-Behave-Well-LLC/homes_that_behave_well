@@ -3806,7 +3806,8 @@
    ],
    "decisions": [
     "DEC-01",
-    "DL-268"
+    "DL-268",
+    "DL-269"
    ],
    "scope": "#164-#167",
    "tests": "Validation required (#166)",
@@ -3828,7 +3829,7 @@
    "blocking_decisions": [],
    "implementation": {
     "built": "Voice Evidence App 0.4.0: Contract C comparison with every current Voiceprint; no Match Level calibration, so it answers uncalibrated",
-    "remaining": "the accuracy test with real voices, Match Level calibration, HTBW's side of Contract C, pipeline integration (#165), advanced audio (#166) and conversation-active (#167)"
+    "remaining": "the accuracy test with real voices, Match Level calibration, continued learning (DL-269), HTBW's side of Contract C, pipeline integration (#165), advanced audio (#166) and conversation-active (#167)"
    }
   },
   {
