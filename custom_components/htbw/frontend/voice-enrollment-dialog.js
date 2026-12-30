@@ -2,15 +2,18 @@
 // each of the ten phrases, then the voice profile.
 //
 // Continuing past the first screen is the Person's consent (or their caretaker's, for
-// them), and it is recorded before the microphone is ever used (I3). The recordings stay in
-// this page's memory until the last Next, are sent once to Home Assistant, and are
-// forgotten when the dialog closes. Stopping part way withdraws the consent, so consent
-// doesn't stand without the enrollment it was given for. The backend decides who may do
-// each step, every time.
+// them), and it is recorded before the microphone is ever used (I3). The backend decides who
+// may do each step, every time.
+//
+// While the household keeps recordings (DL-264), Next saves each phrase with the App, and
+// Finish later closes the dialog; whoever may enroll the Person carries on from there.
+// Otherwise nothing is saved: the recordings stay in this page's memory until the last Next,
+// are sent once, and are forgotten when the dialog closes. Cancel always deletes the
+// recordings and withdraws the consent, so consent doesn't stand without its enrollment.
 //
 // A native <dialog> shown with showModal(), as the Person and Area dialogs are (DL-172).
 
-import { decideVoiceConsent, enrollVoice } from "./api.js";
+import { decideVoiceConsent, enrollVoice, saveVoicePhrase } from "./api.js";
 import { DIALOG_STYLE } from "./area-dialog-view.js";
 import { html } from "./html.js";
 import { STRINGS } from "./strings.js";
@@ -51,6 +54,8 @@ function newState() {
     retention: null,
     decision: null,
     unusable: null,
+    resumable: false,
+    saved: 0,
     index: 0,
     mic: "idle",
     current: null,
@@ -93,17 +98,20 @@ function consentStep(state) {
   const problem = state.unusable ? V.microphone[state.unusable] : null;
   return frame(
     V.title,
-    html`<p>${T.records(state.name)}</p><p>${T.use(state.name)}</p>${state.retention ? html`<p data-enroll-retention="${state.retention}">${T.recordings[state.retention](state.name)}</p>` : ""}<p>${T.remove(state.name)}</p><p><strong>${T.consent(state.name)}</strong></p>${alertBox(problem ?? (state.error ? enrollmentErrorText(state.error) : null))}`,
+    html`<p>${T.records(state.name)}</p><p>${T.use(state.name)}</p>${state.retention ? html`<p data-enroll-retention="${state.retention}">${T.recordings[state.retention](state.name)}</p>` : ""}<p data-enroll-sitting="${state.resumable ? "resumable" : "single"}">${state.resumable ? V.resumable : V.oneSitting}</p><p>${T.remove(state.name)}</p><p><strong>${T.consent(state.name)}</strong></p>${alertBox(problem ?? (state.error ? enrollmentErrorText(state.error) : null))}`,
     [button("close", V.cancel, "plain", state.pending), button("continue", V.continue, "accent", state.pending || Boolean(problem))],
   );
 }
 
+// Offered once something is saved: before that there is nothing to come back to.
+const laterButton = (state) => (state.resumable && state.saved ? button("later", V.finishLater, "outlined", state.pending) : "");
+
 function phraseStep(state) {
   const total = PHRASES.length;
   const recording = state.mic === "recording";
-  const busy = state.mic === "starting" || state.mic === "stopping";
+  const busy = state.mic === "starting" || state.mic === "stopping" || state.pending;
   const T = state.delegated ? V.delegated : V.self;
-  const status = recording ? V.recording : state.mic === "starting" ? V.starting : state.current ? V.captured : T.instruction(state.name);
+  const status = state.pending ? V.saving : recording ? V.recording : state.mic === "starting" ? V.starting : state.current ? V.captured : T.instruction(state.name);
   const record = recording
     ? button("stop", V.stop, "filled")
     : button("record", state.current ? V.recordAgain : V.record, state.current ? "outlined" : "accent", busy);
@@ -111,9 +119,9 @@ function phraseStep(state) {
     V.phraseTitle(state.index + 1, total),
     html`<progress max="${total}" value="${state.index}" aria-label="${V.progress}"></progress>
 <blockquote class="phrase-card${recording ? " recording" : ""}" lang="en">${PHRASES[state.index]}</blockquote>
-<p class="quiet" role="status">${status}</p>${alertBox(state.error ? V.microphone[state.error] ?? V.microphone.failed : null)}
+<p class="quiet" role="status">${status}</p>${alertBox(state.error ? V.microphone[state.error] ?? enrollmentErrorText(state.error) : null)}
 <div class="phrase-actions">${record}</div>`,
-    [button("close", V.cancel, "plain"), button("next", state.index + 1 === total ? V.finish : V.next, "accent", !state.current || recording || busy)],
+    [button("close", V.cancel, "plain", state.pending), laterButton(state), button("next", state.index + 1 === total ? V.finish : V.next, "accent", !state.current || recording || busy)],
   );
 }
 
@@ -141,7 +149,9 @@ export function renderEnrollment(state) {
     case "failed":
       return frame(V.failedTitle, alertBox(enrollmentErrorText(state.error)), [
         button("close", V.cancel, "plain"),
-        button("restart", V.startAgain, RECORD_AGAIN.has(state.error) ? "accent" : "outlined"),
+        // Saved phrases that can still be used are kept, not recorded again.
+        RECORD_AGAIN.has(state.error) ? "" : laterButton(state),
+        state.resumable && !RECORD_AGAIN.has(state.error) ? "" : button("restart", V.startAgain, RECORD_AGAIN.has(state.error) ? "accent" : "outlined"),
         RECORD_AGAIN.has(state.error) ? "" : button("retry", V.tryAgain, "accent"),
       ]);
     default:
@@ -177,7 +187,8 @@ export class HtbwVoiceEnrollmentDialog extends HTMLElement {
   }
 
   open({ hass, person }) {
-    const consent = person.voice_identity.consent;
+    const { consent, progress = {} } = person.voice_identity;
+    const saved = progress.resumable ? progress.saved : 0;
     this._hass = hass;
     this._person = null;
     this._state = {
@@ -189,6 +200,9 @@ export class HtbwVoiceEnrollmentDialog extends HTMLElement {
       retention: consent.recordings ?? null,
       decision: consentDecision(consent),
       unusable: this.recorder.problem(),
+      resumable: Boolean(progress.resumable),
+      saved,
+      index: saved,
     };
     this._mount();
     this._render("#enroll-title");
@@ -196,6 +210,19 @@ export class HtbwVoiceEnrollmentDialog extends HTMLElement {
       this._dialog.showModal();
     }
     globalThis.window?.addEventListener?.("beforeunload", this._warn);
+    // Carrying on: the consent already stands, so the next phrase comes first.
+    if (saved && !this._state.decision && (saved === PHRASES.length || !this._state.unusable)) {
+      this._begin();
+    }
+  }
+
+  // The first phrase not saved yet, or, with all ten saved, creating the voice profile.
+  _begin() {
+    if (this._state.index >= PHRASES.length) {
+      return this._submit();
+    }
+    this._set({ step: "phrase", pending: false, error: null }, "#enroll-title");
+    return undefined;
   }
 
   act(action) {
@@ -205,7 +232,8 @@ export class HtbwVoiceEnrollmentDialog extends HTMLElement {
       stop: () => this._stop(),
       next: () => this._next(),
       retry: () => this._submit(),
-      restart: () => this._set({ step: "phrase", index: 0, recordings: [], current: null, error: null }, "#enroll-title"),
+      restart: () => this._set({ step: "phrase", index: 0, saved: 0, recordings: [], current: null, error: null }, "#enroll-title"),
+      later: () => this._later(),
       close: () => this.requestClose(),
       keep: () => this._set({ stopping: false }, "#enroll-title"),
       abandon: () => this._abandon(),
@@ -214,7 +242,21 @@ export class HtbwVoiceEnrollmentDialog extends HTMLElement {
     return steps[action]?.();
   }
 
-  // Cancel and Escape. Before Continue nothing has happened, so it just closes. After it,
+  // The saved phrases stay with the App; one recorded but not saved with Next is forgotten.
+  _later() {
+    return this._state.pending ? undefined : this._close();
+  }
+
+  // Escape: never loses what is saved.
+  escape() {
+    const { step, resumable, saved, stopping } = this._state;
+    if (stopping) {
+      return this.act("keep");
+    }
+    return resumable && saved && (step === "phrase" || step === "failed") ? this._later() : this.requestClose();
+  }
+
+  // Cancel, and Escape with nothing saved. Before Continue nothing has happened, so it just closes. After it,
   // recorded phrases are asked about first; while the profile is created it can't stop.
   requestClose() {
     const state = this._state;
@@ -227,7 +269,7 @@ export class HtbwVoiceEnrollmentDialog extends HTMLElement {
     if (state.mic !== "idle") {
       this.recorder.cancel();
     }
-    if (state.recordings.length || state.current || state.mic === "recording") {
+    if (state.saved || state.recordings.length || state.current || state.mic === "recording") {
       this._set({ stopping: true, mic: "idle" }, '[data-enroll="keep"]');
       return undefined;
     }
@@ -247,11 +289,11 @@ export class HtbwVoiceEnrollmentDialog extends HTMLElement {
         return;
       }
     }
-    this._set({ step: "phrase", pending: false, error: null }, "#enroll-title");
+    await this._begin();
   }
 
   async _record() {
-    if (this._state.mic !== "idle") {
+    if (this._state.mic !== "idle" || this._state.pending) {
       return;
     }
     this._set({ mic: "starting", current: null, error: null });
@@ -282,9 +324,12 @@ export class HtbwVoiceEnrollmentDialog extends HTMLElement {
   }
 
   _next() {
-    const { current, index, recordings, mic } = this._state;
-    if (!current || mic !== "idle") {
+    const { current, index, recordings, mic, pending } = this._state;
+    if (!current || mic !== "idle" || pending) {
       return undefined;
+    }
+    if (this._state.resumable) {
+      return this._savePhrase();
     }
     const kept = [...recordings, current];
     if (kept.length === PHRASES.length) {
@@ -295,13 +340,30 @@ export class HtbwVoiceEnrollmentDialog extends HTMLElement {
     return undefined;
   }
 
+  // Next moves on only once the App has saved the phrase; sending one again replaces it.
+  async _savePhrase() {
+    const { personId, index, current } = this._state;
+    this._set({ pending: true, error: null });
+    try {
+      this._person = await saveVoicePhrase(this._hass, personId, index, current);
+    } catch (error) {
+      this._set({ pending: false, error: error?.code ?? "enrollment_failed_unknown" }, '[role="alert"]');
+      return;
+    }
+    this._set({ pending: false, current: null, index: index + 1, saved: index + 1 }, '[data-enroll="record"]');
+    if (index + 1 === PHRASES.length) {
+      await this._submit();
+    }
+  }
+
   async _submit() {
     if (this._state.step === "building") {
       return;
     }
     this._set({ step: "building", error: null });
     try {
-      this._person = await enrollVoice(this._hass, this._state.personId, this._state.recordings);
+      const { personId, recordings, resumable } = this._state;
+      this._person = await enrollVoice(this._hass, personId, resumable ? null : recordings);
     } catch (error) {
       this._set({ step: "failed", error: error?.code ?? "enrollment_failed_unknown" }, '[role="alert"]');
       return;
@@ -309,7 +371,7 @@ export class HtbwVoiceEnrollmentDialog extends HTMLElement {
     this._set({ step: "done", recordings: [] }, '[data-enroll="finish"]');
   }
 
-  // Stopping part way: the recordings are discarded and the consent is withdrawn.
+  // Canceling part way: the recordings are discarded and the consent is withdrawn.
   async _abandon() {
     this._set({ recordings: [], current: null, mic: "idle", pending: true, stopping: true });
     let error = null;
@@ -346,7 +408,7 @@ export class HtbwVoiceEnrollmentDialog extends HTMLElement {
     this._dialog.setAttribute("aria-labelledby", "enroll-title");
     this._dialog.addEventListener("cancel", (event) => {
       event.preventDefault();
-      this.requestClose();
+      this.escape();
     });
     this.shadowRoot.append(style, this._dialog);
   }

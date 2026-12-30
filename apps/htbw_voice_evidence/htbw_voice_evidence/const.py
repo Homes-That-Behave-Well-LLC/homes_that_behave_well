@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Final
 
-APP_VERSION: Final = "0.2.0"
+APP_VERSION: Final = "0.3.0"
 CONTRACT_VERSION: Final = "1.0"
 
 DEFAULT_PORT: Final = 8099
@@ -20,6 +20,10 @@ DISCOVERY_SERVICE: Final = "htbw"
 ENROLLMENT_RECORDING_COUNT: Final = 10
 # Contract A capability: this App accepts Contract B (POST /v1/enrollments).
 CAPABILITY_ENROLLMENT: Final = "enrollment"
+# ... and saves phrases one at a time, so an enrollment can be finished later (DL-264).
+CAPABILITY_ENROLLMENT_RESUME: Final = "enrollment_resume"
+# An unfinished enrollment and everything it saved is deleted after this many days (DL-264).
+DRAFT_MAX_AGE_DAYS: Final = 30
 # Ten recordings of at most 20 s of 16 kHz 16-bit mono PCM, as base64 JSON, fit in this.
 ENROLLMENT_MAX_REQUEST_BYTES: Final = 16 * 1024 * 1024
 

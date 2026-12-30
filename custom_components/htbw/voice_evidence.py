@@ -30,6 +30,7 @@ import aiohttp
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.util import dt as dt_util
 
 from .const import (
     CONF_API_SECRET,
@@ -112,6 +113,15 @@ class VoiceprintState:
 
 
 @dataclass(frozen=True, slots=True)
+class UnfinishedEnrollment:
+    """How far one Person's saved enrollment got, and when the App deletes it (DL-264)."""
+
+    person_id: str
+    saved_recordings: int
+    expires_at: str
+
+
+@dataclass(frozen=True, slots=True)
 class VoiceEvidenceStatus:
     """A validated Contract A status report."""
 
@@ -127,6 +137,8 @@ class VoiceEvidenceStatus:
     optional_capabilities: tuple[str, ...]
     applied_retain_enrollment_recordings: bool | None
     voiceprints: tuple[VoiceprintState, ...]
+    # Enrollments saved part way (DL-264); an App without them reports none.
+    unfinished: tuple[UnfinishedEnrollment, ...] = ()
     # The storage root identifier the App applies; supported only by Apps reporting it.
     storage_selection_supported: bool = False
     applied_storage_root_id: str | None = None
@@ -134,6 +146,29 @@ class VoiceEvidenceStatus:
 
 class MalformedStatusError(ValueError):
     """The App returned a Contract A payload HTBW cannot accept (rejected, never partially used)."""
+
+
+def _parse_unfinished(raw: Any) -> tuple[UnfinishedEnrollment, ...]:
+    if not isinstance(raw, list):
+        raise MalformedStatusError("unfinished_enrollments is not a list")
+    found: dict[str, UnfinishedEnrollment] = {}
+    for item in raw:
+        if not isinstance(item, dict):
+            raise MalformedStatusError("unfinished enrollment is not an object")
+        person_id = item.get("person_id")
+        saved = item.get("saved_recordings")
+        expires_at = item.get("expires_at")
+        if (
+            not isinstance(person_id, str)
+            or not person_id
+            or person_id in found
+            or type(saved) is not int
+            or not isinstance(expires_at, str)
+            or dt_util.parse_datetime(expires_at) is None
+        ):
+            raise MalformedStatusError("invalid unfinished enrollment")
+        found[person_id] = UnfinishedEnrollment(person_id, saved, expires_at)
+    return tuple(found.values())
 
 
 def parse_status(payload: Any) -> VoiceEvidenceStatus:
@@ -210,6 +245,7 @@ def parse_status(payload: Any) -> VoiceEvidenceStatus:
         optional_capabilities=tuple(capabilities),
         applied_retain_enrollment_recordings=applied,
         voiceprints=tuple(voiceprints),
+        unfinished=_parse_unfinished(payload.get("unfinished_enrollments", [])),
         storage_selection_supported=selection_supported,
         applied_storage_root_id=applied_root,
     )
@@ -263,31 +299,63 @@ async def async_fetch_status(
 
 
 DELETE_OUTCOMES = {"deleted", "delete_failed"}
-ENROLL_OUTCOMES = {"created", "enrollment_failed"}
 # What the App lists in ``optional_capabilities`` when it accepts Contract B.
 CAPABILITY_ENROLLMENT = "enrollment"
+# ... and when it saves phrases one at a time, so an enrollment can be finished later (DL-264).
+CAPABILITY_ENROLLMENT_RESUME = "enrollment_resume"
 
 
 async def async_request_enrollment(
     hass: HomeAssistant,
     connection: VoiceEvidenceConnection,
     person_id: str,
-    recordings: list[bytes],
+    recordings: list[bytes] | None,
 ) -> tuple[str, str | None]:
-    """Contract B: hand the ten recordings to the App; never assume success.
+    """Contract B: have the App create the Voiceprint; never assume success.
 
-    Only the stable ``person_id`` and the recordings are sent. ``created`` only on the App's
-    explicit answer for the same Person; anything else is ``enrollment_failed`` with a reason.
+    From the ten recordings sent, or, with None, from the ten it saved (DL-264). Nothing but
+    the stable ``person_id`` goes with them.
     """
+    body: dict[str, Any] = {"person_id": person_id}
+    if recordings is None:
+        body["saved"] = True
+    else:
+        body["recordings"] = [base64.b64encode(pcm).decode("ascii") for pcm in recordings]
+    return await _async_post_enrollment(hass, connection, "", body, "created")
+
+
+async def async_request_save_recording(
+    hass: HomeAssistant,
+    connection: VoiceEvidenceConnection,
+    person_id: str,
+    index: int,
+    recording: bytes,
+) -> tuple[str, str | None]:
+    """Contract B, one phrase: have the App save it for an enrollment finished later."""
     body = {
         "person_id": person_id,
-        "recordings": [base64.b64encode(pcm).decode("ascii") for pcm in recordings],
+        "index": index,
+        "recording": base64.b64encode(recording).decode("ascii"),
     }
+    return await _async_post_enrollment(hass, connection, "/recordings", body, "saved")
+
+
+async def _async_post_enrollment(
+    hass: HomeAssistant,
+    connection: VoiceEvidenceConnection,
+    path: str,
+    body: dict[str, Any],
+    success: str,
+) -> tuple[str, str | None]:
+    """``success`` only on the App's explicit answer for the same Person.
+
+    Anything else is ``enrollment_failed`` with a reason.
+    """
     session = async_get_clientsession(hass)
     try:
         async with asyncio.timeout(VOICE_EVIDENCE_ENROLL_TIMEOUT_SECONDS):
             async with session.post(
-                f"http://{connection.host}:{connection.port}/v1/enrollments",
+                f"http://{connection.host}:{connection.port}/v1/enrollments{path}",
                 json=body,
                 headers={"Authorization": f"Bearer {connection.api_secret}"},
                 allow_redirects=False,
@@ -303,12 +371,12 @@ async def async_request_enrollment(
         return "enrollment_failed", "malformed_response"
     if (
         not isinstance(payload, dict)
-        or payload.get("person_id") != person_id
-        or payload.get("outcome") not in ENROLL_OUTCOMES
+        or payload.get("person_id") != body["person_id"]
+        or payload.get("outcome") not in (success, "enrollment_failed")
     ):
         return "enrollment_failed", "malformed_response"
-    if payload["outcome"] == "created":
-        return "created", None
+    if payload["outcome"] == success:
+        return success, None
     reason = payload.get("reason_code")
     return "enrollment_failed", reason if isinstance(reason, str) else "unknown"
 
@@ -473,8 +541,39 @@ class VoiceEvidenceManager:
         )
         return applied is bool(configured_retention(self.entry))
 
+    def resumable(self) -> bool:
+        """Whether an enrollment can be finished later (DL-264).
+
+        Only while the household keeps recordings and the App says it does, and can.
+        """
+        return (
+            self.status is not None
+            and CAPABILITY_ENROLLMENT_RESUME in self.status.optional_capabilities
+            and configured_retention(self.entry) is True
+            and self.retention_applied()
+        )
+
+    def unfinished(self, person_id: str) -> UnfinishedEnrollment | None:
+        """The Person's saved enrollment, as the App reports it."""
+        if self.outcome is not VoiceEvidenceOutcome.AVAILABLE or self.status is None:
+            return None
+        return next((u for u in self.status.unfinished if u.person_id == person_id), None)
+
+    async def async_save_recording(
+        self, person_id: str, index: int, recording: bytes
+    ) -> tuple[str, str | None]:
+        """Contract B, one phrase, then the App's own report. Holds ``enrollment_lock``."""
+        connection = VoiceEvidenceConnection.from_entry(self.entry)
+        if connection is None:
+            return "enrollment_failed", "app_not_configured"
+        outcome, reason = await async_request_save_recording(
+            self.hass, connection, person_id, index, recording
+        )
+        await self.async_refresh()
+        return outcome, reason
+
     async def async_create_enrollment(
-        self, person_id: str, recordings: list[bytes]
+        self, person_id: str, recordings: list[bytes] | None
     ) -> tuple[str, str | None]:
         """Contract B for one Person, then the App's own report. Holds ``enrollment_lock``.
 
@@ -506,7 +605,12 @@ class VoiceEvidenceManager:
         """Person ids the App reports any enrollment state for; None while unknown."""
         if self.outcome is not VoiceEvidenceOutcome.AVAILABLE or self.status is None:
             return None
-        return tuple(v.person_id for v in self.status.voiceprints)
+        return tuple(
+            dict.fromkeys(
+                [v.person_id for v in self.status.voiceprints]
+                + [u.person_id for u in self.status.unfinished]
+            )
+        )
 
     async def async_delete_enrollment(self, person_id: str) -> tuple[str, str | None]:
         """Coordinate Contract D for one Person, then confirm absence (Contract A).

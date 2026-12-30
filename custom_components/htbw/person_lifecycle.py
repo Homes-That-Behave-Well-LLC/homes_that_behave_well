@@ -100,6 +100,7 @@ from .person_setup import (
     BASIS_PERSON_REMOVED as RELATIONSHIP_PERSON_REMOVED,
 )
 from .person_setup import (
+    NO_SETUP,
     SCOPE_VOICE_IDENTITY,
     CaretakerRelationship,
     PersonSetupError,
@@ -109,6 +110,7 @@ from .person_setup import (
     caretaker_managed,
     household_content,
     inactive_reason,
+    looked_after,
     people_setup,
     relationships,
 )
@@ -236,6 +238,28 @@ def read_grants(entry: HTBWConfigEntry) -> list[DelegatedAccessGrant] | None:
 
 def _now() -> str:
     return dt_util.utcnow().isoformat()
+
+
+def page_looked_after(entry: HTBWConfigEntry, person_id: str) -> bool:
+    """Whether the Person leaves their page to a caretaker (DL-264); True if it can't be read."""
+    content = household_content(entry)
+    if content is None:
+        return True
+    try:
+        return looked_after(people_setup(content), relationships(content), person_id)
+    except ValueError:
+        return True
+
+
+def is_minor(entry: HTBWConfigEntry, person_id: str) -> bool:
+    """Whether the Person is set up as a Minor; True if it can't be read."""
+    content = household_content(entry)
+    if content is None:
+        return True
+    try:
+        return people_setup(content).get(person_id, NO_SETUP).minor
+    except ValueError:
+        return True
 
 
 def self_consent_blocked(entry: HTBWConfigEntry, person_id: str) -> bool:
@@ -606,11 +630,11 @@ def _require_admin(user: User) -> None:
 def _require_change(
     hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
 ) -> None:
-    """Caretakers are changed by whoever may change the Person's page (DL-262)."""
+    """Caretakers are changed by whoever may change the page, never a Minor's own (DL-264)."""
     # Imported here: person_access asks this module who is a caretaker.
-    from .person_access import may_change  # noqa: PLC0415
+    from .person_access import may_choose_caretakers  # noqa: PLC0415
 
-    if not may_change(hass, entry, user, person_id):
+    if not may_choose_caretakers(hass, entry, user, person_id):
         raise PersonSetupError(ERR_NOT_ADMIN)
 
 

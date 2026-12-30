@@ -405,7 +405,7 @@ paragraph first placed them in the Person partition, against that boundary; noth
   administrator (DL-244) connects, disconnects or sees their own calendars, lists and mailboxes; anyone else is not told whether any is
   connected (DL-139).
 - Only what the Home Assistant account making the choice may already read is offered to connect. A Person
-  whose consent is caretaker-managed (DL-234) connects nothing alone, and may still disconnect; their
+  with a caretaker connects and disconnects nothing alone (DL-264); their
   caretaker (DL-262) or an administrator may connect for them, and for a Person without a Home Assistant account (DL-244).
 - A Person's own devices and services of every Person capability are set up in one pattern, the one Room
   vocabulary uses: the category, what it is called, then the entities that belong, with Labels as a filter
@@ -416,8 +416,10 @@ paragraph first placed them in the Person partition, against that boundary; noth
   Personal Concierge, own devices and services their role permits, and how sure to be who asks for each (DL-262).
 - A caretaker with standing and a current grant must be able to see and change the same for the Person they
   care for, and never add to their own permissions (DL-262).
-- While a Person is a Minor or has a caretaker, their page must be changed by the caretaker or an
-  administrator; the Person must still be able to rename or remove their own devices and services (DL-262).
+- While a Person has a caretaker, their page must be changed only by the caretaker or an
+  administrator (DL-262, DL-264).
+- A Minor without a caretaker must be able to change their own page, except their Role, Minor, caretakers and
+  the instructions their Personal Concierge is given because they are a Minor (DL-264).
 - Disconnecting, or deleting the Person in Home Assistant, ends the connection and keeps its history; it
   changes nothing at the provider and never claims to.
 - A binding names Home Assistant's own entity by its stable identifier; when the entity is missing it is

@@ -195,19 +195,32 @@ function decidedAtText(consent) {
 
 // Where a Person's Voice Enrollment stands (DL-263). Only the Person and their current
 // caretaker get ``enrollment`` and ``consent``; anyone else sees why it isn't theirs.
+const isEnrolled = (identity) => identity.enrolled === true || identity.enrollment?.blocker === "voiceprint_exists";
+
 function voiceStatus(identity) {
   const { enrollment, consent } = identity;
+  // Enrolled whoever may enroll them: a Minor's caretaker may have stepped down (DL-264).
+  if (consent && isEnrolled(identity)) {
+    return "enrolled";
+  }
   if (!enrollment?.allowed || !consent) {
     return null;
-  }
-  if (enrollment.blocker === "voiceprint_exists") {
-    return "enrolled";
   }
   if (consent.state !== "granted" && !consent.confirm) {
     return "not_enrolled";
   }
   // Consent stands. Only an app that can answer says whether a voice profile exists.
   return enrollment.available ? "unfinished" : "unknown";
+}
+
+// Phrases an unfinished enrollment has saved with the app (DL-264).
+function savedPhrases(identity) {
+  return isEnrolled(identity) ? 0 : (identity.progress?.saved ?? 0);
+}
+
+function profileText(identity, status) {
+  const saved = savedPhrases(identity);
+  return saved ? P.voiceIdentity.savedPhrases(saved) : P.voiceIdentity.status[status];
 }
 
 function voiceBlocker(identity) {
@@ -237,9 +250,10 @@ function voiceIdentityCard(person, id, voice = null) {
   const button = (label, cls, action, decision = null, disabled = false) =>
     html`<button type="button" class="button ${cls}" data-action="${action}"${decision ? html` data-decision="${decision}"` : ""} data-person-id="${person.person_id}"${forName}${busy || disabled ? html` disabled` : ""}>${label}</button>`;
   const buttons = [];
+  const saved = savedPhrases(identity);
   if (status !== "enrolled") {
     const available = Boolean(enrollment && enrollment.available);
-    buttons.push(button(T.enroll, available ? "accent" : "outlined", "voice-enroll", null, !available));
+    buttons.push(button(saved ? T.resume : T.enroll, available ? "accent" : "outlined", "voice-enroll", null, !available));
   }
   // A voice profile whose consent a restore left unconfirmed: enrolling can't confirm it.
   const unconfirmed = actions.includes("confirm") ? "confirm" : actions.includes("grant") ? "grant" : null;
@@ -255,7 +269,8 @@ function voiceIdentityCard(person, id, voice = null) {
   const parts = [];
   if (consent) {
     const decided = decidedAtText(consent);
-    const profile = status ? statusRow(T.profile, html`<span class="setup-value" data-voice-status="${status}">${T.status[status]}</span>`) : "";
+    const until = saved ? html`<p class="role-status subject-meta" data-voice-expires>${T.savedUntil(dateText(identity.progress.expires_at))}</p>` : "";
+    const profile = status || saved ? statusRow(T.profile, html`<span class="setup-value" data-voice-status="${status ?? "unfinished"}">${profileText(identity, status ?? "unfinished")}</span>${until}`) : "";
     parts.push(html`<dl class="setup-rows">${profile}${statusRow(delegated ? C.delegated.label(person.name) : C.label, html`<span class="setup-value" data-consent="${consent.state}">${consentStateText(consent)}</span>${decided ? html`<p class="role-status subject-meta">${decided}</p>` : ""}`)}</dl>`);
     const deletion = consent.deletion && consent.deletion.status ? C.deletion[consent.deletion.status] : null;
     if (deletion) {
@@ -544,7 +559,8 @@ function careCard(person, isAdmin, canChange, careState) {
   const gap = care.setup.caretaker_required && !effective ? html`<p class="notice warning-box" data-care-gap>${K.lostAll}</p>` : "";
   const dirty = canChange ? careDirty(care, draft) : [];
   const own = person.is_self && !isAdmin;
-  const managed = own && !canChange ? html`<p class="notice" data-care-managed>${K.managed}</p>` : "";
+  // With a caretaker the page is theirs to look after; a Minor alone only can't choose one (DL-264).
+  const managed = own && !canChange ? html`<p class="notice" data-care-managed>${care.can_change ? K.minorAlone : K.managed}</p>` : "";
   const first = own && canChange && !active.length ? html`<p class="notice" data-care-first>${K.choosingFirst}</p>` : "";
   const guidance = canChange
     ? html`${first}<p class="subject-meta" data-care-assignment>${K.assignmentNote}</p><p class="subject-meta" data-care-later>${K.notYetGrantable}</p>`
@@ -607,7 +623,7 @@ export function renderPersonOverview(state, { notice = null, collapsed = new Set
   const consent = identity.consent ?? null;
   const status = voiceStatus(identity);
   const identityRows = [
-    statusRow(P.voiceIdentity.title, html`<span class="setup-value" data-voice-identity="${status ?? blocker ?? "ready"}">${status ? P.voiceIdentity.status[status] : voiceIdentityText(blocker)}</span>`),
+    statusRow(P.voiceIdentity.title, html`<span class="setup-value" data-voice-identity="${status ?? blocker ?? "ready"}">${status ? profileText(identity, status) : voiceIdentityText(blocker)}</span>`),
   ];
   if (consent) {
     const label = consent.delegated ? P.voiceIdentity.consent.delegated.label(person.name) : P.voiceIdentity.consent.label;
@@ -686,7 +702,7 @@ export function renderPersonSetup(state, { isAdmin, notice = null, voice = null,
     "person-setup",
     {
       concierge: canChange ? conciergeCard(concierge) : "",
-      stewardship: careCard(person, isAdmin, canChange, care && care.personId === person.person_id ? care : null),
+      stewardship: careCard(person, isAdmin, isAdmin || Boolean(person.care && person.care.can_choose_caretakers), care && care.personId === person.person_id ? care : null),
       identity: voiceIdentityCard(person, "person-voice-title", voice && voice.personId === person.person_id ? voice : null),
       // How sure to be who asks for each of their own (DL-248, DL-259).
       "operational-trust": securityLevelsCard(trust, levels, { editable: canChange }),

@@ -177,12 +177,18 @@ def _person(hass: HomeAssistant, person_id: str, user_id: str | None) -> None:
 
 
 async def _household(
-    hass: HomeAssistant, tmp_path: Path, user: MockUser, *, provisioned: bool = True
+    hass: HomeAssistant,
+    tmp_path: Path,
+    user: MockUser,
+    *,
+    provisioned: bool = True,
+    retain: str = "delete",
 ) -> MockConfigEntry:
     hass.config.allowlist_external_dirs = {str(tmp_path)}
     _person(hass, SELF, user.id)
     _person(hass, OTHER, "another-user-id")
-    return await _setup(hass, _entry(tmp_path, enabled=True, provisioned=provisioned))
+    entry = _entry(tmp_path, enabled=True, provisioned=provisioned, retain=retain)
+    return await _setup(hass, entry)
 
 
 async def _ws(client: Any, message: dict[str, Any]) -> dict[str, Any]:

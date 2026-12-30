@@ -348,8 +348,13 @@ def connections_view(
     """
     # Imported here: person_lifecycle ends a deleted Person's connections with this module,
     # and subjects reads what these modules hold.
-    from .person_access import ACCESS_NONE, ACCESS_SELF, page_access  # noqa: PLC0415
-    from .person_lifecycle import self_consent_blocked, trust_content  # noqa: PLC0415
+    from .person_access import (  # noqa: PLC0415
+        ACCESS_NONE,
+        ACCESS_SELF,
+        is_administrator,
+        page_access,
+    )
+    from .person_lifecycle import page_looked_after, trust_content  # noqa: PLC0415
     from .subjects import owner_setup  # noqa: PLC0415
 
     access = page_access(hass, entry, user, person_id)
@@ -359,7 +364,9 @@ def connections_view(
     trust = trust_content(entry.runtime_data.stores)
     if household is None or trust is None:
         return {"available": False, "access": access}
-    managed = access == ACCESS_SELF and self_consent_blocked(entry, person_id)
+    managed = (
+        access == ACCESS_SELF and not is_administrator(user) and page_looked_after(entry, person_id)
+    )
     try:
         held = held_vocabulary(trust, person_id)
         mine = {resource for group in held for resource in group.resources}
@@ -408,8 +415,13 @@ async def async_save_connections(
     Authority, role and ownership are evaluated inside the write, under the configuration
     lock the Home's resources are saved under too, so one resource never gains two owners.
     """
-    from .person_access import ACCESS_NONE, ACCESS_SELF, page_access  # noqa: PLC0415
-    from .person_lifecycle import self_consent_blocked, trust_content  # noqa: PLC0415
+    from .person_access import (  # noqa: PLC0415
+        ACCESS_NONE,
+        ACCESS_SELF,
+        is_administrator,
+        page_access,
+    )
+    from .person_lifecycle import page_looked_after, trust_content  # noqa: PLC0415
 
     def _require_access(trust: Mapping[str, Any] | None = None) -> str:
         if (access := page_access(hass, entry, user, person_id, trust)) == ACCESS_NONE:
@@ -434,8 +446,12 @@ async def async_save_connections(
             for r in g["resources"]
             if (g["capability"], r) not in kept
         }
-        # Only keeping, renaming or ending is always allowed.
-        if new and access == ACCESS_SELF and self_consent_blocked(entry, person_id):
+        # Somebody with a caretaker leaves all of it to them, an administrator aside (DL-264).
+        if (
+            access == ACCESS_SELF
+            and not is_administrator(user)
+            and page_looked_after(entry, person_id)
+        ):
             raise ConnectionsError(ERR_CARETAKER)
         if not all(_permitted(household, content, person_id, capability) for capability in new):
             raise ConnectionsError(ERR_NOT_PERMITTED)

@@ -28,6 +28,9 @@ export function conciergeText(view, draft, field) {
 export function conciergePayload(view, draft) {
   const changes = {};
   for (const field of conciergeFields(view)) {
+    if (field === "minor_instructions" && view.minor_locked) {
+      continue;
+    }
     const text = conciergeText(view, draft, field).trim();
     if (text !== view[field].trim()) {
       changes[field] = text === view[`default_${field}`] ? null : text;
@@ -69,6 +72,9 @@ function textField(view, draft, field, busy) {
   const F = C.fields[field];
   const id = `concierge-${field}`;
   const text = conciergeText(view, draft, field);
+  if (field === "minor_instructions" && view.minor_locked) {
+    return html`<div class="concierge-field"><h3 class="care-heading">${F.label}</h3><p class="subject-meta">${F.locked}</p><blockquote data-concierge-locked>${text}</blockquote></div>`;
+  }
   return html`<div class="concierge-field"><label class="care-heading" for="${id}" title="${F.tip}">${F.label}</label><p class="subject-meta" id="${id}-tip">${F.tip}</p><textarea id="${id}" class="concierge-text" rows="6" maxlength="4000" data-concierge-text="${field}" aria-describedby="${id}-tip concierge-disclosure"${busy ? html` disabled` : ""}>
 ${text}</textarea><p><button type="button" class="button plain" data-action="concierge-restore" data-field="${field}" aria-label="${C.restoreLabel(F.label)}"${busy || text.trim() === view[`default_${field}`] ? html` disabled` : ""}>${C.restore}</button></p></div>`;
 }

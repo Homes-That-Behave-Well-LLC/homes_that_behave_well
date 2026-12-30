@@ -25,6 +25,7 @@ from .encoder import Encoder, EncoderError, EncoderInputError, validate_embeddin
 from .features import AudioContractError, pcm_s16le_to_array
 from .logs import get_logger, log_event
 from .storage import (
+    ArtifactIntegrityError,
     BiometricWritesBlockedError,
     EvidenceStore,
     StorageError,
@@ -45,6 +46,7 @@ __all__ = [
     "EnrollmentCardinalityError",
     "InvalidRecordingError",
     "MigrationOutcome",
+    "RecordingsNotKeptError",
     "RetentionResult",
     "VoiceprintAlreadyExistsError",
     "VoiceprintLifecycle",
@@ -60,6 +62,12 @@ class EnrollmentCardinalityError(ValueError):
     """Enrollment did not supply exactly the governed number of recordings."""
 
     reason_code = "invalid_recording_count"
+
+
+class RecordingsNotKeptError(RuntimeError):
+    """A phrase can't be saved for later: the household keeps no recordings."""
+
+    reason_code = "recordings_not_kept"
 
 
 class InvalidRecordingError(ValueError):
@@ -237,6 +245,61 @@ class VoiceprintLifecycle:
             )
             return record
 
+    # Unfinished enrollments (DL-264) ------------------------------------------------
+    def save_recording(self, person_id: str, index: int, pcm: bytes) -> int:
+        """Save one phrase of an enrollment to be finished later; returns how many are saved.
+
+        Only while the household keeps recordings: otherwise nothing but the Voiceprint is
+        ever kept (DL-145), and an enrollment is made in one sitting.
+        """
+        validate_person_id(person_id)
+        if not 0 <= index < ENROLLMENT_RECORDING_COUNT:
+            raise EnrollmentCardinalityError("no such phrase")
+        try:
+            if not pcm:
+                raise AudioContractError("empty recording")
+            pcm_s16le_to_array(pcm)
+        except AudioContractError as err:
+            raise InvalidRecordingError(str(err)) from err
+        with self._lock:
+            self._require_writes_allowed()
+            if self._retain is not True:
+                raise RecordingsNotKeptError("the household keeps no recordings")
+            if self._store.get_voiceprint(person_id) is not None:
+                raise VoiceprintAlreadyExistsError("a Voiceprint already exists for this person")
+            try:
+                saved = self._store.save_draft_recording(person_id, index, pcm)
+            except ValueError as err:
+                raise EnrollmentCardinalityError(str(err)) from err
+            log_event(_LOGGER, logging.INFO, "enrollment_phrase_saved")
+            return saved
+
+    def create_from_saved(self, person_id: str) -> VoiceprintRecord:
+        """Create the Voiceprint from the ten saved phrases, then remove the saved copy.
+
+        A failure keeps them, so it can be tried again, unless they can't be used at all.
+        """
+        validate_person_id(person_id)
+        with self._lock:
+            try:
+                record = self.create_voiceprint(person_id, self._store.load_draft(person_id))
+            except (InvalidRecordingError, ArtifactIntegrityError) as err:
+                self._store.remove_draft(person_id)
+                raise InvalidRecordingError("the saved phrases can't be used") from err
+            try:
+                self._store.remove_draft(person_id)
+            except OSError:
+                # Its time limit still removes it; the Voiceprint exists and is reported.
+                log_event(_LOGGER, logging.WARNING, "saved_phrases_removal_failed")
+            return record
+
+    def remove_expired_drafts(self) -> int:
+        with self._lock:
+            removed = self._store.remove_expired_drafts()
+            if removed:
+                log_event(_LOGGER, logging.INFO, "unfinished_enrollments_expired", removed=removed)
+            return removed
+
     # Retention ----------------------------------------------------------------------
     def apply_retention(self, retain: bool) -> RetentionResult:
         """Apply the HTBW-managed retention setting; NO deletes recordings, never Voiceprints."""
@@ -248,6 +311,7 @@ class VoiceprintLifecycle:
             if not retain:
                 removed = self._store.remove_all_retained()
                 self._store.remove_all_incoming()
+                self._store.remove_all_drafts()
                 # Verified disposal: the setting is reported as applied only once no
                 # recording remains, so a failed deletion is never shown as done.
                 if self._store.holds_any_recordings():
@@ -273,14 +337,15 @@ class VoiceprintLifecycle:
             removed_recordings = self._store.remove_retained(person_id)
             removed_incoming = self._store.remove_incoming_for(person_id) > 0
             removed_voiceprint = self._store.remove_voiceprint(person_id)
-            removed = removed_recordings or removed_incoming or removed_voiceprint
+            removed_draft = self._store.remove_draft(person_id)
+            removed = removed_recordings or removed_incoming or removed_voiceprint or removed_draft
             log_event(_LOGGER, logging.INFO, "enrollment_deleted", removed=removed)
             return removed
 
     def delete_enrollment_verified(self, person_id: str) -> tuple[str, str | None]:
         """Contract D: delete, then verify. Returns ``(outcome, reason_code)``.
 
-        ``deleted`` only when no Voiceprint, retained recording, or handed-off recording
+        ``deleted`` only when no Voiceprint and no retained, saved or handed-off recording
         remains for ``person_id``; otherwise ``delete_failed`` with the reason. Deleting
         an absent enrollment succeeds (idempotent, identity-contract.md Contract D).
         """

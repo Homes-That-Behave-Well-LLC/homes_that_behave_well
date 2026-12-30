@@ -25,10 +25,17 @@ that cannot be read, is :attr:`ConsentState.NOT_GIVEN`: never authorization.
 the first screen asks for. ``async_enroll`` takes the ten recordings the Person made, checks
 every prerequisite again, consent included, and hands them to the App (Contract B). They are
 held in memory only and never kept or logged here (DL-43).
+
+**Finishing later** (DL-264). While the household keeps recordings, ``async_save_phrase`` hands
+each phrase to the App as it is recorded, and the App keeps an unfinished enrollment for 30
+days. The Person or their caretaker carries on from there; each step asks again who they are.
+Otherwise nothing is saved and all ten are recorded in one sitting.
 """
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
@@ -48,7 +55,7 @@ from .person_lifecycle import (
     read_consent,
     self_consent_blocked,
 )
-from .voice_evidence import voice_identity_enabled
+from .voice_evidence import VoiceEvidenceManager, voice_identity_enabled
 
 __all__ = ["ConsentState", "EnrollmentBlocker", "EnrollmentReadiness"]
 
@@ -84,6 +91,7 @@ MIN_RECORDING_BYTES = _BYTES_PER_SECOND
 MAX_RECORDING_BYTES = 20 * _BYTES_PER_SECOND + 2
 ERR_INVALID_RECORDINGS = "invalid_recordings"
 ERR_ENROLLMENT_FAILED = "enrollment_failed"
+REASON_NOT_KEPT = "recordings_not_kept"
 
 
 # Voice Evidence outcome -> the prerequisite it leaves unmet. AVAILABLE is absent.
@@ -290,30 +298,21 @@ def enrollment_offer(
     return EnrollmentOffer(True, blocker or _app_blocker(entry))
 
 
-def _valid_recordings(recordings: list[bytes]) -> bool:
-    return len(recordings) == RECORDING_COUNT and all(
-        MIN_RECORDING_BYTES <= len(pcm) <= MAX_RECORDING_BYTES and len(pcm) % 2 == 0
-        for pcm in recordings
-    )
+def _valid_recording(pcm: bytes) -> bool:
+    return MIN_RECORDING_BYTES <= len(pcm) <= MAX_RECORDING_BYTES and len(pcm) % 2 == 0
 
 
-async def async_enroll(
-    hass: HomeAssistant,
-    entry: HTBWConfigEntry,
-    user: User,
-    person_id: str,
-    recordings: list[bytes],
-) -> None:
-    """Hand the Person's ten recordings to the App, which creates their Voiceprint.
+@asynccontextmanager
+async def _ready_to_enroll(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
+) -> AsyncIterator[VoiceEvidenceManager]:
+    """The App, ready for this user to enroll this Person, held until they are done.
 
-    Who is asking and every prerequisite are checked again here, against the App's current
-    report, whatever the page showed. Raises ``ConsentError`` with the blocker, or
-    ``enrollment_failed_<reason>`` when the App couldn't create it; nothing is kept then.
+    Who is asking and every prerequisite are checked here, against the App's current report,
+    whatever the page showed. Raises ``ConsentError`` with the blocker.
     """
     _delegated(hass, entry, user, person_id)
-    if not _valid_recordings(recordings):
-        raise ConsentError(ERR_INVALID_RECORDINGS)
-    evidence = _runtime_outcomes(entry)[2]
+    evidence: VoiceEvidenceManager | None = _runtime_outcomes(entry)[2]
     if evidence is None:
         raise ConsentError(EnrollmentBlocker.APP_NOT_INSTALLED.value)
     async with evidence.enrollment_lock:
@@ -334,6 +333,51 @@ async def async_enroll(
         blocker = blocker or _app_blocker(entry)
         if blocker is not None:
             raise ConsentError(blocker.value)
+        yield evidence
+
+
+async def async_save_phrase(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    user: User,
+    person_id: str,
+    index: int,
+    recording: bytes,
+) -> None:
+    """Have the App save one phrase, so this enrollment can be finished later (DL-264)."""
+    _delegated(hass, entry, user, person_id)
+    if not 0 <= index < RECORDING_COUNT or not _valid_recording(recording):
+        raise ConsentError(ERR_INVALID_RECORDINGS)
+    async with _ready_to_enroll(hass, entry, user, person_id) as evidence:
+        if not evidence.resumable():
+            raise ConsentError(f"{ERR_ENROLLMENT_FAILED}_{REASON_NOT_KEPT}")
+        outcome, reason = await evidence.async_save_recording(person_id, index, recording)
+    if outcome != "saved":
+        raise ConsentError(f"{ERR_ENROLLMENT_FAILED}_{reason}")
+
+
+async def async_enroll(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    user: User,
+    person_id: str,
+    recordings: list[bytes] | None,
+) -> None:
+    """Have the App create the Person's Voiceprint from these ten recordings.
+
+    With None, from the ten phrases it saved (DL-264). Raises ``ConsentError`` with the
+    blocker, or ``enrollment_failed_<reason>`` when the App couldn't create it.
+    """
+    _delegated(hass, entry, user, person_id)
+    if recordings is not None and (
+        len(recordings) != RECORDING_COUNT or not all(map(_valid_recording, recordings))
+    ):
+        raise ConsentError(ERR_INVALID_RECORDINGS)
+    async with _ready_to_enroll(hass, entry, user, person_id) as evidence:
+        if recordings is None:
+            unfinished = evidence.unfinished(person_id)
+            if unfinished is None or unfinished.saved_recordings != RECORDING_COUNT:
+                raise ConsentError(ERR_INVALID_RECORDINGS)
         outcome, reason = await evidence.async_create_enrollment(person_id, recordings)
     if outcome != "created":
         raise ConsentError(f"{ERR_ENROLLMENT_FAILED}_{reason}")

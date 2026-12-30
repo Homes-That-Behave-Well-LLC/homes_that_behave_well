@@ -263,15 +263,27 @@ async def test_a_person_changes_their_own_until_somebody_looks_after_it(
     refused = await _save(home.alex, calendar=[home.ids["alex"], home.ids["sam"]])
     assert refused["error"]["code"] == "connection_caretaker_required"
     renamed = await _save_groups(home.alex, [_group("Office", "calendar", home.ids["alex"])])
-    assert renamed["success"], "their own stay theirs to rename or remove"
+    assert renamed["error"]["code"] == "connection_caretaker_required"
 
 
-async def test_a_minor_with_no_caretaker_changes_nothing_alone(home: Home) -> None:  # noqa: F811
-    """DL-262: only an administrator, until the Minor has a caretaker."""
+async def test_a_minor_with_no_caretaker_does_their_own_page(home: Home) -> None:  # noqa: F811
+    """DL-264: all but the Role, Minor, their caretakers and what is said of them as a Minor."""
     await _ok(home.admin, {"type": COMMAND_SETUP_UPDATE, "person_id": ALEX, "minor": True})
-    assert (await _person_page(home.alex, ALEX))["care"]["can_change"] is False
-    await _all_refused(home, home.alex, ALEX, "relationship~none")
+    care = (await _person_page(home.alex, ALEX))["care"]
+    assert care["can_change"] is True and care["can_choose_caretakers"] is False
+    assert "candidates" not in care
+    *caretakers, get, save, levels = _changes(ALEX)
+    for message in caretakers:
+        assert (await _call(home.alex, message))["error"]["code"] == "not_authorized", message
+    assert (await _ok(home.alex, get))["minor_locked"] is True
+    assert (await _ok(home.alex, save))["persona"] == "Mine"
+    assert (await _save(home.alex, calendar=[home.ids["alex"]]))["success"]
+    await _ok(home.alex, {**levels, "changes": {CALENDAR: {"view": "low"}}})
+    words = {**save, "changes": {"minor_instructions": "Anything goes."}}
+    assert (await _call(home.alex, words))["error"]["code"] == "not_authorized"
     await _role_and_minor_refused(home.alex, ALEX)
+    assert (await _ok(home.admin, words))["minor_instructions"] == "Anything goes."
+    assert (await _ok(home.admin, get))["minor_locked"] is False
 
 
 async def test_records_that_cannot_be_read_open_no_page(
@@ -283,10 +295,12 @@ async def test_records_that_cannot_be_read_open_no_page(
     robin, _ = await _family(hass, home, hass_ws_client)
     assert may_change(hass, home.entry, robin, KIT)
     assert may_change(hass, home.entry, home.alex_user, ALEX)
-    with patch("custom_components.htbw.person_access.household_content", return_value=None):
+    with patch.object(lifecycle, "household_content", return_value=None):
         assert not may_change(hass, home.entry, home.alex_user, ALEX)
+        assert lifecycle.is_minor(home.entry, ALEX)
     with patch.object(lifecycle, "household_content", return_value={"people": []}):
         assert not may_change(hass, home.entry, home.alex_user, ALEX)
+        assert lifecycle.is_minor(home.entry, ALEX)
         assert page_access(hass, home.entry, robin, KIT) == "none"
     for trust in (None, {"delegated_access_grants": [], "grants": []}):
         with patch.object(lifecycle, "_trust_content", return_value=trust):

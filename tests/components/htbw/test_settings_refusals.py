@@ -361,11 +361,13 @@ async def test_agents_stay_as_they_are_while_the_settings_cannot_be_read(
     for content in (None, {"concierge": []}):
         with patch.object(agents_module, "household_content", return_value=content):
             await agents_module.async_sync_agents(hass, entry, actor="synthetic")
-            assert agents_module.concierge_view(hass, entry, ALEX) == {"available": False}
+            assert agents_module.concierge_view(hass, entry, hass_admin_user, ALEX) == {
+                "available": False
+            }
     with patch.object(agents_module, "trust_content", return_value=None):
         assert agents_module.permitted(entry, ALEX) is None
         await agents_module.async_sync_agents(hass, entry, actor="synthetic")
-        view = agents_module.concierge_view(hass, entry, ALEX)
+        view = agents_module.concierge_view(hass, entry, hass_admin_user, ALEX)
         assert view["agent"]["status"] == agents_module.STATUS_UNKNOWN
     with patch.object(agents_module, "person_names", return_value={}):
         await agents_module.async_sync_agents(hass, entry, actor="synthetic")

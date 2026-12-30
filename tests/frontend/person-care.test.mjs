@@ -173,7 +173,7 @@ test("changed permissions are compared with the grant, whatever the order chosen
 test("a caretaker without a grant is a visible gap: being assigned is not being able to act", () => {
   const care = ADMIN_CARE({ setup: SETUP({ minor: true, caretaker_required: true }), caretakers: [CARETAKER()] });
   const view = renderPersonSetup(PERSON(care), { isAdmin: true }).value;
-  assert.match(view, /data-care-gap>No one can manage this Person&#39;s consent until a caretaker is assigned\./);
+  assert.match(view, /data-care-gap>No one can enroll this Person&#39;s voice until a caretaker is assigned\./);
   // Giving the earlier caretaker responsibility is an unsaved change until Save.
   assert.deepEqual(careDirty(care, DRAFT({ rows: { "relationship~1": CONSENT } })), ["row:relationship~1"]);
 });
@@ -224,7 +224,7 @@ test("a caretaker without standing says why, and losing every caretaker is a vis
   const view = renderPersonSetup(PERSON(care), { isAdmin: true }).value;
   assert.match(view, /data-standing="false" data-authority="not_established">.*Alex<\/span><\/label> <span class="subject-meta">Not in effect: their role isn&#39;t eligible as caretaker/);
   assert.match(view, /Jo<\/span><\/label> <span class="subject-meta">Not in effect: a minor can&#39;t be a caretaker of a Person/);
-  assert.match(view, /data-care-gap>No one can manage this Person&#39;s consent until a caretaker is assigned/);
+  assert.match(view, /data-care-gap>No one can enroll this Person&#39;s voice until a caretaker is assigned/);
   assert.match(view, /Earlier caretakers.*data-caretaker-earlier="robin"><span class="setup-value">Robin<\/span> <span class="subject-meta">Removed /s);
   assert.ok(!view.includes('data-care-select="robin"'), "a removed caretaker is history, not a choice");
   const empty = renderPersonSetup(PERSON(ADMIN_CARE()), { isAdmin: true }).value;
@@ -244,7 +244,7 @@ test("the Person sees their own care read only; another viewer sees no card at a
 });
 
 test("DL-262: the Person or a caretaker changes caretakers; the Role and Minor stay an administrator's", () => {
-  const care = ADMIN_CARE({ can_change: true, candidates: [{ person_id: "kim", name: "Kim" }] });
+  const care = ADMIN_CARE({ can_change: true, can_choose_caretakers: true, candidates: [{ person_id: "kim", name: "Kim" }] });
   const own = renderPersonSetup(PERSON(care, { is_self: true }), { isAdmin: false }).value;
   assert.match(own, /data-care-role>Guest/);
   assert.match(own, /data-care-minor="false">No/);
@@ -259,6 +259,11 @@ test("DL-262: the Person or a caretaker changes caretakers; the Role and Minor s
   assert.match(caretaker, /data-care-select="kim"/);
   assert.ok(!caretaker.includes("data-care-first") && !caretaker.includes("data-care-managed"));
   assert.ok(!caretaker.includes("data-care-clear-mark"), "the earlier mark is an administrator's to clear");
+  // A Minor nobody looks after does their own page, except choosing a caretaker (DL-264).
+  const minor = { ...care, can_choose_caretakers: false, setup: SETUP({ minor: true, caretaker_required: true }) };
+  const alone = renderPersonSetup(PERSON(minor, { is_self: true }), { isAdmin: false }).value;
+  assert.match(alone, /data-care-managed>You look after this page yourself, except your role, minor and caretakers/);
+  assert.ok(!alone.includes("data-care-select"));
 });
 
 test("the Overview summarizes care; a busy or refused change says so", () => {
@@ -293,7 +298,7 @@ test("a Person who needs a caretaker can't enroll alone, but can still delete", 
     }),
     { isAdmin: false },
   ).value;
-  assert.match(view, /data-consent-caretaker>An assigned caretaker does Voice Enrollment with you/);
+  assert.match(view, /data-consent-caretaker>A caretaker does Voice Enrollment with you/);
   assert.match(view, /data-action="voice-enroll"[^>]* disabled/);
   assert.ok(!view.includes('data-decision="grant"'));
   assert.ok(!view.includes('data-decision="decline"'));

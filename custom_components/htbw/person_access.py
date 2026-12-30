@@ -5,8 +5,10 @@ devices and services, and how sure BehavesWell must be who asks for each of thos
 
 - **An administrator** changes all of it, and alone changes the Role and Minor
   (``person_lifecycle.async_update_setup``) and removes BehavesWell Setup.
-- **The Person**, signed in as themselves, changes all the rest. While they are a Minor or
-  have a caretaker, their caretaker or an administrator does it for them (DL-234).
+- **The Person**, signed in as themselves, changes all the rest. While they have a caretaker,
+  their caretaker or an administrator does all of it for them (DL-264). A Minor without one
+  does their own page, except choosing a caretaker and what their Concierge is told because
+  they are a Minor: those would let them stand in for the adult who decides (DL-264).
 - **A caretaker** changes all the rest for the Person they care for, while their relationship
   has standing and their DL-57 grant is current.
 
@@ -24,8 +26,7 @@ from homeassistant.core import HomeAssistant
 
 from .authorization import SubjectRelationship, is_household_user, subject_relationship
 from .models import HTBWConfigEntry
-from .person_lifecycle import acts_as_caretaker, person_exists, self_consent_blocked
-from .person_setup import household_content
+from .person_lifecycle import acts_as_caretaker, is_minor, page_looked_after, person_exists
 
 ACCESS_SELF = "self"
 ACCESS_ADMINISTRATOR = "administrator"
@@ -71,5 +72,25 @@ def may_change(
     access = page_access(hass, entry, user, person_id, trust)
     if access == ACCESS_SELF:
         # Records that can't be read never make somebody their own caretaker.
-        return household_content(entry) is not None and not self_consent_blocked(entry, person_id)
+        return not page_looked_after(entry, person_id)
     return access == ACCESS_CARETAKER
+
+
+def minor_acting_alone(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
+) -> bool:
+    """Whether this is a Minor on their own page, and no administrator."""
+    return (
+        not is_administrator(user)
+        and subject_relationship(hass, user, person_id) is SubjectRelationship.SELF
+        and is_minor(entry, person_id)
+    )
+
+
+def may_choose_caretakers(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
+) -> bool:
+    """A Minor's caretaker gives their consent, so the Minor never chooses one (DL-264)."""
+    return may_change(hass, entry, user, person_id) and not minor_acting_alone(
+        hass, entry, user, person_id
+    )

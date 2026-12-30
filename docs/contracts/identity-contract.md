@@ -80,8 +80,17 @@ Owner-approved 2026-12-28.
 - Voice Enrollment must start with a screen that shows this disclosure and says that continuing is consent;
   consent must be recorded before any phrase is captured (DL-263).
 - Voice Enrollment must record the ten phrases one at a time, and hand them to the App once, after the tenth
-  (DL-263).
-- Stopping Voice Enrollment part way must discard the recordings and withdraw the consent (DL-263).
+  (DL-263), or each as it is recorded where the household keeps recordings (DL-264).
+- Stopping Voice Enrollment part way must discard the recordings and withdraw the consent (DL-263), unless
+  the household keeps recordings and the person chooses to finish later (DL-264).
+- Where the household keeps recordings, an unfinished Voice Enrollment must be continuable by the Person or
+  their current caretaker from the first phrase not saved (DL-264).
+- The App must delete an unfinished Voice Enrollment and all of its recordings 30 days after its first phrase
+  was saved (DL-264).
+- Where the household does not keep recordings, no phrase may be saved before the Voiceprint is created
+  (DL-264).
+- A Minor must be enrolled by a current caretaker; ending the caretaker's assignment must leave the consent and
+  the Voiceprint as they are (DL-264).
 - Delete must ask first, then delete the Voiceprint and withdraw the consent, and must be shown as done only
   when the App confirms the deletion (DL-263).
 - Real Voice Identity enrollment is authorized for implementation when its scheduled milestone is
@@ -334,14 +343,19 @@ never advertises or changes the enrollment count**, because enrollment cardinali
 - **Exactly ten enrollment recordings have been successfully captured** (I8).
 
 **HTBW responsibility.** Run the enrollment experience, capture **exactly ten** recordings, associate
-them with the stable `person_id`, and hand them off. Partial enrollment, a provider-selected or
+them with the stable `person_id`, and hand them off. A Voiceprint from fewer than ten, a provider-selected or
 App-requested count, and a dynamically inferred count are prohibited until later accepted architecture
-changes this. **Capture provenance** — channel, endpoint, microphone, Room, and capture distance
+changes this. Where the household keeps recordings, HTBW hands each phrase to the App as it is captured and
+the App keeps the unfinished set for at most 30 days (**DL-264**); the Voiceprint is still created only from
+all ten. **Capture provenance** — channel, endpoint, microphone, Room, and capture distance
 (**DL-144**, Pattern 4) — **is recorded in HTBW's Voice Profile and does not cross.**
 
 | Direction | Conceptual content |
 |---|---|
 | HTBW → App | `person_id`; `recordings[10]` |
+| HTBW → App, one phrase (**DL-264**) | `person_id`; `index` (0 to 9, in order; repeating one replaces it); `recording`. Refused with `recordings_not_kept` unless the applied retention is to keep |
+| HTBW → App, finishing (**DL-264**) | `person_id`; `saved` (true): use the ten saved phrases |
+| App → HTBW, one phrase | `person_id`; `outcome` (`saved` or `enrollment_failed`); `reason_code` on failure |
 | App → HTBW | `person_id`; `outcome` (`created` or `enrollment_failed`); `reason_code` on failure, as a category such as insufficient quality, invalid recording count, unsupported audio, Voiceprint already exists, or App unavailable |
 
 **Never sent:** a consent flag; the retention choice or any retention disposition; Room, channel,
@@ -370,7 +384,8 @@ store and lifecycle executor:
    retained-recording location (**DL-145** §6/§27; physical placement is **#207**) and owns their
    future rebuild use. Under **Option B**, it disposes of them (**DL-43**). On `enrollment_failed`, it
    always disposes of them, because retention requires a successfully completed and validated
-   enrollment (**DL-145** §27, row 4);
+   enrollment (**DL-145** §27, row 4), except phrases saved for an unfinished enrollment: those stay, so
+   creating can be tried again, until their 30 days end or unless they cannot be used (**DL-264**);
 4. reports the outcome. After `created`, HTBW reflects `voiceprint_exists = true`, and enrollment
    becomes unavailable.
 
@@ -589,6 +604,7 @@ technical store" column follows the terminology reconciliation under **Responsib
 | `voiceprint_exists` | Whether the App holds a Voiceprint | App (authoritative) | Required | A, D | Drives Person Configuration (I2) | — | None |
 | `voiceprint_state` | `current` or `incompatible` | App | Required when the Voiceprint exists | A | Migration classification (**DL-145** §17) | `compatibility_readiness` | None |
 | `retained_recordings` | Whether retained recordings are present | App | Required | A | Migration classification and Explainability (**DL-145** §17, §26) | — | Presence only; content never crosses |
+| `unfinished_enrollments` | Each unfinished enrollment: `person_id`, `saved_recordings`, `expires_at` | App | Optional (with `enrollment_resume`) | A | Continuing later, and saying when the recordings are deleted (**DL-264**) | — | Counts and a date only; content never crosses |
 | `rebuild_assessment` | Whether retained recordings exist and satisfy a pending target encoder | App | Required while a Breaking Identity Update is pending | A | Pre-migration classification (**DL-145** §12, §17) | — | Reason category only; no biometric detail |
 | `migration_authorization` | Household-level authorization to apply a Breaking Identity Update for a target `compatibility_id` | HTBW | Required to start migration | A (HTBW → App) | **DL-145** §12 regeneration request, issued after §19 acknowledgement | — | Never per-Person orchestration |
 | `migration_outcome` | Per-Person migration result: `regenerated` or `removed` | App | Required after migration | A | **DL-145** §17, §20; **DL-146** | — | Reason category only |

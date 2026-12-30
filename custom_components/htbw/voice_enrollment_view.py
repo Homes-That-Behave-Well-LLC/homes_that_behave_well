@@ -19,7 +19,7 @@ from homeassistant.components.http import KEY_HASS, KEY_HASS_USER, HomeAssistant
 from .consent import ConsentError
 from .people import get_person
 from .subjects import household_entry
-from .voice_enrollment import ERR_INVALID_RECORDINGS, async_enroll
+from .voice_enrollment import ERR_INVALID_RECORDINGS, async_enroll, async_save_phrase
 
 ENROLLMENT_URL = "/api/htbw/voice_enrollment"
 
@@ -34,7 +34,11 @@ def _decode(value: Any) -> list[bytes] | None:
 
 
 class VoiceEnrollmentView(HomeAssistantView):
-    """Create a Person's Voiceprint from the recordings they just made."""
+    """Create a Person's Voiceprint, or save one phrase towards it.
+
+    The body names the ``person_id`` and one of: ``recordings``, all ten; ``index`` and
+    ``recording``, one phrase to save; ``saved``, to finish with the ten saved (DL-264).
+    """
 
     url = ENROLLMENT_URL
     name = "api:htbw:voice_enrollment"
@@ -47,18 +51,24 @@ class VoiceEnrollmentView(HomeAssistantView):
             body = await request.json()
         except ValueError:
             body = None
-        person_id = body.get("person_id") if isinstance(body, dict) else None
-        recordings = (
-            await hass.async_add_executor_job(_decode, body.get("recordings"))
-            if isinstance(body, dict)
-            else None
-        )
-        if not isinstance(person_id, str) or recordings is None:
+        body = body if isinstance(body, dict) else {}
+        person_id, index, saved = body.get("person_id"), body.get("index"), body.get("saved")
+        one = "recording" in body
+        sent = [body["recording"]] if one else body.get("recordings")
+        recordings = await hass.async_add_executor_job(_decode, sent)
+        if (
+            not isinstance(person_id, str)
+            or (recordings is None and (one or saved is not True))
+            or (one and type(index) is not int)
+        ):
             return self.json({"code": ERR_INVALID_RECORDINGS}, HTTPStatus.BAD_REQUEST)
         if (entry := household_entry(hass)) is None:
             return self.json({"code": "not_loaded"}, HTTPStatus.CONFLICT)
         try:
-            await async_enroll(hass, entry, user, person_id, recordings)
+            if one and recordings is not None and isinstance(index, int):
+                await async_save_phrase(hass, entry, user, person_id, index, recordings[0])
+            else:
+                await async_enroll(hass, entry, user, person_id, recordings)
         except ConsentError as err:
             return self.json({"code": err.code}, HTTPStatus.CONFLICT)
         return self.json({"person": await get_person(hass, entry, user, person_id)})

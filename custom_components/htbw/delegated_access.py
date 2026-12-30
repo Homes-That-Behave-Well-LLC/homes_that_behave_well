@@ -66,9 +66,8 @@ VOICE_IDENTITY_OPERATIONS = (
     OPERATION_WITHDRAW_CONSENT,
     OPERATION_REQUEST_VOICEPRINT_REMOVAL,
 )
-# The operations Core can carry out for a caretaker now. Enrollment (WP-22) and a
-# caretaker's Voiceprint removal request are not built, so they are never granted as if
-# they worked (DL-233 clause 4).
+# The operations a caretaker is granted. Enrolling uses the first and Delete the second
+# (DL-263), so the other two are never granted (DL-233 clause 4).
 GRANTABLE_OPERATIONS = (OPERATION_PROVIDE_CONSENT, OPERATION_WITHDRAW_CONSENT)
 # A Person's caretaker's ordinary consent responsibility (DL-235): assigning the caretaker
 # grants exactly these, and nothing else. Enrolling uses the first, Delete the second (DL-263).

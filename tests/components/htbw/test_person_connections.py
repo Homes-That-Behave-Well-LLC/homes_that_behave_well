@@ -27,6 +27,7 @@ from custom_components.htbw.person_connections import (
     end_for_people,
 )
 from custom_components.htbw.websocket import (
+    COMMAND_CARETAKER_ASSIGN,
     COMMAND_CONNECTIONS_GET,
     COMMAND_CONNECTIONS_SAVE,
     COMMAND_PEOPLE_GET,
@@ -418,26 +419,34 @@ async def test_only_what_the_persons_own_account_may_read_is_offered(home: Home)
     assert [t["available"] for t in group["targets"]] == [False]
 
 
-async def test_a_minor_connects_nothing_alone_and_may_still_disconnect(home: Home) -> None:
-    """BW-REQ-2407: who may not give consent alone (DL-234) may not connect alone."""
+async def test_somebody_with_a_caretaker_changes_none_of_it(home: Home) -> None:
+    """BW-REQ-2407, DL-264: all of it is their caretaker's or an administrator's to change."""
     assert (await _save(home.alex, calendar=[home.ids["alex"]]))["success"]
     await _ok(home.admin, {"type": COMMAND_SETUP_UPDATE, "person_id": ALEX, "minor": True})
+    # A Minor nobody looks after does their own.
+    assert (await _get(home.alex))["caretaker_managed"] is False
+    assert (await _save(home.alex, calendar=[]))["success"]
+    await _ok(
+        home.admin, {"type": COMMAND_SETUP_UPDATE, "person_id": SAM, "household_role": "household"}
+    )
+    assign = {"type": COMMAND_CARETAKER_ASSIGN, "person_id": ALEX, "caretaker_id": SAM}
+    await _ok(home.admin, assign)
     view = await _get(home.alex)
     assert view["caretaker_managed"] is True
     # An administrator sets it up for them (DL-244).
     assert (await _get(home.admin))["caretaker_managed"] is False
     connected = await _save(home.admin, calendar=[home.ids["alex"], home.ids["sam"]])
     assert connected["success"]
-    assert (await _save(home.alex, calendar=[home.ids["alex"]]))["success"]
     view = await _get(home.alex)
-    assert _held(view) == {"calendar": [home.ids["alex"]]} and view["capabilities"] == {}
-    assert view["capability_ids"] == ["calendar"], "still theirs, and nothing to add"
-    assert (await _save_groups(home.alex, [_group("Mine", "calendar", home.ids["alex"])]))[
-        "success"
-    ]
-    refused = await _save(home.alex, calendar=[home.ids["alex"]], mail=[home.ids["mail"]])
-    assert refused["error"]["code"] == "connection_caretaker_required"
-    assert (await _save(home.alex, calendar=[]))["success"]
+    held = _held(view)
+    assert set(held["calendar"]) == {home.ids["alex"], home.ids["sam"]}, "they still see it"
+    for change in (
+        _save(home.alex, calendar=[]),
+        _save(home.alex, calendar=[home.ids["alex"]], mail=[home.ids["mail"]]),
+        _save_groups(home.alex, [_group("Mine", "calendar", home.ids["alex"])]),
+    ):
+        assert (await change)["error"]["code"] == "connection_caretaker_required"
+    assert _held(await _get(home.alex)) == held
 
 
 async def test_a_missing_calendar_stays_connected_and_is_shown_unavailable(

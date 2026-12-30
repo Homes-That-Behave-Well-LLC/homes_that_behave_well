@@ -453,9 +453,11 @@ def _voice_view(hass: HomeAssistant, held: Mapping[str, str] | None) -> dict[str
 
 
 def concierge_view(
-    hass: HomeAssistant, entry: HTBWConfigEntry, person_id: str | None
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str | None
 ) -> dict[str, Any]:
     """The Persona, a Minor's instructions and the agent's state, for one Person or Guest."""
+    from .person_access import minor_acting_alone  # noqa: PLC0415
+
     key = KEY_GUEST if person_id is None else person_key(person_id)
     try:
         content = household_content(entry)
@@ -473,6 +475,8 @@ def concierge_view(
         "persona": profile.persona or default_persona(key),
         "default_persona": default_persona(key),
         "minor": minor,
+        # A Minor sees what their Concierge is told about them, and never changes it (DL-264).
+        "minor_locked": person_id is not None and minor_acting_alone(hass, entry, user, person_id),
         "minor_instructions": profile.minor_instructions or DEFAULT_MINOR_INSTRUCTIONS,
         "default_minor_instructions": DEFAULT_MINOR_INSTRUCTIONS,
         "voice": _voice_view(hass, profile.voice),
@@ -510,8 +514,17 @@ async def async_save_concierge(
     ``apply`` puts BehavesWell's settings back on an agent changed or removed in Home
     Assistant; it may be asked for on its own. Raises ``ConciergeError``.
     """
-    if not may_change_concierge(hass, entry, user, person_id):
-        raise ConciergeError(ERR_NOT_ADMIN)
+    from .person_access import minor_acting_alone  # noqa: PLC0415
+
+    def _require_allowed() -> None:
+        if not may_change_concierge(hass, entry, user, person_id) or (
+            "minor_instructions" in changes
+            and person_id is not None
+            and minor_acting_alone(hass, entry, user, person_id)
+        ):
+            raise ConciergeError(ERR_NOT_ADMIN)
+
+    _require_allowed()
     if person_id is not None and not person_exists(hass, person_id):
         raise ConciergeError(ERR_NO_PERSON)
     key = KEY_GUEST if person_id is None else person_key(person_id)
@@ -524,8 +537,7 @@ async def async_save_concierge(
         at = dt_util.utcnow().isoformat()
 
         def _change(content: dict[str, Any]) -> None:
-            if not may_change_concierge(hass, entry, user, person_id):
-                raise ConciergeError(ERR_NOT_ADMIN)
+            _require_allowed()
             apply_profile(content, key=key, changes=stored, actor=user.id, at=at)
 
         try:

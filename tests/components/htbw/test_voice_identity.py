@@ -75,9 +75,13 @@ def _status(**overrides: Any) -> dict[str, Any]:
 
 
 def _entry(
-    storage: Path | None = None, *, enabled: bool = False, provisioned: bool = True
+    storage: Path | None = None,
+    *,
+    enabled: bool = False,
+    provisioned: bool = True,
+    retain: str = "delete",
 ) -> MockConfigEntry:
-    options: dict[str, Any] = {CONF_RETAIN_ENROLLMENT_RECORDINGS: "delete"}
+    options: dict[str, Any] = {CONF_RETAIN_ENROLLMENT_RECORDINGS: retain}
     if storage is not None:
         options[CONF_EXTERNAL_STORAGE_PATH] = str(storage)
     if enabled:

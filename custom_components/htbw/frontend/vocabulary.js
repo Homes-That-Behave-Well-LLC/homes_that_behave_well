@@ -424,13 +424,12 @@ function words(place) {
 // What belongs to the Home or to one Person, in the shape this editor gives a Place, so all of
 // them use one editor and one save path. ``id`` can never be a Home Assistant Area's: those have
 // no colon. Everything offered belongs to the owner, so there is no Show all.
-export function ownerPlace(setup, { kind, id, words: own, addable = true }) {
+export function ownerPlace(setup, { kind, id, words: own }) {
   const named = (target) => (target.exists === false && !target.label ? { ...target, label: STRINGS.places.goneFromHomeAssistant } : target);
   return {
     ...setup,
     kind,
     owner: true,
-    addable,
     words: own,
     area_id: id,
     vocabulary: (setup.vocabulary ?? []).map((group) => ({ ...group, targets: group.targets.map(named) })),
@@ -558,7 +557,7 @@ export function renderVocabularyEditor(place, form, groups, disabled) {
   return html`<section class="vocabulary" aria-labelledby="vocabulary-title"><h3 id="vocabulary-title">${words(place).vocabularyTitle}</h3>
 <p class="notice">${words(place).vocabularyIntro}</p>
 ${groups.map((_, index) => groupEditor(place, groups, index, form, disabled))}
-${place.addable === false ? "" : html`<p><button type="button" class="button filled pill-add" data-action="add-group" ${disabled}>${mdiIcon("plus", 18)}<span>${words(place).addGroup}</span></button></p>`}
+<p><button type="button" class="button filled pill-add" data-action="add-group" ${disabled}>${mdiIcon("plus", 18)}<span>${words(place).addGroup}</span></button></p>
 <p class="subject-meta">${words(place).notChoosable}</p></section>`;
 }
 
@@ -574,7 +573,7 @@ export function ownerVocabulary(place, form) {
 // Read-only: administrators see each name, capability and its devices; everyone else
 // sees only the commissioning counts (Owner decision O3: minimized results).
 export function renderVocabularyView(place, isAdmin) {
-  const header = html`<h3 id="vocabulary-title">${STRINGS.places.vocabularyTitle}</h3>`;
+  const header = html`<h3 id="vocabulary-title">${words(place).vocabularyTitle}</h3>`;
   if (!isAdmin || !place.vocabulary) {
     return "";
   }

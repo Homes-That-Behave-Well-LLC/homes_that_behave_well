@@ -28,16 +28,22 @@ from custom_components.htbw.voice_enrollment import (
     RECORDING_COUNT,
 )
 from custom_components.htbw.voice_enrollment_view import ENROLLMENT_URL
-from custom_components.htbw.websocket import COMMAND_CARETAKER_ASSIGN
+from custom_components.htbw.voice_evidence import (
+    MalformedStatusError,
+    VoiceEvidenceManager,
+    parse_status,
+)
+from custom_components.htbw.websocket import COMMAND_CARETAKER_ASSIGN, COMMAND_CARETAKER_REVOKE
 
 from .test_contract_d import DELETE_URL, FakeApp
 from .test_person_care import DAD, _family_household, _member, _setup_update
 from .test_person_care import app as app  # noqa: PLC0414
 from .test_person_setup import OTHER, SELF, _consent, _household, _voice, _ws
-from .test_voice_identity import URL, _branch, _status
+from .test_voice_identity import URL, _branch, _entry, _status
 
 ENROLL_URL = "http://local-htbw-voice-evidence:8099/v1/enrollments"
 PCM = bytes(MIN_RECORDING_BYTES)
+EXPIRES = "2027-01-28T10:00:00+00:00"
 TEN = [base64.b64encode(PCM).decode()] * RECORDING_COUNT
 
 
@@ -50,6 +56,9 @@ class EnrollingApp(FakeApp):
         self.received: list[dict[str, Any]] = []
         self.capabilities = ["enrollment"]
         self.retain = False
+        self.saved: dict[str, list[str]] = {}
+        self.save_answer: Any = None
+        self.unfinished: Any = None
         self.started = asyncio.Event()
         self.release: asyncio.Event | None = None
 
@@ -68,8 +77,31 @@ class EnrollingApp(FakeApp):
                 }
                 for pid in self.people
             ],
+            unfinished_enrollments=self.unfinished
+            if self.unfinished is not None
+            else [
+                {
+                    "person_id": pid,
+                    "saved_recordings": len(phrases),
+                    "expires_at": EXPIRES,
+                }
+                for pid, phrases in self.saved.items()
+            ],
         )
         return AiohttpClientMockResponse(method, url, json=payload)
+
+    async def save(self, method: str, url: Any, data: Any) -> AiohttpClientMockResponse:
+        self.received.append(data)
+        if self.save_answer is not None:
+            return AiohttpClientMockResponse(method, url, json=self.save_answer)
+        phrases = self.saved.setdefault(data["person_id"], [])
+        phrases[data["index"] : data["index"] + 1] = [data["recording"]]
+        answer = {"person_id": data["person_id"], "outcome": "saved", "reason_code": None}
+        return AiohttpClientMockResponse(method, url, json=answer)
+
+    async def delete(self, method: str, url: Any, data: Any) -> AiohttpClientMockResponse:
+        self.saved.pop(data.get("person_id"), None)
+        return await super().delete(method, url, data)
 
     async def enroll(self, method: str, url: Any, data: Any) -> AiohttpClientMockResponse:
         self.received.append(data)
@@ -85,6 +117,7 @@ class EnrollingApp(FakeApp):
                 return AiohttpClientMockResponse(method, url, text="<html>")
             return AiohttpClientMockResponse(method, url, json=self.answer)
         self.people.append(data["person_id"])
+        self.saved.pop(data["person_id"], None)
         return AiohttpClientMockResponse(
             method,
             url,
@@ -98,7 +131,25 @@ def voice_app(aioclient_mock: AiohttpClientMocker, tmp_path: Path) -> EnrollingA
     aioclient_mock.get(URL, side_effect=fake.status)
     aioclient_mock.post(DELETE_URL, side_effect=fake.delete)
     aioclient_mock.post(ENROLL_URL, side_effect=fake.enroll)
+    aioclient_mock.post(f"{ENROLL_URL}/recordings", side_effect=fake.save)
     return fake
+
+
+@pytest.fixture
+def keeping(voice_app: EnrollingApp) -> EnrollingApp:
+    """An App that saves phrases, for a household that keeps its recordings (DL-264)."""
+    voice_app.capabilities = ["enrollment", "enrollment_resume"]
+    voice_app.retain = True
+    return voice_app
+
+
+async def _send(client: Any, **body: Any) -> tuple[int, Any]:
+    response = await client.post(ENROLLMENT_URL, json={"person_id": SELF, **body})
+    return response.status, await response.json()
+
+
+async def _phrase(client: Any, index: Any, recording: Any = TEN[0]) -> tuple[int, Any]:
+    return await _send(client, index=index, recording=recording)
 
 
 async def _post(client: Any, person_id: Any = SELF, recordings: Any = TEN) -> tuple[int, Any]:
@@ -364,6 +415,198 @@ async def test_the_app_must_support_enrollment_and_the_recordings_choice(
     await _consent(ws, "grant")
     assert await _post(await hass_client()) == (HTTPStatus.CONFLICT, {"code": blocker})
     assert voice_app.received == []
+
+
+async def test_an_enrollment_is_finished_later(
+    hass: HomeAssistant,
+    keeping: EnrollingApp,
+    tmp_path: Path,
+    hass_ws_client: WebSocketGenerator,
+    hass_client: ClientSessionGenerator,
+    hass_admin_user: MockUser,
+) -> None:
+    """DL-264: each phrase is saved with the App, which says how far it got."""
+    await _household(hass, tmp_path, hass_admin_user, retain="retain")
+    ws, http = await hass_ws_client(hass), await hass_client()
+    nothing = {"resumable": True, "saved": 0, "expires_at": None}
+    assert (await _voice(ws))["progress"] == nothing
+    refused = {"code": "consent_not_granted"}
+    assert await _phrase(http, 0) == (HTTPStatus.CONFLICT, refused)
+    await _consent(ws, "grant")
+    assert keeping.received == []
+
+    for index in range(4):
+        status, body = await _phrase(http, index)
+        assert status == HTTPStatus.OK, body
+    assert keeping.received[0] == {"person_id": SELF, "index": 0, "recording": TEN[0]}
+    voice = body["person"]["voice_identity"]
+    assert voice["progress"] == {"resumable": True, "saved": 4, "expires_at": EXPIRES}
+    assert voice["enrollment"]["available"] and voice["consent"]["state"] == "granted"
+    # Four can't be finished, and the App isn't asked to.
+    unusable = (HTTPStatus.CONFLICT, {"code": "invalid_recordings"})
+    assert await _send(http, saved=True) == unusable
+    for index in range(4, 10):
+        await _phrase(http, index)
+    status, body = await _send(http, saved=True)
+    assert status == HTTPStatus.OK, body
+    assert keeping.received[-1] == {"person_id": SELF, "saved": True}
+    voice = body["person"]["voice_identity"]
+    assert voice["progress"] == nothing and voice["enrollment"]["blocker"] == "voiceprint_exists"
+    assert (await _phrase(http, 0))[1] == {"code": "voiceprint_exists"}
+
+
+async def test_canceling_deletes_what_was_saved_and_revokes_the_consent(
+    hass: HomeAssistant,
+    keeping: EnrollingApp,
+    tmp_path: Path,
+    hass_ws_client: WebSocketGenerator,
+    hass_client: ClientSessionGenerator,
+    hass_admin_user: MockUser,
+) -> None:
+    await _household(hass, tmp_path, hass_admin_user, retain="retain")
+    ws, http = await hass_ws_client(hass), await hass_client()
+    await _consent(ws, "grant")
+    await _phrase(http, 0)
+    voice = (await _consent(ws, "withdraw"))["result"]["voice_identity"]
+    assert keeping.deletes == [SELF] and keeping.saved == {}
+    assert voice["consent"]["state"] == "withdrawn"
+    assert voice["consent"]["deletion"]["status"] == "deleted"
+    assert voice["progress"]["saved"] == 0
+
+    # Phrases the App still reports are never shown as deleted.
+    await _consent(ws, "grant")
+    keeping.unfinished = [{"person_id": SELF, "saved_recordings": 1, "expires_at": EXPIRES}]
+    voice = (await _consent(ws, "withdraw"))["result"]["voice_identity"]
+    assert voice["consent"]["deletion"]["status"] == "failed"
+
+
+@pytest.mark.parametrize(
+    ("choice", "capabilities"),
+    [("delete", ["enrollment", "enrollment_resume"]), ("retain", ["enrollment"])],
+)
+async def test_one_sitting_unless_recordings_are_kept_and_the_app_can_save(
+    hass: HomeAssistant,
+    voice_app: EnrollingApp,
+    tmp_path: Path,
+    hass_ws_client: WebSocketGenerator,
+    hass_client: ClientSessionGenerator,
+    hass_admin_user: MockUser,
+    choice: str,
+    capabilities: list[str],
+) -> None:
+    """DL-264: a household that keeps nothing never has a phrase saved."""
+    voice_app.capabilities, voice_app.retain = capabilities, choice == "retain"
+    await _household(hass, tmp_path, hass_admin_user, retain=choice)
+    ws, http = await hass_ws_client(hass), await hass_client()
+    await _consent(ws, "grant")
+    assert (await _voice(ws))["progress"]["resumable"] is False
+    code = {"code": "enrollment_failed_recordings_not_kept"}
+    assert await _phrase(http, 0) == (HTTPStatus.CONFLICT, code)
+    assert voice_app.received == []
+    assert (await _post(http))[0] == HTTPStatus.OK
+
+
+async def test_a_phrase_that_is_not_saved_is_named(
+    hass: HomeAssistant,
+    keeping: EnrollingApp,
+    tmp_path: Path,
+    hass_ws_client: WebSocketGenerator,
+    hass_client: ClientSessionGenerator,
+    hass_admin_user: MockUser,
+) -> None:
+    await _household(hass, tmp_path, hass_admin_user, retain="retain")
+    await _consent(await hass_ws_client(hass), "grant")
+    http = await hass_client()
+    invalid = {"code": "invalid_recordings"}
+    for index, recording in ((-1, TEN[0]), (10, TEN[0]), (0, base64.b64encode(b"ab").decode())):
+        assert await _phrase(http, index, recording) == (HTTPStatus.CONFLICT, invalid)
+    for index, recording in (("0", TEN[0]), (True, TEN[0]), (0, 7), (0, "not base64!")):
+        assert await _phrase(http, index, recording) == (HTTPStatus.BAD_REQUEST, invalid)
+    assert await _send(http, saved=False) == (HTTPStatus.BAD_REQUEST, invalid)
+    assert keeping.received == []
+    keeping.save_answer = {
+        "person_id": SELF,
+        "outcome": "enrollment_failed",
+        "reason_code": "storage_error",
+    }
+    code = {"code": "enrollment_failed_storage_error"}
+    assert await _phrase(http, 0) == (HTTPStatus.CONFLICT, code)
+
+
+async def test_a_minor_stays_enrolled_when_their_caretaker_steps_down(
+    hass: HomeAssistant,
+    keeping: EnrollingApp,
+    tmp_path: Path,
+    hass_ws_client: WebSocketGenerator,
+    hass_client: ClientSessionGenerator,
+    hass_admin_user: MockUser,
+) -> None:
+    """DL-264: the caretaker's consent and the Voiceprint stay; enrolling again needs one."""
+    await _family_household(hass, tmp_path, hass_admin_user)
+    keeping.retain = False
+    admin = await hass_ws_client(hass)
+    dad_user, dad = await _member(hass, hass_ws_client, DAD)
+    await _setup_update(admin, SELF, minor=True)
+    await _setup_update(admin, DAD, household_role="household")
+    assigned = await _ws(
+        admin, {"type": COMMAND_CARETAKER_ASSIGN, "person_id": SELF, "caretaker_id": DAD}
+    )
+    (caretaker,) = assigned["result"]["care"]["caretakers"]
+    await _consent(dad, "grant")
+    token = await hass.auth.async_create_refresh_token(dad_user, "https://synthetic.invalid")
+    http = await hass_client(hass.auth.async_create_access_token(token))
+    assert (await _post(http))[0] == HTTPStatus.OK
+
+    revoked = await _ws(
+        dad,
+        {
+            "type": COMMAND_CARETAKER_REVOKE,
+            "person_id": SELF,
+            "relationship_id": caretaker["relationship_id"],
+        },
+    )
+    assert revoked["success"], revoked
+    assert keeping.people == [SELF] and keeping.deletes == []
+    voice = await _voice(admin)
+    assert voice["consent"]["state"] == "granted"
+    assert voice["consent"]["decided_by"]["caretaker"] == DAD
+    assert voice["enrolled"] is True
+
+    # They may still delete it, and then can't enroll alone.
+    voice = (await _consent(admin, "withdraw"))["result"]["voice_identity"]
+    assert keeping.people == [] and voice["consent"]["state"] == "withdrawn"
+    assert (await _consent(admin, "grant"))["error"]["code"] == "caretaker_required"
+    assert voice["enrollment"] == {
+        "available": False,
+        "allowed": False,
+        "blocker": "caretaker_required",
+    }
+    assert voice["enrolled"] is False
+
+
+@pytest.mark.parametrize(
+    "unfinished",
+    [
+        "none",
+        ["none"],
+        [{"person_id": "", "saved_recordings": 1, "expires_at": EXPIRES}],
+        [{"person_id": "a", "saved_recordings": "1", "expires_at": EXPIRES}],
+        [{"person_id": "a", "saved_recordings": 1, "expires_at": "soon"}],
+        [{"person_id": "a", "saved_recordings": 1, "expires_at": EXPIRES}] * 2,
+    ],
+)
+def test_a_malformed_unfinished_enrollment_is_rejected(unfinished: Any) -> None:
+    with pytest.raises(MalformedStatusError):
+        parse_status(_status(unfinished_enrollments=unfinished))
+
+
+async def test_an_app_never_set_up_saves_nothing(hass: HomeAssistant) -> None:
+    manager = VoiceEvidenceManager(hass, _entry(provisioned=False))
+    assert await manager.async_save_recording(SELF, 0, PCM) == (
+        "enrollment_failed",
+        "app_not_configured",
+    )
+    assert manager.unfinished(SELF) is None and manager.resumable() is False
 
 
 async def test_without_an_app_nothing_can_start(

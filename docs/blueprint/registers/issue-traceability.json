@@ -2665,7 +2665,11 @@
     "BW-REQ-2001",
     "BW-REQ-2002",
     "BW-REQ-2003",
-    "BW-REQ-2004"
+    "BW-REQ-2004",
+    "BW-REQ-2473",
+    "BW-REQ-2474",
+    "BW-REQ-2475",
+    "BW-REQ-2476"
    ],
    "work_packages": [
     "WP-22",
@@ -3318,7 +3322,8 @@
     "BW-REQ-2460",
     "BW-REQ-2461",
     "BW-REQ-2462",
-    "BW-REQ-2463"
+    "BW-REQ-2463",
+    "BW-REQ-2468"
    ],
    "work_packages": [
     "WP-26"
@@ -3891,7 +3896,11 @@
     "BW-REQ-2001",
     "BW-REQ-2002",
     "BW-REQ-2003",
-    "BW-REQ-2004"
+    "BW-REQ-2004",
+    "BW-REQ-2473",
+    "BW-REQ-2474",
+    "BW-REQ-2475",
+    "BW-REQ-2476"
    ],
    "work_packages": [
     "WP-18",
@@ -4525,7 +4534,11 @@
     "BW-REQ-2464",
     "BW-REQ-2465",
     "BW-REQ-2466",
-    "BW-REQ-2467"
+    "BW-REQ-2467",
+    "BW-REQ-2469",
+    "BW-REQ-2470",
+    "BW-REQ-2471",
+    "BW-REQ-2472"
    ],
    "work_packages": [
     "WP-21",

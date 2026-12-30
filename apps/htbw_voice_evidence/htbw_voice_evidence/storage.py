@@ -9,6 +9,8 @@ unavailable and nothing biometric is written anywhere.
   commit point) and the per-recording embedding matrix it references.
 * ``recordings/incoming/`` - (B) handed-off enrollment recordings awaiting processing.
 * ``recordings/retained/<person-key>/`` - (B) retained enrollment recordings.
+* ``recordings/drafts/<person-key>/`` - (B) phrases saved by an unfinished enrollment, kept only
+  while the household keeps recordings and for at most ``DRAFT_MAX_AGE`` (DL-264).
 
 App operational state stays below the **operational root** (the App's private ``/data``):
 
@@ -31,13 +33,14 @@ import os
 import secrets
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass, replace
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
+from .const import DRAFT_MAX_AGE_DAYS
 from .fsutil import (
     atomic_write_bytes,
     atomic_write_json,
@@ -155,6 +158,25 @@ class StagedRecordings:
     path: Path
 
 
+DRAFT_MAX_AGE = timedelta(days=DRAFT_MAX_AGE_DAYS)
+
+
+@dataclass(frozen=True)
+class EnrollmentDraft:
+    """The phrases an unfinished enrollment saved: file names and digests, in order."""
+
+    person_id: str
+    started_at: datetime
+    files: tuple[tuple[str, str], ...]
+
+    @property
+    def expires_at(self) -> datetime:
+        return self.started_at + DRAFT_MAX_AGE
+
+    def expired(self) -> bool:
+        return datetime.now(UTC) >= self.expires_at
+
+
 def _encode_matrix(matrix: np.ndarray) -> bytes:
     buffer = io.BytesIO()
     np.save(buffer, np.ascontiguousarray(matrix, dtype=np.float32), allow_pickle=False)
@@ -203,6 +225,10 @@ class EvidenceStore:
         return self._bio() / "recordings" / "retained"
 
     @property
+    def drafts_dir(self) -> Path:
+        return self._bio() / "recordings" / "drafts"
+
+    @property
     def models_dir(self) -> Path:
         return self._root / "models"
 
@@ -219,6 +245,9 @@ class EvidenceStore:
 
     def _retained_path(self, person_id: str) -> Path:
         return self.retained_dir / person_key(person_id)
+
+    def _draft_path(self, person_id: str) -> Path:
+        return self.drafts_dir / person_key(person_id)
 
     # Lifecycle ----------------------------------------------------------------------
     @staticmethod
@@ -250,7 +279,12 @@ class EvidenceStore:
         try:
             if not branch.is_dir():
                 raise BiometricStorageUnavailableError("Voice Identity branch is missing")
-            for directory in (self.voiceprints_dir, self.incoming_dir, self.retained_dir):
+            for directory in (
+                self.voiceprints_dir,
+                self.incoming_dir,
+                self.retained_dir,
+                self.drafts_dir,
+            ):
                 ensure_private_dir(directory)
             self._prove_writable(self.incoming_dir)
         except OSError as err:
@@ -314,6 +348,7 @@ class EvidenceStore:
             if retained.name not in live_keys:
                 remove_path(retained)
                 removed["orphan_recordings"] += 1
+        self.remove_expired_drafts()
         return removed
 
     # Voiceprints --------------------------------------------------------------------
@@ -513,6 +548,96 @@ class EvidenceStore:
             recordings.append(data)
         return recordings
 
+    # Unfinished enrollments (DL-264) ------------------------------------------------
+    @staticmethod
+    def _read_draft(path: Path) -> EnrollmentDraft | None:
+        """The draft in ``path``; None when it has none or it can't be understood."""
+        try:
+            manifest = read_json(path / MANIFEST_FILE)
+            started = datetime.fromisoformat(manifest["started_at"])
+            files = [(str(f["name"]), str(f["sha256"])) for f in manifest["files"]]
+            person_id = validate_person_id(manifest["person_id"])
+        except (OSError, ValueError, KeyError, TypeError, InvalidPersonIdError):
+            return None
+        if started.tzinfo is None or path.name != person_key(person_id):
+            return None
+        return EnrollmentDraft(person_id, started, tuple(files))
+
+    def get_draft(self, person_id: str) -> EnrollmentDraft | None:
+        """The Person's saved phrases; None when there are none or their time has passed."""
+        draft = self._read_draft(self._draft_path(person_id))
+        return None if draft is None or draft.expired() else draft
+
+    def list_drafts(self) -> list[EnrollmentDraft]:
+        if self._biometric_root is None or not self.drafts_dir.is_dir():
+            return []
+        drafts = [self._read_draft(entry) for entry in sorted(self.drafts_dir.iterdir())]
+        return [d for d in drafts if d is not None and not d.expired()]
+
+    def save_draft_recording(self, person_id: str, index: int, pcm: bytes) -> int:
+        """Save one phrase: the next one, or one recorded again. Returns how many are saved.
+
+        The manifest is the commit point: a phrase it doesn't name was never saved. The time
+        limit runs from the first phrase and saving another never extends it.
+        """
+        path = self._draft_path(person_id)
+        draft = self.get_draft(person_id)
+        if draft is None:
+            remove_path(path)
+            draft = EnrollmentDraft(person_id, datetime.now(UTC), ())
+        if not 0 <= index <= len(draft.files):
+            raise ValueError("phrases are saved in order")
+        ensure_private_dir(path)
+        name = f"rec-{index:02d}.{secrets.token_hex(4)}.pcm"
+        atomic_write_bytes(path / name, pcm)
+        files = list(draft.files)
+        files[index : index + 1] = [(name, _sha256(pcm))]
+        atomic_write_json(
+            path / MANIFEST_FILE,
+            {
+                "person_id": person_id,
+                "started_at": draft.started_at.isoformat(),
+                "files": [{"name": n, "sha256": digest} for n, digest in files],
+            },
+        )
+        for child in list(path.iterdir()):
+            if child.name != MANIFEST_FILE and child.name not in {n for n, _ in files}:
+                remove_path(child)
+        return len(files)
+
+    def load_draft(self, person_id: str) -> list[bytes]:
+        draft = self.get_draft(person_id)
+        recordings: list[bytes] = []
+        for name, digest in draft.files if draft is not None else ():
+            data = (self._draft_path(person_id) / name).read_bytes()
+            if _sha256(data) != digest:
+                raise ArtifactIntegrityError("saved recording digest mismatch")
+            recordings.append(data)
+        return recordings
+
+    def remove_draft(self, person_id: str) -> bool:
+        return remove_path(self._draft_path(person_id))
+
+    def remove_expired_drafts(self) -> int:
+        """Delete every draft past its time, and anything there that can't be understood."""
+        count = 0
+        if self._biometric_root is None or not self.drafts_dir.is_dir():
+            return count
+        for entry in list(self.drafts_dir.iterdir()):
+            draft = self._read_draft(entry)
+            if (draft is None or draft.expired()) and remove_path(entry):
+                count += 1
+        return count
+
+    def remove_all_drafts(self) -> int:
+        count = 0
+        if self._biometric_root is None or not self.drafts_dir.is_dir():
+            return count
+        for entry in list(self.drafts_dir.iterdir()):
+            if remove_path(entry):
+                count += 1
+        return count
+
     def holds_enrollment_state(self, person_id: str) -> bool:
         """Whether any enrollment state remains for ``person_id`` (deletion verification)."""
         prefix = person_key(person_id) + "."
@@ -522,6 +647,7 @@ class EvidenceStore:
         return (
             self._voiceprint_dir(person_id).exists()
             or self._retained_path(person_id).exists()
+            or self._draft_path(person_id).exists()
             or incoming
         )
 
@@ -587,12 +713,12 @@ class EvidenceStore:
         return False
 
     def holds_any_recordings(self) -> bool:
-        """Whether any retained or handed-off recording remains in the attached branch."""
+        """Whether any retained, saved or handed-off recording remains in the attached branch."""
         if self._biometric_root is None:
             return False
         return any(
             directory.is_dir() and any(directory.iterdir())
-            for directory in (self.retained_dir, self.incoming_dir)
+            for directory in (self.retained_dir, self.incoming_dir, self.drafts_dir)
         )
 
     def remove_retained(self, person_id: str) -> bool:

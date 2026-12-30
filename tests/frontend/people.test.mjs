@@ -286,6 +286,22 @@ test("enrollment left part way says so, and offers both finishing and deleting",
   const away = renderPersonSetup(OWN(granted, "app_unreachable"), { isAdmin: false }).value;
   assert.match(away, /data-voice-status="unknown">Can&#39;t be checked right now\./);
   assert.match(away, /data-decision="withdraw"/, "consent can always be revoked");
+  // Saved phrases (DL-264): how many, until when, and a button that carries on.
+  const paused = OWN(granted);
+  paused.data.voice_identity.progress = { resumable: true, saved: 4, expires_at: "2027-01-28T10:00:00+00:00" };
+  const later = renderPersonSetup(paused, { isAdmin: false }).value;
+  assert.match(later, /data-voice-status="unfinished">4 of 10 phrases recorded\./);
+  assert.match(later, /data-voice-expires>If this isn&#39;t finished by [^<]*2027, the recordings are deleted\./);
+  assert.match(later, /class="button accent" data-action="voice-enroll"[^>]*>Continue Voice Enrollment</);
+});
+
+test("DL-264: a Minor whose caretaker stepped down stays enrolled, and may delete", () => {
+  const left = OWN(CONSENT({ state: "granted", caretaker_required: true, actions: ["withdraw"] }), "caretaker_required", false);
+  left.data.voice_identity.enrolled = true;
+  const view = renderPersonSetup(left, { isAdmin: false }).value;
+  assert.match(view, /data-voice-status="enrolled">Enrolled\./);
+  assert.match(view, /data-decision="withdraw"/);
+  assert.ok(!view.includes("voice-enroll"));
 });
 
 test("a caretaker who may only revoke consent is told why enrolling isn't available", () => {

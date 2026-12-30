@@ -1142,9 +1142,11 @@ test("BW-REQ-2342: with no permission nothing is offered; what is kept is said t
   const lost = await withConnections("/people/alex/setup", { view: nothing });
   assert.match(lost.html(), /data-capability-retired>Your role no longer allows this capability/);
   const minor = await withConnections("/people/alex/setup", { view: { capabilities: {}, capability_ids: ["calendar"], caretaker_managed: true } });
-  assert.match(minor.html(), /data-connections-managed>You can&#39;t add something new yourself\. A caretaker or an administrator can do it for you/);
-  assert.ok(!minor.html().includes('data-action="add-group"'), "adding is not offered");
-  assert.match(minor.html(), /data-action="remove-group"/);
+  assert.match(minor.html(), /data-connections-managed>A caretaker or an administrator sets these up for you\./);
+  assert.match(minor.html(), /<dt>Work /, "what is theirs is still shown");
+  for (const action of ["add-group", "remove-group"]) {
+    assert.ok(!minor.html().includes(`data-action="${action}"`), "changing it is not offered");
+  }
 });
 
 // --- Remove BehavesWell Setup (DL-228, BW-REQ-2296, BW-REQ-2297) --------------------------------

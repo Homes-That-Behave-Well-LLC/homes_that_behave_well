@@ -1029,8 +1029,11 @@ export const STRINGS = Object.freeze({
         "administrator changes the role and minor.",
       // The Person's own page while a caretaker or administrator looks after it (DL-262).
       managed:
-        "A caretaker or an administrator looks after this page for you. You can still rename or " +
-        "remove your own devices and services.",
+        "A caretaker or an administrator looks after this page for you.",
+      // A Minor nobody looks after (DL-264).
+      minorAlone:
+        "You look after this page yourself, except your role, minor and caretakers, which an " +
+        "administrator sets.",
       // Before the Person chooses their first caretaker (DL-262).
       choosingFirst:
         "Once you have a caretaker, they or an administrator look after this page for you, and only " +
@@ -1045,7 +1048,9 @@ export const STRINGS = Object.freeze({
       caretaker: "Caretaker",
       caretakerChoices: (name) => `Caretakers for ${name}`,
       noCaretakers: "No caretakers are assigned.",
-      lostAll: "No one can manage this Person's consent until a caretaker is assigned.",
+      lostAll:
+        "No one can enroll this Person's voice until a caretaker is assigned. A voice profile " +
+        "they already have stays.",
       // The earlier Needs a caretaker mark (DL-234): kept until an administrator clears it.
       legacyMark:
         "This Person was marked earlier as needing a caretaker, so they don't give or decline " +
@@ -1152,6 +1157,7 @@ export const STRINGS = Object.freeze({
         minor_instructions: Object.freeze({
           label: "Instructions for a Minor",
           tip: "Added after the Persona because this Person is marked as a Minor.",
+          locked: "Added after the Persona because you're set up as a minor. An administrator or a caretaker changes it.",
         }),
       }),
       voice: Object.freeze({
@@ -1277,8 +1283,7 @@ export const STRINGS = Object.freeze({
       cannotRead: "These settings can't be read right now.",
       noAccess: (name) => `${name}'s own devices and services are private. Only ${name}, their caretakers and an administrator can see or change them.`,
       managed:
-        "You can't add something new yourself. A caretaker or an administrator can do it for you, " +
-        "and you can still rename or remove something.",
+        "A caretaker or an administrator sets these up for you.",
       disclosure:
         "Removing something here deletes nothing from the device or from the account with the provider. " +
         "The home doesn't use these yet: that arrives in a later update.",
@@ -1321,6 +1326,10 @@ export const STRINGS = Object.freeze({
       intro: "Lets the home recognize this Person's voice, as one piece of evidence of who is speaking.",
       ready: "Everything Voice Enrollment needs is ready.",
       enroll: "Voice Enrollment",
+      resume: "Continue Voice Enrollment",
+      // An unfinished enrollment (DL-264).
+      savedPhrases: (n) => `${n} of 10 phrases recorded.`,
+      savedUntil: (date) => `If this isn't finished by ${date}, the recordings are deleted.`,
       delete: "Delete",
       profile: "Voice profile",
       status: Object.freeze({
@@ -1350,7 +1359,7 @@ export const STRINGS = Object.freeze({
         model_unavailable: "Not available right now: the Voice Evidence app's voice model is not ready.",
         encoder_unavailable: "Not available right now: the Voice Evidence app's voice model is not ready.",
         caretaker_required:
-          "This Person has a caretaker, so an assigned caretaker does Voice Enrollment with them.",
+          "This Person is a minor or has a caretaker, so their caretaker does Voice Enrollment with them.",
         consent_not_granted: "Not enrolled. Voice Enrollment starts with this Person's own consent.",
         app_update_needed:
           "Not available yet: the Voice Evidence app needs an update before it can enroll a voice. " +
@@ -1435,7 +1444,7 @@ export const STRINGS = Object.freeze({
             }),
         }),
         caretakerRequired:
-          "An assigned caretaker does Voice Enrollment with you. If you're already enrolled, you " +
+          "A caretaker does Voice Enrollment with you. If you're already enrolled, you " +
           "can still delete your voice profile.",
         retry: "Try again",
         working: "Saving…",
@@ -1452,6 +1461,15 @@ export const STRINGS = Object.freeze({
           message:
             "Your voiceprint and any enrollment recordings will be deleted, and your voice consent " +
             "will be revoked. Are you sure you want to do that?",
+          cancel: "Cancel",
+          confirm: "Delete",
+        }),
+        confirmWithdrawNeedsCaretaker: Object.freeze({
+          title: "Delete your voice profile?",
+          message:
+            "Your voiceprint and any enrollment recordings will be deleted, and your voice consent " +
+            "will be revoked. You'll need a caretaker to enroll your voice again. Are you sure you " +
+            "want to do that?",
           cancel: "Cancel",
           confirm: "Delete",
         }),
@@ -1510,7 +1528,7 @@ export const STRINGS = Object.freeze({
       consent: () => "By selecting Continue, you give your consent to this.",
       instruction: () => "Select Record phrase, then read the phrase aloud in your normal voice.",
       stopMessage: () =>
-        "The phrases you've recorded will be discarded and your voice consent will be revoked. You " +
+        "The phrases you've recorded will be deleted and your voice consent will be revoked. You " +
         "can start again at any time.",
       done: () => "Your voice profile has been created.",
     }),
@@ -1534,10 +1552,17 @@ export const STRINGS = Object.freeze({
         "your choice, not theirs.",
       instruction: (name) => `Select Record phrase, then have ${name} read the phrase aloud in their normal voice.`,
       stopMessage: (name) =>
-        `The phrases ${name} has recorded will be discarded and their voice consent will be revoked. ` +
+        `The phrases ${name} has recorded will be deleted and their voice consent will be revoked. ` +
         "You can start again at any time.",
       done: (name) => `${name}'s voice profile has been created.`,
     }),
+    resumable:
+      "You don't have to record all ten at once. Each phrase is saved when you select Next, and " +
+      "Finish later keeps your place. If the ten aren't finished within 30 days of the first one, " +
+      "the recordings are deleted.",
+    oneSitting: "Record all ten in one sitting: nothing is saved until the voice profile is created.",
+    finishLater: "Finish later",
+    saving: "Saving the phrase…",
     phraseTitle: (n, total) => `Phrase ${n} of ${total}`,
     progress: "Phrases recorded",
     record: "Record phrase",
@@ -1548,9 +1573,9 @@ export const STRINGS = Object.freeze({
     captured: "Phrase recorded. Select Next to continue, or record it again.",
     next: "Next",
     finish: "Next: create voice profile",
-    stopTitle: "Stop Voice Enrollment?",
+    stopTitle: "Cancel Voice Enrollment?",
     keepGoing: "Keep going",
-    stopEnrolling: "Stop enrolling",
+    stopEnrolling: "Cancel and delete",
     buildingTitle: "Creating the voice profile",
     building: "The Voice Evidence app is creating the voice profile. This can take a minute or two. Keep this page open.",
     doneTitle: "Voice Enrollment is complete",
@@ -1577,9 +1602,12 @@ export const STRINGS = Object.freeze({
       enrollment_failed_unsupported_audio: "The recordings couldn't be used. Record the phrases again.",
       enrollment_failed_invalid_recording_count: "The recordings couldn't be used. Record the phrases again.",
       enrollment_failed_encoder_failed:
-        "The Voice Evidence app couldn't create a voice profile from these recordings. Nothing was kept.",
+        "The Voice Evidence app couldn't create a voice profile from these recordings. Try again.",
       enrollment_failed_storage_error:
         "The Voice Evidence app couldn't save the voice profile. Check the household's external storage.",
+      enrollment_failed_recordings_not_kept:
+        "This household no longer keeps recordings, so the phrases can't be saved for later. Cancel, " +
+        "then start Voice Enrollment again.",
       enrollment_failed_connection_failed: "The Voice Evidence app couldn't be reached. Try again.",
       enrollment_failed_timeout: "The Voice Evidence app took too long to answer. Try again.",
       enrollment_failed_unknown: "The Voice Evidence app couldn't create the voice profile. Try again.",
@@ -1707,7 +1735,7 @@ export const STRINGS = Object.freeze({
       "A chosen device or entity doesn't have that capability. Nothing was changed.",
     connection_not_authorized: "Only the Person, their caretakers or an administrator can change these. Nothing was changed.",
     connection_caretaker_required:
-      "A caretaker or an administrator has to add something new for you. Nothing was changed.",
+      "A caretaker or an administrator changes these for you. Nothing was changed.",
     connection_not_permitted: "This Person's role isn't allowed to use this capability. Nothing was changed.",
     connection_not_offered:
       "Something chosen can't be used for this Person any more. Open this page again to see what can. Nothing was changed.",

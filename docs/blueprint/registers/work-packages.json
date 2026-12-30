@@ -1644,7 +1644,8 @@
     "DL-245",
     "DL-254",
     "DL-262",
-    "DL-263"
+    "DL-263",
+    "DL-264"
    ],
    "scope": "#225",
    "tests": "Consent lifecycle tests",
@@ -1815,7 +1816,8 @@
     "DL-244",
     "DL-245",
     "DL-255",
-    "DL-263"
+    "DL-263",
+    "DL-264"
    ],
    "scope": "#163",
    "tests": "App and Core tests",
@@ -1907,9 +1909,9 @@
     }
    ],
    "implementation": {
-    "backend": "custom_components/htbw/voice_enrollment.py (who may enroll, prerequisites, the ten recordings), voice_enrollment_view.py (upload), voice_evidence.py (Contract B); apps/htbw_voice_evidence POST /v1/enrollments (0.2.0)",
+    "backend": "custom_components/htbw/voice_enrollment.py (who may enroll, prerequisites, the ten recordings), voice_enrollment_view.py (upload), voice_evidence.py (Contract B); apps/htbw_voice_evidence POST /v1/enrollments and /v1/enrollments/recordings (0.3.0; phrases saved for finishing later, 30 days)",
     "frontend": "voice-enrollment-dialog.js, voice-recorder.js, recorder-worklet.js; the Voice Identity card in people.js",
-    "remaining": "capture channel, microphone and Room provenance; the ten phrases checked against the running encoder; Owner enrollment on HA-DEV"
+    "remaining": "capture channel, microphone, Room and signed-in user provenance; the ten phrases checked against the running encoder; Owner enrollment on HA-DEV"
    }
   },
   {
@@ -2286,7 +2288,8 @@
     "DL-244",
     "DL-247",
     "DL-248",
-    "DL-262"
+    "DL-262",
+    "DL-264"
    ],
    "scope": "DL-139",
    "tests": "Association tests",
@@ -3631,7 +3634,8 @@
     "DL-240",
     "DL-242",
     "DL-243",
-    "DL-262"
+    "DL-262",
+    "DL-264"
    ],
    "scope": "#223",
    "tests": "Authorization tests",

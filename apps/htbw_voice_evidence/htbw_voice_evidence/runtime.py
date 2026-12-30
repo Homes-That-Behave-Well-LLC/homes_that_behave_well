@@ -34,6 +34,7 @@ from .lifecycle import (
     EncoderUnavailableError,
     EnrollmentCardinalityError,
     InvalidRecordingError,
+    RecordingsNotKeptError,
     VoiceprintLifecycle,
 )
 from .logs import get_logger, log_event
@@ -283,6 +284,16 @@ class EvidenceRuntime:
         while True:
             await asyncio.sleep(interval)
             await self.refresh_external_storage()
+            await self.expire_drafts()
+
+    async def expire_drafts(self) -> None:
+        """Delete unfinished enrollments whose time has passed (DL-264)."""
+        if self.lifecycle is None or self.store.biometric_root is None:
+            return
+        try:
+            await asyncio.to_thread(self.lifecycle.remove_expired_drafts)
+        except (StorageError, OSError):
+            log_event(_LOGGER, logging.ERROR, "unfinished_enrollment_removal_failed")
 
     async def _start_http(self) -> None:
         self._runner = web.AppRunner(create_app(self), access_log=None)
@@ -555,7 +566,10 @@ class EvidenceRuntime:
                     else "unavailable"
                 )
             },
-            "optional_capabilities": [const.CAPABILITY_ENROLLMENT],
+            "optional_capabilities": [
+                const.CAPABILITY_ENROLLMENT,
+                const.CAPABILITY_ENROLLMENT_RESUME,
+            ],
             "retention": {
                 "applied_retain_enrollment_recordings": (
                     self.lifecycle.applied_retention if self.lifecycle else None
@@ -565,20 +579,65 @@ class EvidenceRuntime:
             # divergence and re-mirror, as for retention (Contract A amendment).
             "storage_selection": {"root_id": self.storage_root_id},
             "voiceprints": self._voiceprints_payload(),
+            "unfinished_enrollments": self._drafts_payload(),
         }
 
-    def create_enrollment(self, person_id: str, recordings: list[bytes]) -> dict[str, Any]:
+    def _drafts_payload(self) -> list[dict[str, Any]]:
+        """How far each unfinished enrollment got, and when what it saved is deleted."""
+        if self.availability()[0] != "available":
+            return []
+        return [
+            {
+                "person_id": draft.person_id,
+                "saved_recordings": len(draft.files),
+                "expires_at": draft.expires_at.isoformat(),
+            }
+            for draft in self.store.list_drafts()
+        ]
+
+    def save_recording(self, person_id: str, index: int, pcm: bytes) -> dict[str, Any]:
+        """Contract B: save one phrase of an unfinished enrollment (blocking)."""
+        reason: str | None = None
+        saved: int | None = None
+        if self.lifecycle is None or self.availability()[0] != "available":
+            reason = const.REASON_APP_UNAVAILABLE
+        else:
+            try:
+                saved = self.lifecycle.save_recording(person_id, index, pcm)
+            except (
+                EnrollmentCardinalityError,
+                InvalidRecordingError,
+                RecordingsNotKeptError,
+            ) as err:
+                reason = err.reason_code
+            except VoiceprintAlreadyExistsError:
+                reason = const.REASON_VOICEPRINT_EXISTS
+            except (StorageError, OSError, ValueError):
+                reason = const.REASON_ENROLLMENT_STORAGE_ERROR
+        outcome = "saved" if reason is None else "enrollment_failed"
+        return {
+            "person_id": person_id,
+            "outcome": outcome,
+            "reason_code": reason,
+            "saved_recordings": saved,
+        }
+
+    def create_enrollment(self, person_id: str, recordings: list[bytes] | None) -> dict[str, Any]:
         """Contract B for one ``person_id`` (blocking; the API runs it off the loop).
 
-        The lifecycle keeps or disposes of the recordings by the household setting, and
-        always disposes of them on failure.
+        ``recordings`` None uses the ten saved phrases (DL-264). The lifecycle keeps or
+        disposes of the recordings by the household setting; recordings handed over here are
+        always disposed of on failure.
         """
         reason: str | None = None
         if self.lifecycle is None or self.availability()[0] != "available":
             reason = const.REASON_APP_UNAVAILABLE
         else:
             try:
-                self.lifecycle.create_voiceprint(person_id, recordings)
+                if recordings is None:
+                    self.lifecycle.create_from_saved(person_id)
+                else:
+                    self.lifecycle.create_voiceprint(person_id, recordings)
             except (
                 EnrollmentCardinalityError,
                 InvalidRecordingError,

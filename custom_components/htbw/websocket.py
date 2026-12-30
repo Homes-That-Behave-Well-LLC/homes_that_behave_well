@@ -1116,7 +1116,9 @@ def ws_concierge_get(
     if not may_change_concierge(hass, entry, connection.user, msg["person_id"]):
         connection.send_error(msg["id"], ERR_NOT_ADMIN, "This is not available")
         return
-    connection.send_result(msg["id"], concierge_view(hass, entry, msg["person_id"]))
+    connection.send_result(
+        msg["id"], concierge_view(hass, entry, connection.user, msg["person_id"])
+    )
 
 
 @websocket_api.websocket_command(
@@ -1150,7 +1152,7 @@ async def ws_concierge_save(
     except ConciergeError as err:
         connection.send_error(msg["id"], err.code, "This change is not available")
         return
-    connection.send_result(msg["id"], concierge_view(hass, entry, person_id))
+    connection.send_result(msg["id"], concierge_view(hass, entry, connection.user, person_id))
 
 
 @websocket_api.websocket_command(

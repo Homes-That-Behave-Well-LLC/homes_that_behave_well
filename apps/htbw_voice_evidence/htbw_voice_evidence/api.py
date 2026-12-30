@@ -93,6 +93,7 @@ async def handle_enrollment(request: web.Request) -> web.Response:
     """Contract B: ``{"person_id", "recordings"}`` -> ``{"person_id", "outcome", "reason_code"}``.
 
     ``recordings`` holds the ten recordings as base64 of raw 16 kHz 16-bit mono PCM.
+    ``{"person_id", "saved": true}`` uses the ten phrases saved one at a time instead (DL-264).
     Nothing else is accepted: no consent flag, retention choice, name or Room crosses this
     boundary (identity-contract.md, Contract B). ``outcome`` is ``created`` or
     ``enrollment_failed``. The person_id travels in the body, never in the URL.
@@ -101,18 +102,48 @@ async def handle_enrollment(request: web.Request) -> web.Response:
         body = await request.json()
     except ValueError:
         return web.json_response({"error": "invalid_request"}, status=400)
-    if not isinstance(body, dict) or set(body) != {"person_id", "recordings"}:
+    if not isinstance(body, dict) or set(body) not in (
+        {"person_id", "recordings"},
+        {"person_id", "saved"},
+    ):
         return web.json_response({"error": "invalid_request"}, status=400)
     person_id = body["person_id"]
     try:
         validate_person_id(person_id)
     except InvalidPersonIdError:
         return web.json_response({"error": "invalid_person_id"}, status=400)
-    recordings = await asyncio.to_thread(_decode_recordings, body["recordings"])
-    if recordings is None:
+    recordings: list[bytes] | None = None
+    if "recordings" in body:
+        recordings = await asyncio.to_thread(_decode_recordings, body["recordings"])
+    if recordings is None and body.get("saved") is not True:
         return web.json_response({"error": "invalid_request"}, status=400)
     result = await asyncio.to_thread(
         request.app[RUNTIME_KEY].create_enrollment, person_id, recordings
+    )
+    return web.json_response(result)
+
+
+async def handle_save_recording(request: web.Request) -> web.Response:
+    """Contract B, one phrase: ``{"person_id", "index", "recording"}`` (DL-264).
+
+    ``index`` is 0 to 9 and phrases are saved in order; sending one again replaces it. Answers
+    ``{"person_id", "outcome", "reason_code", "saved_recordings"}``.
+    """
+    try:
+        body = await request.json()
+    except ValueError:
+        return web.json_response({"error": "invalid_request"}, status=400)
+    if not isinstance(body, dict) or set(body) != {"person_id", "index", "recording"}:
+        return web.json_response({"error": "invalid_request"}, status=400)
+    try:
+        validate_person_id(body["person_id"])
+    except InvalidPersonIdError:
+        return web.json_response({"error": "invalid_person_id"}, status=400)
+    decoded = await asyncio.to_thread(_decode_recordings, [body["recording"]])
+    if type(body["index"]) is not int or decoded is None:
+        return web.json_response({"error": "invalid_request"}, status=400)
+    result = await asyncio.to_thread(
+        request.app[RUNTIME_KEY].save_recording, body["person_id"], body["index"], decoded[0]
     )
     return web.json_response(result)
 
@@ -129,5 +160,6 @@ def create_app(runtime: EvidenceRuntime) -> web.Application:
     app.router.add_get("/v1/status", handle_status)
     app.router.add_get("/v1/health", handle_health)
     app.router.add_post("/v1/enrollments", handle_enrollment)
+    app.router.add_post("/v1/enrollments/recordings", handle_save_recording)
     app.router.add_post("/v1/enrollments/delete", handle_delete_enrollment)
     return app

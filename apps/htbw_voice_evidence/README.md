@@ -17,7 +17,7 @@ name, and 0.1.2 moves Voiceprints and retained recordings to the Voice Identity 
 Connected Storage, with restore re-validation (issue #212). The foundation covers: packaging, bearer authentication, Supervisor discovery provisioning,
 Contract A status/health, pinned model acquisition and verification, the ONNX speaker encoder,
 App-owned storage, and the Voiceprint lifecycle mechanics (retention, deletion, and encoder migration
-gated on an HTBW-issued household migration authorization). Version 0.2.0 adds enrollment (Contract B, issue #163).
+gated on an HTBW-issued household migration authorization). Version 0.2.0 adds enrollment (Contract B, issue #163), and 0.3.0 lets it be finished later (DL-264).
 There is no comparison API yet, and no Match Level calibration.
 
 Household documentation: [DOCS.md](DOCS.md). Model licence: [MODEL_LICENSE.md](MODEL_LICENSE.md).
@@ -38,6 +38,9 @@ Household documentation: [DOCS.md](DOCS.md). Model licence: [MODEL_LICENSE.md](M
 `POST /v1/enrollments` with body `{"person_id": "...", "recordings": [ten base64 strings]}`, each raw
 16 kHz 16-bit mono PCM, answering `{"person_id", "outcome": "created" | "enrollment_failed",
 "reason_code"}`. Contract D:
+`POST /v1/enrollments/recordings` with body `{"person_id": "...", "index": 0-9, "recording": "base64"}`
+saves one phrase, only while the household keeps recordings; `POST /v1/enrollments` with
+`{"person_id": "...", "saved": true}` then creates the Voiceprint from the ten saved phrases.
 `POST /v1/enrollments/delete` with body `{"person_id": "..."}`, answering
 `{"person_id", "outcome": "deleted" | "delete_failed", "reason_code"}`; or, household scope,
 with body `{"scope": "household"}`, answering `{"scope", "outcome", "reason_code"}`. Status

@@ -355,6 +355,17 @@ def caretaker_managed(
     return setups.get(person_id, NO_SETUP).caretaker_required or has_caretaker(records, person_id)
 
 
+def looked_after(
+    setups: Mapping[str, PersonSetup], records: Iterable[CaretakerRelationship], person_id: str
+) -> bool:
+    """Whether a caretaker, or an administrator, does this Person's page for them (DL-264).
+
+    True with an active caretaker assignment or the earlier stored mark. A Minor nobody
+    looks after does their own page, though never their own consent (``caretaker_managed``).
+    """
+    return setups.get(person_id, NO_SETUP).requires_caretaker or has_caretaker(records, person_id)
+
+
 def inactive_reason(
     relationship: CaretakerRelationship,
     setups: Mapping[str, PersonSetup],

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0
+
+- **Finish an enrollment later** (issue #163, DL-264), only while the household keeps recordings:
+  - `POST /v1/enrollments/recordings` saves one phrase in the Voice Identity folder on the
+    household's external storage. `POST /v1/enrollments` with `"saved": true` creates the
+    Voiceprint from the ten saved phrases.
+  - An unfinished enrollment and everything it saved is deleted 30 days after its first phrase, when
+    BehavesWell Core asks for that person's voice data to be deleted, when Voice Identity is turned
+    off, and when the household chooses not to keep recordings.
+  - Contract A status lists `enrollment_resume` in `optional_capabilities`, and
+    `unfinished_enrollments` with how many phrases are saved and when they are deleted.
+
 ## 0.2.0
 
 - **Enrollment** (issue #163, Contract B): `POST /v1/enrollments` takes a person identifier and exactly

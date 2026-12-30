@@ -1566,7 +1566,13 @@ class HtbwPanel extends HTMLElement {
     }
     const C = STRINGS.people.voiceIdentity.consent;
     const confirmation =
-      decision === "withdraw" ? (forName ? C.delegated.confirmWithdraw(forName) : C.confirmWithdraw) : null;
+      decision === "withdraw"
+        ? forName
+          ? C.delegated.confirmWithdraw(forName)
+          : this._currentPerson()?.voice_identity?.consent?.caretaker_required
+            ? C.confirmWithdrawNeedsCaretaker
+            : C.confirmWithdraw
+        : null;
     const opener = `[data-action="${kind}"]${decision ? `[data-decision="${decision}"]` : ""}`;
     if (confirmation && !(await this._confirm.ask(confirmation))) {
       this._focus(opener);

@@ -22,6 +22,7 @@ The App has two biometric responsibilities:
 
 Version 0.2.0 adds **enrollment**: it creates one Voiceprint from the ten phrases a person
 records in BehavesWell Core, then keeps or deletes the recordings as the household chose.
+Version 0.3.0 lets an enrollment be finished later when the household keeps recordings.
 
 Versions 0.1.0 to 0.1.3 are the **runtime foundation** only (0.1.1 changes the displayed
 name; 0.1.2 moves biometric storage to HTBW Connected Storage; 0.1.3 adds governed
@@ -83,7 +84,10 @@ not a folder path, and it is not a password. It is empty while Voice Identity is
 - **Yes**: the ten recordings are kept with the Voiceprint, so the Voiceprint can be
   rebuilt when the speaker model is upgraded and the household has authorized the
   migration.
-- Changing **Yes** to **No** deletes all kept recordings. Voiceprints are kept. The App
+- With **Yes**, an enrollment can be stopped and finished later. The phrases already recorded are
+  deleted 30 days after the first one if it isn't finished. With **No**, all ten are recorded in
+  one sitting and nothing is saved until the Voiceprint is created.
+- Changing **Yes** to **No** deletes all kept recordings, including those of an unfinished enrollment. Voiceprints are kept. The App
   reports the change as applied only after it has checked that no recording remains.
 
 The setting never deletes a Voiceprint.

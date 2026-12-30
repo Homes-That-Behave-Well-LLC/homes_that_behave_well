@@ -360,14 +360,17 @@ same editor (`vocabulary.js`): one card for each entry with its capability, *Wha
 optional Label filter and the devices or services, each entry with its own Save and Delete. The Home's is
 the first card of Core Settings. It has no *Show all*, because everything it offers belongs to the Home. The
 Home's AI source is a separate card with one choice. A Person's is under Foundation in Person Setup, for that
-Person, their caretakers and administrators only (DL-262); it has no *Show all* either, and no *Add vocabulary* while a caretaker manages
-that Person's consent and they are the one signed in.
+Person, their caretakers and administrators only (DL-262); it has no *Show all* either. Somebody with a caretaker sees
+their own as a plain list, with nothing to change (DL-264).
 
 **Voice Enrollment (DL-263).** The Voice Identity card has one action for each state: *Voice Enrollment*, or
 *Delete* once enrolled. Someone who may not enroll this Person sees the button disabled with the reason.
 *Voice Enrollment* opens a dialog (`voice-enrollment-dialog.js`): the consent screen with *Continue*, one card
-for each phrase with *Record phrase* and *Next*, then the result. *Next* waits for a recording. Canceling after a
-phrase is recorded asks first. The microphone is on only while a phrase is recorded.
+for each phrase with *Record phrase* and *Next*, then the result. *Next* waits for a recording. *Cancel* after a
+phrase is recorded asks first, then deletes the recordings and revokes the consent. The microphone is on only
+while a phrase is recorded. Where the household keeps recordings (DL-264), *Next* saves the phrase and
+*Finish later* closes the dialog; the card then says how many are recorded and when they are deleted, and its
+button is *Continue Voice Enrollment*. Escape does the same as *Finish later* once a phrase is saved.
 
 **Shown, not set here (DL-252).** What the household chose in Home Assistant and BehavesWell only reads, such
 as the Energy dashboard's meters in Core Settings, is a plain list with a link to where Home Assistant sets

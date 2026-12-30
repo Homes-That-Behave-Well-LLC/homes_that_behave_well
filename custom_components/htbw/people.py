@@ -43,7 +43,13 @@ from .const import CONF_RETAIN_ENROLLMENT_RECORDINGS, RETENTION_RETAIN
 from .delegated_access import CONSENT_OPERATIONS
 from .household_roles import GUEST_ROLE, active_roles, caretaker_eligible_roles
 from .models import HTBWConfigEntry
-from .person_access import ACCESS_CARETAKER, ACCESS_SELF, may_change, page_access
+from .person_access import (
+    ACCESS_CARETAKER,
+    ACCESS_SELF,
+    may_change,
+    may_choose_caretakers,
+    page_access,
+)
 from .person_lifecycle import (
     confirmation_needed,
     consent_paused,
@@ -262,6 +268,27 @@ def _enrollment(
     }
 
 
+def _enrolled(entry: HTBWConfigEntry, person_id: str) -> bool | None:
+    """Whether the App has the Person's Voiceprint; None while it can't say.
+
+    Told apart from why enrolling isn't available, so a Minor whose caretaker has stepped down
+    still sees that they are enrolled (DL-264).
+    """
+    evidence = entry.runtime_data.voice_evidence
+    return evidence.voiceprint_exists(person_id) if evidence is not None else None
+
+
+def _progress(entry: HTBWConfigEntry, person_id: str) -> dict[str, Any]:
+    """Whether phrases are saved one at a time, and how far an unfinished enrollment got."""
+    evidence = entry.runtime_data.voice_evidence
+    unfinished = evidence.unfinished(person_id) if evidence is not None else None
+    return {
+        "resumable": evidence is not None and evidence.resumable(),
+        "saved": unfinished.saved_recordings if unfinished is not None else 0,
+        "expires_at": unfinished.expires_at if unfinished is not None else None,
+    }
+
+
 def _voice_identity(
     hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
 ) -> dict[str, Any]:
@@ -269,6 +296,8 @@ def _voice_identity(
         readiness = enrollment_readiness(entry, person_id)
         return {
             "enrollment": _enrollment(hass, entry, user, person_id),
+            "enrolled": _enrolled(entry, person_id),
+            "progress": _progress(entry, person_id),
             "blocker": readiness.blocker.value if readiness.blocker is not None else None,
             "consent": _own_consent(entry, person_id, hass),
         }
@@ -276,6 +305,8 @@ def _voice_identity(
         household = household_enrollment_blocker(entry)
         return {
             "enrollment": _enrollment(hass, entry, user, person_id),
+            "enrolled": _enrolled(entry, person_id),
+            "progress": _progress(entry, person_id),
             "blocker": household.value if household is not None else None,
             "consent": delegated,
         }
@@ -378,7 +409,8 @@ def _care(
         return {"available": False}
     # Whether the viewer may change this page, except the Role and Minor (DL-262).
     care["can_change"] = may_change(hass, entry, user, person_id)
-    if care["can_change"]:
+    care["can_choose_caretakers"] = may_choose_caretakers(hass, entry, user, person_id)
+    if care["can_choose_caretakers"]:
         # Exactly what assigning a caretaker gives (DL-235), so the card can say so and
         # give it to a caretaker assigned before.
         care["consent_operations"] = list(CONSENT_OPERATIONS)

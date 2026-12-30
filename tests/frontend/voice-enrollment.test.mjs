@@ -25,10 +25,11 @@ const { HtbwVoiceEnrollmentDialog, PHRASES, consentDecision, enrollmentErrorText
 const R = await load("voice-recorder.js");
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-const PERSON = (consent = {}, name = "Alex") => ({
+const PERSON = (consent = {}, name = "Alex", progress = undefined) => ({
   person_id: "alex",
   name,
   voice_identity: {
+    progress,
     enrollment: { available: true, allowed: true, blocker: null },
     consent: { state: "not_given", actions: ["grant"], recordings: "delete", ...consent },
   },
@@ -97,6 +98,7 @@ test("BW-REQ-0530: the disclosure comes first, and Continue records consent befo
   assert.match(html(), /one piece of evidence that it&#39;s you/);
   assert.match(html(), /data-enroll-retention="delete">This household deletes your ten recordings as soon as/);
   assert.match(html(), /By selecting Continue, you give your consent/);
+  assert.match(html(), /data-enroll-sitting="single">Record all ten in one sitting/);
   assert.deepEqual(sent, []);
   const going = dialog.act("continue");
   assert.equal(mic.on, false);
@@ -176,12 +178,84 @@ test("a consent that can't be saved goes no further", async () => {
   assert.equal(dialog.state.step, "consent");
 });
 
+const KEPT = (saved = 0, consent = {}) =>
+  PERSON({ recordings: "retain", ...(saved ? { state: "granted", actions: ["withdraw"] } : {}), ...consent }, "Alex", { resumable: true, saved, expires_at: null });
+
+test("DL-264: when recordings are kept, each phrase is saved and the rest can wait", async () => {
+  const { dialog, sent, html, closed } = start({ person: KEPT() });
+  assert.match(html(), /data-enroll-sitting="resumable">You don&#39;t have to record all ten at once/);
+  assert.match(html(), /within 30 days/);
+  await dialog.act("continue");
+  assert.ok(!html().includes('data-enroll="later"'), "nothing is saved yet");
+  await phrase(dialog);
+  assert.deepEqual(sent[1], { url: "/api/htbw/voice_enrollment", person_id: "alex", index: 0, recording: "r1" });
+  assert.match(html(), /Phrase 2 of 10/);
+  assert.deepEqual(dialog.state.recordings, [], "the page keeps no copy");
+  await dialog.act("later");
+  assert.equal(closed().person.after, "enrolled", "the page shows what was saved");
+  assert.ok(!sent.includes("withdraw"), "consent stands");
+  // Escape never loses what is saved.
+  const again = start({ person: KEPT(4) });
+  again.dialog.escape();
+  assert.deepEqual(again.sent, []);
+  assert.equal(again.closed().error, null);
+});
+
+test("DL-264: it carries on from the first phrase not saved, then uses the ten saved", async () => {
+  const { dialog, sent, html } = start({ person: KEPT(8) });
+  assert.match(html(), /Phrase 9 of 10/, "the consent already stands");
+  await phrase(dialog);
+  await phrase(dialog);
+  await settle();
+  assert.deepEqual(sent.map((s) => s.index ?? s.saved), [8, 9, true]);
+  assert.deepEqual(sent[2], { url: "/api/htbw/voice_enrollment", person_id: "alex", saved: true });
+  assert.match(html(), /Your voice profile has been created/);
+  // All ten saved but no profile yet: only that is left.
+  const whole = start({ person: KEPT(10) });
+  await settle();
+  assert.deepEqual(whole.sent.map((s) => s.saved), [true]);
+  // A consent to confirm, or no microphone, comes first.
+  const restored = start({ person: KEPT(4, { actions: ["confirm", "withdraw"] }) });
+  assert.equal(restored.dialog.state.step, "consent");
+  await restored.dialog.act("continue");
+  assert.match(restored.html(), /Phrase 5 of 10/);
+  assert.equal(start({ person: KEPT(4), unusable: "insecure" }).dialog.state.step, "consent");
+});
+
+test("DL-264: a phrase that isn't saved stays on screen; Cancel deletes them all", async () => {
+  const { dialog, sent, html } = start({ person: KEPT(4), answers: ["enrollment_failed_timeout"] });
+  await phrase(dialog);
+  assert.match(html(), /Phrase 5 of 10/);
+  assert.match(html(), /took too long to answer/);
+  await dialog.act("next");
+  assert.deepEqual(sent[1], sent[0], "the same phrase is sent again");
+  assert.match(html(), /Phrase 6 of 10/);
+  dialog.act("close");
+  assert.match(html(), /will be deleted and your voice consent will be revoked/);
+  dialog.escape();
+  assert.match(html(), /Phrase 6 of 10/, "Escape doesn't cancel");
+  dialog.act("close");
+  await dialog.act("abandon");
+  assert.equal(sent.at(-1), "withdraw");
+});
+
+test("DL-264: a failure keeps saved phrases unless they can't be used", async () => {
+  const { dialog, html } = start({ person: KEPT(10), answers: ["enrollment_failed_encoder_failed", "enrollment_failed_unsupported_audio"] });
+  await settle();
+  assert.ok(html().includes('data-enroll="later"') && html().includes('data-enroll="retry"') && !html().includes('data-enroll="restart"'));
+  await dialog.act("retry");
+  assert.ok(html().includes('data-enroll="restart"') && !html().includes('data-enroll="later"'));
+  dialog.act("restart");
+  assert.match(html(), /Phrase 1 of 10/);
+});
+
 test("stopping part way asks first, then discards the recordings and revokes consent", async () => {
   const { dialog, sent, html, closed } = start();
   await dialog.act("continue");
   await phrase(dialog);
   dialog.act("close");
-  assert.match(html(), /Stop Voice Enrollment\?/);
+  assert.match(html(), /Cancel Voice Enrollment\?/);
+  assert.ok(!html().includes('data-enroll="later"'), "nothing can be kept for later");
   dialog.act("keep");
   assert.match(html(), /Phrase 2 of 10/);
   dialog.act("close");
