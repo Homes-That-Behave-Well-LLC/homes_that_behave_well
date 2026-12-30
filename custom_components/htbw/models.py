@@ -125,6 +125,8 @@ class HTBWRuntimeData:
     # Home Assistant's own Energy dashboard settings, only ever read (``household_energy``,
     # DL-252); None when they cannot be.
     energy: Any = None
+    # Phrases a voice assistant recorded, waiting for Next (``voice_assistant_capture``, DL-267).
+    held_phrases: Any = None
     # Conversation agents (DL-243): one change at a time, and why one could not be made.
     agents_lock: Lock = field(default_factory=Lock)
     agent_problems: dict[str, str] = field(default_factory=dict)

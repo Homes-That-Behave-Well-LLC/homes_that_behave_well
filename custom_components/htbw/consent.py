@@ -76,6 +76,7 @@ SURFACE_VOICE_ENROLLMENT = "voice_enrollment"
 # How a phrase was recorded (DL-144, Pattern 4). A browser can't say which Room it is in, so
 # its device and Room are recorded as unknown (null), never guessed.
 CHANNEL_BROWSER = "browser"
+CHANNEL_VOICE_ASSISTANT = "voice_assistant"
 CAPTURE = "capture"
 _MICROPHONE_LENGTH = 120
 

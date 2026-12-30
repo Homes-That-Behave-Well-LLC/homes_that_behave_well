@@ -546,6 +546,9 @@ async def async_decide(
 
     if decision is ConsentDecision.WITHDRAW:
         _, operation_id = await async_commit_with_deletion(stores, person_id, _change)
+        # Nothing recorded under that consent outlives it (DL-267).
+        if (held := entry.runtime_data.held_phrases) is not None:
+            held.forget(person_id)
         await async_resume_deletion(stores, operation_id)
         return
 

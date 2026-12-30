@@ -112,6 +112,7 @@ from .subjects import (
 )
 from .subjects import reference_label as unmerge_label
 from .vocabulary import VocabularyError, VocabularyGroup, validate_function_names, validate_groups
+from .voice_enrollment import async_capture_phrase
 
 COMMAND_APP_INFO = "htbw/app/info"
 COMMAND_PLACES_LIST = "htbw/places/list"
@@ -127,6 +128,7 @@ COMMAND_ENVIRONMENT_UPDATE = "htbw/places/environment/update"
 COMMAND_PEOPLE_LIST = "htbw/people/list"
 COMMAND_PEOPLE_GET = "htbw/people/get"
 COMMAND_VOICE_CONSENT = "htbw/people/voice_identity/consent"
+COMMAND_VOICE_CAPTURE = "htbw/people/voice_identity/capture"
 COMMAND_VOICE_RETRY = "htbw/people/voice_identity/retry_deletion"
 COMMAND_SETUP_UPDATE = "htbw/people/setup/update"
 COMMAND_SETUP_RESET = "htbw/people/setup/reset"
@@ -185,6 +187,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_people_list,
         ws_people_get,
         ws_voice_consent,
+        ws_voice_capture,
         ws_voice_retry,
         ws_setup_update,
         ws_setup_reset,
@@ -355,6 +358,36 @@ async def ws_voice_consent(
             hass, entry, connection.user, msg["person_id"], ConsentDecision(msg["decision"])
         ),
     )
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_VOICE_CAPTURE,
+        probatio.Required("person_id"): str,
+        probatio.Required("index"): int,
+        probatio.Required("assistant"): str,
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.async_response
+async def ws_voice_capture(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Record one enrollment phrase through a voice assistant (DL-267; WP-22).
+
+    Answers when the assistant has heard it, with a token and never the sound.
+    """
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    try:
+        token = await async_capture_phrase(
+            hass, entry, connection.user, msg["person_id"], msg["index"], msg["assistant"]
+        )
+    except ConsentError as err:
+        connection.send_error(msg["id"], err.code, "The phrase was not recorded")
+        return
+    connection.send_result(msg["id"], {"captured": token})
 
 
 @websocket_api.websocket_command(

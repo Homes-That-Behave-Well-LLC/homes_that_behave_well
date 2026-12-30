@@ -30,11 +30,15 @@ held in memory only and never kept or logged here (DL-43).
 each phrase to the App as it is recorded, and the App keeps an unfinished enrollment for 30
 days. The Person or their caretaker carries on from there; each step asks again who they are.
 Otherwise nothing is saved and all ten are recorded in one sitting.
+
+**Recording through a voice assistant** (DL-267). ``async_capture_phrase`` has a household voice
+assistant record a phrase, once consent stands. The page gets a token for it, never the sound,
+and hands that back where a browser recording would go; everything after is the same.
 """
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from enum import StrEnum
@@ -49,6 +53,7 @@ from .consent import (
     ACTING_CARETAKER,
     ACTING_SELF,
     CHANNEL_BROWSER,
+    CHANNEL_VOICE_ASSISTANT,
     ConsentDecision,
     ConsentError,
     ConsentState,
@@ -65,6 +70,13 @@ from .person_lifecycle import (
     delegated_authority,
     read_consent,
     self_consent_blocked,
+)
+from .voice_assistant_capture import (
+    ERR_ASSISTANT_UNAVAILABLE,
+    CaptureError,
+    HeldPhrase,
+    assistants,
+    async_record,
 )
 from .voice_evidence import VoiceEvidenceManager, voice_identity_enabled
 
@@ -350,18 +362,75 @@ async def _ready_to_enroll(
         yield evidence
 
 
-def _phrase(user: User, caretaker: str | None, index: int, microphone: Any) -> dict[str, Any]:
-    """How one phrase was recorded, and who was signed in (DL-144, DL-264)."""
+@dataclass(frozen=True, slots=True)
+class HeldToken:
+    """Stands for a phrase a voice assistant recorded, which this page never received."""
+
+    token: str
+
+
+type Recording = bytes | HeldToken
+
+
+def _heard(
+    entry: HTBWConfigEntry, user: User, person_id: str, index: int, recording: Recording
+) -> tuple[bytes, HeldPhrase | None]:
+    """The sound itself, and what recorded it when a voice assistant did."""
+    if isinstance(recording, bytes):
+        return recording, None
+    held = entry.runtime_data.held_phrases.get(user.id, person_id, index, recording.token)
+    if held is None:
+        raise ConsentError(ERR_INVALID_RECORDINGS)
+    return held.recording, held
+
+
+async def async_capture_phrase(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    user: User,
+    person_id: str,
+    index: int,
+    entity_id: str,
+) -> str:
+    """Record one phrase through a voice assistant; the answer is its token (DL-267)."""
+    _delegated(hass, entry, user, person_id)
+    if not 0 <= index < RECORDING_COUNT:
+        raise ConsentError(ERR_INVALID_RECORDINGS)
+    # Consent and everything else first, before anything listens (I3).
+    async with _ready_to_enroll(hass, entry, user, person_id):
+        pass
+    assistant = next((a for a in assistants(hass, user) if a.entity_id == entity_id), None)
+    if assistant is None:
+        raise ConsentError(ERR_ASSISTANT_UNAVAILABLE)
+    try:
+        recording = await async_record(hass, user, assistant, index)
+    except CaptureError as err:
+        raise ConsentError(err.code) from err
+    # Consent withdrawn or authority ended while it listened: the phrase is dropped.
+    _delegated(hass, entry, user, person_id)
+    if voice_identity_consent(entry, person_id) is not ConsentState.GRANTED:
+        raise ConsentError(EnrollmentBlocker.CONSENT_NOT_GRANTED.value)
+    token: str = entry.runtime_data.held_phrases.hold(
+        user.id, person_id, index, recording, assistant
+    )
+    return token
+
+
+def _phrase(
+    user: User, caretaker: str | None, index: int, microphone: Any, held: HeldPhrase | None
+) -> dict[str, Any]:
+    """How one phrase was recorded, and who was signed in (DL-144, DL-264, DL-267)."""
+    assistant = held.assistant if held is not None else None
     return {
         "index": index,
         "at": dt_util.utcnow().isoformat(),
         "actor": user.id,
         "acting": ACTING_SELF if caretaker is None else ACTING_CARETAKER,
         "caretaker": caretaker,
-        "channel": CHANNEL_BROWSER,
-        "microphone": microphone_name(microphone),
-        "device_id": None,
-        "area_id": None,
+        "channel": CHANNEL_BROWSER if assistant is None else CHANNEL_VOICE_ASSISTANT,
+        "microphone": microphone_name(microphone if assistant is None else assistant.name),
+        "device_id": assistant.device_id if assistant is not None else None,
+        "area_id": assistant.area_id if assistant is not None else None,
     }
 
 
@@ -371,20 +440,21 @@ async def async_save_phrase(
     user: User,
     person_id: str,
     index: int,
-    recording: bytes,
+    recording: Recording,
     microphone: Any = None,
 ) -> None:
     """Have the App save one phrase, so this enrollment can be finished later (DL-264)."""
     caretaker = _delegated(hass, entry, user, person_id)
-    if not 0 <= index < RECORDING_COUNT or not _valid_recording(recording):
+    pcm, held = _heard(entry, user, person_id, index, recording)
+    if not 0 <= index < RECORDING_COUNT or not _valid_recording(pcm):
         raise ConsentError(ERR_INVALID_RECORDINGS)
     async with _ready_to_enroll(hass, entry, user, person_id) as evidence:
         if not evidence.resumable():
             raise ConsentError(f"{ERR_ENROLLMENT_FAILED}_{REASON_NOT_KEPT}")
-        outcome, reason = await evidence.async_save_recording(person_id, index, recording)
+        outcome, reason = await evidence.async_save_recording(person_id, index, pcm)
         if outcome == "saved":
             await async_record_capture(
-                entry, person_id, [_phrase(user, caretaker, index, microphone)]
+                entry, person_id, [_phrase(user, caretaker, index, microphone, held)]
             )
     if outcome != "saved":
         raise ConsentError(f"{ERR_ENROLLMENT_FAILED}_{reason}")
@@ -395,7 +465,7 @@ async def async_enroll(
     entry: HTBWConfigEntry,
     user: User,
     person_id: str,
-    recordings: list[bytes] | None,
+    recordings: Sequence[Recording] | None,
     microphones: Any = None,
 ) -> None:
     """Have the App create the Person's Voiceprint from these ten recordings.
@@ -404,21 +474,30 @@ async def async_enroll(
     blocker, or ``enrollment_failed_<reason>`` when the App couldn't create it.
     """
     caretaker = _delegated(hass, entry, user, person_id)
-    if recordings is not None and (
-        len(recordings) != RECORDING_COUNT or not all(map(_valid_recording, recordings))
-    ):
-        raise ConsentError(ERR_INVALID_RECORDINGS)
+    heard: list[tuple[bytes, HeldPhrase | None]] | None = None
+    if recordings is not None:
+        if len(recordings) != RECORDING_COUNT:
+            raise ConsentError(ERR_INVALID_RECORDINGS)
+        heard = [_heard(entry, user, person_id, i, r) for i, r in enumerate(recordings)]
+        if not all(_valid_recording(pcm) for pcm, _ in heard):
+            raise ConsentError(ERR_INVALID_RECORDINGS)
     async with _ready_to_enroll(hass, entry, user, person_id) as evidence:
-        if recordings is None:
+        if heard is None:
             unfinished = evidence.unfinished(person_id)
             if unfinished is None or unfinished.saved_recordings != RECORDING_COUNT:
                 raise ConsentError(ERR_INVALID_RECORDINGS)
-        outcome, reason = await evidence.async_create_enrollment(person_id, recordings)
-        if outcome == "created" and recordings is not None:
+        outcome, reason = await evidence.async_create_enrollment(
+            person_id, None if heard is None else [pcm for pcm, _ in heard]
+        )
+        if outcome == "created" and heard is not None:
             named = microphones if isinstance(microphones, list) else []
             named = [*named, *[None] * RECORDING_COUNT][:RECORDING_COUNT]
             await async_record_capture(
-                entry, person_id, [_phrase(user, caretaker, i, m) for i, m in enumerate(named)]
+                entry,
+                person_id,
+                [_phrase(user, caretaker, i, m, heard[i][1]) for i, m in enumerate(named)],
             )
+        if outcome == "created":
+            entry.runtime_data.held_phrases.forget(person_id)
     if outcome != "created":
         raise ConsentError(f"{ERR_ENROLLMENT_FAILED}_{reason}")

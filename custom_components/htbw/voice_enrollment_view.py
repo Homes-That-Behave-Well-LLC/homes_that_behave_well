@@ -19,16 +19,31 @@ from homeassistant.components.http import KEY_HASS, KEY_HASS_USER, HomeAssistant
 from .consent import ConsentError
 from .people import get_person
 from .subjects import household_entry
-from .voice_enrollment import ERR_INVALID_RECORDINGS, async_enroll, async_save_phrase
+from .voice_enrollment import (
+    ERR_INVALID_RECORDINGS,
+    HeldToken,
+    Recording,
+    async_enroll,
+    async_save_phrase,
+)
 
 ENROLLMENT_URL = "/api/htbw/voice_enrollment"
 
 
-def _decode(value: Any) -> list[bytes] | None:
-    if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+def _decode_one(value: Any) -> Recording:
+    """A recording, or ``{"captured": token}`` for one a voice assistant made (DL-267)."""
+    if isinstance(value, dict) and isinstance(token := value.get("captured"), str):
+        return HeldToken(token)
+    if not isinstance(value, str):
+        raise ValueError("not a recording")
+    return base64.b64decode(value, validate=True)
+
+
+def _decode(value: Any) -> list[Recording] | None:
+    if not isinstance(value, list):
         return None
     try:
-        return [base64.b64decode(item, validate=True) for item in value]
+        return [_decode_one(item) for item in value]
     except binascii.Error, ValueError:
         return None
 
@@ -38,6 +53,7 @@ class VoiceEnrollmentView(HomeAssistantView):
 
     The body names the ``person_id`` and one of: ``recordings``, all ten; ``index`` and
     ``recording``, one phrase to save; ``saved``, to finish with the ten saved (DL-264).
+    A phrase a voice assistant recorded is named by its token instead of being sent.
     ``microphones`` or ``microphone`` may name what they were recorded with.
     """
 

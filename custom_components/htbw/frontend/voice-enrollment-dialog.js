@@ -11,9 +11,13 @@
 // are sent once, and are forgotten when the dialog closes. Cancel always deletes the
 // recordings and withdraws the consent, so consent doesn't stand without its enrollment.
 //
+// A phrase is recorded with this device's microphone or a household voice assistant (DL-267).
+// The assistant's recording stays in Home Assistant; here it is only {captured: token}, and
+// every step after it is the same.
+//
 // A native <dialog> shown with showModal(), as the Person and Area dialogs are (DL-172).
 
-import { decideVoiceConsent, enrollVoice, saveVoicePhrase } from "./api.js";
+import { captureVoicePhrase, decideVoiceConsent, enrollVoice, saveVoicePhrase } from "./api.js";
 import { DIALOG_STYLE } from "./area-dialog-view.js";
 import { html } from "./html.js";
 import { STRINGS } from "./strings.js";
@@ -44,6 +48,9 @@ const STYLE = `
 progress { width: 100%; accent-color: var(--primary-color); }
 `;
 
+// Where the phrases are recorded: this device, or a voice assistant's entity. "" is not chosen.
+const THIS_DEVICE = "this_device";
+
 function newState() {
   return {
     open: false,
@@ -62,6 +69,8 @@ function newState() {
     recordings: [],
     microphone: null,
     microphones: [],
+    assistants: [],
+    source: THIS_DEVICE,
     pending: false,
     stopping: false,
     error: null,
@@ -78,6 +87,7 @@ export function consentDecision(consent) {
 export function enrollmentErrorText(code) {
   return (
     V.errors[code] ??
+    V.assistant.errors[code] ??
     STRINGS.people.voiceIdentity.blockers[code] ??
     STRINGS.people.voiceIdentity.consent.errors[code] ??
     V.errors.enrollment_failed_unknown
@@ -95,13 +105,29 @@ function frame(title, content, footer) {
 <footer class="dialog-footer">${footer}</footer>`;
 }
 
+const usesAssistant = (state) => Boolean(state.source) && state.source !== THIS_DEVICE;
+
+// Shown only when there is a choice. What an assistant means for the recording is said where
+// it is chosen, before anything is recorded with it (DL-240, DL-267).
+function sourceChoice(state, disabled) {
+  if (!state.assistants.length) {
+    return "";
+  }
+  const A = V.assistant;
+  const option = (value, label, off = false) =>
+    html`<option value="${value}"${state.source === value ? html` selected` : ""}${off ? html` disabled` : ""}>${label}</option>`;
+  const help = usesAssistant(state) ? A.disclosure : state.unusable ? A.instead(V.microphone[state.unusable]) : A.advice;
+  return html`<div class="field"><label class="field-label" for="enroll-source">${A.label}</label><span class="select-shell"><select id="enroll-source" class="text-input" data-enroll-source aria-describedby="enroll-source-help"${disabled ? html` disabled` : ""}>${state.source ? "" : option("", A.choose)}${option(THIS_DEVICE, A.thisDevice, Boolean(state.unusable))}${state.assistants.map((a) => option(a.entity_id, a.area ? A.inRoom(a.name, a.area) : a.name))}</select></span></div>
+<p id="enroll-source-help" class="quiet">${help}</p>`;
+}
+
 function consentStep(state) {
   const T = state.delegated ? V.delegated : V.self;
-  const problem = state.unusable ? V.microphone[state.unusable] : null;
+  const problem = state.unusable && !state.assistants.length ? V.microphone[state.unusable] : null;
   return frame(
     V.title,
-    html`<p>${T.records(state.name)}</p><p>${T.use(state.name)}</p>${state.retention ? html`<p data-enroll-retention="${state.retention}">${T.recordings[state.retention](state.name)}</p>` : ""}<p data-enroll-sitting="${state.resumable ? "resumable" : "single"}">${state.resumable ? V.resumable : V.oneSitting}</p><p>${T.remove(state.name)}</p><p><strong>${T.consent(state.name)}</strong></p>${alertBox(problem ?? (state.error ? enrollmentErrorText(state.error) : null))}`,
-    [button("close", V.cancel, "plain", state.pending), button("continue", V.continue, "accent", state.pending || Boolean(problem))],
+    html`<p>${T.records(state.name)}</p><p>${T.use(state.name)}</p>${state.retention ? html`<p data-enroll-retention="${state.retention}">${T.recordings[state.retention](state.name)}</p>` : ""}<p data-enroll-sitting="${state.resumable ? "resumable" : "single"}">${state.resumable ? V.resumable : V.oneSitting}</p><p>${T.remove(state.name)}</p>${sourceChoice(state, state.pending)}<p><strong>${T.consent(state.name)}</strong></p>${alertBox(problem ?? (state.error ? enrollmentErrorText(state.error) : null))}`,
+    [button("close", V.cancel, "plain", state.pending), button("continue", V.continue, "accent", state.pending || Boolean(problem) || !state.source)],
   );
 }
 
@@ -111,18 +137,19 @@ const laterButton = (state) => (state.resumable && state.saved ? button("later",
 function phraseStep(state) {
   const total = PHRASES.length;
   const recording = state.mic === "recording";
-  const busy = state.mic === "starting" || state.mic === "stopping" || state.pending;
+  const listening = state.mic === "listening";
+  const busy = listening || state.mic === "starting" || state.mic === "stopping" || state.pending;
   const T = state.delegated ? V.delegated : V.self;
-  const status = state.pending ? V.saving : recording ? V.recording : state.mic === "starting" ? V.starting : state.current ? V.captured : T.instruction(state.name);
+  const status = state.pending ? V.saving : recording ? V.recording : listening ? V.assistant.listening : state.mic === "starting" ? V.starting : state.current ? V.captured : (usesAssistant(state) ? T.assistantInstruction : T.instruction)(state.name);
   const record = recording
     ? button("stop", V.stop, "filled")
-    : button("record", state.current ? V.recordAgain : V.record, state.current ? "outlined" : "accent", busy);
+    : button("record", state.current ? V.recordAgain : V.record, state.current ? "outlined" : "accent", busy || !state.source);
   return frame(
     V.phraseTitle(state.index + 1, total),
     html`<progress max="${total}" value="${state.index}" aria-label="${V.progress}"></progress>
-<blockquote class="phrase-card${recording ? " recording" : ""}" lang="en">${PHRASES[state.index]}</blockquote>
+<blockquote class="phrase-card${recording || listening ? " recording" : ""}" lang="en">${PHRASES[state.index]}</blockquote>
 <p class="quiet" role="status">${status}</p>${alertBox(state.error ? V.microphone[state.error] ?? enrollmentErrorText(state.error) : null)}
-<div class="phrase-actions">${record}</div>`,
+<div class="phrase-actions">${record}</div>${sourceChoice(state, busy || recording)}`,
     [button("close", V.cancel, "plain", state.pending), laterButton(state), button("next", state.index + 1 === total ? V.finish : V.next, "accent", !state.current || recording || busy)],
   );
 }
@@ -176,6 +203,11 @@ export class HtbwVoiceEnrollmentDialog extends HTMLElement {
         event.preventDefault();
       }
     };
+    this.shadowRoot.addEventListener("change", (event) => {
+      if (event.target instanceof Element && event.target.matches("[data-enroll-source]")) {
+        this.chooseSource(event.target.value);
+      }
+    });
     this.shadowRoot.addEventListener("click", (event) => {
       const target = event.target instanceof Element ? event.target.closest("[data-enroll]") : null;
       if (target && !target.disabled) {
@@ -184,12 +216,22 @@ export class HtbwVoiceEnrollmentDialog extends HTMLElement {
     });
   }
 
+  // Where the next phrases are recorded; those already recorded stay as they are.
+  chooseSource(source) {
+    const { mic, pending } = this._state;
+    if (mic === "idle" && !pending) {
+      this._set({ source, error: null }, "#enroll-source");
+    }
+  }
+
   get state() {
     return this._state;
   }
 
   open({ hass, person }) {
     const { consent, progress = {} } = person.voice_identity;
+    const assistants = person.voice_identity.assistants ?? [];
+    const unusable = this.recorder.problem();
     const saved = progress.resumable ? progress.saved : 0;
     this._hass = hass;
     this._person = null;
@@ -201,7 +243,9 @@ export class HtbwVoiceEnrollmentDialog extends HTMLElement {
       delegated: Boolean(consent.delegated),
       retention: consent.recordings ?? null,
       decision: consentDecision(consent),
-      unusable: this.recorder.problem(),
+      unusable,
+      assistants,
+      source: unusable && assistants.length ? "" : THIS_DEVICE,
       resumable: Boolean(progress.resumable),
       saved,
       index: saved,
@@ -213,7 +257,7 @@ export class HtbwVoiceEnrollmentDialog extends HTMLElement {
     }
     globalThis.window?.addEventListener?.("beforeunload", this._warn);
     // Carrying on: the consent already stands, so the next phrase comes first.
-    if (saved && !this._state.decision && (saved === PHRASES.length || !this._state.unusable)) {
+    if (saved && !this._state.decision && (saved === PHRASES.length || !unusable || assistants.length)) {
       this._begin();
     }
   }
@@ -271,7 +315,7 @@ export class HtbwVoiceEnrollmentDialog extends HTMLElement {
     if (state.mic !== "idle") {
       this.recorder.cancel();
     }
-    if (state.saved || state.recordings.length || state.current || state.mic === "recording") {
+    if (state.saved || state.recordings.length || state.current || state.mic === "recording" || state.mic === "listening") {
       this._set({ stopping: true, mic: "idle" }, '[data-enroll="keep"]');
       return undefined;
     }
@@ -279,7 +323,7 @@ export class HtbwVoiceEnrollmentDialog extends HTMLElement {
   }
 
   async _continue() {
-    if (this._state.pending || this._state.unusable) {
+    if (this._state.pending || !this._state.source || (this._state.unusable && !usesAssistant(this._state))) {
       return;
     }
     if (this._state.decision) {
@@ -295,7 +339,11 @@ export class HtbwVoiceEnrollmentDialog extends HTMLElement {
   }
 
   async _record() {
-    if (this._state.mic !== "idle" || this._state.pending) {
+    if (this._state.mic !== "idle" || this._state.pending || !this._state.source) {
+      return;
+    }
+    if (usesAssistant(this._state)) {
+      await this._listen();
       return;
     }
     this._set({ mic: "starting", current: null, error: null });
@@ -308,6 +356,29 @@ export class HtbwVoiceEnrollmentDialog extends HTMLElement {
       return;
     }
     this._set({ mic: "recording" }, '[data-enroll="stop"]');
+  }
+
+  // The assistant prompts, listens and stops by itself. An answer that comes after Cancel, or
+  // for an earlier try, is ignored.
+  async _listen() {
+    const { personId, index, source } = this._state;
+    const take = (this._take = {});
+    this._set({ mic: "listening", current: null, error: null });
+    let heard = null;
+    let error = null;
+    try {
+      heard = await captureVoicePhrase(this._hass, personId, index, source);
+    } catch (err) {
+      const code = err?.code;
+      error = enrollmentErrorText(code) === V.errors.enrollment_failed_unknown ? "assistant_failed" : code;
+    }
+    if (this._take !== take || this._state.mic !== "listening") {
+      return;
+    }
+    this._set(
+      { mic: "idle", current: heard ? { captured: heard.captured } : null, microphone: null, error },
+      heard ? '[data-enroll="next"]' : '[data-enroll="record"]',
+    );
   }
 
   async _stop() {

@@ -1538,6 +1538,9 @@ export const STRINGS = Object.freeze({
       remove: () => "You can delete your voice profile at any time, which also revokes your consent.",
       consent: () => "By selecting Continue, you give your consent to this.",
       instruction: () => "Select Record phrase, then read the phrase aloud in your normal voice.",
+      assistantInstruction: () =>
+        "Select Record phrase. When the voice assistant asks, read the phrase aloud in your normal " +
+        "voice, without a long pause.",
       stopMessage: () =>
         "The phrases you've recorded will be deleted and your voice consent will be revoked. You " +
         "can start again at any time.",
@@ -1562,6 +1565,9 @@ export const STRINGS = Object.freeze({
         `By selecting Continue, you give consent for ${name}, as their caretaker. It's recorded as ` +
         "your choice, not theirs.",
       instruction: (name) => `Select Record phrase, then have ${name} read the phrase aloud in their normal voice.`,
+      assistantInstruction: (name) =>
+        `Select Record phrase. When the voice assistant asks, have ${name} read the phrase aloud in ` +
+        "their normal voice, without a long pause.",
       stopMessage: (name) =>
         `The phrases ${name} has recorded will be deleted and their voice consent will be revoked. ` +
         "You can start again at any time.",
@@ -1573,6 +1579,29 @@ export const STRINGS = Object.freeze({
       "the recordings are deleted and the consent ends.",
     oneSitting: "Record all ten in one sitting: nothing is saved until the voice profile is created.",
     finishLater: "Finish later",
+    // Recording with a household voice assistant (DL-267).
+    assistant: Object.freeze({
+      label: "Record with",
+      choose: "Choose a voice assistant",
+      thisDevice: "This device",
+      instead: (problem) => `You can record with a voice assistant instead of this device. ${problem}`,
+      inRoom: (name, area) => `${name} (${area})`,
+      advice: "Recording with the voice assistant you usually talk to can help it recognize the voice.",
+      disclosure:
+        "The voice assistant asks for each phrase and records it. Home Assistant also sends the " +
+        "phrase to that assistant's speech-to-text service, which may be outside your home. It's " +
+        "never treated as a command.",
+      listening: "Wait for the voice assistant to ask, then read the phrase.",
+      errors: Object.freeze({
+        assistant_unavailable: "That voice assistant can't be used right now. Choose another one, or try again.",
+        assistant_busy: "That voice assistant is busy. Wait until it's finished, then try again.",
+        assistant_not_heard: "The voice assistant didn't hear the phrase. Try again.",
+        assistant_cut_short:
+          "The voice assistant stopped listening too early. Read the whole phrase without a long pause.",
+        assistant_interrupted: "Something else started using that voice assistant. Try again.",
+        assistant_failed: "The voice assistant couldn't record the phrase. Try again.",
+      }),
+    }),
     saving: "Saving the phrase…",
     phraseTitle: (n, total) => `Phrase ${n} of ${total}`,
     progress: "Phrases recorded",

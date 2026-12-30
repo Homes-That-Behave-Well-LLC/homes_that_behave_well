@@ -35,6 +35,12 @@ export function enrollVoice(hass, personId, recordings, microphones = []) {
   return postEnrollment(hass, { person_id: personId, ...(recordings ? { recordings, ...named } : { saved: true }) });
 }
 
+// Has a voice assistant prompt for one phrase and record it (DL-267). Answers {captured}, which
+// stands for the recording: the sound stays in Home Assistant and never comes to this page.
+export function captureVoicePhrase(hass, personId, index, assistant) {
+  return hass.callWS({ type: "htbw/people/voice_identity/capture", person_id: personId, index, assistant });
+}
+
 // One phrase, saved by the App so the enrollment can be finished later (DL-264).
 export function saveVoicePhrase(hass, personId, index, recording, microphone = null) {
   return postEnrollment(hass, { person_id: personId, index, recording, ...(microphone ? { microphone } : {}) });

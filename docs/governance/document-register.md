@@ -2049,6 +2049,8 @@ bringing the total to 186: `../models/communication.md` and
 
 **Revised 2026-12-29 (how each enrollment phrase was recorded, and recording through a voice assistant, DL-266; WP-22; Issue #163).** No new Markdown file. `decision-ledger.md` records DL-266; `../contracts/identity-contract.md` (Contract B) says where capture provenance is kept and when it goes; `../patterns/ui-patterns.md` describes *Recorded with*. `../blueprint/release-1-implementation-baseline.md` is version 0.67.0.
 
+**Revised 2026-12-29 (recording enrollment phrases through a voice assistant, DL-267; WP-22; Issue #163).** No new Markdown file. `decision-ledger.md` records DL-267 with its Native-First deviation record; `../contracts/identity-contract.md` states the rules; `../patterns/ui-patterns.md` describes *Record with*. `../blueprint/release-1-implementation-baseline.md` is version 0.68.0.
+
 ---
 
 ## Related documents

@@ -1820,7 +1820,8 @@
     "DL-263",
     "DL-264",
     "DL-265",
-    "DL-266"
+    "DL-266",
+    "DL-267"
    ],
    "scope": "#163",
    "tests": "App and Core tests",
@@ -1914,7 +1915,7 @@
    "implementation": {
     "backend": "custom_components/htbw/voice_enrollment.py (who may enroll, prerequisites, the ten recordings), voice_enrollment_view.py (upload), voice_evidence.py (Contract B); apps/htbw_voice_evidence POST /v1/enrollments and /v1/enrollments/recordings (0.3.0; phrases saved for finishing later, 30 days)",
     "frontend": "voice-enrollment-dialog.js, voice-recorder.js, recorder-worklet.js; the Voice Identity card in people.js",
-    "remaining": "recording through a voice assistant (needs the Owner's Native-First deviation approval, DL-266), with its device and Room, a spoken prompt, tone and listening light, and the phrase never treated as a command; the ten phrases checked against the running encoder; Owner enrollment on HA-DEV"
+    "remaining": "recording through a voice assistant tried on a real one; the ten phrases checked against the running encoder; Owner enrollment on HA-DEV"
    }
   },
   {

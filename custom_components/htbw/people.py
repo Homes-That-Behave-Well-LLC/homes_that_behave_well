@@ -74,6 +74,7 @@ from .person_setup import (
     relationships,
 )
 from .storage import household_setting
+from .voice_assistant_capture import assistants
 from .voice_enrollment import (
     enrollment_offer,
     enrollment_readiness,
@@ -268,6 +269,17 @@ def _enrollment(
     }
 
 
+def _assistants(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
+) -> list[dict[str, Any]]:
+    """The voice assistants this user may record the phrases with (DL-267), or none."""
+    if not enrollment_offer(hass, entry, user, person_id).available:
+        return []
+    return [
+        {"entity_id": a.entity_id, "name": a.name, "area": a.area} for a in assistants(hass, user)
+    ]
+
+
 def _enrolled(entry: HTBWConfigEntry, person_id: str) -> bool | None:
     """Whether the App has the Person's Voiceprint; None while it can't say.
 
@@ -320,6 +332,7 @@ def _voice_identity(
         readiness = enrollment_readiness(entry, person_id)
         return {
             "enrollment": _enrollment(hass, entry, user, person_id),
+            "assistants": _assistants(hass, entry, user, person_id),
             "enrolled": _enrolled(entry, person_id),
             "progress": _progress(entry, person_id),
             "captured": _captured(hass, entry, person_id),
@@ -330,6 +343,7 @@ def _voice_identity(
         household = household_enrollment_blocker(entry)
         return {
             "enrollment": _enrollment(hass, entry, user, person_id),
+            "assistants": _assistants(hass, entry, user, person_id),
             "enrolled": _enrolled(entry, person_id),
             "progress": _progress(entry, person_id),
             "captured": _captured(hass, entry, person_id),

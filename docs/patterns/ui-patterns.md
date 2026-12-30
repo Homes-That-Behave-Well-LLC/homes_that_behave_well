@@ -371,7 +371,11 @@ phrase is recorded asks first, then deletes the recordings and revokes the conse
 while a phrase is recorded. Where the household keeps recordings (DL-264), *Next* saves the phrase and
 *Finish later* closes the dialog; the card then says how many are recorded and when they are deleted, and its
 button is *Continue Voice Enrollment*. Escape does the same as *Finish later* once a phrase is saved.
-*Recorded with* names the microphone, and the caretaker if one did it, for a voice profile or an unfinished
+*Record with* appears where the household has a voice assistant that can record (DL-267): *This device*, or one of
+them by name and Room, with what that means for the recording under it. Where the browser's microphone can't be
+used, nothing is chosen until the person chooses. An assistant prompts and stops by itself, so there is no
+*Stop recording*.
+*Recorded with* names the microphone or voice assistant, and the caretaker if one did it, for a voice profile or an unfinished
 enrollment (DL-266). Once nothing is left of an enrollment, the consent row says it ended and why, and the button is *Voice
 Enrollment* again (DL-265).
 

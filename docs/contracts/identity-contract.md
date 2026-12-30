@@ -91,6 +91,13 @@ Owner-approved 2026-12-28.
   microphone, device and Room it was recorded with, each unknown where it can't be established (DL-144, DL-266).
 - That record must be kept with the Person's consent record, never sent to the App, and removed when the consent
   is withdrawn or a new enrollment starts (DL-266).
+- A phrase may be recorded through a household voice assistant only for the Person enrolling or their current
+  caretaker, and only once consent is recorded; it must never be handled as a command (DL-267).
+- A phrase recorded through a voice assistant must stay in Home Assistant's memory until it is handed to the
+  App, must never be sent to the page, and must be forgotten within 15 minutes of the last one recorded or when
+  the consent is withdrawn (DL-267).
+- Before a voice assistant records a phrase, the screen must say that the assistant's speech-to-text service
+  also receives it (DL-267).
 - Voice Identity consent must end when the App reports neither a Voiceprint nor an unfinished Voice Enrollment
   for the Person, and enrolling must then start over with consent (DL-265).
 - Consent must not be ended while the App or its storage is unavailable, or less than a day after it was given

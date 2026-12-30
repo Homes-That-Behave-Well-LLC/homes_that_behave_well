@@ -35,10 +35,14 @@ const PERSON = (consent = {}, name = "Alex", progress = undefined) => ({
   },
 });
 
-function start({ person = PERSON(), unusable = null, refuse = {}, answers = [] } = {}) {
+function start({ person = PERSON(), unusable = null, refuse = {}, answers = [], heard = async () => ({ captured: "t1" }) } = {}) {
   const sent = [];
   const hass = {
     callWS: async (msg) => {
+      if (msg.type.endsWith("/capture")) {
+        sent.push(msg);
+        return heard(msg);
+      }
       sent.push(msg.decision);
       if (refuse[msg.decision]) {
         throw { code: refuse[msg.decision] };
@@ -417,4 +421,76 @@ test("the browser's refusals are named, and closing while it asks leaves no micr
   recorder.cancel();
   await assert.rejects(starting, { code: "canceled" });
   assert.ok(log.stopped >= 1);
+});
+
+const KITCHEN = { entity_id: "assist_satellite.kitchen", name: "Kitchen assistant", area: "Kitchen <b>" };
+const WITH_ASSISTANT = (consent, progress) => {
+  const person = PERSON(consent, "Alex", progress);
+  person.voice_identity.assistants = [KITCHEN];
+  return person;
+};
+
+test("DL-267: with a voice assistant, the same cards, and only a token stands for the recording", async () => {
+  const { dialog, sent, mic, html } = start({ person: WITH_ASSISTANT() });
+  assert.match(html(), /<option value="this_device" selected>This device/);
+  assert.match(html(), /Kitchen assistant \(Kitchen &lt;b&gt;\)/);
+  assert.doesNotMatch(html(), /speech-to-text/);
+  dialog.chooseSource(KITCHEN.entity_id);
+  // Said before consent is given and before anything is recorded with it.
+  assert.match(html(), /speech-to-text service, which may be outside your home.*By selecting Continue, you give your consent/s);
+  await dialog.act("continue");
+  assert.match(html(), /When the voice assistant asks, read the phrase aloud/);
+  const going = dialog.act("record");
+  assert.match(html(), /Wait for the voice assistant to ask/);
+  assert.match(html(), /data-enroll-source[^>]* disabled/);
+  assert.match(html(), /data-enroll="next" disabled/);
+  await going;
+  assert.equal(mic.on, false, "the browser's microphone stays off");
+  assert.deepEqual(sent[1], { type: "htbw/people/voice_identity/capture", person_id: "alex", index: 0, assistant: KITCHEN.entity_id });
+  await dialog.act("next");
+  dialog.chooseSource("this_device");
+  await phrase(dialog);
+  assert.deepEqual(dialog.state.recordings, [{ captured: "t1" }, "r1"]);
+});
+
+test("DL-267: without a usable microphone, a voice assistant still works once chosen", async () => {
+  const { dialog, sent, html } = start({ person: WITH_ASSISTANT(), unusable: "insecure" });
+  assert.match(html(), /<option value="this_device" disabled>/);
+  assert.match(html(), /record with a voice assistant instead of this device\. The microphone only works on a secure page/);
+  assert.match(html(), /data-enroll="continue" disabled/);
+  await dialog.act("continue");
+  assert.deepEqual(sent, []);
+  dialog.chooseSource(KITCHEN.entity_id);
+  await dialog.act("continue");
+  assert.deepEqual(sent, ["grant"]);
+  assert.match(html(), /Phrase 1 of 10/);
+  // Carrying on later asks for the choice again before anything is recorded.
+  const later = start({ person: WITH_ASSISTANT({ actions: ["withdraw"] }, { resumable: true, saved: 3 }), unusable: "insecure" });
+  assert.match(later.html(), /Phrase 4 of 10/);
+  assert.match(later.html(), /data-enroll="record" disabled/);
+  await later.dialog.act("record");
+  assert.deepEqual(later.sent, []);
+});
+
+test("DL-267: what an assistant didn't record is said, and an answer after Cancel is ignored", async () => {
+  for (const [code, text] of [["assistant_cut_short", /stopped listening too early/], ["assistant_busy", /is busy/], ["unknown_error", /couldn&#39;t record the phrase/], ["caretaker_required", /caretaker/]]) {
+    const { dialog, html } = start({ person: WITH_ASSISTANT(), heard: async () => { throw { code }; } });
+    dialog.chooseSource(KITCHEN.entity_id);
+    await dialog.act("continue");
+    await dialog.act("record");
+    assert.match(html(), text);
+    assert.match(html(), /data-enroll="next" disabled/);
+  }
+  let answer;
+  const { dialog, html } = start({ person: WITH_ASSISTANT(), heard: () => new Promise((resolve) => { answer = resolve; }) });
+  dialog.chooseSource(KITCHEN.entity_id);
+  await dialog.act("continue");
+  const going = dialog.act("record");
+  dialog.chooseSource("this_device");
+  assert.equal(dialog.state.source, KITCHEN.entity_id, "not while it listens");
+  dialog.requestClose();
+  assert.match(html(), /Cancel Voice Enrollment\?/);
+  answer({ captured: "late" });
+  await going;
+  assert.equal(dialog.state.current, null);
 });
