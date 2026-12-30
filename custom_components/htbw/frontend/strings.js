@@ -1332,6 +1332,12 @@ export const STRINGS = Object.freeze({
       savedUntil: (date) => `If this isn't finished by ${date}, the recordings are deleted and the consent ends.`,
       delete: "Delete",
       profile: "Voice profile",
+      // What the phrases were recorded with (DL-144), and by whom when a caretaker did it.
+      recordedWith: "Recorded with",
+      capture: ({ microphone, by_caretaker: byCaretaker, caretaker, phrases }, several) =>
+        `${microphone ?? "A browser that didn't name its microphone"}` +
+        (several ? ` (${phrases === 1 ? "1 phrase" : `${phrases} phrases`})` : "") +
+        (byCaretaker ? `, with ${caretaker ?? "a former Person"} as caretaker` : ""),
       status: Object.freeze({
         enrolled: "Enrolled.",
         not_enrolled: "Not enrolled.",

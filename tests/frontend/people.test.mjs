@@ -295,6 +295,23 @@ test("enrollment left part way says so, and offers both finishing and deleting",
   assert.match(later, /class="button accent" data-action="voice-enroll"[^>]*>Continue Voice Enrollment</);
 });
 
+test("DL-144: what an enrollment was recorded with, and by which caretaker", () => {
+  const own = OWN(CONSENT({ state: "granted", actions: ["withdraw"] }), "voiceprint_exists");
+  own.data.voice_identity.captured = [{ channel: "browser", microphone: "<Desk> mic", by_caretaker: false, caretaker: null, phrases: 10 }];
+  const one = renderPersonSetup(own, { isAdmin: false }).value;
+  assert.match(one, /Recorded with/);
+  assert.match(one, /data-voice-capture>&lt;Desk&gt; mic</, "escaped, with no count when there is one");
+  own.data.voice_identity.captured = [
+    { channel: "browser", microphone: "Desk mic", by_caretaker: false, caretaker: null, phrases: 9 },
+    { channel: "browser", microphone: null, by_caretaker: true, caretaker: "Dad", phrases: 1 },
+    { channel: "browser", microphone: "Phone", by_caretaker: true, caretaker: null, phrases: 2 },
+  ];
+  const several = renderPersonSetup(own, { isAdmin: false }).value;
+  assert.match(several, /Desk mic \(9 phrases\)</);
+  assert.match(several, /name its microphone \(1 phrase\), with Dad as caretaker</);
+  assert.match(several, /Phone \(2 phrases\), with a former Person as caretaker</);
+});
+
 test("DL-265: a consent with nothing left says it ended, and enrolling starts over", () => {
   const ended = CONSENT({ state: "withdrawn", actions: ["grant"], decided_at: "2027-01-28T10:00:00+00:00", decided_by: { acting: "not_enrolled", caretaker: null }, deletion: { status: "deleted", reason: null } });
   const view = renderPersonSetup(OWN(ended), { isAdmin: false }).value;

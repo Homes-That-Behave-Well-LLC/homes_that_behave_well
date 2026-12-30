@@ -280,7 +280,9 @@ function voiceIdentityCard(person, id, voice = null) {
     const decided = decidedAtText(consent);
     const until = saved ? html`<p class="role-status subject-meta" data-voice-expires>${T.savedUntil(dateText(identity.progress.expires_at))}</p>` : "";
     const profile = status || saved ? statusRow(T.profile, html`<span class="setup-value" data-voice-status="${status ?? "unfinished"}">${profileText(identity, status ?? "unfinished")}</span>${until}`) : "";
-    parts.push(html`<dl class="setup-rows">${profile}${statusRow(delegated ? C.delegated.label(person.name) : C.label, html`<span class="setup-value" data-consent="${consent.state}">${consentStateText(consent)}</span>${decided ? html`<p class="role-status subject-meta">${decided}</p>` : ""}`)}</dl>`);
+    const captured = status === "enrolled" || saved ? (identity.captured ?? []) : [];
+    const recordedWith = captured.length ? statusRow(T.recordedWith, html`${captured.map((c) => html`<span class="setup-value" data-voice-capture>${T.capture(c, captured.length > 1)}</span>`)}`) : "";
+    parts.push(html`<dl class="setup-rows">${profile}${recordedWith}${statusRow(delegated ? C.delegated.label(person.name) : C.label, html`<span class="setup-value" data-consent="${consent.state}">${consentStateText(consent)}</span>${decided ? html`<p class="role-status subject-meta">${decided}</p>` : ""}`)}</dl>`);
     const deletion = consent.deletion && consent.deletion.status ? C.deletion[consent.deletion.status] : null;
     // Nothing was left to delete, so there's nothing to report once that is confirmed.
     if (deletion && !(endedUnused(consent) && ["deleted", "not_required"].includes(consent.deletion.status))) {

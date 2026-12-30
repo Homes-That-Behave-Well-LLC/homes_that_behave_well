@@ -64,7 +64,7 @@ function start({ person = PERSON(), unusable = null, refuse = {}, answers = [] }
     },
     stop: async () => {
       mic.on = false;
-      return mic.problem ? { problem: mic.problem } : { recording: `r${++mic.count}` };
+      return mic.problem ? { problem: mic.problem } : { recording: `r${++mic.count}`, ...(mic.name ? { microphone: mic.name } : {}) };
     },
     cancel: () => {
       mic.on = false;
@@ -138,6 +138,22 @@ test("BW-REQ-0661: ten phrases, one card each, then one request with exactly ten
   assert.deepEqual(dialog.state.recordings, [], "the recordings are forgotten");
   dialog.act("finish");
   assert.equal(closed().person.after, "enrolled");
+});
+
+test("DL-144: what each phrase was recorded with goes along, when the browser says", async () => {
+  const kept = start({ person: KEPT() });
+  kept.mic.name = "Desk mic";
+  await kept.dialog.act("continue");
+  await phrase(kept.dialog);
+  assert.equal(kept.sent[1].microphone, "Desk mic");
+  const once = start();
+  await once.dialog.act("continue");
+  for (let n = 1; n <= 10; n++) {
+    once.mic.name = n === 1 ? null : "Desk mic";
+    await phrase(once.dialog);
+  }
+  await settle();
+  assert.deepEqual(once.sent[1].microphones, [null, ...Array(9).fill("Desk mic")]);
 });
 
 test("a phrase can be recorded again; a problem is named and nothing is kept", async () => {
@@ -313,7 +329,7 @@ test("Continue confirms a restored consent, or records nothing when it already s
 
 function browser({ rate = 48000, fail = null, secure = true } = {}) {
   const log = { stopped: 0, closed: 0, node: null, timer: null };
-  const track = { stop: () => log.stopped++ };
+  const track = { label: "Desk mic", stop: () => log.stopped++ };
   const win = {
     isSecureContext: secure,
     setTimeout: (fn, ms) => ((log.timer = { fn, ms }), 1),
@@ -374,7 +390,8 @@ test("a recording becomes 16 kHz 16-bit mono, and the microphone is turned off",
   assert.equal(log.timer.ms, 20000);
   log.node.port.onmessage({ data: new Float32Array(48000).fill(0.5) });
   log.node.port.onmessage({ data: new Float32Array(48000).fill(0.5) });
-  const { recording } = await recorder.stop();
+  const { recording, microphone } = await recorder.stop();
+  assert.equal(microphone, "Desk mic");
   assert.equal(Buffer.from(recording, "base64").length, 2 * 16000 * 2, "two seconds");
   assert.equal(log.stopped, 1);
   assert.equal(log.closed, 1);

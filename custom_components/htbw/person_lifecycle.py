@@ -80,6 +80,7 @@ from .consent import (
     apply_decision,
     current_state,
     find,
+    record_capture,
     record_deletion_result,
     records,
 )
@@ -554,6 +555,30 @@ async def async_decide(
     result = await stores.async_commit(STORE_TRUST, _record_only)
     if not result.verified:
         raise ConsentError(ERR_NOT_SAVED)
+
+
+async def async_record_capture(
+    entry: HTBWConfigEntry, person_id: str, phrases: list[dict[str, Any]]
+) -> None:
+    """Record how phrases were captured, beside the consent they rest on.
+
+    The recordings are already with the App, so a failure here undoes nothing: how those
+    phrases were captured is then unknown, which is never an identity failure (DL-144).
+    """
+    stores = _stores(entry)
+    try:
+        if (
+            stores is not None
+            and (
+                await stores.async_commit(
+                    STORE_TRUST, lambda c: record_capture(c, person_id, phrases)
+                )
+            ).verified
+        ):
+            return
+    except ConsentError:
+        pass
+    _LOGGER.warning("BehavesWell Core could not record how an enrollment phrase was captured")
 
 
 async def async_retry_deletion(

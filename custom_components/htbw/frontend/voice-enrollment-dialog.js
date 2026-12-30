@@ -60,6 +60,8 @@ function newState() {
     mic: "idle",
     current: null,
     recordings: [],
+    microphone: null,
+    microphones: [],
     pending: false,
     stopping: false,
     error: null,
@@ -232,7 +234,7 @@ export class HtbwVoiceEnrollmentDialog extends HTMLElement {
       stop: () => this._stop(),
       next: () => this._next(),
       retry: () => this._submit(),
-      restart: () => this._set({ step: "phrase", index: 0, saved: 0, recordings: [], current: null, error: null }, "#enroll-title"),
+      restart: () => this._set({ step: "phrase", index: 0, saved: 0, recordings: [], microphones: [], current: null, error: null }, "#enroll-title"),
       later: () => this._later(),
       close: () => this.requestClose(),
       keep: () => this._set({ stopping: false }, "#enroll-title"),
@@ -318,13 +320,13 @@ export class HtbwVoiceEnrollmentDialog extends HTMLElement {
       return;
     }
     this._set(
-      { mic: "idle", current: result.recording ?? null, error: result.problem ?? null },
+      { mic: "idle", current: result.recording ?? null, microphone: result.microphone ?? null, error: result.problem ?? null },
       result.recording ? '[data-enroll="next"]' : '[data-enroll="record"]',
     );
   }
 
   _next() {
-    const { current, index, recordings, mic, pending } = this._state;
+    const { current, index, recordings, microphone, mic, pending } = this._state;
     if (!current || mic !== "idle" || pending) {
       return undefined;
     }
@@ -332,20 +334,21 @@ export class HtbwVoiceEnrollmentDialog extends HTMLElement {
       return this._savePhrase();
     }
     const kept = [...recordings, current];
+    const microphones = [...this._state.microphones, microphone];
     if (kept.length === PHRASES.length) {
-      this._state = { ...this._state, recordings: kept, current: null };
+      this._state = { ...this._state, recordings: kept, microphones, current: null };
       return this._submit();
     }
-    this._set({ recordings: kept, current: null, index: index + 1, error: null }, '[data-enroll="record"]');
+    this._set({ recordings: kept, microphones, current: null, index: index + 1, error: null }, '[data-enroll="record"]');
     return undefined;
   }
 
   // Next moves on only once the App has saved the phrase; sending one again replaces it.
   async _savePhrase() {
-    const { personId, index, current } = this._state;
+    const { personId, index, current, microphone } = this._state;
     this._set({ pending: true, error: null });
     try {
-      this._person = await saveVoicePhrase(this._hass, personId, index, current);
+      this._person = await saveVoicePhrase(this._hass, personId, index, current, microphone);
     } catch (error) {
       this._set({ pending: false, error: error?.code ?? "enrollment_failed_unknown" }, '[role="alert"]');
       return;
@@ -362,8 +365,8 @@ export class HtbwVoiceEnrollmentDialog extends HTMLElement {
     }
     this._set({ step: "building", error: null });
     try {
-      const { personId, recordings, resumable } = this._state;
-      this._person = await enrollVoice(this._hass, personId, resumable ? null : recordings);
+      const { personId, recordings, microphones, resumable } = this._state;
+      this._person = await enrollVoice(this._hass, personId, resumable ? null : recordings, microphones);
     } catch (error) {
       this._set({ step: "failed", error: error?.code ?? "enrollment_failed_unknown" }, '[role="alert"]');
       return;

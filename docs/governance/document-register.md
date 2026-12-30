@@ -2047,6 +2047,8 @@ bringing the total to 186: `../models/communication.md` and
 
 **Revised 2026-12-29 (consent does not stand without a voiceprint or an enrollment, DL-265; WP-21, WP-22; Issues #225, #163).** No new Markdown file. `decision-ledger.md` records DL-265 and what it supersedes; `../contracts/identity-contract.md` (the consent disclosure) gains two obligations; `../patterns/ui-patterns.md` says how the card reads. `../blueprint/release-1-implementation-baseline.md` is version 0.66.0.
 
+**Revised 2026-12-29 (how each enrollment phrase was recorded, and recording through a voice assistant, DL-266; WP-22; Issue #163).** No new Markdown file. `decision-ledger.md` records DL-266; `../contracts/identity-contract.md` (Contract B) says where capture provenance is kept and when it goes; `../patterns/ui-patterns.md` describes *Recorded with*. `../blueprint/release-1-implementation-baseline.md` is version 0.67.0.
+
 ---
 
 ## Related documents

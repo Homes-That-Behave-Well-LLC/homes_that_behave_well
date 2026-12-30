@@ -38,7 +38,7 @@ from .authorization import (
     SubjectRelationship,
     subject_relationship,
 )
-from .consent import ConsentDecision, ConsentError, ConsentState, summary
+from .consent import ConsentDecision, ConsentError, ConsentState, captured, summary
 from .const import CONF_RETAIN_ENROLLMENT_RECORDINGS, RETENTION_RETAIN
 from .delegated_access import CONSENT_OPERATIONS
 from .household_roles import GUEST_ROLE, active_roles, caretaker_eligible_roles
@@ -289,6 +289,30 @@ def _progress(entry: HTBWConfigEntry, person_id: str) -> dict[str, Any]:
     }
 
 
+def _captured(hass: HomeAssistant, entry: HTBWConfigEntry, person_id: str) -> list[dict[str, Any]]:
+    """What the phrases were recorded with, and by which caretaker, if one did it.
+
+    Phrases alike are counted together, in the order they were first used.
+    """
+    names = person_names(hass)
+    found: dict[tuple[Any, ...], dict[str, Any]] = {}
+    for phrase in captured(read_consent(entry, person_id)[1]):
+        caretaker = phrase.get("caretaker")
+        key = (phrase.get("channel"), phrase.get("microphone"), caretaker)
+        entry_view = found.setdefault(
+            key,
+            {
+                "channel": key[0],
+                "microphone": key[1],
+                "by_caretaker": caretaker is not None,
+                "caretaker": names.get(caretaker) if caretaker else None,
+                "phrases": 0,
+            },
+        )
+        entry_view["phrases"] += 1
+    return list(found.values())
+
+
 def _voice_identity(
     hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
 ) -> dict[str, Any]:
@@ -298,6 +322,7 @@ def _voice_identity(
             "enrollment": _enrollment(hass, entry, user, person_id),
             "enrolled": _enrolled(entry, person_id),
             "progress": _progress(entry, person_id),
+            "captured": _captured(hass, entry, person_id),
             "blocker": readiness.blocker.value if readiness.blocker is not None else None,
             "consent": _own_consent(entry, person_id, hass),
         }
@@ -307,6 +332,7 @@ def _voice_identity(
             "enrollment": _enrollment(hass, entry, user, person_id),
             "enrolled": _enrolled(entry, person_id),
             "progress": _progress(entry, person_id),
+            "captured": _captured(hass, entry, person_id),
             "blocker": household.value if household is not None else None,
             "consent": delegated,
         }

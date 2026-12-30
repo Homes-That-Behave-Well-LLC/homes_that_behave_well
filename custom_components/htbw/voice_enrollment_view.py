@@ -38,6 +38,7 @@ class VoiceEnrollmentView(HomeAssistantView):
 
     The body names the ``person_id`` and one of: ``recordings``, all ten; ``index`` and
     ``recording``, one phrase to save; ``saved``, to finish with the ten saved (DL-264).
+    ``microphones`` or ``microphone`` may name what they were recorded with.
     """
 
     url = ENROLLMENT_URL
@@ -66,9 +67,13 @@ class VoiceEnrollmentView(HomeAssistantView):
             return self.json({"code": "not_loaded"}, HTTPStatus.CONFLICT)
         try:
             if one and recordings is not None and isinstance(index, int):
-                await async_save_phrase(hass, entry, user, person_id, index, recordings[0])
+                await async_save_phrase(
+                    hass, entry, user, person_id, index, recordings[0], body.get("microphone")
+                )
             else:
-                await async_enroll(hass, entry, user, person_id, recordings)
+                await async_enroll(
+                    hass, entry, user, person_id, recordings, body.get("microphones")
+                )
         except ConsentError as err:
             return self.json({"code": err.code}, HTTPStatus.CONFLICT)
         return self.json({"person": await get_person(hass, entry, user, person_id)})

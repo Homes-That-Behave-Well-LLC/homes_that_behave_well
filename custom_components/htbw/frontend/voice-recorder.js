@@ -133,18 +133,20 @@ export class VoiceRecorder {
     session.timer = win.setTimeout(onLimit, MAX_SECONDS * 1000);
   }
 
-  // Turns the microphone off and answers {recording} (base64) or {problem}.
+  // Turns the microphone off and answers {recording (base64), microphone} or {problem}. The
+  // microphone is the browser's own name for it; null when it gives none.
   async stop() {
     const session = this._session;
     if (!session) {
       return { problem: "failed" };
     }
     const rate = session.context.sampleRate;
+    const microphone = session.stream.getTracks()[0]?.label || null;
     this._release(session);
     try {
       const samples = await resample(this._win, joinChunks(session.chunks), rate);
       const problem = recordingProblem(samples);
-      return problem ? { problem } : { recording: toBase64(toPcm16(samples)) };
+      return problem ? { problem } : { recording: toBase64(toPcm16(samples)), microphone };
     } catch {
       return { problem: "failed" };
     }

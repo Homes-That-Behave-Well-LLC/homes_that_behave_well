@@ -371,7 +371,8 @@ phrase is recorded asks first, then deletes the recordings and revokes the conse
 while a phrase is recorded. Where the household keeps recordings (DL-264), *Next* saves the phrase and
 *Finish later* closes the dialog; the card then says how many are recorded and when they are deleted, and its
 button is *Continue Voice Enrollment*. Escape does the same as *Finish later* once a phrase is saved.
-Once nothing is left of an enrollment, the consent row says it ended and why, and the button is *Voice
+*Recorded with* names the microphone, and the caretaker if one did it, for a voice profile or an unfinished
+enrollment (DL-266). Once nothing is left of an enrollment, the consent row says it ended and why, and the button is *Voice
 Enrollment* again (DL-265).
 
 **Shown, not set here (DL-252).** What the household chose in Home Assistant and BehavesWell only reads, such

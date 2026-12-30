@@ -29,13 +29,15 @@ export function decideVoiceConsent(hass, personId, decision) {
 // The ten recordings go to Home Assistant once, after the last phrase, and nowhere else
 // (WP-22). An HTTP request, because they are larger than one websocket message may be.
 // The ten recordings, or null to finish with the ten the App saved (DL-264).
-export function enrollVoice(hass, personId, recordings) {
-  return postEnrollment(hass, { person_id: personId, ...(recordings ? { recordings } : { saved: true }) });
+// ``microphones`` names what each was recorded with, where the browser says (DL-144).
+export function enrollVoice(hass, personId, recordings, microphones = []) {
+  const named = recordings && microphones.some(Boolean) ? { microphones } : {};
+  return postEnrollment(hass, { person_id: personId, ...(recordings ? { recordings, ...named } : { saved: true }) });
 }
 
 // One phrase, saved by the App so the enrollment can be finished later (DL-264).
-export function saveVoicePhrase(hass, personId, index, recording) {
-  return postEnrollment(hass, { person_id: personId, index, recording });
+export function saveVoicePhrase(hass, personId, index, recording, microphone = null) {
+  return postEnrollment(hass, { person_id: personId, index, recording, ...(microphone ? { microphone } : {}) });
 }
 
 async function postEnrollment(hass, request) {

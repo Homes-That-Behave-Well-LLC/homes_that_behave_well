@@ -25,7 +25,8 @@ from pytest_homeassistant.test_util.aiohttp import (
 from pytest_homeassistant.typing import ClientSessionGenerator, WebSocketGenerator
 
 from custom_components.htbw import person_lifecycle
-from custom_components.htbw.consent import ConsentError
+from custom_components.htbw.consent import ConsentError, microphone_name
+from custom_components.htbw.consent import captured as consent_captured
 from custom_components.htbw.const import DOMAIN, VOICE_EVIDENCE_REFRESH_INTERVAL_SECONDS
 from custom_components.htbw.voice_enrollment import (
     MAX_RECORDING_BYTES,
@@ -251,6 +252,23 @@ async def test_a_caretaker_enrolls_the_person_who_cannot_enroll_alone(
     status, body = await _post(http)
     assert status == HTTPStatus.OK, body
     assert fake.people == [SELF]
+    # DL-144, DL-264: who was signed in, even where the browser names no microphone.
+    (captured,) = body["person"]["voice_identity"]["captured"]
+    assert captured == {
+        "channel": "browser",
+        "microphone": None,
+        "by_caretaker": True,
+        "caretaker": "synthetic_dad",
+        "phrases": 10,
+    }
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    phrases = consent_captured(person_lifecycle.read_consent(entry, SELF)[1])
+    assert [p["index"] for p in phrases] == list(range(10))
+    assert {(p["actor"], p["acting"], p["caretaker"]) for p in phrases} == {
+        (dad_user.id, "caretaker", DAD)
+    }
+    # A browser can't say which Room it is in: unknown, never guessed.
+    assert {(p["device_id"], p["area_id"]) for p in phrases} == {(None, None)}
 
 
 @pytest.mark.parametrize(
@@ -714,3 +732,72 @@ async def test_consent_stands_with_a_voiceprint_or_while_recording(
         assert (await _voice(ws))["consent"]["state"] == "granted"
         await _synchronize(hass)
     assert (await _voice(ws))["consent"]["state"] == "withdrawn"
+
+
+async def test_what_each_phrase_was_recorded_with_is_kept_with_the_consent(
+    hass: HomeAssistant,
+    keeping: EnrollingApp,
+    tmp_path: Path,
+    hass_ws_client: WebSocketGenerator,
+    hass_client: ClientSessionGenerator,
+    hass_admin_user: MockUser,
+) -> None:
+    """DL-144, Pattern 4: provenance stays in Core, and goes when the voice profile does."""
+    entry = await _household(hass, tmp_path, hass_admin_user, retain="retain")
+    ws, http = await hass_ws_client(hass), await hass_client()
+    assert (await _voice(ws))["captured"] == []
+    await _consent(ws, "grant")
+    await _send(http, index=0, recording=TEN[0], microphone="Desk mic")
+    await _send(http, index=1, recording=TEN[0], microphone="Desk mic")
+    # Recorded again with another microphone: that phrase's entry is replaced.
+    await _send(http, index=1, recording=TEN[0], microphone="Phone mic")
+    assert all(set(sent) == {"person_id", "index", "recording"} for sent in keeping.received)
+    seen = [(c["microphone"], c["phrases"]) for c in (await _voice(ws))["captured"]]
+    assert seen == [("Desk mic", 1), ("Phone mic", 1)]
+
+    # The phrase is with the App: not knowing how it was captured never undoes that.
+    with patch.object(
+        person_lifecycle, "record_capture", side_effect=ConsentError("not_allowed_when_withdrawn")
+    ):
+        assert (await _phrase(http, 2))[0] == HTTPStatus.OK
+    assert len(keeping.saved[SELF]) == 3
+    assert sum(c["phrases"] for c in (await _voice(ws))["captured"]) == 2
+
+    await _consent(ws, "withdraw")
+    assert (await _voice(ws))["captured"] == []
+    with pytest.raises(ConsentError):
+        person_lifecycle.record_capture(
+            person_lifecycle.trust_content(entry.runtime_data.stores) or {}, SELF, []
+        )
+
+
+async def test_ten_recordings_in_one_sitting_name_their_microphones(
+    hass: HomeAssistant,
+    voice_app: EnrollingApp,
+    tmp_path: Path,
+    hass_ws_client: WebSocketGenerator,
+    hass_client: ClientSessionGenerator,
+    hass_admin_user: MockUser,
+) -> None:
+    await _household(hass, tmp_path, hass_admin_user)
+    ws, http = await hass_ws_client(hass), await hass_client()
+    await _consent(ws, "grant")
+    status, body = await _send(http, recordings=TEN, microphones=["Desk mic"] * 9)
+    assert status == HTTPStatus.OK
+    seen = [(c["microphone"], c["phrases"]) for c in body["person"]["voice_identity"]["captured"]]
+    assert seen == [("Desk mic", 9), (None, 1)]
+    assert set(voice_app.received[0]) == {"person_id", "recordings"}
+
+
+@pytest.mark.parametrize(
+    ("given", "kept"),
+    [
+        (None, None),
+        (7, None),
+        ("  ", None),
+        (" Desk\n mic\x00", "Desk mic"),
+        ("m" * 500, "m" * 120),
+    ],
+)
+def test_a_microphone_name_is_only_ever_a_short_line(given: Any, kept: str | None) -> None:
+    assert microphone_name(given) == kept

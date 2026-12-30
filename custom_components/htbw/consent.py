@@ -15,6 +15,8 @@ a Voiceprint for the Person and BehavesWell may use it as eligible identity evid
         "version": <opaque hex, new for every change (DL-104)>,
         "history": [{"event", "at", "actor", "basis", "surface", "version",
                      "acting", "authority"}, ...],
+        "capture": [{"index", "at", "actor", "acting", "caretaker", "channel",
+                     "microphone", "device_id", "area_id"}, ...],
         "deletion": null | {"status": "pending" | "deleted" | "failed" | "not_required",
                             "requested_at", "completed_at", "reason", "trigger"}}}}
 
@@ -69,6 +71,13 @@ SURFACE_RESTORE_CHECK = "restore_check"
 # Ended because there is no Voiceprint and no unfinished enrollment to consent to (DL-265).
 BASIS_NOT_ENROLLED = "not_enrolled"
 SURFACE_VOICE_ENROLLMENT = "voice_enrollment"
+
+
+# How a phrase was recorded (DL-144, Pattern 4). A browser can't say which Room it is in, so
+# its device and Room are recorded as unknown (null), never guessed.
+CHANNEL_BROWSER = "browser"
+CAPTURE = "capture"
+_MICROPHONE_LENGTH = 120
 
 
 class ConsentState(StrEnum):
@@ -141,6 +150,7 @@ class ConsentRecord:
     version: str
     history: tuple[Mapping[str, Any], ...]
     deletion: Mapping[str, Any] | None
+    capture: tuple[Any, ...] = ()
 
     @property
     def deletion_status(self) -> DeletionStatus | None:
@@ -189,8 +199,16 @@ def _record(key: Any, raw: Any) -> ConsentRecord:
         or not (deletion is None or isinstance(deletion, dict))
     ):
         raise ValueError("Malformed consent record")
+    capture = raw.get(CAPTURE)
     return ConsentRecord(
-        key, person_id, purpose, ConsentState(state), version, tuple(history), deletion
+        key,
+        person_id,
+        purpose,
+        ConsentState(state),
+        version,
+        tuple(history),
+        deletion,
+        tuple(capture) if isinstance(capture, list) else (),
     )
 
 
@@ -283,6 +301,9 @@ def apply_decision(
     stored["state"] = target.value
     stored["version"] = version
     stored["history"] = [*copy.deepcopy(list(existing.history)), event]
+    if decision is not ConsentDecision.CONFIRM:
+        # It describes one enrollment: a new one starts empty, and a deleted one keeps none.
+        stored.pop(CAPTURE, None)
     if decision is ConsentDecision.WITHDRAW and not existing.deletion_outstanding:
         # DL-43: withdrawal triggers deletion; the floor records that it was triggered.
         # A deletion already under way simply continues.
@@ -294,6 +315,40 @@ def apply_decision(
             "trigger": "withdrawal" if basis in (BASIS_SELF, BASIS_CARETAKER) else basis,
         }
     return existing.key
+
+
+def microphone_name(value: Any) -> str | None:
+    """The microphone's name as the browser gave it, shortened; None when it gave none."""
+    if not isinstance(value, str):
+        return None
+    return (
+        " ".join("".join(c if c.isprintable() else " " for c in value).split())[:_MICROPHONE_LENGTH]
+        or None
+    )
+
+
+def record_capture(content: dict[str, Any], person_id: str, phrases: list[dict[str, Any]]) -> None:
+    """Record how each phrase was captured (DL-144; identity-contract.md, Contract B).
+
+    Provenance only: never identity, never authorization, never a recording. A phrase
+    recorded again replaces its entry. Refused once consent no longer stands.
+    """
+    record = find(content, person_id)
+    if record is None or record.state is not ConsentState.GRANTED:
+        raise ConsentError(f"not_allowed_when_{current_state(record).value}")
+    stored = content[SECTION_CONSENT][record.key]
+    kept = {p["index"]: p for p in captured(record)}
+    kept.update({p["index"]: p for p in phrases})
+    stored[CAPTURE] = [kept[index] for index in sorted(kept)]
+
+
+def captured(record: ConsentRecord | None) -> list[dict[str, Any]]:
+    """How the current enrollment's phrases were recorded, in order; unknown ones are absent."""
+    return [
+        dict(p)
+        for p in (record.capture if record is not None else ())
+        if isinstance(p, dict) and type(p.get("index")) is int
+    ]
 
 
 def record_deletion_result(

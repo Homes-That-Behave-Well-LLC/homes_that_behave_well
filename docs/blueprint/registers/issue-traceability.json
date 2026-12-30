@@ -4540,7 +4540,9 @@
     "BW-REQ-2471",
     "BW-REQ-2472",
     "BW-REQ-2477",
-    "BW-REQ-2478"
+    "BW-REQ-2478",
+    "BW-REQ-2479",
+    "BW-REQ-2480"
    ],
    "work_packages": [
     "WP-21",

@@ -87,6 +87,10 @@ Owner-approved 2026-12-28.
   their current caretaker from the first phrase not saved (DL-264).
 - The App must delete an unfinished Voice Enrollment and all of its recordings 30 days after its first phrase
   was saved (DL-264).
+- Each phrase must record who was signed in, whether they acted as the Person's caretaker, and the channel,
+  microphone, device and Room it was recorded with, each unknown where it can't be established (DL-144, DL-266).
+- That record must be kept with the Person's consent record, never sent to the App, and removed when the consent
+  is withdrawn or a new enrollment starts (DL-266).
 - Voice Identity consent must end when the App reports neither a Voiceprint nor an unfinished Voice Enrollment
   for the Person, and enrolling must then start over with consent (DL-265).
 - Consent must not be ended while the App or its storage is unavailable, or less than a day after it was given

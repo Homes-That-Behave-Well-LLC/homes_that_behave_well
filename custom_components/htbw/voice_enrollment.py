@@ -42,13 +42,24 @@ from typing import Any
 
 from homeassistant.auth.models import User
 from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
 
 from .authorization import SubjectRelationship, subject_relationship
-from .consent import ConsentDecision, ConsentError, ConsentState, current_state
+from .consent import (
+    ACTING_CARETAKER,
+    ACTING_SELF,
+    CHANNEL_BROWSER,
+    ConsentDecision,
+    ConsentError,
+    ConsentState,
+    current_state,
+    microphone_name,
+)
 from .const import ExternalStorageOutcome, VoiceEvidenceOutcome
 from .models import HTBWConfigEntry
 from .person_lifecycle import (
     ERR_CARETAKER_REQUIRED,
+    async_record_capture,
     confirmation_needed,
     consent_paused,
     delegated_authority,
@@ -250,8 +261,12 @@ class EnrollmentOffer:
         return self.allowed and self.blocker is None
 
 
-def _delegated(hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str) -> bool:
-    """Whether the user acts for the Person as their caretaker; refuses anyone else.
+def _delegated(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
+) -> str | None:
+    """The caretaker's Person when the user acts as one, None for the Person themselves.
+
+    Anyone else is refused.
 
     Enrolling is the consent the caretaker is responsible for (DL-235, DL-245), so it needs
     the same current authority as giving it. Administrator status is never consulted.
@@ -259,9 +274,8 @@ def _delegated(hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_i
     if subject_relationship(hass, user, person_id) is SubjectRelationship.SELF:
         if self_consent_blocked(entry, person_id):
             raise ConsentError(ERR_CARETAKER_REQUIRED)
-        return False
-    delegated_authority(hass, entry, user, person_id, ConsentDecision.GRANT)
-    return True
+        return None
+    return delegated_authority(hass, entry, user, person_id, ConsentDecision.GRANT).caretaker_id
 
 
 def _app_blocker(entry: HTBWConfigEntry) -> EnrollmentBlocker | None:
@@ -327,13 +341,28 @@ async def _ready_to_enroll(
             consent=current_state(record) if available else ConsentState.NOT_GIVEN,
             voiceprint_exists=evidence.voiceprint_exists(person_id),
             deletion_outstanding=record is not None and record.deletion_outstanding,
-            caretaker_required=not delegated and self_consent_blocked(entry, person_id),
+            caretaker_required=delegated is None and self_consent_blocked(entry, person_id),
             consent_unconfirmed=confirmation_needed(entry, record),
         ).blocker
         blocker = blocker or _app_blocker(entry)
         if blocker is not None:
             raise ConsentError(blocker.value)
         yield evidence
+
+
+def _phrase(user: User, caretaker: str | None, index: int, microphone: Any) -> dict[str, Any]:
+    """How one phrase was recorded, and who was signed in (DL-144, DL-264)."""
+    return {
+        "index": index,
+        "at": dt_util.utcnow().isoformat(),
+        "actor": user.id,
+        "acting": ACTING_SELF if caretaker is None else ACTING_CARETAKER,
+        "caretaker": caretaker,
+        "channel": CHANNEL_BROWSER,
+        "microphone": microphone_name(microphone),
+        "device_id": None,
+        "area_id": None,
+    }
 
 
 async def async_save_phrase(
@@ -343,15 +372,20 @@ async def async_save_phrase(
     person_id: str,
     index: int,
     recording: bytes,
+    microphone: Any = None,
 ) -> None:
     """Have the App save one phrase, so this enrollment can be finished later (DL-264)."""
-    _delegated(hass, entry, user, person_id)
+    caretaker = _delegated(hass, entry, user, person_id)
     if not 0 <= index < RECORDING_COUNT or not _valid_recording(recording):
         raise ConsentError(ERR_INVALID_RECORDINGS)
     async with _ready_to_enroll(hass, entry, user, person_id) as evidence:
         if not evidence.resumable():
             raise ConsentError(f"{ERR_ENROLLMENT_FAILED}_{REASON_NOT_KEPT}")
         outcome, reason = await evidence.async_save_recording(person_id, index, recording)
+        if outcome == "saved":
+            await async_record_capture(
+                entry, person_id, [_phrase(user, caretaker, index, microphone)]
+            )
     if outcome != "saved":
         raise ConsentError(f"{ERR_ENROLLMENT_FAILED}_{reason}")
 
@@ -362,13 +396,14 @@ async def async_enroll(
     user: User,
     person_id: str,
     recordings: list[bytes] | None,
+    microphones: Any = None,
 ) -> None:
     """Have the App create the Person's Voiceprint from these ten recordings.
 
     With None, from the ten phrases it saved (DL-264). Raises ``ConsentError`` with the
     blocker, or ``enrollment_failed_<reason>`` when the App couldn't create it.
     """
-    _delegated(hass, entry, user, person_id)
+    caretaker = _delegated(hass, entry, user, person_id)
     if recordings is not None and (
         len(recordings) != RECORDING_COUNT or not all(map(_valid_recording, recordings))
     ):
@@ -379,5 +414,11 @@ async def async_enroll(
             if unfinished is None or unfinished.saved_recordings != RECORDING_COUNT:
                 raise ConsentError(ERR_INVALID_RECORDINGS)
         outcome, reason = await evidence.async_create_enrollment(person_id, recordings)
+        if outcome == "created" and recordings is not None:
+            named = microphones if isinstance(microphones, list) else []
+            named = [*named, *[None] * RECORDING_COUNT][:RECORDING_COUNT]
+            await async_record_capture(
+                entry, person_id, [_phrase(user, caretaker, i, m) for i, m in enumerate(named)]
+            )
     if outcome != "created":
         raise ConsentError(f"{ERR_ENROLLMENT_FAILED}_{reason}")
