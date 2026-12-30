@@ -120,7 +120,7 @@ async def test_deleting_a_person_or_the_household_deletes_what_was_saved(runtime
     assert not _draft_dir(branch).exists() and _draft_dir(branch, OTHER).exists()
     assert runtime.delete_household()["outcome"] == "deleted"
     assert not _draft_dir(branch, OTHER).exists()
-    assert (await _save(runtime, 0, TEN[0]))["reason_code"] == "storage_error"
+    assert (await _save(runtime, 0, TEN[0]))["reason_code"] == "voice_data_deleted"
 
 
 async def test_it_is_deleted_thirty_days_after_the_first_phrase(runtime, branch, monkeypatch):

@@ -28,6 +28,7 @@ Person identifiers are never used as path components; they are hashed.
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import io
 import os
@@ -56,6 +57,9 @@ RECORD_FILE = "record.json"
 MANIFEST_FILE = "manifest.json"
 ACCURACY_FILE = "accuracy.json"
 MAX_PERSON_ID_LENGTH = 256
+
+
+DELETED_MARKER = ".voice-data-deleted"
 
 
 class StorageError(Exception):
@@ -727,6 +731,23 @@ class EvidenceStore:
             if self._verified_location(location, parent) and any(location.iterdir()):
                 return True
         return False
+
+    # A folder, not a file: Core removes the branch only while it holds no file.
+    @property
+    def _deleted_marker(self) -> Path:
+        return self._bio() / DELETED_MARKER
+
+    def mark_deleted(self) -> None:
+        """Mark this branch as the one whose voice data was deleted."""
+        self._deleted_marker.mkdir(exist_ok=True)
+
+    def marked_deleted(self) -> bool:
+        """Whether this is still that branch; one provisioned since doesn't carry the mark."""
+        return self._deleted_marker.is_dir()
+
+    def clear_deleted_mark(self) -> None:
+        with contextlib.suppress(FileNotFoundError):
+            self._deleted_marker.rmdir()
 
     def holds_any_recordings(self) -> bool:
         """Whether any retained, saved or handed-off recording remains in the attached branch."""

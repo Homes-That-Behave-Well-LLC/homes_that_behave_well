@@ -57,6 +57,7 @@ from .model_artifact import (
 from .secret_store import SecretStore
 from .settings import Settings
 from .storage import (
+    BiometricWritesBlockedError,
     EvidenceStore,
     StorageError,
     StorageUnavailableError,
@@ -636,9 +637,13 @@ class EvidenceRuntime:
                 reason = err.reason_code
             except VoiceprintAlreadyExistsError:
                 reason = const.REASON_VOICEPRINT_EXISTS
+            except BiometricWritesBlockedError:
+                reason = const.REASON_VOICE_DATA_DELETED
             except (StorageError, OSError, ValueError):
                 reason = const.REASON_ENROLLMENT_STORAGE_ERROR
         outcome = "saved" if reason is None else "enrollment_failed"
+        if reason is not None:
+            log_event(_LOGGER, logging.WARNING, "enrollment_phrase_not_saved", reason=reason)
         return {
             "person_id": person_id,
             "outcome": outcome,
@@ -672,6 +677,8 @@ class EvidenceRuntime:
                 reason = const.REASON_VOICEPRINT_EXISTS
             except EncoderError:
                 reason = const.REASON_ENROLLMENT_ENCODER_FAILED
+            except BiometricWritesBlockedError:
+                reason = const.REASON_VOICE_DATA_DELETED
             except (StorageError, OSError, ValueError):
                 reason = const.REASON_ENROLLMENT_STORAGE_ERROR
         outcome = "created" if reason is None else "enrollment_failed"

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Final
 
-APP_VERSION: Final = "0.5.0"
+APP_VERSION: Final = "0.5.1"
 CONTRACT_VERSION: Final = "1.0"
 
 DEFAULT_PORT: Final = 8099
@@ -77,6 +77,8 @@ REASON_APP_UNAVAILABLE: Final = "app_unavailable"
 REASON_VOICEPRINT_EXISTS: Final = "voiceprint_exists"
 REASON_ENROLLMENT_ENCODER_FAILED: Final = "encoder_failed"
 REASON_ENROLLMENT_STORAGE_ERROR: Final = "storage_error"
+# Voice data was deleted for the household and Voice Identity not turned on again since.
+REASON_VOICE_DATA_DELETED: Final = "voice_data_deleted"
 # Contract C technical outcomes and their reasons (identity-contract.md, Contract C).
 OUTCOME_UNAVAILABLE: Final = "unavailable"
 OUTCOME_INCOMPATIBLE: Final = "incompatible"

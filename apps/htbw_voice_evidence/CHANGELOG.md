@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.1
+
+- **Fixed: nothing could be saved after Voice Identity was turned off and quickly on again**
+  (issue #163). The App now recognizes the new Voice Identity folder even when it never saw the old
+  one missing. An App already stuck this way recovers when it starts.
+- When a phrase or Voiceprint can't be saved for that reason, the answer is `voice_data_deleted`
+  instead of `storage_error`, and the log says a phrase wasn't saved and why.
+
 ## 0.5.0
 
 - **Household accuracy test** (issue #164, DL-270), for people who have a Voiceprint and agreed to

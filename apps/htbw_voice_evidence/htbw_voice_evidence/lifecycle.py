@@ -137,14 +137,16 @@ class VoiceprintLifecycle:
                 self._store.update_app_state(**{_STATE_BRANCH_RELEASED: True})
 
     def allow_biometric_writes(self) -> None:
-        """A branch was attached: lift the household-deletion block only after a release.
+        """A branch was attached: lift the household-deletion block only for a new one.
 
         Re-attaching the same, never-removed branch (an App restart, a reconnect, or a
-        failed disable) keeps the block: only a branch provisioned again after the
-        deleted one was seen gone means Voice Identity was turned back on.
+        failed disable) keeps the block: it still carries the deletion's mark. A branch
+        without it was provisioned since, so Voice Identity was turned back on, whether
+        or not the App happened to look while the deleted one was gone.
         """
         with self._lock:
-            if self._writes_blocked and self._branch_released:
+            if self._writes_blocked and (self._branch_released or not self._store.marked_deleted()):
+                self._store.clear_deleted_mark()
                 self._writes_blocked = False
                 self._branch_released = False
                 self._store.update_app_state(
@@ -399,6 +401,7 @@ class VoiceprintLifecycle:
                 self._store.update_app_state(
                     **{_STATE_WRITES_BLOCKED: True, _STATE_BRANCH_RELEASED: False}
                 )
+                self._store.mark_deleted()
                 removed = self._store.remove_all_biometric()
                 remains = self._store.biometric_evidence_remains()
             except StorageUnavailableError:

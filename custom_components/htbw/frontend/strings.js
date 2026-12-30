@@ -1655,6 +1655,7 @@ export const STRINGS = Object.freeze({
     starting: "Turning on the microphone…",
     recording: "Recording. Read the phrase, then select Stop recording.",
     captured: "Phrase recorded. Select Next to continue, or record it again.",
+    notSaved: "The phrase was recorded but not saved.",
     next: "Next",
     finish: "Next: create voice profile",
     stopTitle: "Cancel Voice Enrollment?",
@@ -1688,7 +1689,10 @@ export const STRINGS = Object.freeze({
       enrollment_failed_encoder_failed:
         "The Voice Evidence app couldn't create a voice profile from these recordings. Try again.",
       enrollment_failed_storage_error:
-        "The Voice Evidence app couldn't save the voice profile. Check the household's external storage.",
+        "The Voice Evidence app couldn't write to the household's Connected Storage. Check that it's connected, then try again.",
+      enrollment_failed_voice_data_deleted:
+        "Voice Identity was turned off and its voice data deleted, so nothing can be saved. An administrator can turn " +
+        "it off and on again in BehavesWell Core's integration settings.",
       enrollment_failed_recordings_not_kept:
         "This household no longer keeps recordings, so the phrases can't be saved for later. Cancel, " +
         "then start Voice Enrollment again.",

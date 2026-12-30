@@ -494,3 +494,20 @@ test("DL-267: what an assistant didn't record is said, and an answer after Cance
   await going;
   assert.equal(dialog.state.current, null);
 });
+
+// Owner's HA-DEV test, 2026-12-30: "Phrase recorded. Select Next" stood above the error.
+test("a phrase that wasn't saved says so and offers Try again, not Next", async () => {
+  const saving = PERSON({ recordings: "retain", state: "granted", actions: ["withdraw"] }, "Alex", { resumable: true, saved: 1, expires_at: null });
+  const { dialog, html } = start({ person: saving, answers: ["enrollment_failed_voice_data_deleted"] });
+  await settle();
+  await dialog.act("record");
+  await dialog.act("stop");
+  assert.match(html(), /Phrase recorded\. Select Next/);
+  await dialog.act("next");
+  assert.match(html(), /recorded but not saved/);
+  assert.match(html(), /Voice Identity was turned off/);
+  assert.doesNotMatch(html(), /Select Next/);
+  assert.match(html(), /data-enroll="next">Try again</);
+  await dialog.act("next");
+  assert.equal(dialog.state.index, 2, "the same recording is sent again and saved");
+});

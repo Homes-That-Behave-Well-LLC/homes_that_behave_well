@@ -140,7 +140,7 @@ function phraseStep(state) {
   const listening = state.mic === "listening";
   const busy = listening || state.mic === "starting" || state.mic === "stopping" || state.pending;
   const T = state.delegated ? V.delegated : V.self;
-  const status = state.pending ? V.saving : recording ? V.recording : listening ? V.assistant.listening : state.mic === "starting" ? V.starting : state.current ? V.captured : (usesAssistant(state) ? T.assistantInstruction : T.instruction)(state.name);
+  const status = state.pending ? V.saving : recording ? V.recording : listening ? V.assistant.listening : state.mic === "starting" ? V.starting : state.current ? (state.error ? V.notSaved : V.captured) : (usesAssistant(state) ? T.assistantInstruction : T.instruction)(state.name);
   const record = recording
     ? button("stop", V.stop, "filled")
     : button("record", state.current ? V.recordAgain : V.record, state.current ? "outlined" : "accent", busy || !state.source);
@@ -150,7 +150,7 @@ function phraseStep(state) {
 <blockquote class="phrase-card${recording || listening ? " recording" : ""}" lang="en">${PHRASES[state.index]}</blockquote>
 <p class="quiet" role="status">${status}</p>${alertBox(state.error ? V.microphone[state.error] ?? enrollmentErrorText(state.error) : null)}
 <div class="phrase-actions">${record}</div>${sourceChoice(state, busy || recording)}`,
-    [button("close", V.cancel, "plain", state.pending), laterButton(state), button("next", state.index + 1 === total ? V.finish : V.next, "accent", !state.current || recording || busy)],
+    [button("close", V.cancel, "plain", state.pending), laterButton(state), button("next", state.current && state.error ? V.tryAgain : state.index + 1 === total ? V.finish : V.next, "accent", !state.current || recording || busy)],
   );
 }
 

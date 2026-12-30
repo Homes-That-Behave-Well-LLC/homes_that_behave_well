@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1505,
+  "cases": 1509,
   "cited": 217,
-  "file_level_only": 1288
+  "file_level_only": 1292
  },
  "entries": [
   {
@@ -20876,6 +20876,29 @@
    "test_level": "App unit (pytest)"
   },
   {
+   "id": "apps/htbw_voice_evidence/tests/test_contract_d.py::test_branch_replaced_between_two_checks_accepts_enrollment",
+   "file": "apps/htbw_voice_evidence/tests/test_contract_d.py",
+   "runner": "pytest",
+   "behaviour": "Turned off and on again before the App looked: the new folder is still recognized.",
+   "cites": [],
+   "components": [
+    "CMP-VE"
+   ],
+   "capabilities": [
+    "CAP-032"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "App unit (pytest)"
+  },
+  {
    "id": "apps/htbw_voice_evidence/tests/test_contract_d.py::test_enrollment_racing_household_delete_cannot_write",
    "file": "apps/htbw_voice_evidence/tests/test_contract_d.py",
    "runner": "pytest",
@@ -20903,6 +20926,52 @@
    "file": "apps/htbw_voice_evidence/tests/test_contract_d.py",
    "runner": "pytest",
    "behaviour": "test_write_block_survives_restart_and_reconnect_of_the_same_branch",
+   "cites": [],
+   "components": [
+    "CMP-VE"
+   ],
+   "capabilities": [
+    "CAP-032"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "App unit (pytest)"
+  },
+  {
+   "id": "apps/htbw_voice_evidence/tests/test_contract_d.py::test_blocked_enrollment_says_why",
+   "file": "apps/htbw_voice_evidence/tests/test_contract_d.py",
+   "runner": "pytest",
+   "behaviour": "The household is told voice data was deleted, not that its storage is at fault.",
+   "cites": [],
+   "components": [
+    "CMP-VE"
+   ],
+   "capabilities": [
+    "CAP-032"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "App unit (pytest)"
+  },
+  {
+   "id": "apps/htbw_voice_evidence/tests/test_contract_d.py::test_deletion_mark_never_stops_core_removing_the_branch",
+   "file": "apps/htbw_voice_evidence/tests/test_contract_d.py",
+   "runner": "pytest",
+   "behaviour": "Core removes a branch only while it holds no file; the mark is a folder.",
    "cites": [],
    "components": [
     "CMP-VE"
@@ -33496,11 +33565,30 @@
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
    "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/voice-enrollment.test.mjs::a phrase that wasn't saved says so and offers Try again, not Next",
+   "file": "tests/frontend/voice-enrollment.test.mjs",
+   "runner": "node:test",
+   "behaviour": "a phrase that wasn't saved says so and offers Try again, not Next",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
   }
  ],
  "requirement_counts": {
   "REQUIREMENT": 369,
-  "UNRESOLVED": 503,
-  "FEATURE-LEVEL ONLY": 633
+  "UNRESOLVED": 504,
+  "FEATURE-LEVEL ONLY": 636
  }
 }

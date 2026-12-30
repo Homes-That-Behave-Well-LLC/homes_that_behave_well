@@ -430,6 +430,21 @@ async def test_no_enrollment_after_household_delete_until_reenabled(runtime_fact
     assert runtime.store.get_voiceprint(PERSON) is None
 
 
+async def test_branch_replaced_between_two_checks_accepts_enrollment(runtime_factory, branch):
+    """Turned off and on again before the App looked: the new folder is still recognized."""
+    runtime = await runtime_factory()
+    _, body = await _delete_household(runtime)
+    assert body["outcome"] == "deleted"
+    shutil.rmtree(branch)
+    provision_branch(branch.parents[2])  # The App never saw the folder missing.
+    await runtime.refresh_external_storage()
+    await runtime.refresh_external_storage()
+    assert runtime.store.biometric_root == branch
+    assert runtime.lifecycle.biometric_writes_blocked is False
+    runtime.lifecycle.create_voiceprint(OTHER, synthetic_recordings())
+    assert runtime.store.get_voiceprint(OTHER) is not None
+
+
 async def test_enrollment_racing_household_delete_cannot_write(runtime_factory, monkeypatch):
     runtime = await runtime_factory()
     runtime.lifecycle.create_voiceprint(PERSON, synthetic_recordings())
@@ -479,6 +494,26 @@ async def test_write_block_survives_restart_and_reconnect_of_the_same_branch(
     assert restarted.lifecycle.biometric_writes_blocked is True
     with pytest.raises(BiometricWritesBlockedError):
         restarted.lifecycle.create_voiceprint(OTHER, synthetic_recordings())
+
+
+async def test_blocked_enrollment_says_why(runtime_factory):
+    """The household is told voice data was deleted, not that its storage is at fault."""
+    runtime = await runtime_factory()
+    runtime.lifecycle.apply_retention(True)
+    await _delete_household(runtime)
+    recordings = synthetic_recordings()
+    saved = runtime.save_recording(PERSON, 0, recordings[0])
+    assert (saved["outcome"], saved["reason_code"]) == ("enrollment_failed", "voice_data_deleted")
+    created = runtime.create_enrollment(PERSON, recordings)
+    assert created["reason_code"] == "voice_data_deleted"
+
+
+async def test_deletion_mark_never_stops_core_removing_the_branch(runtime_factory, branch):
+    """Core removes a branch only while it holds no file; the mark is a folder."""
+    runtime = await runtime_factory()
+    await _delete_household(runtime)
+    assert runtime.store.marked_deleted()
+    assert not [p for p in branch.rglob("*") if not p.is_dir()]
 
 
 async def test_failed_household_delete_keeps_writes_blocked(runtime_factory, monkeypatch):
