@@ -480,14 +480,45 @@ def wordmark_svg(key: str) -> str:
 
 
 # ===========================================================================
+# BehavesWell Core square icon (Owner selection 2026-12-30: option D, DL-274; #227)
+# ===========================================================================
+ICON_TILE = '<rect x="0.8" y="0.8" width="46.4" height="46.4" rx="9.2" {fill}stroke="currentColor" stroke-width="1.6"/>'
+
+
+def core_icon_svg() -> str:
+    """The approved wordmark's own letters, "Behaves" over "Well", in a rounded square."""
+    text = (CANON / "wordmark" / "behaveswell.svg").read_text(encoding="utf-8")
+    letters = re.findall(r'<path d="[^"]+"/>', text)
+    assert len(letters) == len("BehavesWell")
+    # (letters, left edge in the wordmark, baseline, scale): both words start at x 5.2.
+    words = ((letters[:7], 12.29, 20.5, 0.0765), (letters[7:], 511.86, 38.5, 0.1462))
+    body = "".join(
+        f'<g transform="translate({5.2 - left * k:.3f} {base:g}) scale({k:g})">{"".join(ds)}</g>'
+        for ds, left, base, k in words
+    )
+    body = ICON_TILE.format(fill='fill="none" ') + f'<g fill="currentColor">{body}</g>'
+    return svg(48, 48, body, "BehavesWell Core icon")
+
+
+def core_icon_on_tile(master: str, theme: str) -> str:
+    """The icon as Home Assistant shows it: the master in one ink on a solid tile, so that it
+    stays readable on any page. "light" is the regular version, "dark" the reverse."""
+    fill = {"light": INK["dark"], "dark": PAGE["dark"]}[theme]
+    return ink(master.replace('fill="none"', f'fill="{fill}"', 1), INK[theme])
+
+
+# ===========================================================================
 # Writing masters and derived SVGs
 # ===========================================================================
 def masters() -> dict[str, str]:
-    """Every canonical master except the wordmarks (path relative to CANON -> text)."""
+    """Every canonical master except the wordmarks (path relative to CANON -> text).
+
+    The Core icon is built from the committed wordmark, so it needs no font."""
     out = {f"framework/glyphs/{slug}.svg": glyph_svg(slug) for slug, *_ in STAGES}
     out["framework/interlock/interlock-block.svg"] = block_svg(None, "outlined")
     out.update({f"subjects/{k}.svg": subject_svg(k) for k in SUBJECTS})
     out.update({f"products/{k}.svg": svg(48, 48, fn(), t) for k, (t, fn) in PRODUCTS.items()})
+    out["products/behaveswell-core-icon.svg"] = core_icon_svg()
     return out
 
 
@@ -677,6 +708,14 @@ def _viewbox(text: str) -> tuple[float, float]:
     return float(m.group(1)), float(m.group(2))
 
 
+def core_icon_jobs(master: str) -> list[tuple[Path, str, int, int]]:
+    return [
+        (BRAND / f"{prefix}icon{suffix}.png", core_icon_on_tile(master, theme), n, n)
+        for prefix, theme in (("", "light"), ("dark_", "dark"))
+        for suffix, n in (("", 256), ("@2x", 512))
+    ]
+
+
 def png_jobs(files: dict[str, str]) -> list[tuple[Path, str, int, int]]:
     jobs = []
     png = CANON / "png"
@@ -715,6 +754,8 @@ def png_jobs(files: dict[str, str]) -> list[tuple[Path, str, int, int]]:
     for prefix, theme in (("", "light"), ("dark_", "dark")):
         jobs.append((BRAND / f"{prefix}logo.png", ink(t, INK[theme]), round(256 * vw / vh), 256))
         jobs.append((BRAND / f"{prefix}logo@2x.png", ink(t, INK[theme]), round(512 * vw / vh), 512))
+    # Home Assistant brand icon (runtime asset): the BehavesWell Core square icon, 256 / 512.
+    jobs += core_icon_jobs(files["products/behaveswell-core-icon.svg"])
     return jobs
 
 

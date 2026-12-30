@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1541,
+  "cases": 1542,
   "cited": 227,
-  "file_level_only": 1314
+  "file_level_only": 1315
  },
  "entries": [
   {
@@ -19624,6 +19624,29 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
+   "id": "tests/test_visual_canon.py::test_core_icon_is_the_wordmarks_own_letters",
+   "file": "tests/test_visual_canon.py",
+   "runner": "pytest",
+   "behaviour": "test_core_icon_is_the_wordmarks_own_letters",
+   "cites": [],
+   "components": [
+    "CMP-CORE"
+   ],
+   "capabilities": [
+    "CAP-170"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
    "id": "tests/test_visual_canon.py::test_png_exports_match_their_declared_size",
    "file": "tests/test_visual_canon.py",
    "runner": "pytest",
@@ -34234,6 +34257,6 @@
  "requirement_counts": {
   "REQUIREMENT": 375,
   "UNRESOLVED": 530,
-  "FEATURE-LEVEL ONLY": 636
+  "FEATURE-LEVEL ONLY": 637
  }
 }

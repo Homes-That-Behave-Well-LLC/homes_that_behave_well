@@ -3463,7 +3463,9 @@
    ],
    "contracts": [],
    "prerequisites": [],
-   "decisions": [],
+   "decisions": [
+    "DL-274"
+   ],
    "scope": "#227, #228",
    "tests": "Visual canon tests",
    "acceptance": "Owner approval of artwork",

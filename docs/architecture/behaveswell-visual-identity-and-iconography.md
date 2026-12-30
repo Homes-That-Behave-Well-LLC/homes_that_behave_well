@@ -385,7 +385,7 @@ implementation. Until #202 delivers, #226 uses transitional branding (UX/IA §24
 | Foundation distinguishing treatment | Decided (D1): identical geometry; glyph, Layer 0 labelling, placement |
 | Foundation beams/piers metaphor | Selected |
 | Six stage glyph directions | **Owner accepted** 2026-12-08 (Operational Trust A2, Foundation F1); canonical SVGs (§15.3) |
-| Core mark | **Owner accepted** 2026-12-08: wordmark-led, "BehavesWell Core" option B (§15.2). Core app icon not designed (§15.9) |
+| Core mark | **Owner accepted** 2026-12-08: wordmark-led, "BehavesWell Core" option B (§15.2). Core square icon accepted 2026-12-30 (§15.9, DL-274) |
 | Voice Evidence mark | **Owner accepted** 2026-12-08: mark A, canonical SVG; adoption by the App not performed (§15.10) |
 | Extended Intelligence mark | **Owner approved** 2026-12-08: mark A, canonical SVG; product acceptance and adoption in its own repository (D2, §15.10) |
 | Light/dark construction | `currentColor` masters; light, dark, monochrome and high-contrast exports validated (§15.7) |
@@ -560,6 +560,12 @@ the Owner accepted, and none is invented here. The integration's `icon.png` and 
 therefore stay the **transitional** house-and-heart icon, unchanged. **Requirement recorded:** a square
 BehavesWell Core icon, consistent with the wordmark and environment-neutral, to be designed and accepted
 before the transitional icon is replaced.
+
+**Resolved 2026-12-30 (DL-274, #227).** The Owner accepted option D: the approved wordmark's own letters,
+light "Behaves" above bold "Well", stacked in a rounded square. The master is
+`docs/visual-canon/products/behaveswell-core-icon.svg`. The integration's `icon.png` and `dark_icon.png`,
+with `@2x`, show it on a solid tile (ink on `#F4F1EA`, or `#F4F1EA` on `#111418`) and replace the
+transitional icon. It is not an abstract mark or a BW monogram, so §15.1 stands.
 
 ### 15.10 Transfer and adoption instructions (other products)
 

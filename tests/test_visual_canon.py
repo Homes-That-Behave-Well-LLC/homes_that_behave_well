@@ -83,6 +83,17 @@ def test_wordmarks_are_outlined_paths() -> None:
         assert "<path" in text and "currentColor" in text
 
 
+def test_core_icon_is_the_wordmarks_own_letters(builder: ModuleType) -> None:
+    # DL-274: the approved letters, stacked. No symbol, and never a BW monogram (#202).
+    wordmark = (CANON / "wordmark" / "behaveswell.svg").read_text(encoding="utf-8")
+    icon = (CANON / "products" / "behaveswell-core-icon.svg").read_text(encoding="utf-8")
+    letters = re.findall(r'<path d="[^"]+"/>', wordmark)
+    assert re.findall(r'<path d="[^"]+"/>', icon) == letters and len(letters) == 11
+    light, dark = (builder.core_icon_on_tile(icon, theme) for theme in ("light", "dark"))
+    assert "currentColor" not in light + dark and 'fill="none"' not in light + dark
+    assert light != dark
+
+
 def test_png_exports_match_their_declared_size(builder: ModuleType) -> None:
     pngs = sorted((CANON / "png").rglob("*.png"))
     assert pngs

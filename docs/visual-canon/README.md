@@ -32,6 +32,8 @@ Agent's progress checkpoint, which quotes the direction verbatim:
   B/B2, and the Interlock with Foundation as Layer 0 and six stages.
 - **Owner selections (same day):** Operational Trust glyph **A2**, Foundation glyph **F1**, Interlock
   proportions **family B**, Assets **B2**.
+- **BehavesWell Core square icon D (2026-12-30, Issue #227, recorded as DL-274):** "I accept your
+  recommendation of D". The wordmark's own letters, stacked in a rounded square, light and dark.
 - **Explainability A (2026-12-19, Issue #226, recorded as DL-186):** "Explainability Concept A is the
   Owner-selected visual direction", with the direction to finalize it in dark and light themes, record
   it in the visual canon and asset register, preserve the Voice Evidence and Extended Intelligence assets,
@@ -69,6 +71,7 @@ independently. **Runtime** files are the copies a shipped component loads.
 | `framework/stacks/*-{solid,outlined}.svg` | Derived | Full, partial (nonconsecutive) and pair stacks; composability, not dependency or state |
 | `subjects/{people,places,places-small,assets}.svg` | Master | Subject navigation icons (People reuses Home Assistant `mdiAccount`; Assets B2) |
 | `subjects/derived/*-mono.svg` | Derived | Single-ink variants for monochrome and high contrast |
+| `products/behaveswell-core-icon.svg` | Master | BehavesWell Core square icon D (DL-274), built from the committed wordmark |
 | `products/voice-evidence.svg` | Master | Voice Evidence product mark A (canon copy; the App's own icon is unchanged) |
 | `products/extended-intelligence.svg` | Master | Extended Intelligence product mark A (canon copy for transfer to its repository) |
 | `products/explainability.svg` | Master | Explainability product mark A, Evidence and Causality (DL-186). Canon only: not a runtime asset until the Explainability App is authorized |
@@ -80,8 +83,7 @@ independently. **Runtime** files are the copies a shipped component loads.
 | `png/wordmark/{wordmark}-{light,dark}-h{32,64,128}.png` | Derived | 12 wordmark exports by height |
 | `validation/board-*.png`, `validation/validation.txt` | Evidence | Five validation boards and the numeric build report |
 | `../../custom_components/htbw/brand/{,dark_}logo{,@2x}.png` | Runtime (derived) | Home Assistant brand logo: BehavesWell Core wordmark |
-
-The integration's `icon.png` and `dark_icon.png` remain the transitional icon and are not generated here.
+| `../../custom_components/htbw/brand/{,dark_}icon{,@2x}.png` | Runtime (derived) | Home Assistant brand icon: the Core square icon on a solid tile, 256 and 512 px. First exported 2026-12-30 from an Edge screenshot at 1024 px, scaled with Pillow, because Edge returned no `--render` output |
 
 **Explainability exports (2026-12-19).** Headless Edge returned no output on the authoring workstation,
 so the 14 `png/products/explainability-*` exports were rasterised from the canon master by the 8x

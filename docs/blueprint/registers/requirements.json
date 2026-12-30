@@ -144233,7 +144233,7 @@
    ],
    "native_ha": "Home Assistant brands and App icon conventions (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (8 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (9 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -144242,7 +144242,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-274"
+   ],
    "requirement_class": "DEFINITION GAP",
    "architecture": {
     "responsibility": "FR-18",
