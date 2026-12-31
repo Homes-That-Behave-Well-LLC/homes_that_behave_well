@@ -84,11 +84,11 @@ its People, its Places and what belongs to the Entire Home: what things are call
 control them, and how sure the home must be of who is asking. Each has an Overview with current details. It
 creates a conversation agent for each permitted person in the AI service the home chose. With the App, people
 can enroll their voice. With a room tracker a person allows, it shows them which room they are probably in, and
-knows whose request it is when they ask a voice assistant there. Chosen as Home Assistant's assistant, it answers in Assist and on voice devices: where something
+knows whose request it is when they ask a voice assistant there. With the App it also compares the voice. Chosen as Home Assistant's assistant, it answers in Assist and on voice devices: where something
 is, what a room's devices say, its Room Posture, calendars, mail counts, news, weather, shopping and to-do lists, and
 general questions, each by what the person's role allows. The home can let its AI service search the web, and each person
 can ask to be called by name. It does
-not recognize voices, control lights and other devices, or run automations yet.
+not control lights and other devices, or run automations yet.
 
 Installation, setup, supported functionality, use cases, limitations, troubleshooting, and removal:
 [docs/user-guide/htbw-in-home-assistant.md](docs/user-guide/htbw-in-home-assistant.md).

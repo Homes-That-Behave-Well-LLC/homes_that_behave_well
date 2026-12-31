@@ -308,6 +308,14 @@ def _home(
                 [label(s) for s in new.assist_fallback] or None,
             )
         )
+    if old.speech_to_text != new.speech_to_text:
+        result.append(
+            change(
+                "speech_to_text",
+                [label(s) for s in old.speech_to_text] or None,
+                [label(s) for s in new.speech_to_text] or None,
+            )
+        )
     if old.web_search != new.web_search:
         result.append(change("web_search", old.web_search, new.web_search))
     # One marked new was found, not chosen: it is listed once somebody decides.

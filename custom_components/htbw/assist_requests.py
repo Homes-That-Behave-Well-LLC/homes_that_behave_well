@@ -72,7 +72,9 @@ from .posture_control import (
 )
 from .room_postures import FUNCTION_ROOM_POSTURE, active_postures
 from .security_levels import (
+    BAND_HIGH,
     BAND_MODERATE,
+    BAND_VERY_HIGH,
     BANDS,
     OWNER_HOME,
     OWNER_PLACE,
@@ -136,6 +138,9 @@ class Asker:
     voice: bool = False
     area_id: str | None = None
     band: str | None = None
+    # What told so, for "Who am I?": their own voice's Match Level, and whether devices did.
+    match: str | None = None
+    devices: bool = False
 
     @property
     def identity(self) -> CurrentIdentity:
@@ -716,6 +721,24 @@ async def async_find(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, 
 # --- BehavesWell's own reading ---------------------------------------------------------------
 
 
+_MATCHES = {"low": "low", "moderate": "moderate", "high": "high", "very_high": "very high"}
+
+
+def _recognized(asker: Asker, name: str) -> str:
+    """Who somebody recognized by evidence is, and what told so (DL-290, DL-293)."""
+    match = _MATCHES.get(asker.match or "")
+    if match is None:
+        return f"You're probably {name}, going by your devices in this room."
+    if asker.match == "low":
+        return (
+            f"You're probably {name}, going by your devices in this room. "
+            "Your voice was only a low match."
+        )
+    sure = "You're" if asker.band in (BAND_HIGH, BAND_VERY_HIGH) else "You're probably"
+    where = ", and you have a device in this room" if asker.devices else ""
+    return f"{sure} {name}. Your voice was a {match} match{where}."
+
+
 def who_is_asking(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker) -> Reply:
     """Who BehavesWell takes the asker for, and why (DL-290). Never anybody else in the Room."""
     from .conversation_agents import called  # noqa: PLC0415
@@ -729,7 +752,7 @@ def who_is_asking(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker) -> 
             text = "This screen isn't signed in as a person, so I can't tell who's asking."
         return refused(text, asker)
     if asker.band is not None:
-        text = f"You're probably {name}, going by your devices in this room."
+        text = _recognized(asker, name)
     elif asker.user is not None and linked_person_id(hass, asker.user) == asker.person_id:
         text = f"You're {name}. You're signed in."
     else:

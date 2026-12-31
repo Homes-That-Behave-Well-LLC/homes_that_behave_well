@@ -25,9 +25,9 @@ const OPERATIONS = Object.freeze(["view", "control"]);
 const NEW_KEY = "new:";
 // Material Design Icons "information-outline": an i in a circle.
 const INFO_PATH = "M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z";
-export const SETTINGS_CARDS = Object.freeze(["ai_source", "assist", "roles", "permissions", "postures"]);
+export const SETTINGS_CARDS = Object.freeze(["ai_source", "assist", "speech", "roles", "permissions", "postures"]);
 // Cards with one choice from a list: how it is held in the settings, and sent.
-const CHOICES = Object.freeze({ ai_source: "ai_source", assist: "assist_fallback" });
+const CHOICES = Object.freeze({ ai_source: "ai_source", assist: "assist_fallback", speech: "speech_to_text" });
 export const isChoice = (card) => card in CHOICES;
 
 function emptyVocabularyDraft() {
@@ -298,7 +298,7 @@ export function settingsDirty(view, drafts) {
   return SETTINGS_CARDS.some((card) => cardDirty(view, drafts, card));
 }
 
-const CARD_TITLES = Object.freeze({ ai_source: S.aiSource.title, assist: S.fallback.title, roles: S.rolesTitle, permissions: S.functionsTitle, postures: S.posturesTitle });
+const CARD_TITLES = Object.freeze({ ai_source: S.aiSource.title, assist: S.fallback.title, speech: S.speech.title, roles: S.rolesTitle, permissions: S.functionsTitle, postures: S.posturesTitle });
 
 // The card's own Save and Cancel, its error and its saved confirmation.
 function cardFooter(view, drafts, card, settings, label) {
@@ -376,6 +376,31 @@ function fallbackCard(view, drafts, settings) {
     T.title,
     T.intro,
     html`<div class="field-row"><label for="settings-assist">${T.label}</label><select id="settings-assist" class="care-select" data-settings-choice="assist" aria-describedby="settings-assist-note"${settings && settings.pending ? html` disabled` : ""}><option value=""${chosen ? "" : html` selected`}>${T.nobody}</option>${options}</select></div><p class="subject-meta" id="settings-assist-note">${T.note}</p>${cardFooter(view, drafts, "assist", settings, T.save)}`,
+  );
+}
+
+// Who turns speech into text while BehavesWell compares the voice (DL-293): shown with the Voice
+// Evidence App only. Until one is chosen, voices are not compared.
+function speechCard(view, drafts, settings) {
+  const held = view.speech_to_text;
+  if (!held) {
+    return "";
+  }
+  const T = S.speech;
+  if (!held.choices.length) {
+    return overviewCard("settings-speech-title", T.title, T.intro, html`<p class="subject-meta" data-speech-none>${T.none}</p>`);
+  }
+  const chosen = shownSource(view, drafts.speech, "speech");
+  const label = (choice) => {
+    const name = choice.name || STRINGS.places.goneFromHomeAssistant;
+    return !choice.available ? S.aiSource.unavailable(name) : choice.suggested ? T.suggested(name) : name;
+  };
+  const options = held.choices.map((choice) => html`<option value="${choice.id}"${choice.id === chosen ? html` selected` : ""}>${label(choice)}</option>`);
+  return overviewCard(
+    "settings-speech-title",
+    T.title,
+    T.intro,
+    html`<div class="field-row"><label for="settings-speech">${T.label}</label><select id="settings-speech" class="care-select" data-settings-choice="speech" aria-describedby="settings-speech-note"${settings && settings.pending ? html` disabled` : ""}><option value=""${chosen ? "" : html` selected`}>${T.nobody}</option>${options}</select></div><p class="subject-meta" id="settings-speech-note">${T.note}</p>${cardFooter(view, drafts, "speech", settings, T.save)}`,
   );
 }
 
@@ -720,7 +745,7 @@ export function renderSettings(state, { isAdmin, settings, form = null, trust = 
     {
       "operational-trust": html`${securityLevelsCard(trust, levels, { editable: true })}${rolesCard(view, drafts, settings)}${functionsCard(view, drafts, settings)}`,
       truth: energyCard(view),
-      foundation: html`${sourceCard(view, drafts, settings)}${fallbackCard(view, drafts, settings)}${posturesCard(view, drafts, settings)}${homeCard(view, form)}`,
+      foundation: html`${sourceCard(view, drafts, settings)}${fallbackCard(view, drafts, settings)}${speechCard(view, drafts, settings)}${posturesCard(view, drafts, settings)}${homeCard(view, form)}`,
     },
     collapsed,
   );

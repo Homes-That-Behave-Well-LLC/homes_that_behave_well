@@ -15,7 +15,6 @@ import pytest
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 
-from custom_components.htbw import conversation as assistant
 from custom_components.htbw import room_presence
 from custom_components.htbw.policy_evaluation import IdentityState
 from custom_components.htbw.room_presence import recognized_in
@@ -193,5 +192,4 @@ async def test_unreadable_records_recognize_nobody(
 
     monkeypatch.setattr(room_presence, "_readings", _broken)
     assert recognized_in(heard.hass, heard.entry, heard.den).person_id is None
-    monkeypatch.setattr(assistant, "recognized_in", lambda *_: recognized_in(*_))
     assert "can't tell you" in (await heard.say("What's the temperature?", None)).text

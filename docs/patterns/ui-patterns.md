@@ -279,6 +279,14 @@ needs its own approval (DL-175).
 - **Deviations: none new.** The DL-177/DL-178 native icon stays on Room Setup's Room Environment rows
   only.
 
+### Voice recognition (DL-293)
+
+- **Entire Home > Setup > Voice recognition** has one list, *Speech-to-text service*, and one Save. It starts at *Not
+  chosen*, marks what the home's assistants use today *(suggested)*, and appears only with the Voice Evidence App.
+- **Entire Home > Overview > Assist** says in words whether voice recognition is *Off*, *Not connected yet* or *On*. Only
+  an administrator sees what is left to do.
+- **Deviations: none in the page.** Standing in as a speech-to-text entity is recorded in DL-293.
+
 ### Capability list, permissions and Room Posture (DL-276)
 
 > *Added 2026-12-30 (Core 0.24.0). Not Owner accepted.*

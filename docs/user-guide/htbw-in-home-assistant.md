@@ -309,6 +309,8 @@ and the Room Postures. The page's title includes your home's name from Home Assi
     to a newer one after a Home Assistant update, turn web search off, save, and turn it on again.
 - **Assist**: which of your other assistants receives a request BehavesWell doesn't recognize, or no one. See
   [Ask BehavesWell in Assist](#ask-behaveswell-in-assist).
+- **Voice recognition**: shown when the App is installed. The speech-to-text service that turns speech into words while
+  BehavesWell compares the voice. See [Recognize voices](#recognize-voices).
 - **Roles**: the home starts with **Household** and **Guest**. Rename them or add your own, and tick which
   roles can be chosen as a caretaker. Anyone without another role uses the Guest role.
 - **Capability settings and permissions**: see below.
@@ -494,7 +496,7 @@ caretaker see it, and it changes by itself while the page is open. It shows a ro
 
 It also says who it probably was if something happened in that room now. When more than one person may be there,
 it doesn't pick one. People without an allowed tracker can't be counted. It is a likelihood, not proof. It also tells
-whose voice request it is, up to Moderate. Where devices were is kept in memory for five minutes and never saved.
+whose voice request it is; see [Ask BehavesWell in Assist](#ask-behaveswell-in-assist). Where devices were is kept in memory for five minutes and never saved.
 Presence sensors count when they are in the Place's vocabulary.
 A Place's Overview shows its presence sensors and Device Detectors under **Room Environment**.
 
@@ -552,6 +554,8 @@ is asking and what their role allows before anything else happens.
 5. A browser or tablet remembers the assistant it used last. If Assist opens with another one, choose **BehavesWell Core**
    at the top of its window once.
 6. Optional: in **Entire Home** > **Setup** > **Assist**, choose which assistant receives what BehavesWell doesn't recognize.
+
+7. Optional: [recognize voices](#recognize-voices).
 
 The **Assist** card then shows *Your preferred assistant*, or what is left to do. To go back, set another assistant as
 preferred.
@@ -611,14 +615,39 @@ preferred.
   for five minutes without a request. It never opens Setup. After five wrong tries there is a one-minute wait.
 - **Type the PIN; don't say it.** Its digits show while you type, because the window is Home Assistant's own. Afterwards the
   conversation keeps only dots, and no AI service or other assistant receives it.
-- **On a voice assistant** BehavesWell looks at which allowed devices are in that room. When exactly one person fits, the
-  request is theirs, with their role, their own calendar and mail, and their devices. It counts as Moderate at most.
+- **On a voice assistant** BehavesWell looks at which allowed devices are in that room and, once
+  [set up](#recognize-voices), at whose voice it is. The request is then that person's, with their role, their own
+  calendar and mail, and their devices. Devices alone count as Moderate at most.
   - If devices of two people are there, or one of the person's devices is in another room, nobody is picked and the request
-    is Guest's. So "Where is my watch?" can't be answered by voice while the watch and phone are in different rooms.
+    is Guest's, unless a voice tells who it is.
   - **A visitor without a device can't be noticed.** If you are in the room, a visitor's request can be taken for yours.
     Set anything you don't want said aloud then, such as your calendar, to **High**.
   - The voice assistant must be assigned to an Area in Home Assistant.
-  - Your voiceprint is not used yet. A request passed to the fallback always counts as Guest's.
+  - A request passed to the fallback always counts as Guest's.
+
+#### Recognize voices
+
+Needs the App, and at least one person with a [Voiceprint](#voice-enrollment). An administrator sets it up once:
+
+1. In **Entire Home** > **Setup** > **Voice recognition**, choose the speech-to-text service and save. The one marked
+   *(suggested)* is what you use today.
+2. In Home Assistant, open **Settings** > **Voice assistants** > **BehavesWell Core** and set **Speech-to-text** to
+   **BehavesWell Core**. Check that the language is still the one you speak.
+
+What you say still goes to the service you chose, which turns it into words. BehavesWell passes a copy to the App on your
+own system, which compares it with every Voiceprint. The sound is then forgotten.
+
+| What BehavesWell finds | How sure it is |
+|---|---|
+| Your voice matches High or Very high, and a device of yours is in the room | High; with two such devices and a Very high match it can be Very high |
+| Your voice matches, but no device says where you are | Moderate at most |
+| Your voice matches, but your device is in another room | One level lower |
+| Your voice doesn't match well, but only your devices are in the room | Moderate, as without voices |
+| It clearly isn't your voice, although only your devices are there; or two voices fit equally well | Nobody: the request is Guest's |
+
+Ask **"Who am I?"** on a voice assistant to hear who it thinks you are and how well your voice matched. Short requests are
+harder to recognize. If the App is off or slow, requests still work, only without the voice. To stop, set
+**Speech-to-text** back to your service. Everyday requests don't change your Voiceprint yet.
 
 **The fallback.** A request BehavesWell refuses is never passed on. One it doesn't recognize is passed on only if the person
 asking may use everything that assistant can reach, because BehavesWell can't check what it does. If not, BehavesWell says
@@ -660,7 +689,7 @@ the App, Connected Storage and Voice Identity to be on (see [Voice Identity](#vo
     levels. If you read the commands before Core 0.36.0, read them again.
   - When someone else is enrolled too, the results also show how often your voice was told apart from theirs.
 
-**The home does not recognize voices in everyday requests yet.** Enrolling and training prepare for it.
+To use your Voiceprint in everyday requests, see [Recognize voices](#recognize-voices).
 
 ## What BehavesWell Core provides
 
@@ -668,6 +697,7 @@ the App, Connected Storage and Voice Identity to be on (see [Voice Identity](#vo
 - **Conversation agents** in the AI service you choose, one for each person whose role allows general
   questions, and one for Guest. BehavesWell Core creates, updates and removes only its own.
 - **One assistant**, `conversation.behaveswell_core`, that you can choose in Assist.
+- **One speech-to-text choice**, `stt.behaveswell_core`, for [recognizing voices](#recognize-voices).
 - **Repairs** for problems you can fix (see [Troubleshooting](#troubleshooting)).
 - **Diagnostics** you can download from the BehavesWell Core entry. Room, entry, reference, and person
   identifiers are redacted; secrets and biometric material are never included.
@@ -676,7 +706,7 @@ the App, Connected Storage and Voice Identity to be on (see [Voice Identity](#vo
   reached it.
 - **External Storage health**, when a location is chosen: whether it is reachable and writable.
 
-Apart from that assistant, BehavesWell Core creates **no entities of its own, and no devices, actions, triggers or
+Apart from those two, BehavesWell Core creates **no entities of its own, and no devices, actions, triggers or
 conditions**, so there is nothing of its own to put on a dashboard or into an automation yet.
 
 ## How data is updated
@@ -722,7 +752,7 @@ The App supports **amd64** and **aarch64** systems only.
 
 - BehavesWell Core does not act on its own yet: it runs no automations. In Assist it does what is listed in
   [Ask BehavesWell in Assist](#ask-behaveswell-in-assist), and does not control lights, speakers or other devices yet.
-- Voices are not recognized yet: a voice request is known only by the devices in the room, up to Moderate. **2nd approval**
+- A recording of someone's voice could match it. That is why a voice alone never counts as more than Moderate. **2nd approval**
   and **Preferred voice** are not used for voice requests.
 - BehavesWell Core reads requests by itself in English only. In other languages it needs the AI source.
 - Another assistant chosen in Assist, and voice services outside Home Assistant such as Alexa or Google Home, do not go
@@ -807,7 +837,7 @@ secrets, or unredacted household identifiers.
   as a temperature, a calendar entry, a headline or what is on a list, when it is asked in your own words. So does your preferred name, if you
   asked to be called by it. With web search on, the AI service also searches the web; BehavesWell tells it never to put
   anything about your home or its people in a search, but can't check that it doesn't. If you enroll with a voice assistant, the phrases
-  also go to its speech-to-text service. The App runs locally. It downloads only its pinned,
+  also go to its speech-to-text service. Voice recognition sends that service nothing it doesn't already receive. The App runs locally. It downloads only its pinned,
   SHA-256-verified model file and uploads nothing.
 - The App's API is reachable only on Home Assistant's internal network and requires a secret that the
   App generates and hands to BehavesWell Core through discovery.

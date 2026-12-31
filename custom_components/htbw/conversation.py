@@ -7,7 +7,7 @@ BehavesWell doesn't recognize may go to the assistant the household chose. A ref
 
 - **Signed in** is known. **A shared screen** is asked for a PIN only when it matters.
   **A voice** is the one Person whose allowed devices are in that Room, never surer than
-  Moderate (DL-289), and otherwise Guest. The voiceprint isn't connected yet (#165).
+  Moderate (DL-289), or whose voiceprint matched, surer when both agree (DL-293). Otherwise Guest.
 - **A PIN is never kept or passed on**: a message of digits is masked before Home Assistant
   sees it as conversation, and other assistants have conversations of their own.
 """
@@ -53,8 +53,9 @@ from .function_permissions import OPERATION_CONTROL
 from .models import HTBWConfigEntry
 from .person_lifecycle import ACTOR_HOME_ASSISTANT
 from .person_setup import household_content
-from .room_presence import recognized_in
 from .security_levels import OWNER_GUEST, own_resource
+from .speaker import recognize_speaker
+from .stt import async_heard_voice
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -187,9 +188,16 @@ class BehavesWellAssistant(conversation.ConversationEntity):
         area_id = self._area(user_input)
         asker = Asker(person_id, user, area_id=area_id)
         if user is None:
-            # Nobody signed in: a voice device. Who is there may tell whose request it is.
-            who = recognized_in(self.hass, self.entry, area_id)
-            asker = Asker(who.person_id, voice=True, area_id=area_id, band=who.band)
+            # Nobody signed in: a voice device. The voice and who is there tell whose request it is.
+            who = recognize_speaker(self.hass, self.entry, area_id, await async_heard_voice())
+            asker = Asker(
+                who.identity.person_id,
+                voice=True,
+                area_id=area_id,
+                band=who.identity.band,
+                match=who.match,
+                devices=who.devices,
+            )
         # "Which room?" is answered with just the room.
         if (asked := desk.waiting.pop(key, None)) is not None and self._is_room(text):
             text = f"{asked} in the {plain(text).removeprefix('in ').removeprefix('the ')}"

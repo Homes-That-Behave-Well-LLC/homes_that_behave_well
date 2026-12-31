@@ -291,7 +291,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
     # BehavesWell Core as an assistant (DL-287), where this Home Assistant has assistants.
     if "conversation" in hass.config.components:
         runtime_data.assist = True
-        await hass.config_entries.async_forward_entry_setups(entry, [Platform.CONVERSATION])
+        # As a speech-to-text choice, so that voices can be compared (DL-293).
+        runtime_data.speech = "stt" in hass.config.components
+        await hass.config_entries.async_forward_entry_setups(entry, _platforms(runtime_data))
 
     await async_register_panel(hass)
 
@@ -308,14 +310,20 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
     return True
 
 
+def _platforms(runtime_data: HTBWRuntimeData) -> list[Platform]:
+    return [Platform.CONVERSATION, *([Platform.STT] if runtime_data.speech else [])]
+
+
 async def async_unload_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool:
     """Unload a config entry.
 
-    The assistant is the only platform. Every listener and the Voice Evidence background
-    synchronization were registered through entry.async_on_unload.
+    The assistant and its speech-to-text choice are the only platforms. Every listener and the
+    Voice Evidence background synchronization were registered through entry.async_on_unload.
     """
     if entry.runtime_data.assist:
-        return await hass.config_entries.async_unload_platforms(entry, [Platform.CONVERSATION])
+        return await hass.config_entries.async_unload_platforms(
+            entry, _platforms(entry.runtime_data)
+        )
     return True
 
 

@@ -105,7 +105,16 @@ function assistCard(home, isAdmin, link, state) {
   }
   const stands = assist.preferred ? "preferred" : assist.added ? "added" : "missing";
   rows.push(statusRow(A.fallback, text(assist.fallback ?? A.nobody)), statusRow(A.core, html`<span class="setup-value" data-assist-status="${stands}">${A[stands]}</span>`));
+  if (assist.voice) {
+    rows.push(statusRow(A.voice, html`<span class="setup-value" data-voice-status="${assist.voice}">${A.voiceStands[assist.voice]}</span>`));
+  }
   const steps = [];
+  if (isAdmin && assist.voice === "not_chosen") {
+    steps.push(A.chooseSpeech);
+  }
+  if (isAdmin && assist.voice === "chosen" && assist.added) {
+    steps.push(A.connectSpeech);
+  }
   if (isAdmin && stands === "added") {
     steps.push(A.makePreferred);
   }

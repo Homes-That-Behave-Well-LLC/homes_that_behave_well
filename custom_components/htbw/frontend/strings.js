@@ -362,6 +362,14 @@ export const STRINGS = Object.freeze({
       preferred: "Your preferred assistant",
       added: "Added, but not your preferred assistant",
       missing: "Not in Assist yet",
+      voice: "Voice recognition",
+      voiceStands: Object.freeze({
+        not_chosen: "Off",
+        chosen: "Not connected yet",
+        connected: "On",
+      }),
+      chooseSpeech: "To recognize voices, choose a speech-to-text service under Voice recognition in Setup.",
+      connectSpeech: "In Home Assistant's Voice assistants settings, open BehavesWell Core and set Speech-to-text to BehavesWell Core. Voices are compared after that.",
       steps: "What's left to do",
       add: "Add BehavesWell to Assist",
       adding: "Adding…",
@@ -470,6 +478,7 @@ export const STRINGS = Object.freeze({
       by_name: "Called by name",
       preferred_name: "Preferred name",
       assist_fallback: "Passed to when BehavesWell doesn't know",
+      speech_to_text: "Speech-to-text service for voice recognition",
       belongs_to: "Belongs to",
       role: "Role",
       role_caretaker: "Can be a caretaker",
@@ -927,6 +936,21 @@ export const STRINGS = Object.freeze({
         "whose role permits everything that assistant can reach.",
       none: "Home Assistant has no other assistant yet.",
       save: "Save Assist",
+    }),
+    // Comparing the voice of everyday requests (DL-293).
+    speech: Object.freeze({
+      title: "Voice recognition",
+      intro:
+        "BehavesWell can compare the voice of each spoken request with your household's voiceprints, to tell who is " +
+        "asking. The comparison stays on your own system, and the sound isn't kept.",
+      label: "Speech-to-text service",
+      nobody: "Not chosen: voices aren't compared",
+      suggested: (name) => `${name} (suggested)`,
+      note:
+        "This service still turns what you say into words, as it does today. After saving, choose BehavesWell Core as " +
+        "Speech-to-text in Home Assistant's Voice assistants settings.",
+      none: "Home Assistant has no speech-to-text service yet.",
+      save: "Save voice recognition",
     }),
     functionsTitle: "Capability settings and permissions",
     functionsIntro:
@@ -1741,7 +1765,7 @@ export const STRINGS = Object.freeze({
         shared: "Not available: this tracker is also on another Person in Home Assistant.",
         not_registered: "Not available: Home Assistant can't identify this tracker reliably.",
       }),
-      later: "For now it shows who is probably where, on the Overview of a Person and a Place, and lets Assist tell you where your device is. It also tells who is asking a voice assistant in that room, up to Moderate. Your voiceprint and explanations will use it in later updates.",
+      later: "For now it shows who is probably where, on the Overview of a Person and a Place, and lets Assist tell you where your device is. It also tells who is asking a voice assistant in that room, surer when your voice matches too. Explanations will use it in later updates.",
       saved: "Saved.",
       working: "Saving…",
       errors: Object.freeze({

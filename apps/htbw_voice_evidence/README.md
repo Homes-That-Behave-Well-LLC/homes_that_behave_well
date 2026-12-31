@@ -22,8 +22,8 @@ What it does today:
 - **Enrollment** (issue #163): ten phrases become one Voiceprint. An enrollment can be finished later while
   the household keeps recordings (DL-264).
 - **Comparison** (issue #164): Match Levels are calibrated for the pinned encoder, by the household's language and the
-  length of the speech (DL-292). With any other encoder it answers `unavailable` (`uncalibrated`). Nothing in
-  BehavesWell Core uses it for everyday requests yet.
+  length of the speech (DL-292). With any other encoder it answers `unavailable` (`uncalibrated`). From
+  Core 0.37.0, BehavesWell Core asks for it with each voice request, when the household sets that up (DL-293).
 - **Training and accuracy test** (DL-270, DL-292): scores commands a known person read, reports counts and Match
   Levels, and adds the commands to the Voiceprint when asked.
 

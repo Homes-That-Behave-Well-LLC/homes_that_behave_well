@@ -5,6 +5,8 @@
   everything that assistant can reach, because Home Assistant's own rules, not BehavesWell's,
   decide what happens there. A refusal is never passed on.
 - **Whether it is in place.** Read from Home Assistant each time, never remembered.
+- **Speech to text.** BehavesWell stands in for the service the household chose, so that it can
+  have voices compared (``stt``, DL-293). It is in place when its assistant listens through it.
 - **Adding it.** One assistant, made with Home Assistant's own functions, speaking and
   listening as the preferred one does. Making it the preferred one stays the household's click.
 """
@@ -98,6 +100,76 @@ def fallback_view(
             "available": True,
             "suggested": preferred is not None and preferred.id == key,
         }
+        for key, name in names.items()
+    ]
+    if chosen is not None and chosen not in names:
+        choices.append({"id": chosen, "name": None, "available": False, "suggested": False})
+    return {"chosen": chosen, "choices": choices}
+
+
+def own_speech(hass: HomeAssistant, entry: HTBWConfigEntry) -> str | None:
+    """BehavesWell's own speech-to-text entity."""
+    return er.async_get(hass).async_get_entity_id("stt", DOMAIN, f"{entry.entry_id}-stt")
+
+
+def speech_choices(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, str]:
+    """Every speech-to-text service speech could be passed to: never BehavesWell itself."""
+    if "stt" not in hass.config.components:
+        return {}
+    from homeassistant.components.stt.const import (  # noqa: PLC0415
+        DATA_COMPONENT,
+        DATA_PROVIDERS,
+    )
+
+    mine = own_speech(hass, entry)
+    found = {
+        entity_id: state.name if (state := hass.states.get(entity_id)) is not None else entity_id
+        for entity_id in sorted(e.entity_id for e in hass.data[DATA_COMPONENT].entities)
+        if entity_id != mine
+    }
+    return found | {
+        name: str(provider.name)
+        for name, provider in sorted(hass.data[DATA_PROVIDERS].items())
+        if name not in found
+    }
+
+
+def speech_service(hass: HomeAssistant, entry: HTBWConfigEntry) -> Any | None:
+    """The chosen speech-to-text service, while Home Assistant has it and it isn't BehavesWell."""
+    try:
+        chosen = next(iter(home_resources(household_content(entry) or {}).speech_to_text), None)
+    except ValueError:
+        return None
+    if chosen is None or chosen not in speech_choices(hass, entry):
+        return None
+    from homeassistant.components import stt  # noqa: PLC0415
+
+    return stt.async_get_speech_to_text_engine(hass, chosen)
+
+
+def speech_view(
+    hass: HomeAssistant, entry: HTBWConfigEntry, content: Mapping[str, Any]
+) -> dict[str, Any] | None:
+    """The choices for Entire Home > Setup; one Home Assistant no longer has stays listed.
+
+    None without the Voice Evidence App: there is nothing to compare a voice with.
+    """
+    chosen = next(iter(home_resources(content).speech_to_text), None)
+    if entry.runtime_data.voice_evidence is None or not entry.runtime_data.speech:
+        return None
+    names = speech_choices(hass, entry)
+    passed_to = fallback(hass, entry)
+    # What the household's assistants use today, so that nothing changes but the comparison.
+    today = next(
+        (
+            p.stt_engine
+            for p in (_preferred(hass), passed_to)
+            if p is not None and p.stt_engine in names
+        ),
+        None,
+    )
+    choices: list[dict[str, Any]] = [
+        {"id": key, "name": name, "available": True, "suggested": key == today}
         for key, name in names.items()
     ]
     if chosen is not None and chosen not in names:
@@ -233,6 +305,8 @@ def assist_view(hass: HomeAssistant, entry: HTBWConfigEntry, user: User) -> dict
         "can_add": False,
         "local_first": False,
         "other_devices": [],
+        # Whether voices can be compared: only with the App; "chosen", then "connected".
+        "voice": _voice_stands(hass, entry, mine),
     }
     if is_administrator(user):
         view |= {
@@ -242,6 +316,15 @@ def assist_view(hass: HomeAssistant, entry: HTBWConfigEntry, user: User) -> dict
             "other_devices": _other_devices(hass, {p.name for p in mine}, is_preferred),
         }
     return view
+
+
+def _voice_stands(hass: HomeAssistant, entry: HTBWConfigEntry, mine: list[Any]) -> str | None:
+    if entry.runtime_data.voice_evidence is None or not entry.runtime_data.speech:
+        return None
+    if speech_service(hass, entry) is None:
+        return "not_chosen"
+    speech = own_speech(hass, entry)
+    return "connected" if any(p.stt_engine == speech for p in mine) else "chosen"
 
 
 async def async_add_to_assist(hass: HomeAssistant, entry: HTBWConfigEntry, user: User) -> None:
@@ -258,8 +341,9 @@ async def async_add_to_assist(hass: HomeAssistant, entry: HTBWConfigEntry, user:
         raise AssistSetupError(ERR_BY_HAND)
     from homeassistant.components import assist_pipeline  # noqa: PLC0415
 
+    speech = own_speech(hass, entry) if speech_service(hass, entry) is not None else None
     made = await assist_pipeline.async_create_default_pipeline(
-        hass, preferred.stt_engine, preferred.tts_engine, ASSISTANT_NAME
+        hass, speech or preferred.stt_engine, preferred.tts_engine, ASSISTANT_NAME
     )
     if made is None:
         raise AssistSetupError(ERR_BY_HAND)

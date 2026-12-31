@@ -1367,6 +1367,7 @@ async def ws_settings_postures_save(
         probatio.Required("changes"): {
             probatio.Optional("ai_source"): [str],
             probatio.Optional("assist_fallback"): [str],
+            probatio.Optional("speech_to_text"): [str],
             probatio.Optional("web_search"): bool,
             probatio.Optional("vocabulary"): [
                 {

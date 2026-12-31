@@ -710,6 +710,13 @@ def listed(house: House, monkeypatch: pytest.MonkeyPatch) -> list[Pipeline]:
         Pipeline("dev", "Dev Assistant", "conversation.synthetic_ai"),
         Pipeline("local", "Full local", "conversation.home_assistant"),
     ]
+    return assistants(house.hass, monkeypatch, every)
+
+
+def assistants(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch, every: list[Pipeline]
+) -> list[Pipeline]:
+    """Home Assistant's voice assistants, without the packages it needs for them."""
 
     async def _create(_h: Any, stt: str, tts: str, name: str) -> Pipeline | None:
         if stt == "stt.gone":
@@ -730,7 +737,7 @@ def listed(house: House, monkeypatch: pytest.MonkeyPatch) -> list[Pipeline]:
     import homeassistant.components as components  # noqa: PLC0415
 
     monkeypatch.setattr(components, "assist_pipeline", fake, raising=False)
-    house.hass.config.components.add("assist_pipeline")
+    hass.config.components.add("assist_pipeline")
     return every
 
 

@@ -66,6 +66,7 @@ KEY_VOCABULARY = "vocabulary"
 KIND_AI_SOURCE = "ai_source"
 KEY_FALLBACK = "assist_fallback"
 KEY_WEB_SEARCH = "web_search"
+KEY_SPEECH = "speech_to_text"
 # The AI services whose own web search BehavesWell can turn on for a conversation agent, together
 # with its tools (DL-291). Google's can't be used with any tools.
 WEB_SEARCH_PROVIDERS = frozenset({"anthropic", "openai_conversation"})
@@ -121,6 +122,8 @@ class HomeResources:
     assist_fallback: tuple[str, ...] = ()
     # Whether the AI source may look things up on the web (DL-291); off until chosen.
     web_search: bool = False
+    # The service that turns speech into text for BehavesWell (DL-293); none until chosen.
+    speech_to_text: tuple[str, ...] = ()
 
     @property
     def resources(self) -> frozenset[str]:
@@ -146,6 +149,7 @@ def home_resources(content: Mapping[str, Any]) -> HomeResources:
         KIND_AI_SOURCE,
         KEY_FALLBACK,
         KEY_WEB_SEARCH,
+        KEY_SPEECH,
         "changed",
     }:
         raise ValueError("Malformed Home resources")
@@ -159,9 +163,10 @@ def home_resources(content: Mapping[str, Any]) -> HomeResources:
     source = raw.get(KIND_AI_SOURCE, [])
     groups = raw.get(KEY_VOCABULARY, [])
     fallback = raw.get(KEY_FALLBACK, [])
-    if not all(_identifiers(one) and len(one) <= 1 for one in (source, fallback)) or not isinstance(
-        groups, list
-    ):
+    speech = raw.get(KEY_SPEECH, [])
+    if not all(
+        _identifiers(one) and len(one) <= 1 for one in (source, fallback, speech)
+    ) or not isinstance(groups, list):
         raise ValueError("Malformed Home resource")
     web = raw.get(KEY_WEB_SEARCH, False)
     if not isinstance(web, bool):
@@ -186,7 +191,7 @@ def home_resources(content: Mapping[str, Any]) -> HomeResources:
         held.append(
             NamedResources(group["name"], group["capability"], tuple(group["resources"]), others)
         )
-    return HomeResources(tuple(held), tuple(source), tuple(fallback), web)
+    return HomeResources(tuple(held), tuple(source), tuple(fallback), web, tuple(speech))
 
 
 def ai_providers(hass: HomeAssistant) -> list[ConfigEntry[Any]]:
@@ -346,10 +351,11 @@ def apply_home_resources(
     allowed: Mapping[str, Set[str]],
     providers: Set[str],
     assistants: Set[str] = frozenset(),
+    speech: Set[str] = frozenset(),
     actor: str,
     at: str,
 ) -> None:
-    """Replace the vocabulary, AI source or fallback assistant; what is not named is left.
+    """Replace the vocabulary, AI source, fallback assistant or speech service, each only if named.
 
     Raises ``HomeResourceError``, having changed nothing; ``ValueError`` if what is stored is
     malformed.
@@ -360,6 +366,7 @@ def apply_home_resources(
         KIND_AI_SOURCE,
         KEY_FALLBACK,
         KEY_WEB_SEARCH,
+        KEY_SPEECH,
     }:
         raise HomeResourceError(ERR_INVALID)
     section = dict(content.get(SECTION_HOME_RESOURCES) or {})
@@ -374,13 +381,18 @@ def apply_home_resources(
         if not set(source) <= providers | set(held.ai_source):
             raise HomeResourceError(ERR_NOT_OFFERED)
         section[KIND_AI_SOURCE] = list(source)
-    if KEY_FALLBACK in changes:
-        chosen = changes[KEY_FALLBACK]
+    for key, offered in (
+        (KEY_FALLBACK, assistants | set(held.assist_fallback)),
+        (KEY_SPEECH, speech | set(held.speech_to_text)),
+    ):
+        if key not in changes:
+            continue
+        chosen = changes[key]
         if not _identifiers(chosen) or len(chosen) > 1:
             raise HomeResourceError(ERR_INVALID)
-        if not set(chosen) <= assistants | set(held.assist_fallback):
+        if not set(chosen) <= offered:
             raise HomeResourceError(ERR_NOT_OFFERED)
-        section[KEY_FALLBACK] = list(chosen)
+        section[key] = list(chosen)
     if KEY_WEB_SEARCH in changes:
         if not isinstance(changes[KEY_WEB_SEARCH], bool):
             raise HomeResourceError(ERR_INVALID)
@@ -402,7 +414,7 @@ async def async_save_home_resources(
     ``move_agents``, the household's confirmation (DL-243 clause 7).
     """
     # Imported here: storage validates this module's section, and the commit path loads it.
-    from .assist_setup import fallback_choices  # noqa: PLC0415
+    from .assist_setup import fallback_choices, speech_choices  # noqa: PLC0415
     from .change_history import SavedBy  # noqa: PLC0415
     from .concierge_profiles import agents  # noqa: PLC0415
     from .conversation_agents import async_sync_agents  # noqa: PLC0415
@@ -424,6 +436,7 @@ async def async_save_home_resources(
             raise HomeResourceError(ERR_AGENTS_MOVE)
     providers = {provider.entry_id for provider in ai_providers(hass)}
     others = set(fallback_choices(hass, entry))
+    speech = set(speech_choices(hass, entry))
     at = datetime.now(UTC).isoformat()
 
     def _change(content: dict[str, Any]) -> None:
@@ -443,6 +456,7 @@ async def async_save_home_resources(
             allowed=allowed,
             providers=providers,
             assistants=others,
+            speech=speech,
             actor=user.id,
             at=at,
         )

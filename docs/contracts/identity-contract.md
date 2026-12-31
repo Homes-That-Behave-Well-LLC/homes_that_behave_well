@@ -147,6 +147,16 @@ Owner-approved 2026-12-28.
 - A voice request may be taken as a Person's only when that Person alone is probably in the voice assistant's Place and
   none of their allowed devices reports another Room; otherwise nobody is recognized (DL-289).
 - Devices alone must never make a voice request surer than Moderate (DL-289).
+- The sound of a voice request must reach the chosen speech-to-text service unchanged and without waiting for the
+  comparison; a missing, late or failed comparison must leave the request as it would be without one (DL-293).
+- A voice comparison must count only for the request it was heard in, and its sound must be kept only in memory, only
+  until it was compared, and be sent only to the App (DL-293).
+- A voice match alone must never make a voice request surer than Moderate; it must reach High only when the Person's
+  devices agree, and must never be surer than its own Match Level (DL-293).
+- A device its Person allowed that reports another Room must lower how sure a voice match makes the request (DL-293).
+- When two People's voices match alike, more than one voice is heard, or the devices' only Person clearly does not match,
+  nobody may be recognized (DL-293).
+- How well a voice matched may be told only as a Match Level, and only to the Person it recognized (DL-293).
 - Where a tracker recently was must be kept only in memory, for five minutes, and never stored, logged or included in
   diagnostics (DL-280).
 - The voice accuracy test must record only a Person who has a Voiceprint and has agreed to take part, and must

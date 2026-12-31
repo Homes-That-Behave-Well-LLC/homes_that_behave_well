@@ -381,10 +381,53 @@ def probable_rooms(
     return rooms, best
 
 
+def _place(entry: HTBWConfigEntry, area_id: str) -> frozenset[str]:
+    """The Area, with every other one of its Merged Place."""
+    merged = merged_by_area(entry).get(area_id)
+    return frozenset({area_id, *(merged.area_ids if merged is not None else ())})
+
+
+def device_observations(
+    hass: HomeAssistant, entry: HTBWConfigEntry, area_id: str | None
+) -> list[Observation]:
+    """What each allowed device says about its Person being in this Area's Place (DL-293).
+
+    One that is somewhere else speaks against it; one that is nowhere says nothing.
+    """
+    trust = trust_content(entry.runtime_data.stores)
+    if area_id is None or trust is None:
+        return []
+    at = dt_util.utcnow()
+    try:
+        readings = _readings(hass, entry.runtime_data.room_trail, trust, at)
+    except ValueError:
+        return []
+    here = _place(entry, area_id)
+    empty = {
+        room: _detected(hass, entry, None, trust, room) == DETECTED_NOBODY
+        for room in {r.room for r in readings if r.room in here and r.room is not None}
+    }
+    return [
+        Observation(
+            Source.DEVICE,
+            observed_at=reading.since or at,
+            person_id=reading.person_id,
+            condition=Condition.OBSERVED if reading.room else Condition.NOT_OBSERVED,
+            contradicts=reading.room is not None and reading.room not in here,
+            correlation=reading.group,
+            degraded=reading.switching or empty.get(reading.room or "", False),
+            reliability=reading.reliability,
+        )
+        for reading in readings
+    ]
+
+
 def recognized_in(
     hass: HomeAssistant, entry: HTBWConfigEntry, area_id: str | None
 ) -> CurrentIdentity:
     """Who is speaking to a voice device in this Area, as far as allowed devices tell (DL-289).
+
+    ``speaker`` adds the voice to it (DL-293).
 
     Somebody only when exactly one Person is probably in that Place and none of their devices is
     anywhere else. Devices show who is there, not who speaks, so they never give more than
@@ -398,8 +441,7 @@ def recognized_in(
         readings = _readings(hass, entry.runtime_data.room_trail, trust, at)
     except ValueError:
         return CurrentIdentity()
-    merged = merged_by_area(entry).get(area_id)
-    here = frozenset({area_id, *(merged.area_ids if merged is not None else ())})
+    here = _place(entry, area_id)
     detected = {
         room: _detected(hass, entry, None, trust, room)
         for room in {r.room for r in readings if r.room is not None}

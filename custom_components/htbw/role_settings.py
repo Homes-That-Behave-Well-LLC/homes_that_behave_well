@@ -42,7 +42,7 @@ from typing import Any
 from homeassistant.auth.models import User
 from homeassistant.core import HomeAssistant
 
-from .assist_setup import fallback_view
+from .assist_setup import fallback_view, speech_view
 from .capability_catalog import (
     CatalogEntry,
     RefreshResult,
@@ -199,6 +199,7 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
         home["only_elsewhere"] = _only_elsewhere(hass, entry, home, placed, trust)
         ai_source = ai_source_view(hass, household)
         fallback = fallback_view(hass, entry, household)
+        speech = speech_view(hass, entry, household)
     except ValueError:
         return {"available": False}
     live = live_capabilities(entry)
@@ -359,6 +360,8 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
         "ai_source": ai_source,
         # Who gets what BehavesWell doesn't recognize (DL-286).
         "assist_fallback": fallback,
+        # Who turns speech into text while BehavesWell compares the voice (DL-293).
+        "speech_to_text": speech,
     }
 
 

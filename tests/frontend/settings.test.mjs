@@ -338,6 +338,14 @@ test("BW-REQ-2395: the AI source is one choice with its own Save, and one that i
   assert.deepEqual(cardPayload(VIEW(other), DRAFT({ assist: { source: "a1" } }), "assist"), { changes: { assist_fallback: ["a1"] } });
   assert.deepEqual(cardPayload(VIEW(other), DRAFT({ assist: { source: "" } }), "assist"), { changes: { assist_fallback: [] } });
   assert.equal(cardDirty(VIEW(other), DRAFT({ assist: { source: "a2" } }), "assist"), false);
+  // Who turns speech into text while voices are compared (DL-293): only with the App.
+  assert.ok(!render(VIEW()).includes("settings-speech"));
+  const speech = render(VIEW({ speech_to_text: { chosen: null, choices } }));
+  assert.match(speech, /data-settings-choice="speech"[^>]*><option value="" selected>Not chosen: voices aren&#39;t compared<\/option><option value="a1">Dev &lt;Assistant&gt; \(suggested\)<\/option>/);
+  assert.match(speech, /aria-label="Save voice recognition" disabled>Save/);
+  assert.match(render(VIEW({ speech_to_text: { chosen: "a2", choices } })), /value="a2" selected>[^<]*\(unavailable\)/);
+  assert.match(render(VIEW({ speech_to_text: { chosen: null, choices: [] } })), /data-speech-none>/);
+  assert.deepEqual(cardPayload(VIEW({ speech_to_text: { chosen: null, choices } }), DRAFT({ speech: { source: "a1" } }), "speech"), { changes: { speech_to_text: ["a1"] } });
   assert.equal(cardDirty(VIEW(), none, "ai_source"), true);
   assert.equal(cardDirty(VIEW(), none, "roles"), false);
 });

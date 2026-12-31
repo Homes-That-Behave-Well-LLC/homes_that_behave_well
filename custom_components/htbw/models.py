@@ -135,6 +135,8 @@ class HTBWRuntimeData:
     pin_desk: Any = None
     # Whether the Assist conversation entity was set up, so that it is unloaded too.
     assist: bool = False
+    # The same for the speech-to-text entity (DL-293).
+    speech: bool = False
     # Conversation agents (DL-243): one change at a time, and why one could not be made.
     agents_lock: Lock = field(default_factory=Lock)
     agent_problems: dict[str, str] = field(default_factory=dict)

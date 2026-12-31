@@ -530,7 +530,7 @@ convert a non-match into a silent authorization denial.
 | **Comparison is enrichment-only** | Speaker evidence never blocks, delays past its budget, or alters the meaning of a transcript |
 | **No identity in transcript content** | No prefix, no suffix, no appended field |
 | **Downstream STT behaviour is unchanged** | The configured backend receives audio it can transcribe and behaves exactly as it does without HTBW present |
-| **HTBW does not become the household's speech-to-text engine** | It may sit in front of one; it never replaces one |
+| **HTBW does not become the household's speech-to-text engine** | It may sit in front of one; it never replaces one. Since DL-293 the Integration, not the App, stands there and hands the App a copy, because only it knows which request the sound belongs to |
 | **HTBW does not claim the conversation agent** | Conversation remains Home Assistant's, or Concierge's, under their own boundaries |
 
 ---

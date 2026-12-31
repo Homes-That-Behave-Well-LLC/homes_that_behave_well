@@ -97,6 +97,7 @@ test("every section of Entire Home's Setup has been given its place on the Overv
     "settings-home-title": "home-services-overview-title",
     "settings-ai-title": "home-ai-overview-title",
     "settings-assist-title": "home-ai-overview-title",
+    "settings-speech-title": "home-ai-overview-title",
     "settings-energy-title": "home-energy-overview-title",
     "settings-postures-title": "home-postures-overview-title",
     // Rules with nothing current to show (DL-273): they stay in Setup.
@@ -126,7 +127,12 @@ test("BW-REQ-2571: whether BehavesWell answers in Assist, and what an administra
   assert.ok(!added.includes("assist-add"));
   const ready = card({ added: true, preferred: true, can_add: false, other_devices: ["Den voice"] });
   assert.match(ready, /data-assist-status="preferred">Your preferred assistant<.*use another assistant: Den voice/s);
-  const theirs = card({ added: true, can_add: false }, { isAdmin: false });
+  // Voice recognition (DL-293): shown with the App only, and what connects it.
+  assert.ok(!ready.includes("data-voice-status"));
+  assert.match(card({ voice: "not_chosen" }), /data-voice-status="not_chosen">Off<.*choose a speech-to-text service/s);
+  assert.match(card({ added: true, voice: "chosen" }), /data-voice-status="chosen">Not connected yet<.*set Speech-to-text to BehavesWell Core/s);
+  assert.match(card({ added: true, preferred: true, voice: "connected" }), /data-voice-status="connected">On</);
+  const theirs = card({ added: true, can_add: false, voice: "chosen" }, { isAdmin: false });
   assert.match(theirs, /data-assist-status="added"/);
   assert.ok(!theirs.includes("data-assist-steps") && !theirs.includes("/config/") && !theirs.includes("Not chosen"));
 });

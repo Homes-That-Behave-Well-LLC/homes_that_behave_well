@@ -4,8 +4,7 @@ Asks the Voice Evidence App to compare one voice sample with every current Voice
 turns its answer into observations for ``identity_fusion``. It decides nothing: a Match Level
 is the App's own value, kept as reported, and never a confidence band.
 
-**Nothing calls this for everyday requests yet** (#165). The App cannot compare until its levels
-are calibrated for its encoder.
+Everyday requests reach it through ``stt`` (DL-293); ``speaker`` decides what the answer means.
 
 The App is told an opaque request id, when the voice was heard, the household's language and the
 sound, nothing else.
