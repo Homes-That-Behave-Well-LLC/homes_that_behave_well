@@ -2,29 +2,137 @@
 // changed, when and by whom, newest first. The backend reads it from the records BehavesWell
 // already keeps and filters it for this viewer before sending it (``activity`` in
 // ``htbw/overview/get``); nothing is assembled or guessed here. Without anything to show there is
-// no column (DL-276). Items aren't controls: the detail dialog needs its own approval (L-3).
+// no column (DL-276). Selecting an item opens the shared details popup (DL-279), which
+// answers what started it, who, why it was allowed and what changed, from the record alone:
+// a part the record doesn't have is said to be missing or left out, never supplied here.
 
 import { html } from "./html.js";
 import { eventTime } from "./overview.js";
+import { splitLevel } from "./security-levels.js";
 import { STRINGS } from "./strings.js";
 import { capabilityLabel } from "./vocabulary.js";
 
 const A = STRINGS.activity;
 export const SHOWN_FIRST = 8;
+const SAVED_IN_SETUP = new Set(["saved", "permissions", "confirm", "levels", "connected", "disconnected", "person", "home", "role"]);
+// A Save made before each one was recorded: only that it was made is known.
+const LAST_ONLY = /^(person_setup|home_setup|(role|posture)_(created|changed|retired))$/;
+
+// A code nothing here has a name for is still shown, as words.
+const plain = (code) => {
+  const words = String(code).replaceAll("_", " ");
+  return words[0].toUpperCase() + words.slice(1);
+};
+
+function itemLabel(change, view) {
+  if (!change.item) {
+    return null;
+  }
+  const label = STRINGS.functions[change.item] ?? capabilityLabel(change.item, view);
+  return label === change.item ? plain(label) : label;
+}
+
+const fieldName = (change) => A.fields[change.field] ?? plain(change.field);
+
+function changeLabel(change, view) {
+  const item = itemLabel(change, view);
+  const same = change.name?.toLowerCase() === item?.toLowerCase();
+  const about = [change.name, same ? null : item].filter(Boolean);
+  const field = fieldName(change);
+  if (!about.length) {
+    return field;
+  }
+  return A.fieldFor(about.length === 2 ? A.named(...about) : about[0], field);
+}
+
+function valueText(change, value) {
+  const { field } = change;
+  if (value === null || value === undefined || (Array.isArray(value) && !value.length)) {
+    return A.nothing[field] ?? A.nothing.other;
+  }
+  if (typeof value === "boolean") {
+    return (A.switches[field] ?? A.switches.other)[value ? 0 : 1];
+  }
+  if (Array.isArray(value)) {
+    return value.join(", ");
+  }
+  if (field.startsWith("confirm_")) {
+    return A.switches.other[value === "on" ? 0 : 1];
+  }
+  if (field.startsWith("levels_")) {
+    const { sure, approval } = splitLevel(value);
+    const level = STRINGS.securityLevels.levels[sure] ?? value;
+    return approval ? STRINGS.securityLevels.withApproval(level) : level;
+  }
+  if (field === "belongs_to") {
+    return STRINGS.settings.place.names[value] ?? plain(value);
+  }
+  return A.values[value] && ["persona", "minor_instructions"].includes(field) ? A.values[value] : value;
+}
 
 function what(item, view) {
   const labels = item.capabilities.map((c) => capabilityLabel(c, view));
+  if (item.kind === "saved") {
+    // By what was changed, as the household calls it; by the setting where it has no name.
+    return A.saved([...new Set((item.changes ?? []).map((c) => c.name ?? itemLabel(c, view) ?? fieldName(c)))]);
+  }
   const words = A.kinds[item.kind];
   return words ? words(item.name, labels) : A.unknownKind;
 }
 
 function who({ who: kind, name }) {
-  return kind === "person" ? A.by(name) : A.who[kind] ?? A.who.unknown;
+  if (kind === "person") {
+    return A.by(name);
+  }
+  return kind === "account" ? A.byAccount(name) : A.who[kind] ?? A.who.unknown;
 }
 
-function row(item, view, hass) {
+// What was done to make the change: saved in Setup, chosen on the Overview, or neither known.
+function how(item) {
+  if (item.kind === "posture") {
+    return A.acts.posture;
+  }
+  return !item.basis && SAVED_IN_SETUP.has(item.kind.split("_")[0]) ? A.acts.saved : A.acts.other;
+}
+
+function startedBy(item) {
+  const { who: kind, name } = item.actor;
+  const act = how(item);
+  const used = A.with[item.with] ?? "";
+  switch (kind) {
+    case "you":
+      return A.started(A.subjects.you, act, used);
+    case "person":
+      return A.started(name, act, used);
+    case "account":
+      return `${A.started(A.subjects.account(name), act, used)} ${A.accountOnly}`;
+    case "someone":
+      return `${A.started(A.subjects.someone, act, "")} ${A.notSaid}`;
+    case "automatic":
+      return A.automatic;
+    case "repairs":
+      return A.repairs;
+    default:
+      return A.started(A.subjects.unknown, act, used);
+  }
+}
+
+// What the shared popup shows for one item.
+export function activityDetails(item, view, hass) {
+  const changes = item.changes ?? [];
   const why = A.basis[item.basis];
-  return html`<li class="activity-item" data-activity="${item.kind}"><span>${what(item, view)}</span>${why ? html` <span class="subject-meta">${why}</span>` : ""}
+  return {
+    title: what(item, view),
+    when: eventTime(hass, { dateTime: item.at }, { year: true }),
+    parts: [{ title: STRINGS.details.started, text: startedBy(item) }, ...(why ? [{ title: STRINGS.details.why, text: why }] : [])],
+    changes: changes.map((c) => ({ label: changeLabel(c, view), before: valueText(c, c.before), after: valueText(c, c.after) })),
+    note: !changes.length && LAST_ONLY.test(item.kind) ? A.notRecorded : "",
+  };
+}
+
+function row(item, index, view, hass) {
+  const why = A.basis[item.basis];
+  return html`<li class="activity-item" data-activity="${item.kind}"><button type="button" class="activity-open" data-action="activity-details" data-index="${index}" aria-haspopup="dialog">${what(item, view)}</button>${why ? html` <span class="subject-meta">${why}</span>` : ""}
 <span class="subject-meta"><time datetime="${item.at}">${eventTime(hass, { dateTime: item.at }, { year: true })}</time> · ${who(item.actor)}</span></li>`;
 }
 
@@ -37,7 +145,7 @@ export function activityColumn(overview, live) {
   if (!activity.items) {
     body = html`<p class="notice" data-activity-unavailable>${A.cannotRead}</p>`;
   } else {
-    const rows = activity.items.map((item) => row(item, overview.view, live?.hass ?? {}));
+    const rows = activity.items.map((item, index) => row(item, index, overview.view, live?.hass ?? {}));
     const older = rows.slice(SHOWN_FIRST);
     body = html`<ul class="activity-list">${rows.slice(0, SHOWN_FIRST)}</ul>${older.length ? html`<details class="activity-older"><summary>${A.older(older.length)}</summary><ul class="activity-list">${older}</ul></details>` : ""}${activity.more ? html`<p class="subject-meta">${A.more(activity.items.length)}</p>` : ""}`;
   }

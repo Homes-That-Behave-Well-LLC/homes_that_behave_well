@@ -30,6 +30,7 @@ from typing import Any
 
 from homeassistant.core import HomeAssistant, callback
 
+from .change_history import SavedBy, native_label, recorded
 from .commissioning import CommissioningError
 from .const import (
     CONF_RETAIN_ENROLLMENT_RECORDINGS,
@@ -81,12 +82,14 @@ async def async_commit(
     entry: HTBWConfigEntry,
     changes: list[RecordChange],
     *,
+    by: SavedBy | None = None,
     released: Mapping[str, str] | None = None,
 ) -> bool:
     """Commit one governed configuration change; True if its recovery evidence is current.
 
     Raises ``CommissioningError``: ``not_saved`` if the write could not be verified (the
     household is told nothing changed), ``changed`` if a record changed after it was read.
+    ``by`` is whose Save it is, recorded with what it changed in the same write (DL-279).
     ``released`` names records the change removes on purpose, with the reason.
     """
     # Imported here: __init__ imports this module's callers.
@@ -102,7 +105,8 @@ async def async_commit(
             return recovery is not None and recovery.protected
         try:
             result = await stores.async_commit(
-                STORE_HOUSEHOLD, lambda content: apply_changes(content, changes)
+                STORE_HOUSEHOLD,
+                recorded(lambda content: apply_changes(content, changes), by, native_label(hass)),
             )
         except StaleConfigurationError as err:
             raise CommissioningError("changed", str(err)) from err

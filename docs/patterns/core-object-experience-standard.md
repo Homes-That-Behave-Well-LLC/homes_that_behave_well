@@ -9,7 +9,7 @@
 > [../architecture/htbw-framework-aligned-ux-and-information-architecture.md](../architecture/htbw-framework-aligned-ux-and-information-architecture.md)
 > (subject-first navigation, §18 to §20). **It authorizes no implementation**: the Owner direction is
 > "approved for inclusion in UI standards" and "is not authorization to implement the complete UI".
-> Nothing described here is built unless section 12 says so. Version 0.13.0, 2026-12-30 (section 14.12: the Activity & Evidence column, Core 0.25.0, DL-278); 0.12.0, 2026-12-30 (section 14.11: what each Overview shows and how, Core 0.24.0, DL-276); 0.11.0, 2026-12-30 (section 14.10: Entire Home, built in Core 0.23.0, DL-273); 0.10.0, 2026-12-30 (section 14: everything set up appears on Overview, and the pages as built in Core 0.22.0, DL-273); 0.9.0, 2026-12-29 (section 14: a device or service chosen once appears in every section that applies, rules in Setup and current values in Overview, volumes per Room, DL-248; nothing built); 0.8.0, 2026-12-28 (section 14 Owner accepted on HA-DEV for Places and People, Core 0.18.0 (DL-241); its obligations are BW-REQ-2371 to BW-REQ-2378 in the Foundation contract; Room Status shows the current Room Posture once, as the selected value of *Change Room Posture* (Core 0.19.0, not accepted)); 0.7.0, 2026-12-28 (section 14 implemented for Places and People Overview and Setup in Core 0.18.0, with the placements in 14.9; not accepted); 0.6.0, 2026-12-28 (section 14: Framework-aligned section organization of Places and People, collapsible Framework sections, Core Settings ownership, DL-239; L-1 resolved; nothing implemented); 0.5.0, 2026-12-23 (People lifecycle and Guest alignment: no native Person deletion from Core, approved Guest wording, the Remove BehavesWell Setup reset standard, DL-228, WP-20); 0.4.0, 2026-12-23 (People cards, Guest, Person Overview and Setup and native Person administration implemented, DL-227, WP-20); 0.3.2, 2026-12-22 (Places Phase 1 Owner accepted, DL-220); 0.3.1, 2026-12-22 (Room Environment Primary Authority Owner accepted, DL-219); 0.3.0, 2026-12-22 (section 12:
+> Nothing described here is built unless section 12 says so. Version 0.14.0, 2026-12-30 (section 14.13: the shared details popup, Core 0.26.0, DL-279; L-3 resolved for Activity & Evidence); 0.13.0, 2026-12-30 (section 14.12: the Activity & Evidence column, Core 0.25.0, DL-278); 0.12.0, 2026-12-30 (section 14.11: what each Overview shows and how, Core 0.24.0, DL-276); 0.11.0, 2026-12-30 (section 14.10: Entire Home, built in Core 0.23.0, DL-273); 0.10.0, 2026-12-30 (section 14: everything set up appears on Overview, and the pages as built in Core 0.22.0, DL-273); 0.9.0, 2026-12-29 (section 14: a device or service chosen once appears in every section that applies, rules in Setup and current values in Overview, volumes per Room, DL-248; nothing built); 0.8.0, 2026-12-28 (section 14 Owner accepted on HA-DEV for Places and People, Core 0.18.0 (DL-241); its obligations are BW-REQ-2371 to BW-REQ-2378 in the Foundation contract; Room Status shows the current Room Posture once, as the selected value of *Change Room Posture* (Core 0.19.0, not accepted)); 0.7.0, 2026-12-28 (section 14 implemented for Places and People Overview and Setup in Core 0.18.0, with the placements in 14.9; not accepted); 0.6.0, 2026-12-28 (section 14: Framework-aligned section organization of Places and People, collapsible Framework sections, Core Settings ownership, DL-239; L-1 resolved; nothing implemented); 0.5.0, 2026-12-23 (People lifecycle and Guest alignment: no native Person deletion from Core, approved Guest wording, the Remove BehavesWell Setup reset standard, DL-228, WP-20); 0.4.0, 2026-12-23 (People cards, Guest, Person Overview and Setup and native Person administration implemented, DL-227, WP-20); 0.3.2, 2026-12-22 (Places Phase 1 Owner accepted, DL-220); 0.3.1, 2026-12-22 (Room Environment Primary Authority Owner accepted, DL-219); 0.3.0, 2026-12-22 (section 12:
 > WP-19 Phase 1 for Places, DL-215; Room Environment Primary Authority, DEC-13 approved, DL-217,
 > implemented by WP-12 in Core 0.6.0, not accepted).
 
@@ -107,8 +107,8 @@ A selected Place or Person has exactly **two primary tabs: Overview, then Setup*
    - has a labelled title.
 
    Core already uses a native `<dialog>` for the Create/Update Area modal under DL-173. That approval
-   covers only that use case: an event detail dialog needs its own DL-175 approval at implementation,
-   since `ha-dialog` is not supported for custom UI (L-3).
+   covers only that use case. The Owner approved the shared details popup for Activity & Evidence as its
+   own deviation (DL-279, section 14.13), since `ha-dialog` is not supported for custom UI.
 5. Stacking order equals reading order. No content is reachable only by hover, colour or position.
 6. Reduced motion is respected. Time is shown in the household's time zone and locale, with an
    accessible absolute time beside any relative time.
@@ -348,7 +348,7 @@ link to it, but never hold a second copy.
 | Subject-first navigation (People, Places, Assets) | Implemented and Owner accepted (#226) |
 | Room Setup cards (Room Interaction, Room Environment, and Devices & Capabilities with its vocabulary groups) | Implemented (#226; Slice 2 review pending, WP-15) |
 | **Places Phase 1 (WP-19, DL-215, Issue #265):** Overview and Setup tabs with Overview the default; Room Status from existing data; read-only Room Interaction, Room Environment and Vocabulary summaries; Activity & Evidence column; two-column layout by panel width | Implemented in Core 0.5.0; **Owner accepted** on Core 0.6.0 at `f5d5d6d` (DL-220); WP-19 COMPLETED |
-| Activity & Evidence events and their detail dialog | Setup and Room Posture changes from Core's own records are implemented in Core 0.25.0 (DL-278, WP-30B), **not accepted**. Device, occupancy and voice events, filters and the dialog are **not implemented**; the dialog needs its own DL-175 approval (L-3) |
+| Activity & Evidence events and their detail dialog | Setup and Room Posture changes from Core's own records are implemented in Core 0.25.0 (DL-278, WP-30B), **not accepted**. What each Save changed and the details popup are implemented in Core 0.26.0 (DL-279), **not accepted**. Device, occupancy and voice events and filters are **not implemented** |
 | Room Status: Room Posture, occupancy, resolved People, Asset Intelligence health; Audio & Media; device scope | **Not implemented** (WP-19 Phase 2, deferred by DL-215). Room health shows *Not available yet*: Asset Intelligence exposes no Room-health interface to Core |
 | Concierge helper inventory | Prepared (documentation only): [../reference-home/production-behavior-preservation/concierge-helper-inventory.md](../reference-home/production-behavior-preservation/concierge-helper-inventory.md). Nothing migrated |
 | People Slice 3 (WP-20, Issue #267): the People list, Add Person through Home Assistant's own `person/create`, and a Person page in the Identity perspective with a read-only Voice Identity entry point (Person-specific steps shown only to that Person, L-6) | Implemented in Core 0.7.0; **superseded** in Core 0.8.0 by the row below |
@@ -382,8 +382,8 @@ link to it, but never hold a second copy.
   1280 px of window width. *WP-19 uses a container query on the Overview itself: two columns from
   880 px of the Overview's own width, which excludes Home Assistant's sidebar; one column
   below.* The Owner's runtime check decides whether it stands.
-- **L-3:** DL-175 approval for the event detail dialog (native `<dialog>` to the Home Assistant Dialog
-  specification), to be requested at implementation.
+- **L-3:** *Resolved for Activity & Evidence (DL-279): approved as the shared details popup.* Its use for
+  Explainability is confirmed when that is built.
 - **L-4:** Which native history interfaces (history, logbook) are supported for a custom panel, and how
   they are filtered by object and viewer.
 - **L-5:** Where Room-specific defaults (posture default, volumes, music continuity) are stored and
@@ -530,7 +530,20 @@ source, Room Postures, then the vocabulary.
 **12. Activity & Evidence (DL-278, Core 0.25.0).** The column is back beside an Overview that has activity for this
 viewer: two columns from 880 px of the Overview's own width, below the sections otherwise. Each item says what was
 changed, when and by whom, newest first, from Core's own records; the older ones are folded. Items are text, not
-controls: the detail dialog (L-3) and the filters are not built.
+controls: the detail dialog (L-3) and the filters are not built. *(Items open the details popup since 14.13.)*
+
+**13. The shared details popup (DL-279, Core 0.26.0).** One component, `frontend/details-dialog.js`, shows the full story of
+one record; no page builds its own. An Activity & Evidence item is a button that opens it. Its parts and their order are
+the explanation standard in [../architecture/explainability.md](../architecture/explainability.md).
+
+- **Look:** Home Assistant's adaptive dialog, in the theme's own colors: centered, 580 px, on a large screen; a sheet from the
+  bottom, up to 90 % of the height, at 870 px wide or 500 px high and below. Before and after stack under 450 px.
+- **Behavior:** a native `<dialog>` shown with `showModal()`. Focus moves to the title and returns to the item; Escape, the
+  48 px close button and the page behind all close it. It changes nothing.
+- **Deviation:** Home Assistant's `ha-adaptive-dialog` is for its own frontend and not supported for custom panels. Swiping
+  the sheet away is not offered.
+- **Not for:** short help (it stays in place, as on the capability cards), confirmations, forms, or one device's history,
+  which is Home Assistant's own.
 
 **Page names (DL-273).** The Core Home page this section refers to is the **Framework** page; Core Settings is
 **Entire Home > Setup**.

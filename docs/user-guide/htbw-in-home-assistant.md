@@ -347,11 +347,19 @@ Each Overview has an **Activity & Evidence** column when there is something for 
 and by whom, newest first. It comes from BehavesWell's own records, so changes made before this column existed are
 there too. Nothing is added to Home Assistant's Activity page, which everybody can read.
 
+**Select an entry for its details:** what started it, who did it, and what was different before and after. Each time
+somebody chooses **Save** is one entry, with only what changed. The latest 200 are kept for each person, each Place and
+Entire Home.
+
+- **Who:** somebody signed in as themselves is named, on any phone, tablet or computer. A shared account, such as a
+  kiosk's, isn't linked to a person in Home Assistant, so the entry says "someone using" that account.
+- **Where:** whether it was a web browser or the Home Assistant app, when Home Assistant knows. No addresses are kept.
+
 | Page | What it lists | Who sees it |
 |---|---|---|
-| A person | Voice consent, connected services, trackers, caretakers, how sure to be who is asking, Role and Minor | That person and their caretaker |
-| Entire Home | Permissions, Confirm who is asking, roles, Room Postures, the home's vocabulary and AI source | Administrators |
-| A Place | Room Posture changes; how sure to be who is asking for its devices (administrators) | Anyone who may view its Room Posture |
+| A person | Voice consent, connected services, trackers, caretakers, how sure to be who is asking, Role and Minor, and Personal Concierge (that a Persona changed, never its words) | That person and their caretaker |
+| Entire Home | Permissions, Confirm who is asking, where a capability belongs, roles, Room Postures, the home's vocabulary and AI source | Administrators |
+| A Place | Room Posture changes; for administrators also its vocabulary, interaction devices, environment readings, merging, and how sure to be who is asking | Anyone who may view its Room Posture |
 
 In a Place, only you see your own name on a Room Posture change. Others see that somebody else made it, because a
 name would tell where you were.
@@ -564,9 +572,10 @@ The App supports **amd64** and **aarch64** systems only.
   set up is used by its Overviews, by the conversation agents it creates, and by later updates.
 - Voices are not recognized yet, and voice requests do not use **Confirm who is asking**, **2nd approval**,
   **Device Trackers** or **Preferred voice** yet.
-- **Activity & Evidence** shows changes made in BehavesWell, not yet what devices did or why. Changes to a Room's
-  vocabulary, a Personal Concierge, and where a capability belongs are not listed yet. A person's Role and Minor,
-  the home's vocabulary and AI source, and renamed roles and postures show only their latest change.
+- **Activity & Evidence** shows changes made in BehavesWell, not yet what devices did or why. Changes made before
+  Core 0.26.0 to a Room's vocabulary, a Personal Concierge, or where a capability belongs were not recorded, and some
+  other older entries can't say what the value was before. Changes made in Home Assistant itself, including the voice
+  settings on the integration's page, are not listed.
 - **Assets** and **Review & Readiness** arrive in later updates.
 - Learned behavior, such as remembering a volume or light level you keep, is not available yet.
 - The App is built on your device; prebuilt images are not published yet.

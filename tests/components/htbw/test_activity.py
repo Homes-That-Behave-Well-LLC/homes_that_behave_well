@@ -1,7 +1,7 @@
-"""Activity & Evidence from the records Core already keeps (DL-278; WP-30B).
+"""Activity & Evidence from Core's own records (DL-278, DL-279; WP-30B).
 
-Verifies BW-REQ-2528 to 2532: what each page's activity holds, who may see it, and that what
-can't be read is said. Synthetic data only.
+Verifies BW-REQ-2528 to 2536: what each page's activity holds, what each Save changed,
+who may see it, and that what can't be read is said. Synthetic data only.
 """
 
 from __future__ import annotations
@@ -61,6 +61,12 @@ async def _activity(client: Any, subject: str = ALEX_PAGE) -> dict[str, Any] | N
     return activity
 
 
+def _change(
+    field: str, before: Any, after: Any, name: str | None = None, item: str | None = None
+) -> dict[str, Any]:
+    return {"field": field, "name": name, "item": item, "before": before, "after": after}
+
+
 async def _found(client: Any, subject: str = ALEX_PAGE) -> list[tuple[str, str | None, str]]:
     """Each item's kind, name and who did it, newest first."""
     activity = await _activity(client, subject)
@@ -81,7 +87,11 @@ async def test_a_persons_activity_is_theirs_and_their_caretakers(
     assert found[0] == ("disconnected", "Calendar", "you")
     assert ("connected", "Calendar", "you") in found
     # Their Role was set by the administrator, who is named.
-    assert found[-1] == ("person_setup", None, "person")
+    assert found[-1] == ("saved", None, "person")
+    first = (await _activity(home.alex) or {})["items"][-1]
+    assert first["changes"] == [_change("person_role", None, "Household")]
+    items = (await _activity(home.alex) or {})["items"]
+    assert {i["with"] for i in items} == {"browser"}, "BW-REQ-2539: in both Stores"
     assert await _activity(home.admin) is None
 
     await _ok(home.admin, {"type": COMMAND_SETUP_UPDATE, "person_id": ALEX, "minor": True})
@@ -124,13 +134,34 @@ async def test_the_homes_activity_is_for_administrators(
     )
     activity = await _activity(home.admin, "home")
     assert activity is not None
-    by_kind = {i["kind"]: i for i in reversed(activity["items"])}
-    assert by_kind["posture_created"]["name"] == "Quiet"
+    by_kind = {i["kind"]: i for i in activity["items"]}
+    assert activity["items"][0]["changes"] == [_change("posture_name", None, "Quiet", name="Quiet")]
     assert by_kind["confirm"]["capabilities"] == ["mail"]
     assert by_kind["levels"]["name"] == "Outside"
-    assert "home_setup" in by_kind
+    assert by_kind["levels"]["changes"] == [
+        _change("levels_view", None, "low", name="Outside", item="weather")
+    ]
+    assert not {"home_setup", "posture_created"} & set(by_kind), "the Save says it in full"
+    (vocabulary,) = [
+        c for i in activity["items"] for c in i["changes"] if c["field"] == "vocabulary"
+    ]
+    assert vocabulary["name"] == "Outside" and vocabulary["before"] is None
+    assert len(vocabulary["after"]) == 1
     together = [i for i in activity["items"] if i["kind"] == "permissions"]
     assert any({"calendar", "mail"} <= set(i["capabilities"]) for i in together)
+    await _ok(
+        home.admin,
+        {
+            "type": COMMAND_SETTINGS_ROLES_SAVE,
+            "adds": {"new:1": "Nanny"},
+            "permissions": {"mail": {"view": ["household", "new:1"], "control": []}},
+        },
+    )
+    latest = (await _activity(home.admin, "home") or {})["items"][0]
+    assert latest["kind"] == "saved", "a role and its permissions, in one Save"
+    fields = {c["field"]: (c["before"], c["after"]) for c in latest["changes"]}
+    assert fields["role"] == (None, "Nanny")
+    assert set(fields["permissions_view"][1]) == {"Household", "Nanny"}
     times = [i["at"] for i in activity["items"]]
     assert times == sorted(times, reverse=True)
 
@@ -147,7 +178,11 @@ async def test_a_places_posture_changes_name_only_the_viewer(
     lamp = [{"name": "Lamp", "capability": "lighting", "entity_ids": ["light.lamp"]}]
     await _ok(home.admin, {"type": COMMAND_ROOMS_CREATE, "area_id": den, "vocabulary": lamp})
     page = f"place:{den}"
-    assert await _found(home.admin, page) == []
+    (setup,) = (await _activity(home.admin, page) or {})["items"]
+    assert setup["actor"]["who"] == "you" and setup["changes"] == [
+        _change("place_setup", False, True),
+        _change("vocabulary", None, ["Lamp"], name="Lamp", item="lighting"),
+    ]
     await _ok(home.admin, {"type": COMMAND_PLACE_POSTURES_SETUP, "area_id": den, "enabled": True})
     both = {"view": ["household"], "control": ["household"]}
     await _ok(
@@ -162,9 +197,14 @@ async def test_a_places_posture_changes_name_only_the_viewer(
         ("posture", "Awake", "you"),
         ("posture", "Night", "you"),
     ]
+    shown = (await _activity(home.alex, page) or {})["items"][0]
+    assert shown["changes"] == [_change("posture", "Night", "Awake")]
+    # An administrator also sees what was set up.
     assert await _found(home.admin, page) == [
         ("posture", "Awake", "someone"),
         ("posture", "Night", "someone"),
+        ("saved", None, "you"),
+        ("saved", None, "you"),
     ]
     assert await _activity(await _client(hass, hass_ws_client, None), page) is None
 
@@ -198,6 +238,13 @@ async def test_a_merged_places_activity_is_what_was_done_on_it(
     await _ok(home.admin, {**use, "area_id": merged["merged_id"], "posture_id": "awake"})
     names = [name for _, name, _ in await _found(home.alex, page)]
     assert names and set(names) == {"Awake"}
+    # One Save on it is one item, though it changed each Area; the Areas' own stay theirs.
+    seen = (await _activity(home.admin, page) or {})["items"]
+    saved = [i["changes"] for i in seen if i["kind"] == "saved"]
+    assert [[c["field"] for c in changes] for changes in saved] == [
+        ["room_postures"],
+        ["place_setup", "merged_name", "merged_areas"],
+    ]
 
     unreadable = {"items": None, "more": False}
     with patch("custom_components.htbw.activity.stored_postures", return_value=None):
@@ -278,7 +325,11 @@ async def test_only_the_latest_are_sent_and_an_account_that_is_gone_is_unknown(
 ) -> None:
     """BW-REQ-2528: ``more`` says there are older ones; automatic changes are said to be."""
     events = [
-        _Event(f"2026-01-01T00:{n:02}:00+00:00", "person_setup", "gone" if n % 2 else "behaveswell")
+        _Event(
+            f"2026-01-01T{n // 60:02}:{n % 60:02}:00+00:00",
+            "person_setup",
+            "gone" if n % 2 else "behaveswell",
+        )
         for n in range(ACTIVITY_LIMIT + 1)
     ]
     with patch("custom_components.htbw.activity._person", return_value=events):
@@ -291,4 +342,4 @@ async def test_only_the_latest_are_sent_and_an_account_that_is_gone_is_unknown(
     with patch("custom_components.htbw.activity._person", return_value=[event]):
         activity = await _activity(home.alex)
     assert activity is not None
-    assert activity["items"][0]["actor"] == {"who": "person", "name": "Synthetic Helper"}
+    assert activity["items"][0]["actor"] == {"who": "account", "name": "Synthetic Helper"}

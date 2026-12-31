@@ -84,6 +84,52 @@ The structure is defined in [../models/decision-trace.md](../models/decision-tra
 
 ---
 
+## The explanation standard (DL-279)
+
+*Owner direction, 2026-12-30.* Every explanation BehavesWell gives has the same parts in the same order, whatever it
+explains and wherever it is given: the details popup, Assist, or a later surface. The popup is one way to show an
+explanation; it is not the explanation.
+
+| Part | What it says | When it is there |
+|---|---|---|
+| **What happened** | One plain sentence and when. For a refusal, that it did not happen and the reason | Always |
+| **What started it** | A voice command, a button in the app or on a kiosk, an automation, a schedule, the device used by hand, or a Save | Always; "wasn't recorded" when it wasn't |
+| **Who** | The person, or who it probably was and the evidence for that | When a person started it or may have |
+| **Why it was allowed or stopped** | The Framework steps that affected the answer, from Foundation upward, ending at the step that stopped it | When a decision was made |
+| **What changed or resulted** | Before and after for a Save; each result for an action | Always |
+
+**Known and probable are never mixed.**
+
+| How it was started | Who |
+|---|---|
+| A person's own sign-in, on any phone, tablet or computer | **Known.** The person is named |
+| A shared account, such as a kiosk's | The account is named and it says that who used it isn't known; with room evidence, who it **probably** was |
+| A wall switch or another device used by hand | Who it **probably** was, from room evidence |
+
+Rules:
+
+1. **Only recorded facts.** Sentences are built from what was saved at the time. A language model does not write the
+   reasons, and what was not recorded is said to be so.
+2. **A likelihood is one of the levels already defined** (DL-39: None, Low, Moderate, High, Very high), never a percentage,
+   always worded as probable, with its evidence shown. Evidence that a watch and phone were in a room shows who was in
+   the room, not who pressed the switch: other people there, and occupancy no known person accounts for, lower it.
+3. **A likelihood only explains.** It never permits anything and is never recorded as an established fact.
+4. **What it rests on is saved when it happens:** what started it, the evidence and its values. None of it can be
+   rebuilt reliably afterwards.
+5. **Privacy comes first.** Evidence about where somebody was uses only trackers they allowed, and is shown only to those
+   who may see it; others see what happened, with a general note that some details aren't shown. The full reason for a
+   refusal is for those permitted to see it, so that it doesn't help somebody pretend to be another person.
+6. **Home Assistant's own reasons are linked, not rebuilt:** what triggered an automation, and one device's history.
+7. **A step that played no part is left out;** one that was skipped by a setting says "Not required".
+8. **Several results from one request** are listed, and each opens in the same popup. A time is shown on a step where a
+   delay mattered.
+
+**Built in Core 0.26.0:** the popup, for changes made in BehavesWell on a Person's, a Place's and Entire Home's Overview.
+Assets use it when they are built. Explanations of what happens in the home, probable people and refusals are direction,
+not built; examples come to the Owner before they are (WP-30B, WP-31, WP-32).
+
+---
+
 ## Questions the platform must be able to answer
 
 - Why did this happen?

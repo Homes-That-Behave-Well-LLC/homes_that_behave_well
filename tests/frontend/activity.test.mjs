@@ -3,7 +3,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { SHOWN_FIRST, activityColumn } from "../../custom_components/htbw/frontend/activity.js";
+import { SHOWN_FIRST, activityColumn, activityDetails } from "../../custom_components/htbw/frontend/activity.js";
+import { DETAILS_STYLE, renderDetails } from "../../custom_components/htbw/frontend/details-dialog.js";
 import { renderEntireHomeOverview } from "../../custom_components/htbw/frontend/entire-home.js";
 import { STRINGS } from "../../custom_components/htbw/frontend/strings.js";
 
@@ -55,6 +56,88 @@ test("older changes are folded, and a limit is said", () => {
   const text = column({ items, more: true });
   assert.match(text, /<details class="activity-older"><summary>Show 2 older changes<\/summary>/);
   assert.match(text, new RegExp(`Only the latest ${items.length} are shown`));
+});
+
+const change = (field, before, after, more = {}) => ({ field, name: null, item: null, before, after, ...more });
+const details = (entry) => activityDetails(entry, {}, live.hass);
+
+test("an item is a button that opens the details popup (BW-REQ-2537)", () => {
+  const text = column({ items: [item("saved", { changes: [change("minor", false, true)] }), item("posture", { name: "Night" })], more: false });
+  assert.match(text, /<button type="button" class="activity-open" data-action="activity-details" data-index="0" aria-haspopup="dialog">Setup changed: Minor<\/button>/);
+  assert.match(text, /data-index="1"[^>]*>Room Posture set to Night/);
+});
+
+test("the popup says what started it, who, and only what is different, in words (BW-REQ-2537)", () => {
+  const shown = details(
+    item("saved", {
+      with: "browser",
+      changes: [
+        change("vocabulary_name", "Humiditiy", "Humidity", { name: "Humidity", item: "humidity" }),
+        change("vocabulary", null, ["Lamp A", "Lamp B"], { name: "Lamps", item: "lighting" }),
+        change("interaction", ["Speaker"], null, { item: "voice_input" }),
+        change("room_postures", false, true),
+        change("belongs_to", "person", "home", { item: "calendar" }),
+        change("persona", "suggested", "own", { name: "Guest" }),
+        change("levels_view", null, "very_high+approval", { name: "Mail" }),
+        change("confirm_view", "off", "on", { item: "calendar" }),
+        change("permissions_control", ["Household"], [], { item: "calendar" }),
+        change("new_field", "a", "b", { item: "new_item" }),
+      ],
+    }),
+  );
+  assert.equal(shown.title, "Setup changed: Humidity, Lamps and 6 more", "by what it is called");
+  assert.deepEqual(shown.parts, [{ title: "What started it", text: "You saved this in Setup, in a web browser." }]);
+  assert.match(shown.when, /Jan 2, 2026, 12:30/);
+  assert.deepEqual(shown.changes.map((c) => [c.label, c.before, c.after]), [
+    ["Humidity: What you call it", "Humiditiy", "Humidity"],
+    ["Lamps (Lighting): Devices and services", "Nothing", "Lamp A, Lamp B"],
+    ["Voice input: Devices used", "Speaker", "Nothing"],
+    ["Uses Room Postures", "Off", "On"],
+    ["Calendar: Belongs to", "Person", "Entire Home"],
+    ["Guest: Persona", "Suggested words", "Own words"],
+    ["Mail: How sure to be, to view", "Not chosen", "Very high, with 2nd approval"],
+    ["Calendar: Confirm who is asking, to view", "No", "Yes"],
+    ["Calendar: Can control", "Household", "No role"],
+    ["New item: New field", "a", "b"],
+  ]);
+});
+
+test("a person's sign-in names them; a shared account and a gap are said as such (BW-REQ-2538)", () => {
+  const started = (actor, more = {}) => details(item("saved", { actor, ...more })).parts[0].text;
+  assert.equal(started({ who: "person", name: "Sam" }, { with: "apple_app" }), "Sam saved this in Setup, in the Home Assistant app on an Apple device.");
+  const kiosk = started({ who: "account", name: "Synthetic Kiosk" }, { with: "browser" });
+  assert.match(kiosk, /^Someone using Synthetic Kiosk saved this in Setup, in a web browser\. That account isn't linked to a person/);
+  assert.match(column({ items: [item("saved", { actor: { who: "account", name: "Synthetic Kiosk" } })], more: false }), /by someone using Synthetic Kiosk/);
+  assert.match(started({ who: "repairs", name: null }), /Repairs, which doesn't say who/);
+  assert.match(started({ who: "automatic", name: null }), /automatically/);
+  assert.match(started({ who: "unknown", name: null }), /no longer in Home Assistant/);
+  const posture = details(item("posture", { name: "Night", actor: { who: "someone", name: null }, with: "browser" }));
+  assert.match(posture.parts[0].text, /^Somebody else chose this on the Overview\. Who isn't shown/, "nor what with");
+  const caretaker = details(item("consent_granted", { basis: "caretaker" }));
+  assert.deepEqual(caretaker.parts[1], { title: "Why", text: "A caretaker did this." });
+  assert.equal(caretaker.note, "");
+  assert.match(details(item("role_changed", { name: "Guest" })).note, /wasn't recorded/);
+});
+
+test("every kind and field has words", () => {
+  const { fields, nothing, kinds } = STRINGS.activity;
+  for (const field of Object.keys(nothing).filter((f) => f !== "other")) {
+    assert.ok(fields[field], field);
+  }
+  for (const kind of Object.keys(kinds)) {
+    assert.doesNotMatch(JSON.stringify(details(item(kind, { name: "N", capabilities: ["calendar"] }))), /undefined|null/);
+  }
+  assert.equal(details(item("saved", { changes: ["minor", "voice", "persona", "role"].map((f) => change(f, null, null)) })).title, "Setup changed: Minor, Preferred voice and 2 more");
+});
+
+test("the popup is labelled, escaped, closable, and a sheet on a small screen (BW-REQ-2537)", () => {
+  const text = String(renderDetails({ title: "<b>", when: "now", parts: [{ title: "Why", text: "<i>" }], changes: [{ label: "L<", before: "B<", after: "A<" }], note: "" }));
+  assert.match(text, /<h2 id="details-title"[^>]*>&lt;b&gt;<\/h2><button type="button" class="icon-button" data-details-close aria-label="Close"/);
+  assert.match(text, /<h3>Why<\/h3><p>&lt;i&gt;<\/p>/);
+  assert.match(text, /<th scope="row">L&lt;<\/th><td data-label="Before">B&lt;<\/td><td data-label="After">A&lt;<\/td>/);
+  assert.doesNotMatch(String(renderDetails({ title: "T", when: "now" })), /<table|<section/);
+  assert.match(DETAILS_STYLE, /@media \(max-width: 870px\), \(max-height: 500px\)/);
+  assert.match(DETAILS_STYLE, /prefers-reduced-motion: no-preference/);
 });
 
 test("it stands beside the sections, never inside one", () => {

@@ -33,6 +33,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
 from .authorization import SubjectRelationship, is_household_user, subject_relationship
+from .change_history import SavedBy
 from .concierge_profiles import clear_profile, person_key, profiles
 from .consent import (
     BASIS_ADMINISTRATOR,
@@ -202,7 +203,9 @@ async def async_reset_setup(
 
     try:
         await async_remove_agent(hass, entry, person_id, actor=user.id)
-        await async_commit_household(hass, entry, _clear)
+        await async_commit_household(
+            hass, entry, _clear, by=SavedBy(user.id, at, BASIS_SETUP_RESET)
+        )
     finally:
         # Withdrawn already: the deletion starts whether or not the rest was saved.
         await async_resume_deletion(stores, operation_id)

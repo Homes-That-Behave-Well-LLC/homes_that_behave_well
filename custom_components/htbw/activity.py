@@ -3,8 +3,10 @@
 The first part of Core Explainability (Mode A, DL-194): what was changed, when and by whom, for
 the Home, a Place or a Person, newest first. Nothing is recorded here and there is no new Store.
 Each governed record already keeps its own dated evidence where it is owned (consent, caretakers,
-connections, trackers, levels and permissions; the current Room Posture), and this module reads
-it. Every item therefore has the provenance ``core_record``; nothing is reconstructed or inferred.
+connections, trackers, levels and permissions; the current Room Posture), household
+configuration keeps what each Save changed (``change_history.py``, DL-279), and this module reads
+them. **One Save is one item**, with what was different before and after. Every item therefore
+has the provenance ``core_record``; nothing is reconstructed or inferred.
 
 **Filtered before it is assembled** (Core Object Experience Standard, section 5). Home Assistant's
 own logbook is not used, because it shows an integration's events to every account:
@@ -16,13 +18,14 @@ own logbook is not used, because it shows an integration's events to every accou
   said only to the one who did, because it tells where somebody was; its settings are for
   administrators.
 
-A record that keeps only its last change gives only that one. A record that can't be read makes
+A record from before Saves were recorded gives only its last change, without what it was
+before. A record that can't be read makes
 the whole list unreadable (``items`` is None), never shorter without saying so.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -31,11 +34,21 @@ from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
 from .authorization import ATTR_PERSON_ID, ATTR_USER_ID, PERSON_DOMAIN, linked_person_id
+from .change_history import (
+    ACTOR_REPAIRS,
+    HISTORY_HOME,
+    HISTORY_LIMIT,
+    HISTORY_PERSON,
+    HISTORY_PLACE,
+    change,
+    change_history,
+)
 from .commissioning import merged_by_area
 from .consent import records as consent_records
 from .const import MERGED_ID_PREFIX, STORE_TRUTH
 from .function_permissions import (
     LEGACY_FUNCTIONS,
+    OPERATIONS,
     SECTION_FUNCTION_PERMISSIONS,
     function_permissions,
 )
@@ -60,6 +73,7 @@ from .posture_control import (
     stored_postures,
 )
 from .room_postures import SECTION_POSTURES, posture_registry
+from .save_origin import saved_with
 from .security_levels import (
     OWNER_CAPABILITY,
     OWNER_HOME,
@@ -72,12 +86,24 @@ from .security_levels import (
 from .tracker_records import SECTION_TRACKERS, tracker_permissions
 
 # The most recent are sent; ``more`` says there are older ones.
-ACTIVITY_LIMIT = 50
+ACTIVITY_LIMIT = HISTORY_LIMIT
 PROVENANCE_CORE_RECORD = "core_record"
 
 _PERSON = "person:"
 _PLACE = "place:"
 _AUTOMATIC = {ACTOR_HOME_ASSISTANT, ACTOR_BEHAVESWELL}
+KIND_SAVED = "saved"
+# What one Save can change together, and so is one item.
+_TOGETHER = frozenset({KIND_SAVED, "permissions", "confirm", "levels", "connected", "disconnected"})
+# All that is known of a Save made before they were recorded.
+_LAST_ONLY = frozenset(
+    {"person_setup", "home_setup"}
+    | {
+        f"{kind}_{what}"
+        for kind in ("role", "posture")
+        for what in ("created", "changed", "retired")
+    }
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -90,6 +116,7 @@ class _Event:
     name: str | None = None
     capability: str | None = None
     basis: str | None = None
+    changes: tuple[dict[str, Any], ...] = ()
 
 
 def _event(raw: Any, kind: str, **about: Any) -> _Event:
@@ -110,8 +137,53 @@ def _level_events(
         if whose != owner or resource not in names:
             continue
         name, capability = names[resource]
-        for raw in trust[SECTION_SECURITY_LEVELS][resource]["history"]:
-            yield _event(raw, "levels", name=name, capability=capability)
+        yield from _chosen(
+            trust[SECTION_SECURITY_LEVELS][resource]["history"],
+            "levels",
+            lambda raw: raw["levels"],
+            name=name,
+            capability=capability,
+        )
+
+
+def _chosen(
+    history: Iterable[Mapping[str, Any]],
+    kind: str,
+    chosen: Callable[[Mapping[str, Any]], Mapping[str, Any]],
+    *,
+    name: str | None = None,
+    capability: str | None = None,
+) -> Iterable[_Event]:
+    """One event for each entry of a history, with what differs from the entry before it."""
+    before: Mapping[str, Any] = {}
+    for raw in history:
+        after = chosen(raw)
+        yield _event(
+            raw,
+            kind,
+            name=name,
+            capability=capability,
+            changes=tuple(
+                change(
+                    f"{kind}_{operation}",
+                    before.get(operation),
+                    after.get(operation),
+                    name=name,
+                    item=capability,
+                )
+                for operation in OPERATIONS
+                if before.get(operation) != after.get(operation)
+            ),
+        )
+        before = after
+
+
+def _saves(household: Mapping[str, Any], subject: str) -> Iterable[_Event]:
+    """What each Save changed; a Merged Place's are also those made on it in its Areas."""
+    for owner, saves in change_history(household).items():
+        for save in saves:
+            if owner == subject or save["via"] == subject:
+                yield _event(save, KIND_SAVED, basis=save["basis"], changes=tuple(save["changes"]))
 
 
 def _names(groups: Iterable[Any]) -> dict[str, tuple[str | None, str | None]]:
@@ -121,6 +193,10 @@ def _names(groups: Iterable[Any]) -> dict[str, tuple[str | None, str | None]]:
         for group in groups
         for resource in group.resources
     }
+
+
+def _connection(about: Mapping[str, str], *, now: bool) -> dict[str, Any]:
+    return change("connection", not now, now, name=about["name"], item=about["capability"])
 
 
 def _person(
@@ -143,9 +219,17 @@ def _person(
             continue
         raw = trust[SECTION_CONNECTIONS][connection.key]
         about = {"name": connection.name, "capability": connection.capability}
-        yield _event(raw["connected"], "connected", **about)
+        yield _event(
+            raw["connected"], "connected", changes=(_connection(about, now=True),), **about
+        )
         if raw["ended"] is not None:
-            yield _event(raw["ended"], "disconnected", basis=raw["ended"]["basis"], **about)
+            yield _event(
+                raw["ended"],
+                "disconnected",
+                basis=raw["ended"]["basis"],
+                changes=(_connection(about, now=False),),
+                **about,
+            )
     for tracker in tracker_permissions(trust):
         if tracker.person_id != person_id:
             continue
@@ -157,6 +241,7 @@ def _person(
                 name=state.name if state else None,
                 basis=raw["basis"],
             )
+    yield from _saves(household, f"{HISTORY_PERSON}{person_id}")
     called = person_names(hass)
     for relationship in relationships(household):
         if not relationship.for_person or relationship.subject_id != person_id:
@@ -188,23 +273,34 @@ def _home(
     household: Mapping[str, Any],
     trust: Mapping[str, Any],
 ) -> Iterable[_Event]:
+    roles = {r.role_id: r.name or ROLE_NAMES[r.role_id] for r in role_registry(household).values()}
+
+    def _allowed(raw: Mapping[str, Any]) -> dict[str, list[str]]:
+        return {o: [roles[r] for r in raw[o] if r in roles] for o in OPERATIONS}
+
     function_permissions(trust)
     for capability, raw in trust.get(SECTION_FUNCTION_PERMISSIONS, {}).items():
-        for change in raw["history"]:
-            yield _event(
-                change, "permissions", capability=LEGACY_FUNCTIONS.get(capability, capability)
-            )
+        yield from _chosen(
+            raw["history"],
+            "permissions",
+            _allowed,
+            capability=LEGACY_FUNCTIONS.get(capability, capability),
+        )
     for key, (owner, _) in security_levels(trust).items():
         if owner == OWNER_CAPABILITY:
-            for change in trust[SECTION_SECURITY_LEVELS][key]["history"]:
-                yield _event(change, "confirm", capability=keyed_capability(key))
+            yield from _chosen(
+                trust[SECTION_SECURITY_LEVELS][key]["history"],
+                "confirm",
+                lambda raw: raw["levels"],
+                capability=keyed_capability(key),
+            )
+    yield from _saves(household, HISTORY_HOME)
     _, groups = subject_vocabulary(hass, entry, trust, OWNER_HOME)
     yield from _level_events(trust, OWNER_HOME, _names(groups))
     home_resources(household)
     changed = household.get(SECTION_HOME_RESOURCES, {}).get("changed")
     if changed is not None:
         yield _event(changed, "home_setup")
-    roles = {r.role_id: r.name or ROLE_NAMES[r.role_id] for r in role_registry(household).values()}
     postures = {p.posture_id: p.shown_name for p in posture_registry(household).values()}
     for section, kind, names in (
         (SECTION_ROLES, "role", roles),
@@ -227,6 +323,7 @@ def _place(
     if is_administrator(user):
         _, groups = subject_vocabulary(hass, entry, trust, f"{_PLACE}{place_id}")
         yield from _level_events(trust, OWNER_PLACE, _names(groups))
+        yield from _saves(household, f"{HISTORY_PLACE}{place_id}")
     if not posture_view(hass, entry, place_id, user).get("can_view"):
         return
     if (stored := stored_postures(entry)) is None:
@@ -249,33 +346,64 @@ def _place(
         if area_id not in stored:
             raise ValueError("A stored posture is malformed")
         raw = kept[area_id]
-        for change in [*raw["history"], raw]:
+        before: str | None = None
+        for held in [*raw["history"], raw]:
+            was, before = before, held["posture"]
             # A Merged Place's are the ones made on it; what an Area did before stays its own.
-            if change["posture"] is not None and (not merged or change["via"] == place_id):
+            if held["posture"] is not None and (not merged or held["via"] == place_id):
+                name = names.get(held["posture"])
                 yield _Event(
-                    change["at"],
+                    held["at"],
                     "posture",
-                    change["user"],
-                    name=names.get(change["posture"]),
+                    held["user"],
+                    name=name,
+                    changes=(change("posture", names.get(was) if was else None, name),),
                 )
 
 
-def _collected(events: Iterable[_Event]) -> list[tuple[_Event, list[str]]]:
+@dataclass(slots=True)
+class _Item:
+    """What is shown as one: usually an event, or everything one Save changed."""
+
+    at: str
+    actor: str | None
+    basis: str | None
+    kinds: list[str]
+    names: list[str]
+    capabilities: list[str]
+    changes: list[dict[str, Any]]
+
+    def add(self, event: _Event) -> None:
+        """Add an event, keeping nothing twice."""
+        for held, new in (
+            (self.kinds, [event.kind]),
+            (self.names, [event.name]),
+            (self.capabilities, [event.capability]),
+        ):
+            held.extend(n for n in new if n is not None and n not in held)
+        self.changes.extend(c for c in event.changes if c not in self.changes)
+
+
+def _collected(events: Iterable[_Event]) -> list[_Item]:
     """Newest first, with what one save changed together as one item."""
-    together: dict[tuple[Any, ...], tuple[_Event, list[str]]] = {}
-    for event in events:
-        if dt_util.parse_datetime(event.at) is None:
-            raise ValueError("A record's time is malformed")
-        many = event.kind in ("permissions", "confirm")
-        key = (event.at, event.kind, event.actor, event.basis) + (
-            () if many else (event.name, event.capability)
+    found = list(events)
+    if any(dt_util.parse_datetime(event.at) is None for event in found):
+        raise ValueError("A record's time is malformed")
+    saves = {(event.at, event.actor) for event in found if event.kind == KIND_SAVED}
+    together: dict[tuple[Any, ...], _Item] = {}
+    for event in found:
+        # The same Save, recorded with all it changed.
+        if event.kind in _LAST_ONLY and (event.at, event.actor) in saves:
+            continue
+        key: tuple[Any, ...] = (event.at, event.actor, event.basis)
+        if event.kind not in _TOGETHER:
+            key = (*key, event.kind, event.name, event.capability)
+        together.setdefault(key, _Item(event.at, event.actor, event.basis, [], [], [], [])).add(
+            event
         )
-        capabilities = together.setdefault(key, (event, []))[1]
-        if event.capability is not None and event.capability not in capabilities:
-            capabilities.append(event.capability)
     return sorted(
         together.values(),
-        key=lambda item: dt_util.as_utc(dt_util.parse_datetime(item[0].at, raise_on_error=True)),
+        key=lambda item: dt_util.as_utc(dt_util.parse_datetime(item.at, raise_on_error=True)),
         reverse=True,
     )
 
@@ -283,11 +411,16 @@ def _collected(events: Iterable[_Event]) -> list[tuple[_Event, list[str]]]:
 async def _async_actor(
     hass: HomeAssistant, viewer: User, actor: str | None, *, named: bool
 ) -> dict[str, Any]:
-    """Who did it, read live: the viewer, a Person or account by name, Core, or unknown."""
+    """Who did it, read live: a Person's own sign-in names them; another account is only that."""
     if actor == viewer.id:
+        if linked_person_id(hass, viewer) is None:
+            # A shared sign-in, such as a kiosk's: the account is known, not who used it.
+            return {"who": "account", "name": viewer.name}
         return {"who": "you", "name": None}
     if actor in _AUTOMATIC:
         return {"who": "automatic", "name": None}
+    if actor == ACTOR_REPAIRS:
+        return {"who": "repairs", "name": None}
     if not named:
         return {"who": "someone", "name": None}
     for state in hass.states.async_all(PERSON_DOMAIN):
@@ -295,7 +428,7 @@ async def _async_actor(
             return {"who": "person", "name": state.name}
     account = await hass.auth.async_get_user(actor) if actor else None
     if account is not None and account.name:
-        return {"who": "person", "name": account.name}
+        return {"who": "account", "name": account.name}
     return {"who": "unknown", "name": None}
 
 
@@ -329,18 +462,30 @@ async def async_activity_view(
             found = _collected(_place(hass, entry, user, household, trust, place_id))
     except ValueError:
         return {"items": None, "more": False}
+    stores = entry.runtime_data.stores
+    assert stores is not None
+    truth = stores.stores[STORE_TRUTH].document
+    kept = (household, trust, truth["content"] if truth else {})
     return {
         "items": [
             {
-                "at": event.at,
-                "kind": event.kind,
-                "name": event.name,
-                "capabilities": capabilities,
-                "basis": event.basis,
-                "actor": await _async_actor(hass, user, event.actor, named=event.kind != "posture"),
+                "at": item.at,
+                # Several kinds in one Save are simply a Save.
+                "kind": item.kinds[0] if len(item.kinds) == 1 else KIND_SAVED,
+                "name": item.names[0] if len(item.names) == 1 else None,
+                "capabilities": item.capabilities,
+                "basis": item.basis,
+                "changes": item.changes,
+                "actor": await _async_actor(
+                    hass, user, item.actor, named="posture" not in item.kinds
+                ),
+                # Where somebody else changed a posture isn't said, so nor is what with.
+                "with": saved_with(kept, item.at, item.actor)
+                if "posture" not in item.kinds or item.actor == user.id
+                else None,
                 "provenance": PROVENANCE_CORE_RECORD,
             }
-            for event, capabilities in found[:ACTIVITY_LIMIT]
+            for item in found[:ACTIVITY_LIMIT]
         ],
         "more": len(found) > ACTIVITY_LIMIT,
     }

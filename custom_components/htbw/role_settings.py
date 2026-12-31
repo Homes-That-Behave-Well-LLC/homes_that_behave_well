@@ -62,6 +62,7 @@ from .capability_moves import (
     remove_from_home,
     remove_from_trust,
 )
+from .change_history import SavedBy
 from .commissioning import CommissioningError
 from .const import STORE_TRUST
 from .conversation_agents import async_sync_agents
@@ -87,7 +88,7 @@ from .household_roles import (
 from .models import HTBWConfigEntry
 from .people import person_names
 from .permission_impact import async_require_confirmation
-from .person_connections import connected_resources, connections
+from .person_connections import ENDED_CAPABILITY_MOVED, connected_resources, connections
 from .person_lifecycle import async_commit_household, trust_content
 from .person_setup import NO_SETUP, PersonSetupError, household_content, people_setup
 from .placement import PLACE_NEW, apply_placements, mark_new, placements
@@ -507,6 +508,7 @@ async def async_save_settings(
                     at=at,
                     eligibility=eligible,
                 ),
+                by=SavedBy(user.id, at),
             )
         except (PersonSetupError, RoleError) as err:
             raise SettingsError(ERR_ROLES_NOT_SAVED) from err
@@ -526,12 +528,17 @@ async def async_save_settings(
         }
         places_gone = place_resources(hass, entry, moves.places)
         try:
-            await async_commit_household(hass, entry, _place)
+            await async_commit_household(hass, entry, _place, by=SavedBy(user.id, at))
         except (PersonSetupError, ValueError) as err:
             raise SettingsError(ERR_PLACEMENTS_NOT_SAVED) from err
         try:
             if moves.places:
-                await async_commit(hass, entry, place_changes(hass, entry, moves.places))
+                await async_commit(
+                    hass,
+                    entry,
+                    place_changes(hass, entry, moves.places),
+                    by=SavedBy(user.id, at, ENDED_CAPABILITY_MOVED),
+                )
             if moves.people or home_gone or places_gone:
                 ended = await stores.async_commit(
                     STORE_TRUST,
@@ -594,7 +601,7 @@ async def async_save_postures(
     except ValueError as err:
         raise SettingsError(ERR_UNAVAILABLE) from err
     try:
-        await async_commit_household(hass, entry, _apply)
+        await async_commit_household(hass, entry, _apply, by=SavedBy(user.id, at))
     except PostureError as err:
         raise SettingsError(err.code) from err
     except (PersonSetupError, ValueError) as err:

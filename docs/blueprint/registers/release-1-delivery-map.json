@@ -182,14 +182,14 @@
     "OWNER ACCEPTED": 0,
     "VERIFIED": 0,
     "IMPLEMENTED": 4,
-    "NOT IMPLEMENTED": 204,
+    "NOT IMPLEMENTED": 211,
     "BLOCKED": 0,
     "DEFERRED": 0
    },
    "feature_level_accepted": 0,
    "requirement_ranges": {
     "IMPLEMENTED": "BW-REQ-1585, BW-REQ-2055, BW-REQ-2076, BW-REQ-2245",
-    "NOT IMPLEMENTED": "BW-REQ-0045 to BW-REQ-0048, BW-REQ-0145, BW-REQ-0320, BW-REQ-0395, BW-REQ-0478, BW-REQ-0603 to BW-REQ-0612, BW-REQ-0921, BW-REQ-1034 to BW-REQ-1035, BW-REQ-1403, BW-REQ-1406 to BW-REQ-1409, BW-REQ-1412, BW-REQ-1416, BW-REQ-1586 to BW-REQ-1613, BW-REQ-1616 to BW-REQ-1688, BW-REQ-1707 to BW-REQ-1709, BW-REQ-1791 to BW-REQ-1793, BW-REQ-2128 to BW-REQ-2185, BW-REQ-2233, BW-REQ-2354 to BW-REQ-2358, BW-REQ-2528 to BW-REQ-2532"
+    "NOT IMPLEMENTED": "BW-REQ-0045 to BW-REQ-0048, BW-REQ-0145, BW-REQ-0320, BW-REQ-0395, BW-REQ-0478, BW-REQ-0603 to BW-REQ-0612, BW-REQ-0921, BW-REQ-1034 to BW-REQ-1035, BW-REQ-1403, BW-REQ-1406 to BW-REQ-1409, BW-REQ-1412, BW-REQ-1416, BW-REQ-1586 to BW-REQ-1613, BW-REQ-1616 to BW-REQ-1688, BW-REQ-1707 to BW-REQ-1709, BW-REQ-1791 to BW-REQ-1793, BW-REQ-2128 to BW-REQ-2185, BW-REQ-2233, BW-REQ-2354 to BW-REQ-2358, BW-REQ-2528 to BW-REQ-2539"
    },
    "acceptance": "MA-5 Explainability",
    "exceptions": [],
@@ -36664,7 +36664,112 @@
    "carried_reason": null,
    "state": "NOT IMPLEMENTED",
    "implementation": "NOT STARTED",
-   "tests": 3,
+   "tests": 4,
+   "acceptance": "NOT ACCEPTED",
+   "work_packages": [
+    "WP-30",
+    "WP-76"
+   ]
+  },
+  {
+   "id": "BW-REQ-2533",
+   "feature": "CAP-091",
+   "milestone": "MS-5",
+   "carried_from": null,
+   "carried_reason": null,
+   "state": "NOT IMPLEMENTED",
+   "implementation": "NOT STARTED",
+   "tests": 2,
+   "acceptance": "NOT ACCEPTED",
+   "work_packages": [
+    "WP-30",
+    "WP-76"
+   ]
+  },
+  {
+   "id": "BW-REQ-2534",
+   "feature": "CAP-091",
+   "milestone": "MS-5",
+   "carried_from": null,
+   "carried_reason": null,
+   "state": "NOT IMPLEMENTED",
+   "implementation": "NOT STARTED",
+   "tests": 4,
+   "acceptance": "NOT ACCEPTED",
+   "work_packages": [
+    "WP-30",
+    "WP-76"
+   ]
+  },
+  {
+   "id": "BW-REQ-2535",
+   "feature": "CAP-091",
+   "milestone": "MS-5",
+   "carried_from": null,
+   "carried_reason": null,
+   "state": "NOT IMPLEMENTED",
+   "implementation": "NOT STARTED",
+   "tests": 1,
+   "acceptance": "NOT ACCEPTED",
+   "work_packages": [
+    "WP-30",
+    "WP-76"
+   ]
+  },
+  {
+   "id": "BW-REQ-2536",
+   "feature": "CAP-091",
+   "milestone": "MS-5",
+   "carried_from": null,
+   "carried_reason": null,
+   "state": "NOT IMPLEMENTED",
+   "implementation": "NOT STARTED",
+   "tests": 1,
+   "acceptance": "NOT ACCEPTED",
+   "work_packages": [
+    "WP-30",
+    "WP-76"
+   ]
+  },
+  {
+   "id": "BW-REQ-2537",
+   "feature": "CAP-091",
+   "milestone": "MS-5",
+   "carried_from": null,
+   "carried_reason": null,
+   "state": "NOT IMPLEMENTED",
+   "implementation": "NOT STARTED",
+   "tests": 0,
+   "acceptance": "NOT ACCEPTED",
+   "work_packages": [
+    "WP-30",
+    "WP-76"
+   ]
+  },
+  {
+   "id": "BW-REQ-2538",
+   "feature": "CAP-091",
+   "milestone": "MS-5",
+   "carried_from": null,
+   "carried_reason": null,
+   "state": "NOT IMPLEMENTED",
+   "implementation": "NOT STARTED",
+   "tests": 0,
+   "acceptance": "NOT ACCEPTED",
+   "work_packages": [
+    "WP-30",
+    "WP-76"
+   ]
+  },
+  {
+   "id": "BW-REQ-2539",
+   "feature": "CAP-091",
+   "milestone": "MS-5",
+   "carried_from": null,
+   "carried_reason": null,
+   "state": "NOT IMPLEMENTED",
+   "implementation": "NOT STARTED",
+   "tests": 6,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
     "WP-30",

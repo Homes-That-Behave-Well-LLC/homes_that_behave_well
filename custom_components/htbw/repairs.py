@@ -29,7 +29,9 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers import selector
+from homeassistant.util import dt as dt_util
 
+from .change_history import ACTOR_REPAIRS, SavedBy
 from .commissioning import CommissioningError
 from .const import DOMAIN, STORE_HOUSEHOLD, StoreCondition
 from .household import async_commit
@@ -61,6 +63,11 @@ from .stores import issue_id, spec_for, store_for
 CONFIRM = "confirm"
 TURN_ON = "turn_on"
 AREA = "area_id"
+
+
+def _saved() -> SavedBy:
+    """A repair flow isn't told which administrator is using it (DL-279)."""
+    return SavedBy(ACTOR_REPAIRS, dt_util.utcnow().isoformat())
 
 
 class _RecordFlow(RepairsFlow):
@@ -129,7 +136,9 @@ class RecordRecoveryFlow(_RecordFlow):
             )
         recovery.store.event(RecoveryEvent.RESTORE_REQUESTED, self._record_id)
         try:
-            await async_commit(self.hass, entry, recovery.restore_changes(entry, self._record_id))
+            await async_commit(
+                self.hass, entry, recovery.restore_changes(entry, self._record_id), by=_saved()
+            )
         except CommissioningError as err:
             recovery.store.event(RecoveryEvent.RECOVERY_FAILED, self._record_id, err.code)
             await recovery.async_commit(entry)
@@ -208,7 +217,7 @@ class AreaRecoveryFlow(_RecordFlow):
             recovery.store.event(RecoveryEvent.REATTACH_REQUESTED, self._record_id)
             try:
                 changes = recovery.reattach_changes(entry, self._record_id, user_input.get(AREA))
-                await async_commit(self.hass, entry, changes)
+                await async_commit(self.hass, entry, changes, by=_saved())
             except CommissioningError as err:
                 errors[AREA] = err.code if err.code != "changed" else "already_resolved"
                 await recovery.async_commit(entry)
@@ -248,6 +257,7 @@ class AreaRecoveryFlow(_RecordFlow):
                     self.hass,
                     entry,
                     recovery.remove_changes(entry, self._record_id),
+                    by=_saved(),
                     released={self._record_id: "removed_permanently"},
                 )
             except CommissioningError:

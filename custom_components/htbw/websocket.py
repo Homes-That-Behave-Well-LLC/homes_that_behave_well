@@ -27,10 +27,12 @@ from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import area_registry as ar
 from homeassistant.loader import async_get_integration
+from homeassistant.util import dt as dt_util
 
 from .authorization import linked_person_id
 from .capability_catalog import async_capability_names
 from .capability_moves import async_capability_context
+from .change_history import HISTORY_PLACE, SavedBy
 from .commissioning import (
     CommissioningError,
     Holder,
@@ -239,6 +241,12 @@ async def async_integration_version(hass: HomeAssistant) -> str:
     """The installed BehavesWell Core version, from the manifest."""
     integration = await async_get_integration(hass, DOMAIN)
     return str(integration.version)
+
+
+def _saved(connection: websocket_api.ActiveConnection, merged_id: str | None = None) -> SavedBy:
+    """Whose Save this is, and the Merged Place it is made on (DL-279)."""
+    via = f"{HISTORY_PLACE}{merged_id}" if merged_id is not None else None
+    return SavedBy(connection.user.id, dt_util.utcnow().isoformat(), via=via)
 
 
 @websocket_api.websocket_command({probatio.Required("type"): COMMAND_APP_INFO})
@@ -808,7 +816,7 @@ async def ws_rooms_create(
     (planned,) = plan_place_save(hass, [holder], None, selections, *vocabulary, defaults=defaults)
     record = PlaceRecord(RECORD_PLACE, area_id, new_place_id(), area.name, holder_data(planned))
     try:
-        await async_commit(hass, entry, [put(record, None)])
+        await async_commit(hass, entry, [put(record, None)], by=_saved(connection))
     except CommissioningError as err:
         if err.code == "changed":
             connection.send_error(msg["id"], ERR_ALREADY_CONFIGURED, "This Area is already a Room")
@@ -859,6 +867,7 @@ async def ws_rooms_update(
             hass,
             entry,
             save_place(hass, [holder], None, selections, *vocabulary, defaults=defaults),
+            by=_saved(connection),
         )
     except CommissioningError as err:
         _send_commissioning_error(connection, msg, err)
@@ -913,7 +922,7 @@ async def ws_merged_create(
         return
     try:
         merged_id, changes = create_merged(hass, entry, msg["area_ids"], msg["name"])
-        protected = await async_commit(hass, entry, changes)
+        protected = await async_commit(hass, entry, changes, by=_saved(connection, merged_id))
     except CommissioningError as err:
         _send_commissioning_error(connection, msg, err)
         return
@@ -964,6 +973,7 @@ async def ws_merged_update(
             save_place(
                 hass, members, overlay, selections, *vocabulary, title=title, defaults=defaults
             ),
+            by=_saved(connection, merged.merged_id),
         )
     except CommissioningError as err:
         _send_commissioning_error(connection, msg, err)
@@ -1046,6 +1056,7 @@ async def ws_merged_unmerge(
             hass,
             entry,
             unmerge(hass, entry, merged, msg["destinations"]),
+            by=_saved(connection, merged.merged_id),
             released={merged.merged_id: "unmerge"},
         )
     except CommissioningError as err:
@@ -1133,7 +1144,10 @@ async def ws_environment_update(
     updated = replace(owner, authority={**owner.authority, **choices})
     try:
         protected = await async_commit(
-            hass, entry, [put(replace(record, data=holder_data(updated)), record)]
+            hass,
+            entry,
+            [put(replace(record, data=holder_data(updated)), record)],
+            by=_saved(connection),
         )
     except CommissioningError as err:
         _send_commissioning_error(connection, msg, err)

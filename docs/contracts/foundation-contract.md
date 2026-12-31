@@ -817,6 +817,22 @@ stand until the Owner decides who else may see whose activity.
 - A Place's Room Posture changes must be shown only to those who may view its Room Posture, and must name who made
   one only to that person (DL-278).
 - Activity that can't be read must be said to be unreadable, never shown as less activity or none (DL-278).
+- Each Save of household configuration must be recorded once, in the same verified write as the change, and a Save
+  that failed must never be recorded (DL-279).
+- A recorded Save must hold only what is different, each with its value before and after, and with names as they
+  were at that time (DL-279).
+- A Persona's or a minor's instructions' own words must never be copied into the record of a Save, only that they
+  changed (DL-279).
+- The latest 200 Saves must be kept for the Home, for each Place and for each Person (DL-279).
+- Selecting an activity item must open the shared details popup, which says what started it, who, why where that is
+  recorded, and what changed, and says when an earlier value wasn't recorded (DL-279).
+- A change made through a Person's own sign-in must name that Person, and one made through an account that is not
+  linked to a Person must name only the account and say that who used it isn't known (DL-279).
+- Whether a Save was made in a browser, Home Assistant's app or with an access token must be kept with it where Home
+  Assistant knows, without any address, and must never permit or refuse anything (DL-279).
+
+The shape and rules of every explanation are in [../architecture/explainability.md](../architecture/explainability.md)
+(*The explanation standard*).
 
 ### Change-audit contract and retention-bound baseline
 

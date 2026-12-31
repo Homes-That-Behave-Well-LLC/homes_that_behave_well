@@ -2585,7 +2585,8 @@
     "DL-239",
     "DL-240",
     "DL-273",
-    "DL-278"
+    "DL-278",
+    "DL-279"
    ],
    "scope": "Mode A, outbox and minimum durable evidence requirements of CAP-090 and CAP-092 (DL-194)",
    "tests": "See deliverables",
@@ -2733,7 +2734,9 @@
    "prerequisites": [
     "WP-30B"
    ],
-   "decisions": [],
+   "decisions": [
+    "DL-279"
+   ],
    "scope": "DL-104 identifiers; DL-129 write-time assembly; used by every later WP",
    "tests": "Trace completeness tests",
    "acceptance": "Owner explanation review",
@@ -2768,7 +2771,8 @@
    ],
    "decisions": [
     "DL-239",
-    "DL-240"
+    "DL-240",
+    "DL-279"
    ],
    "scope": "DL-140, DL-130",
    "tests": "Assist conversation tests",

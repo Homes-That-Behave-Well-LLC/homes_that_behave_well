@@ -1,0 +1,422 @@
+"""What each Save changed in ``htbw.household``: only the difference (WP-30B; DL-279; #234).
+
+foundation-contract.md, *Change-audit contract*: one record per originating operation, never a
+snapshot. Both commit paths (``household.async_commit`` and
+``person_lifecycle.async_commit_household``) compare the content before and after the change,
+inside the same verified write, so a Save that fails is never recorded and one that is made is
+never missed. As in Asset Intelligence, a change is a field with its value before and after, and
+the latest ``HISTORY_LIMIT`` Saves are kept for each subject:
+
+.. code-block:: text
+
+    {"change_history": {"home" | "place:<area or merged id>" | "person:<person id>": [
+        {"at", "actor", "basis": null | "<why>", "via": null | "place:<merged id>",
+         "changes": [{"field": "<code>", "name": null | "<what it is called>",
+                      "item": null | "<capability, function or purpose>",
+                      "before": null | bool | "<text>" | ["<text>"], "after": ...}]}]}}
+
+- **Names are kept as they were then**: a device renamed or removed later still reads true.
+- **A Persona's words are never copied here**, only that they changed.
+- What already keeps its own history (consent, connections, trackers, levels, permissions,
+  caretakers and the current Room Posture) isn't recorded twice, nor are the conversation agents
+  and the catalog's Refresh, which nobody chose.
+- ``via`` is the Merged Place a Save was made on, when it changed one of its Areas.
+"""
+
+from __future__ import annotations
+
+import copy
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+from typing import Any
+
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import area_registry as ar
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
+
+from .concierge_profiles import KEY_GUEST, NO_PROFILE, person_key, profiles
+from .const import (
+    CONF_AREA_IDS,
+    CONF_ASSIGNMENTS,
+    CONF_FUNCTION_NAMES,
+    CONF_VOCABULARY,
+    ParticipationState,
+)
+from .home_resources import home_resources
+from .household_roles import SEED_NAMES as ROLE_NAMES
+from .household_roles import role_registry
+from .person_setup import NO_SETUP, people_setup
+from .placement import PLACE_NEW, placements
+from .room_postures import CONF_ROOM_POSTURES, posture_registry
+
+SECTION_HISTORY = "change_history"
+HISTORY_LIMIT = 200
+
+HISTORY_HOME = "home"
+HISTORY_PLACE = "place:"
+HISTORY_PERSON = "person:"
+
+# Put back, moved or removed in Home Assistant's Repairs, which doesn't say who by.
+ACTOR_REPAIRS = "home_assistant_repairs"
+
+_CONF_AUTHORITY = "environment_authority"
+_ENTRY_FIELDS = {"at", "actor", "basis", "via", "changes"}
+_CHANGE_FIELDS = {"field", "name", "item", "before", "after"}
+
+type Value = None | bool | str | list[str]
+type Label = Callable[[str], str]
+type Changes = dict[str, list[dict[str, Any]]]
+
+
+@dataclass(frozen=True, slots=True)
+class SavedBy:
+    """Who made a Save, when, why if they didn't make it themselves, and on which page."""
+
+    actor: str
+    at: str
+    basis: str | None = None
+    via: str | None = None
+
+
+def change(
+    field: str, before: Value, after: Value, *, name: str | None = None, item: str | None = None
+) -> dict[str, Any]:
+    """One field that is different."""
+    return {"field": field, "name": name, "item": item, "before": before, "after": after}
+
+
+def _text(value: Any) -> bool:
+    return value is None or isinstance(value, str)
+
+
+def _value(value: Any) -> bool:
+    return (
+        value is None
+        or isinstance(value, (bool, str))
+        or (isinstance(value, list) and all(isinstance(v, str) for v in value))
+    )
+
+
+def change_history(content: Mapping[str, Any]) -> dict[str, list[dict[str, Any]]]:
+    """Every recorded Save by subject, oldest first; ``ValueError`` if malformed."""
+    raw = content.get(SECTION_HISTORY, {})
+    if not isinstance(raw, dict):
+        raise ValueError("Malformed change history")
+    for subject, saves in raw.items():
+        if not isinstance(subject, str) or not isinstance(saves, list):
+            raise ValueError("Malformed change history")
+        for save in saves:
+            if (
+                not isinstance(save, dict)
+                or set(save) != _ENTRY_FIELDS
+                or not all(isinstance(save[f], str) and save[f] for f in ("at", "actor"))
+                or not _text(save["basis"])
+                or not _text(save["via"])
+                or not isinstance(save["changes"], list)
+                or not save["changes"]
+                or not all(
+                    isinstance(c, dict)
+                    and set(c) == _CHANGE_FIELDS
+                    and isinstance(c["field"], str)
+                    and _text(c["name"])
+                    and _text(c["item"])
+                    and _value(c["before"])
+                    and _value(c["after"])
+                    for c in save["changes"]
+                )
+            ):
+                raise ValueError("Malformed recorded Save")
+    return raw
+
+
+def native_label(hass: HomeAssistant) -> Label:
+    """What Home Assistant calls an entity, device, Area or provider now; else its identifier."""
+
+    def _label(reference: str) -> str:
+        entities = er.async_get(hass)
+        entity = entities.async_get(reference)
+        state = hass.states.get(entity.entity_id if entity is not None else reference)
+        if state is not None and state.name:
+            return state.name
+        if entity is not None:
+            return entity.name or entity.original_name or entity.entity_id
+        if (device := dr.async_get(hass).async_get(reference)) is not None:
+            return device.name_by_user or device.name or reference
+        if (area := ar.async_get(hass).async_get_area(reference)) is not None:
+            return area.name
+        provider = hass.config_entries.async_get_entry(reference)
+        return provider.title if provider is not None else reference
+
+    return _label
+
+
+# Comparing ------------------------------------------------------------------------------------
+type _Groups = dict[tuple[str, str], tuple[str, list[str]]]
+
+
+def _vocabulary(before: _Groups, after: _Groups) -> list[dict[str, Any]]:
+    """Names added, removed, renamed, or whose devices and services changed."""
+    result: list[dict[str, Any]] = []
+    gone = {key: before[key] for key in before if key not in after}
+    for key, (name, members) in after.items():
+        item = key[1]
+        if key in before:
+            old_name, old_members = before[key]
+            if old_name != name:
+                result.append(change("vocabulary_name", old_name, name, name=name, item=item))
+            if sorted(old_members) != sorted(members):
+                result.append(change("vocabulary", old_members, members, name=name, item=item))
+            continue
+        # The same devices or services under another name: renamed, not removed and added.
+        renamed = next(
+            (
+                old
+                for old, (_, held) in gone.items()
+                if old[1] == item and sorted(held) == sorted(members)
+            ),
+            None,
+        )
+        if renamed is not None:
+            old_name, _ = gone.pop(renamed)
+            result.append(change("vocabulary_name", old_name, name, name=name, item=item))
+        else:
+            result.append(change("vocabulary", None, members, name=name, item=item))
+    result += [
+        change("vocabulary", members, None, name=name, item=key[1])
+        for key, (name, members) in gone.items()
+    ]
+    return result
+
+
+def _place_groups(data: Mapping[str, Any], label: Label) -> _Groups:
+    return {
+        (g["name"].casefold(), g["capability"]): (
+            g["name"],
+            [label(r) for r in [*g.get("entity_ids", []), *g.get("device_ids", [])]],
+        )
+        for g in data.get(CONF_VOCABULARY, [])
+    }
+
+
+def _mapped(
+    field: str, before: Mapping[str, Value], after: Mapping[str, Value]
+) -> list[dict[str, Any]]:
+    """One change for each key whose value differs; a missing key is None."""
+    return [
+        change(field, before.get(key), after.get(key), item=key)
+        for key in sorted({*before, *after})
+        if before.get(key) != after.get(key)
+    ]
+
+
+def _interaction(
+    data: Mapping[str, Any], label: Label
+) -> tuple[dict[str, Value], dict[str, Value]]:
+    """The devices that take part in each function, and the default among them."""
+    used: dict[str, list[str]] = {}
+    default: dict[str, Value] = {}
+    for raw in data.get(CONF_ASSIGNMENTS, []):
+        if raw["participation_state"] == ParticipationState.PARTICIPATING.value:
+            used.setdefault(raw["function"], []).append(label(raw["reference_id"]))
+            if raw.get("is_default"):
+                default[raw["function"]] = label(raw["reference_id"])
+    return {function: sorted(names) for function, names in used.items()}, default
+
+
+def _place(
+    before: Mapping[str, Any] | None, after: Mapping[str, Any] | None, label: Label, *, merged: bool
+) -> list[dict[str, Any]]:
+    """What is different in one Place's, or Merged Place's, record."""
+    old: Mapping[str, Any] = before["data"] if before else {}
+    new: Mapping[str, Any] = after["data"] if after else {}
+    result: list[dict[str, Any]] = []
+    if (before is None) != (after is None):
+        result.append(change("place_setup", before is not None, after is not None))
+    if merged:
+        # An Area's own name is Home Assistant's; a Merged Place's is the household's.
+        names = [r["title"] if r else None for r in (before, after)]
+        if names[0] != names[1]:
+            result.append(change("merged_name", *names))
+        areas = [[label(a) for a in d.get(CONF_AREA_IDS, [])] or None for d in (old, new)]
+        if areas[0] != areas[1]:
+            result.append(change("merged_areas", *areas))
+    result += _vocabulary(_place_groups(old, label), _place_groups(new, label))
+    result += _mapped(
+        "function_name", old.get(CONF_FUNCTION_NAMES, {}), new.get(CONF_FUNCTION_NAMES, {})
+    )
+    (old_used, old_default), (new_used, new_default) = (
+        _interaction(old, label),
+        _interaction(new, label),
+    )
+    result += _mapped("interaction", old_used, new_used)
+    result += _mapped("interaction_default", old_default, new_default)
+    sources = [
+        {purpose: label(source) for purpose, source in d.get(_CONF_AUTHORITY, {}).items()}
+        for d in (old, new)
+    ]
+    result += _mapped("environment_source", *sources)
+    uses = [d.get(CONF_ROOM_POSTURES) is True for d in (old, new)]
+    if uses[0] != uses[1]:
+        result.append(change("room_postures", *uses))
+    return result
+
+
+def _home(
+    before: Mapping[str, Any], after: Mapping[str, Any], label: Label
+) -> list[dict[str, Any]]:
+    old, new = home_resources(before), home_resources(after)
+    groups: list[_Groups] = [
+        {
+            (g.name.casefold(), g.capability): (g.name, [label(r) for r in g.resources])
+            for g in held.vocabulary
+        }
+        for held in (old, new)
+    ]
+    result = _vocabulary(*groups)
+    if old.ai_source != new.ai_source:
+        result.append(
+            change(
+                "ai_source",
+                [label(s) for s in old.ai_source] or None,
+                [label(s) for s in new.ai_source] or None,
+            )
+        )
+    # One marked new was found, not chosen: it is listed once somebody decides.
+    result += [
+        c
+        for c in _mapped("belongs_to", placements(before), placements(after))
+        if c["after"] != PLACE_NEW
+    ]
+    roles = [
+        {r.role_id: (r.name or ROLE_NAMES[r.role_id], r) for r in role_registry(c).values()}
+        for c in (before, after)
+    ]
+    for role_id, (name, role) in roles[1].items():
+        old_name, was = roles[0].get(role_id, (None, None))
+        result += _named("role", old_name if was and was.active else None, name, role.active)
+        if role.active and role.caretaker_eligible != (was.caretaker_eligible if was else False):
+            result.append(
+                change(
+                    "role_caretaker",
+                    was.caretaker_eligible if was else None,
+                    role.caretaker_eligible,
+                    name=name,
+                )
+            )
+    held_postures = [posture_registry(c) for c in (before, after)]
+    for posture_id, posture in held_postures[1].items():
+        earlier = held_postures[0].get(posture_id)
+        result += _named(
+            "posture_name",
+            earlier.shown_name if earlier and earlier.active else None,
+            posture.shown_name,
+            posture.active,
+        )
+    return result + _concierge(before, after, KEY_GUEST, name="Guest")
+
+
+def _named(field: str, before: str | None, name: str, active: bool) -> list[dict[str, Any]]:
+    """A role or posture added (from None), renamed, or removed (to None)."""
+    after = name if active else None
+    return [] if before == after else [change(field, before, after, name=name)]
+
+
+def _concierge(
+    before: Mapping[str, Any], after: Mapping[str, Any], key: str, *, name: str | None = None
+) -> list[dict[str, Any]]:
+    """Whose words are used, never the words; and the voice."""
+    old, new = (profiles(c).get(key, NO_PROFILE) for c in (before, after))
+    result: list[dict[str, Any]] = []
+    for field in ("persona", "minor_instructions"):
+        was, now = getattr(old, field), getattr(new, field)
+        if was != now:
+            both = was is not None and now is not None
+            result.append(
+                change(
+                    field,
+                    "own" if was is not None else "suggested",
+                    "own_changed" if both else "own" if now is not None else "suggested",
+                    name=name,
+                )
+            )
+    if old.voice != new.voice:
+        result.append(
+            change(
+                "voice",
+                old.voice["voice"] if old.voice else None,
+                new.voice["voice"] if new.voice else None,
+                name=name,
+            )
+        )
+    return result
+
+
+def _person(
+    before: Mapping[str, Any], after: Mapping[str, Any], person_id: str
+) -> list[dict[str, Any]]:
+    old, new = (people_setup(c).get(person_id, NO_SETUP) for c in (before, after))
+    names = {r.role_id: r.name or ROLE_NAMES[r.role_id] for r in role_registry(after).values()}
+    result: list[dict[str, Any]] = []
+    if old.household_role != new.household_role:
+        result.append(
+            change(
+                "person_role",
+                names.get(old.household_role) if old.household_role else None,
+                names.get(new.household_role) if new.household_role else None,
+            )
+        )
+    for field in ("minor", "requires_caretaker"):
+        if getattr(old, field) != getattr(new, field):
+            result.append(change(field, getattr(old, field), getattr(new, field)))
+    return result + _concierge(before, after, person_key(person_id))
+
+
+def compare(before: Mapping[str, Any], after: Mapping[str, Any], label: Label) -> Changes:
+    """What is different, by whose it is; a subject with nothing different is absent."""
+    result: Changes = {HISTORY_HOME: _home(before, after, label)}
+    for section, merged in (("places", False), ("merged", True)):
+        old, new = before.get(section, {}), after.get(section, {})
+        for key in sorted({*old, *new}):
+            if old.get(key) != new.get(key):
+                result[f"{HISTORY_PLACE}{key}"] = _place(
+                    old.get(key), new.get(key), label, merged=merged
+                )
+    people = {
+        person_id
+        for content in (before, after)
+        for person_id in (
+            *people_setup(content),
+            *(k.removeprefix(HISTORY_PERSON) for k in profiles(content) if k != KEY_GUEST),
+        )
+    }
+    for person_id in sorted(people):
+        result[f"{HISTORY_PERSON}{person_id}"] = _person(before, after, person_id)
+    return {subject: changes for subject, changes in result.items() if changes}
+
+
+def recorded[T](
+    apply: Callable[[dict[str, Any]], T], by: SavedBy | None, label: Label
+) -> Callable[[dict[str, Any]], T]:
+    """``apply``, which also records what it changed; with no ``by`` there is nobody to name."""
+    if by is None:
+        return apply
+
+    def _apply(content: dict[str, Any]) -> T:
+        before = copy.deepcopy(content)
+        outcome = apply(content)
+        if changed := compare(before, content, label):
+            history = dict(change_history(content))
+            for subject, changes in changed.items():
+                save = {
+                    "at": by.at,
+                    "actor": by.actor,
+                    "basis": by.basis,
+                    "via": by.via if by.via != subject else None,
+                    "changes": changes,
+                }
+                history[subject] = [*history.get(subject, []), save][-HISTORY_LIMIT:]
+            content[SECTION_HISTORY] = history
+        return outcome
+
+    return _apply

@@ -42,6 +42,7 @@ from homeassistant.data_entry_flow import FlowResultType, UnknownFlow
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
 
+from .change_history import SavedBy
 from .concierge_profiles import (
     DEFAULT_MINOR_INSTRUCTIONS,
     ERR_VOICE,
@@ -547,7 +548,7 @@ async def async_save_concierge(
             apply_profile(content, key=key, changes=stored, actor=user.id, at=at)
 
         try:
-            await async_commit_household(hass, entry, _change)
+            await async_commit_household(hass, entry, _change, by=SavedBy(user.id, at))
         except (PersonSetupError, ValueError) as err:
             raise ConciergeError(ERR_NOT_SAVED) from err
     await async_sync_agents(hass, entry, actor=user.id, apply=(key,) if apply else ())

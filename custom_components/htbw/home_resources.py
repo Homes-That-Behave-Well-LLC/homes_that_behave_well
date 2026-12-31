@@ -325,6 +325,7 @@ async def async_save_home_resources(
     ``move_agents``, the household's confirmation (DL-243 clause 7).
     """
     # Imported here: storage validates this module's section, and the commit path loads it.
+    from .change_history import SavedBy  # noqa: PLC0415
     from .concierge_profiles import agents  # noqa: PLC0415
     from .conversation_agents import async_sync_agents  # noqa: PLC0415
     from .person_connections import connected_resources  # noqa: PLC0415
@@ -362,7 +363,7 @@ async def async_save_home_resources(
         )
 
     try:
-        await async_commit_household(hass, entry, _change)
+        await async_commit_household(hass, entry, _change, by=SavedBy(user.id, at))
     except (PersonSetupError, ValueError) as err:
         raise HomeResourceError(ERR_NOT_SAVED) from err
     if KIND_AI_SOURCE in changes:

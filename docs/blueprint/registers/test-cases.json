@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1570,
+  "cases": 1588,
   "cited": 244,
-  "file_level_only": 1326
+  "file_level_only": 1344
  },
  "entries": [
   {
@@ -23,7 +23,8 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [
-    "BW-REQ-2529"
+    "BW-REQ-2529",
+    "BW-REQ-2539"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -1680,6 +1681,175 @@
    "owner_acceptance": "not recorded",
    "requirements": [
     "BW-REQ-2317"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_change_history.py::test_a_rooms_vocabulary_says_only_what_is_different",
+   "file": "tests/components/htbw/test_change_history.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2533, BW-REQ-2534: added, removed, renamed and re-pointed; the rest is left out.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2533",
+    "BW-REQ-2534"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_change_history.py::test_the_rest_of_a_rooms_setup",
+   "file": "tests/components/htbw/test_change_history.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2534: interaction, sources, names and postures; dates alone are no change.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2534"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_change_history.py::test_the_homes_setup",
+   "file": "tests/components/htbw/test_change_history.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2534: vocabulary, AI source, where each capability belongs, and roles.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2534"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_change_history.py::test_a_personas_words_are_never_copied",
+   "file": "tests/components/htbw/test_change_history.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2535: that they changed is said, and nothing of what they say.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2535"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_change_history.py::test_the_latest_are_kept_and_nothing_different_is_no_record",
+   "file": "tests/components/htbw/test_change_history.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2536: bounded for each subject.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2536"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_change_history.py::test_a_malformed_history_is_refused",
+   "file": "tests/components/htbw/test_change_history.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2532: read whole or not at all.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2532"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_change_history.py::test_a_save_that_is_not_made_is_not_recorded",
+   "file": "tests/components/htbw/test_change_history.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2533: recorded in the same verified write, so never for a failed one.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2533"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_change_history.py::test_names_are_home_assistants_own",
+   "file": "tests/components/htbw/test_change_history.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2534: kept as they are called at the time.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2534"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -15541,6 +15711,111 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
+   "id": "tests/components/htbw/test_save_origin.py::test_the_client_is_read_from_the_sign_in",
+   "file": "tests/components/htbw/test_save_origin.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2539: only what Home Assistant knows of the sign-in.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2539"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_save_origin.py::test_without_a_connection_nothing_is_kept",
+   "file": "tests/components/htbw/test_save_origin.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2539: Repairs and what BehavesWell does itself have none; nor has a gone sign-in.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2539"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_save_origin.py::test_only_this_saves_own_evidence_is_kept_and_only_the_latest",
+   "file": "tests/components/htbw/test_save_origin.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2539: nothing for older evidence, another account's, or beyond the limit.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2539"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_save_origin.py::test_a_malformed_detail_is_only_unknown",
+   "file": "tests/components/htbw/test_save_origin.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2539: it never makes the activity unreadable.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2539"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_save_origin.py::test_a_save_that_changes_no_evidence_keeps_nothing",
+   "file": "tests/components/htbw/test_save_origin.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2539.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2539"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
    "id": "tests/components/htbw/test_security_levels.py::test_where_each_capability_starts",
    "file": "tests/components/htbw/test_security_levels.py",
    "runner": "pytest",
@@ -24288,6 +24563,101 @@
    "file": "tests/frontend/activity.test.mjs",
    "runner": "node:test",
    "behaviour": "older changes are folded, and a limit is said",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/activity.test.mjs::an item is a button that opens the details popup (BW-REQ-2537)",
+   "file": "tests/frontend/activity.test.mjs",
+   "runner": "node:test",
+   "behaviour": "an item is a button that opens the details popup (BW-REQ-2537)",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/activity.test.mjs::the popup says what started it, who, and only what is different, in words (BW-REQ-2537)",
+   "file": "tests/frontend/activity.test.mjs",
+   "runner": "node:test",
+   "behaviour": "the popup says what started it, who, and only what is different, in words (BW-REQ-2537)",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/activity.test.mjs::a person's sign-in names them; a shared account and a gap are said as such (BW-REQ-2538)",
+   "file": "tests/frontend/activity.test.mjs",
+   "runner": "node:test",
+   "behaviour": "a person's sign-in names them; a shared account and a gap are said as such (BW-REQ-2538)",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/activity.test.mjs::every kind and field has words",
+   "file": "tests/frontend/activity.test.mjs",
+   "runner": "node:test",
+   "behaviour": "every kind and field has words",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/activity.test.mjs::the popup is labelled, escaped, closable, and a sheet on a small screen (BW-REQ-2537)",
+   "file": "tests/frontend/activity.test.mjs",
+   "runner": "node:test",
+   "behaviour": "the popup is labelled, escaped, closable, and a sheet on a small screen (BW-REQ-2537)",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -34846,8 +35216,8 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 383,
-  "UNRESOLVED": 549,
+  "REQUIREMENT": 396,
+  "UNRESOLVED": 554,
   "FEATURE-LEVEL ONLY": 638
  }
 }

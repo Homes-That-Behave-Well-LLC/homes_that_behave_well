@@ -61,6 +61,7 @@ from .capability_catalog import (
     live_catalog,
     stored_catalog,
 )
+from .change_history import HISTORY_PLACE, SavedBy
 from .commissioning import (
     CommissioningError,
     MergedPlace,
@@ -511,13 +512,13 @@ async def _commit_truth(entry: HTBWConfigEntry, change: Callable[[dict[str, Any]
 
 
 async def _commit_household(
-    hass: HomeAssistant, entry: HTBWConfigEntry, changes: list[RecordChange]
+    hass: HomeAssistant, entry: HTBWConfigEntry, changes: list[RecordChange], by: SavedBy
 ) -> None:
     # Imported here: household imports the modules that import this one.
     from .household import async_commit  # noqa: PLC0415
 
     try:
-        await async_commit(hass, entry, changes)
+        await async_commit(hass, entry, changes, by=by)
     except CommissioningError as err:
         raise PostureControlError(ERR_NOT_SAVED) from err
 
@@ -581,7 +582,8 @@ async def async_set_participation(
         if r.data.get(CONF_ROOM_POSTURES, False) is not enabled
     ]
     if changes:
-        await _commit_household(hass, entry, changes)
+        via = f"{HISTORY_PLACE}{area_id}" if merged is not None else None
+        await _commit_household(hass, entry, changes, SavedBy(user.id, _now(), via=via))
 
 
 async def _synchronize_on_enable(

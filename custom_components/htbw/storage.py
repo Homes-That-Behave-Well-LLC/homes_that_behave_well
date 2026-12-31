@@ -25,6 +25,8 @@ and stay in the config entry. The native options flow is the surface for all of 
 ``postures`` is the household's Room Posture vocabulary, and a Place record's
 ``room_postures`` says whether the Place uses it (DL-236, ``room_postures.py``).
 
+``change_history`` is what each Save changed (DL-279, ``change_history.py``).
+
 ``people`` and ``relationships`` are the Person partition (DL-231): Person Setup attributes
 and caretaker relationships, described and validated by ``person_setup.py``.
 
@@ -42,6 +44,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from .capability_catalog import SECTION_CATALOG, stored_catalog
+from .change_history import SECTION_HISTORY, change_history
 from .concierge_profiles import SECTION_CONCIERGE
 from .concierge_profiles import validate_content as validate_concierge
 from .const import (
@@ -61,6 +64,7 @@ from .person_setup import SECTIONS as PERSON_SECTIONS
 from .person_setup import validate_content as validate_person_content
 from .placement import SECTION_PLACEMENT, placements
 from .room_postures import SECTION_POSTURES, posture_registry
+from .save_origin import SECTION_ORIGINS
 
 SECTION_PLACES = "places"
 SECTION_MERGED = "merged"
@@ -199,7 +203,7 @@ def records_from_content(content: Mapping[str, Any]) -> list[PlaceRecord]:
         set(content)
         - set(_SECTIONS.values())
         - {SECTION_SETTINGS, SECTION_POSTURES, SECTION_CATALOG, SECTION_HOME_RESOURCES}
-        - {SECTION_CONCIERGE, SECTION_PLACEMENT}
+        - {SECTION_CONCIERGE, SECTION_PLACEMENT, SECTION_HISTORY, SECTION_ORIGINS}
         - set(PERSON_SECTIONS)
     )
     if unknown:
@@ -217,6 +221,8 @@ def records_from_content(content: Mapping[str, Any]) -> list[PlaceRecord]:
     home_resources(content)
     # Personas and the conversation agents created for them (DL-243).
     validate_concierge(content)
+    # What each Save changed (DL-279).
+    change_history(content)
     records: list[PlaceRecord] = []
     identities: set[str] = set()
     for kind, section in _SECTIONS.items():

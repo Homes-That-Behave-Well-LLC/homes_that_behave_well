@@ -46,6 +46,8 @@ import { NATIVE_ICON_STYLE, watchNativeRenderer } from "./area-icon.js";
 import { ENTITY_ICON_STYLE, hydrateEntityIcons, watchEntityIconRenderer, whenEntityIconRenderer } from "./entity-icon.js";
 import { AREA_DIALOG_TAG, defineAreaDialog } from "./area-dialog.js";
 import { domConfirm } from "./confirm-dialog.js";
+import { activityDetails } from "./activity.js";
+import { domDetails } from "./details-dialog.js";
 import { PERSON_DIALOG_TAG, definePersonDialog } from "./person-dialog.js";
 import { VOICE_ACCURACY_TAG, defineVoiceAccuracyDialog } from "./voice-accuracy-dialog.js";
 import { VOICE_ENROLLMENT_TAG, defineVoiceEnrollmentDialog } from "./voice-enrollment-dialog.js";
@@ -453,6 +455,9 @@ section.vocabulary { max-width: 720px; }
 .activity-list { list-style: none; margin: 0; padding: 0; }
 .activity-item { padding: 10px 0; border-top: 1px solid var(--divider-color); overflow-wrap: anywhere; }
 .activity-item > span:last-child { display: block; margin-top: 2px; }
+.activity-open { display: block; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: var(--primary-text-color); font: inherit; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
+.activity-open:hover { color: var(--primary-color); text-decoration: underline; }
+.activity-open:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; border-radius: 4px; }
 .activity-older summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--primary-color); }
 .overview .setup-card { max-width: none; }
 /* What is set up, on every Overview (DL-276): four columns, stacked on a narrow panel. */
@@ -713,6 +718,7 @@ class HtbwPanel extends HTMLElement {
     // A Room Posture change in progress on the Overview, or its outcome (DL-236).
     this._postureChange = null;
     this._confirm = domConfirm(this.shadowRoot);
+    this._details = domDetails(this.shadowRoot);
     // Unsaved Changes Protection (CAP-115, DL-223): one shared guard for every
     // explicit-save surface of the panel. Each surface gives only its own save and discard.
     this._guard = new UnsavedChangesGuard({
@@ -1502,6 +1508,15 @@ class HtbwPanel extends HTMLElement {
   _syncLive() {
     if (this._rendered && this._overview && this.shadowRoot) {
       hydrateLive(this.shadowRoot, this._hass, this._overview.events);
+    }
+  }
+
+  // One Activity & Evidence item in the shared details popup (DL-279). Focus goes back to it.
+  _showActivity(index) {
+    const view = this._overview?.view;
+    const item = view?.activity?.items?.[index];
+    if (item) {
+      this._details.show(activityDetails(item, view, this._hass ?? {}), () => this._focusQuietly(`[data-action="activity-details"][data-index="${index}"]`));
     }
   }
 
@@ -2678,6 +2693,8 @@ class HtbwPanel extends HTMLElement {
           this._collapsed.add(key);
         }
         applySectionState(action, open);
+      } else if (action.dataset.action === "activity-details") {
+        this._showActivity(Number(action.dataset.index));
       } else if (action.dataset.action === "retry") {
         this._appInfoLoaded = this._load();
       } else if (action.dataset.action === "reload-data") {

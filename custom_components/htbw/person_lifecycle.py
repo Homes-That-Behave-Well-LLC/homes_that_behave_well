@@ -66,6 +66,7 @@ from .authorization import (
     linked_person_id,
     subject_relationship,
 )
+from .change_history import SavedBy, native_label, recorded
 from .consent import (
     BASIS_CARETAKER,
     BASIS_NOT_ENROLLED,
@@ -690,11 +691,14 @@ def _require_person(hass: HomeAssistant, person_id: str) -> None:
         raise PersonSetupError(ERR_NO_PERSON)
 
 
-async def async_commit_household(hass: HomeAssistant, entry: HTBWConfigEntry, change: Any) -> Any:
+async def async_commit_household(
+    hass: HomeAssistant, entry: HTBWConfigEntry, change: Any, *, by: SavedBy | None = None
+) -> Any:
     """One verified write to ``htbw.household`` (CR-2); returns what ``change`` returned.
 
     Raises ``PersonSetupError(not_saved)`` when the Store is not ready or the write
-    could not be verified: nothing changed then.
+    could not be verified: nothing changed then. ``by`` is whose Save it is, recorded with
+    what it changed in the same write (DL-279); None for what nobody saved.
     """
     # Imported here: recovery imports modules that import this one.
     from .recovery import recovery_for  # noqa: PLC0415
@@ -703,9 +707,10 @@ async def async_commit_household(hass: HomeAssistant, entry: HTBWConfigEntry, ch
     if stores is None or stores.household.condition is not StoreCondition.READY:
         raise PersonSetupError(ERR_NOT_SAVED)
     outcome: list[Any] = []
+    save = recorded(change, by, native_label(hass))
 
     def _apply(content: dict[str, Any]) -> None:
-        outcome.append(change(content))
+        outcome.append(save(content))
 
     async with stores.configuration_lock:
         result = await stores.async_commit(STORE_HOUSEHOLD, _apply)
@@ -756,6 +761,7 @@ async def async_update_setup(
         lambda content: apply_setup(
             content, person_id=person_id, changes=changes, actor=user.id, at=at
         ),
+        by=SavedBy(user.id, at),
     )
     # The Role decides whether they have an agent, and Minor what it is told (DL-243).
     await _async_sync_agents(hass, entry, user.id)

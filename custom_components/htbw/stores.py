@@ -70,6 +70,7 @@ from .recovery import STORAGE_VERSION as RECOVERY_VERSION
 from .recovery import ConfigurationRecovery
 from .restore_integrity import NO_SETTINGS, person_settings, record_change, setting_digest
 from .restore_state import integrity
+from .save_origin import noting_origin
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -675,6 +676,7 @@ class StoreSet:
     ) -> CommitResult:
         """Commit to one Store, then report its condition in Repairs (CR-2, C9)."""
         settings: dict[tuple[str, str], str] = {}
+        change = noting_origin(self.hass, change)
         if key == STORE_TRUST:
             change = self._recorded(change)
         elif key == STORE_HOUSEHOLD:
