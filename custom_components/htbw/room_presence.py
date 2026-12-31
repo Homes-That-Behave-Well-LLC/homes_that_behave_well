@@ -1,0 +1,411 @@
+"""Which Room somebody is probably in, and who it probably was there (WP-23; DL-280).
+
+The first use of the Identity Fusion Function (``identity_fusion``) on live evidence: the Room
+each tracker a Person allowed reports (DL-271), and whether the Room's own occupancy sensors
+detect anybody. It answers for this moment only, for the Person and their caretaker to see.
+**It only explains: nothing may use it to permit or refuse anything** (DL-279).
+
+**Every home has different sensors.** What is missing counts for nothing, for or against, and
+no integration is named here. A home with none gets "not known".
+
+- One tracker alone is never more than Moderate: a device is put in the next Room easily, and
+  may have been left behind. Two devices that agree reach High. Trackers alone never reach
+  Very High.
+- A device that lost its Room is remembered there for two minutes, counting for less after
+  half a minute. One that keeps going back and forth counts for less.
+- A device in another Room counts against this one.
+- Occupancy says somebody is there and never who. When every occupancy sensor of the Room
+  detects nobody, the device may have been left there, so it counts for less. A motion sensor
+  that is off says nothing: people sit still.
+- A tracker shows who is in the Room, not who did something there, so when more than one
+  Person may be there, nobody is picked.
+
+The last few Rooms of each allowed tracker are kept in memory for five minutes and never
+stored, logged or added to diagnostics.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from typing import Any
+
+from homeassistant.auth.models import User
+from homeassistant.auth.permissions.const import POLICY_READ
+from homeassistant.const import (
+    ATTR_DEVICE_CLASS,
+    EVENT_STATE_CHANGED,
+    STATE_OFF,
+    STATE_ON,
+)
+from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
+from homeassistant.helpers import area_registry as ar
+from homeassistant.helpers import entity_registry as er
+from homeassistant.util import dt as dt_util
+
+from .identity_fusion import (
+    Assertion,
+    AssertionState,
+    Condition,
+    FusionPolicy,
+    Observation,
+    Purpose,
+    PurposeRule,
+    Source,
+    SourceRule,
+    fuse,
+)
+from .models import HTBWConfigEntry
+from .operational_trust_setup import subject_vocabulary
+from .person_lifecycle import trust_content
+from .restore_state import paused
+from .security_levels import BAND_HIGH, BAND_LOW, BAND_MODERATE, BAND_VERY_HIGH, SecurityLevelError
+from .tracker_evidence import (
+    SENSOR_DOMAIN,
+    current_room,
+    device_group,
+    may_see_trackers,
+    person_state,
+    room_sensor_ids,
+    usable_tracker,
+)
+from .tracker_records import tracker_permissions
+
+REMEMBERED = timedelta(minutes=2)
+TRAIL_KEPT = timedelta(minutes=5)
+# Going back to the Room it just left this often within ``TRAIL_KEPT`` is switching.
+SWITCHING_RETURNS = 2
+
+# Engineering starting values, not the household's and not measured (DL-280; OD-16). They only
+# order what is shown. A new version is a new decision.
+ROOM_PRESENCE_POLICY = FusionPolicy(
+    version="room-presence-1",
+    bands={BAND_LOW: 1, BAND_MODERATE: 2, BAND_HIGH: 3, BAND_VERY_HIGH: 4},
+    purposes={
+        Purpose.ROOM_PRESENCE: PurposeRule(
+            minimum=1,
+            # The whole range: somebody else who may be there is never ruled out by being less
+            # certain to be, because being there isn't the same as having done something.
+            separation=4,
+            sources={
+                # Home Assistant doesn't say which device is a watch, so every tracker is a
+                # device, and the Person's own reliability setting tells them apart.
+                Source.DEVICE: SourceRule(
+                    ceiling=3,
+                    alone=2,
+                    ages=((timedelta(seconds=30), 0), (REMEMBERED, 2)),
+                    reliabilities={
+                        BAND_LOW: 1,
+                        BAND_MODERATE: 2,
+                        BAND_HIGH: 3,
+                        BAND_VERY_HIGH: 3,
+                    },
+                    # Two, so that it also lowers one its own reliability already holds down.
+                    degraded=2,
+                    contradiction=1,
+                ),
+                Source.OCCUPANCY: SourceRule(ceiling=0, alone=0, ages=((timedelta(0), 0),)),
+            },
+        )
+    },
+)
+
+_OCCUPANCY = frozenset({"occupancy", "presence"})
+_MOTION = "motion"
+
+DETECTED_SOMEONE = "someone"
+DETECTED_NOBODY = "nobody"
+DETECTED_UNKNOWN = "unknown"
+
+
+@dataclass(frozen=True, slots=True)
+class Reading:
+    """Where one allowed tracker is; ``since`` is when it lost its Room, None while it has one."""
+
+    person_id: str
+    entity_id: str
+    room: str | None
+    since: datetime | None
+    switching: bool
+    reliability: str | None
+    group: str | None
+
+
+class RoomTrail:
+    """The last few Rooms of each allowed tracker, in memory only."""
+
+    def __init__(self) -> None:
+        self._seen: dict[str, list[tuple[str | None, datetime]]] = {}
+
+    def keep_only(self, trackers: Iterable[str]) -> None:
+        """Forget every tracker that is no longer allowed."""
+        allowed = set(trackers)
+        self._seen = {t: seen for t, seen in self._seen.items() if t in allowed}
+
+    def knows(self, tracker: str) -> bool:
+        """Whether anything is remembered of this tracker."""
+        return tracker in self._seen
+
+    def note(self, tracker: str, room: str | None, at: datetime) -> None:
+        """Remember that the tracker is in this Room, or in none, from ``at``."""
+        seen = self._seen.setdefault(tracker, [])
+        if not seen or seen[-1][0] != room:
+            seen.append((room, at))
+        # The newest one from before the kept time still says where it was when that began.
+        while len(seen) > 1 and seen[1][1] <= at - TRAIL_KEPT:
+            seen.pop(0)
+
+    def last_room(self, tracker: str, at: datetime) -> tuple[str, datetime] | None:
+        """The Room a tracker without one just lost, and when; None if it is too long ago."""
+        seen = self._seen.get(tracker, [])
+        if len(seen) < 2 or seen[-1][0] is not None or at - seen[-1][1] > REMEMBERED:
+            return None
+        room = seen[-2][0]
+        return (room, seen[-1][1]) if room is not None else None
+
+    def switching(self, tracker: str, at: datetime) -> bool:
+        """Whether it keeps going back to the Room it just left, which walking on does not."""
+        rooms: list[tuple[str, datetime]] = []
+        for room, when in self._seen.get(tracker, []):
+            if room is not None and (not rooms or rooms[-1][0] != room):
+                rooms.append((room, when))
+        returns = [
+            when
+            for (before, _), (_, _), (room, when) in zip(rooms, rooms[1:], rooms[2:], strict=False)
+            if room == before and at - when <= TRAIL_KEPT
+        ]
+        return len(returns) >= SWITCHING_RETURNS
+
+
+def _allowed(
+    hass: HomeAssistant, trust: Mapping[str, Any]
+) -> list[tuple[str, er.RegistryEntry, str | None]]:
+    """Each tracker that may be used now: its Person, the tracker and how reliable it is.
+
+    Raises ``ValueError`` when the permissions can't be read, so nothing is used.
+    """
+    waiting = {key[0] for key in paused(trust)}
+    return [
+        (p.person_id, tracker, p.reliability)
+        for p in tracker_permissions(trust)
+        if p.active
+        and p.key not in waiting
+        and (tracker := usable_tracker(hass, p.person_id, p.tracker)) is not None
+    ]
+
+
+@callback
+def async_follow_rooms(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:
+    """Remember where each allowed tracker was, from now until the entry unloads."""
+    trail = entry.runtime_data.room_trail
+
+    def _note(before: State | None = None) -> None:
+        trust = trust_content(entry.runtime_data.stores)
+        try:
+            allowed = _allowed(hass, trust) if trust is not None else []
+        except ValueError:
+            allowed = []
+        trail.keep_only(tracker.id for _, tracker, _ in allowed)
+        at = dt_util.utcnow()
+        for _, tracker, _ in allowed:
+            if before is None:
+                trail.note(tracker.id, current_room(hass, tracker), at)
+            elif before.entity_id in room_sensor_ids(hass, tracker):
+                if not trail.knows(tracker.id):  # Allowed only since the last change.
+                    was = ar.async_get(hass).async_get_area_by_name(before.state)
+                    trail.note(tracker.id, was.id if was else None, before.last_updated)
+                trail.note(tracker.id, current_room(hass, tracker), at)
+
+    @callback
+    def _names_a_room(data: EventStateChangedData) -> bool:
+        old, new = data["old_state"], data["new_state"]
+        if not data["entity_id"].startswith(f"{SENSOR_DOMAIN}.") or (
+            old is not None and new is not None and old.state == new.state
+        ):
+            return False
+        areas = ar.async_get(hass)
+        return any(s is not None and areas.async_get_area_by_name(s.state) for s in (old, new))
+
+    @callback
+    def _changed(event: Event[EventStateChangedData]) -> None:
+        state = event.data["old_state"] or event.data["new_state"]
+        if getattr(entry, "runtime_data", None) is not None and state is not None:
+            _note(state)
+
+    _note()
+    entry.async_on_unload(
+        hass.bus.async_listen(EVENT_STATE_CHANGED, _changed, event_filter=_names_a_room)
+    )
+
+
+def _readings(
+    hass: HomeAssistant, trail: RoomTrail, trust: Mapping[str, Any], at: datetime
+) -> list[Reading]:
+    readings = []
+    for person_id, tracker, reliability in _allowed(hass, trust):
+        room, since = current_room(hass, tracker), None
+        if room is None and (last := trail.last_room(tracker.id, at)) is not None:
+            room, since = last
+        readings.append(
+            Reading(
+                person_id,
+                tracker.entity_id,
+                room,
+                since,
+                trail.switching(tracker.id, at),
+                reliability,
+                device_group(hass, tracker),
+            )
+        )
+    return readings
+
+
+def _detected(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    user: User,
+    trust: Mapping[str, Any],
+    room: str,
+) -> str | None:
+    """Whether the Room's sensors detect anybody; None when it has none set up to say.
+
+    Only sensors set up for that Place, and that this account may read.
+    """
+    try:
+        _, groups = subject_vocabulary(hass, entry, trust, f"place:{room}")
+    except ValueError, SecurityLevelError:
+        return None
+    registry = er.async_get(hass)
+    states = [
+        state
+        for identifier in {r for group in groups for r in group.resources}
+        if (found := registry.entities.get_entry(identifier) or registry.async_get(identifier))
+        and found.domain == "binary_sensor"
+        and user.permissions.check_entity(found.entity_id, POLICY_READ)
+        and (state := hass.states.get(found.entity_id)) is not None
+        and state.attributes.get(ATTR_DEVICE_CLASS) in {*_OCCUPANCY, _MOTION}
+    ]
+    if not states:
+        return None
+    if any(s.state == STATE_ON for s in states):
+        return DETECTED_SOMEONE
+    steady = [s.state for s in states if s.attributes[ATTR_DEVICE_CLASS] in _OCCUPANCY]
+    if steady and all(s == STATE_OFF for s in steady):
+        return DETECTED_NOBODY
+    return DETECTED_UNKNOWN
+
+
+def assess_room(
+    room: str,
+    readings: Iterable[Reading],
+    detected: str | None,
+    *,
+    people: frozenset[str],
+    at: datetime,
+) -> Assertion:
+    """Who is probably in this Room, among ``people``, from what is known at ``at``."""
+    observations = [
+        Observation(
+            Source.DEVICE,
+            observed_at=reading.since or at,
+            person_id=reading.person_id,
+            condition=Condition.OBSERVED if reading.room else Condition.NOT_OBSERVED,
+            contradicts=reading.room is not None and reading.room != room,
+            correlation=reading.group,
+            degraded=reading.switching or (reading.room == room and detected == DETECTED_NOBODY),
+            reliability=reading.reliability,
+        )
+        for reading in readings
+        if reading.person_id in people
+    ]
+    if detected is not None:
+        condition = {
+            DETECTED_SOMEONE: Condition.OBSERVED,
+            DETECTED_NOBODY: Condition.NOT_OBSERVED,
+        }.get(detected, Condition.UNAVAILABLE)
+        observations.append(Observation(Source.OCCUPANCY, observed_at=at, condition=condition))
+    return fuse(
+        Purpose.ROOM_PRESENCE,
+        observations,
+        policy=ROOM_PRESENCE_POLICY,
+        people=people,
+        at=at,
+    )
+
+
+def room_presence_view(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
+) -> dict[str, Any]:
+    """Where the Person probably is now and why: for them and their caretaker, nobody else.
+
+    ``rooms`` has one Room, or several when the evidence can't tell which. Others who may be in
+    the Room are named only to whoever may see their trackers too.
+    """
+    if not may_see_trackers(hass, entry, user, person_id):
+        return {"access": "private"}
+    trust = trust_content(entry.runtime_data.stores)
+    at = dt_util.utcnow()
+    try:
+        readings = _readings(hass, entry.runtime_data.room_trail, trust or {}, at)
+    except ValueError:
+        return {"access": "unavailable"}
+    if trust is None:
+        return {"access": "unavailable"}
+    own = [r for r in readings if r.person_id == person_id]
+    detected = {
+        room: _detected(hass, entry, user, trust, room)
+        for room in sorted({r.room for r in own if r.room is not None})
+    }
+    found = {
+        room: answer.band
+        for room, seen in detected.items()
+        if (answer := assess_room(room, own, seen, people=frozenset({person_id}), at=at)).state
+        is AssertionState.KNOWN
+    }
+    order = [None, BAND_LOW, BAND_MODERATE, BAND_HIGH, BAND_VERY_HIGH]
+    best = max(found.values(), key=order.index, default=None)
+    rooms = [room for room, band in found.items() if band == best]
+
+    areas = ar.async_get(hass)
+
+    def _name(room: str | None) -> str | None:
+        area = areas.async_get_area(room) if room is not None else None
+        return area.name if area is not None else None
+
+    def _label(entity_id: str) -> str:
+        state = hass.states.get(entity_id)
+        return state.name if state is not None else entity_id
+
+    others: dict[str, Any] | None = None
+    if len(rooms) == 1:
+        everyone = frozenset(r.person_id for r in readings)
+        answer = assess_room(rooms[0], readings, detected[rooms[0]], people=everyone, at=at)
+        rest = [p for p in answer.candidates if p != person_id]
+        seen = [p for p in rest if may_see_trackers(hass, entry, user, p)]
+        others = {
+            "names": sorted(_person_name(hass, p) for p in seen),
+            "unnamed": len(seen) < len(rest),
+        }
+    return {
+        "access": "open",
+        "rooms": [_name(room) for room in rooms],
+        "band": best,
+        "detected": detected[rooms[0]] if len(rooms) == 1 else None,
+        "others": others,
+        "trackers": [
+            {
+                "name": _label(r.entity_id),
+                "room": _name(r.room),
+                "remembered": r.since is not None,
+                "switching": r.switching,
+                "reliability": r.reliability,
+            }
+            for r in own
+        ],
+    }
+
+
+def _person_name(hass: HomeAssistant, person_id: str) -> str:
+    state = person_state(hass, person_id)
+    return state.name if state is not None else ""

@@ -1530,6 +1530,38 @@ export const STRINGS = Object.freeze({
       setupTitle: "Guest Configuration",
       setupIntro: "Guest uses the Guest role.",
     }),
+    // Where somebody probably is, and who it probably was there (DL-280).
+    roomPresence: Object.freeze({
+      title: "Where you probably are",
+      titleFor: (person) => `Where ${person} probably is`,
+      intro: "Worked out from the devices allowed in Setup and the room's own sensors.",
+      note:
+        "This is a likelihood, not proof, and nothing uses it to allow or refuse anything. " +
+        "People without an allowed tracker can't be counted.",
+      unavailable: "This can't be worked out right now.",
+      room: "Room",
+      evidence: "Devices",
+      sensors: "Presence sensors",
+      levels: Object.freeze({ low: "Low", moderate: "Moderate", high: "High", very_high: "Very High" }),
+      answer: (room, level) => `Probably ${room} (${level})`,
+      unclear: (rooms) => `Can't tell between ${rooms.join(" and ")}`,
+      notKnown: "Not known",
+      noRoom: "No room reported right now",
+      justLeft: (room) => `${room}, until a moment ago`,
+      elsewhere: "This disagrees, so it lowers the level",
+      switching: "It keeps switching rooms, so it counts for less",
+      detected: Object.freeze({
+        someone: "Somebody is detected there",
+        nobody: "Nobody is detected there, so a device may have been left behind",
+        unknown: "Nothing certain right now",
+        none: "None set up for this room",
+      }),
+      who: (room) => `If something happened in ${room} now`,
+      you: "you",
+      somebodyElse: "somebody else",
+      probably: (who, level) => `It was probably ${who} (${level})`,
+      oneOf: (names) => `It could have been ${names.slice(0, -1).join(", ")} or ${names.at(-1)}. The evidence can't tell which`,
+    }),
     trackerEvidence: Object.freeze({
       title: "Device Trackers",
       intro: "A watch or phone in the same room is one more piece of evidence of who is speaking. It never decides alone.",
@@ -1558,7 +1590,7 @@ export const STRINGS = Object.freeze({
         shared: "Not available: this tracker is also on another Person in Home Assistant.",
         not_registered: "Not available: Home Assistant can't identify this tracker reliably.",
       }),
-      later: "Nothing uses this yet. Voice requests will, in a later update.",
+      later: "For now it only shows where you probably are, on the Overview. Voice requests will use it in a later update.",
       saved: "Saved.",
       working: "Saving…",
       errors: Object.freeze({

@@ -1945,7 +1945,8 @@
     "DL-39",
     "DL-64",
     "DL-268",
-    "DL-271"
+    "DL-271",
+    "DL-280"
    ],
    "scope": "DL-38 deterministic fusion; four bands",
    "tests": "Fusion table tests",
@@ -1964,8 +1965,8 @@
    "definition_of_done": "Owner scenario acceptance",
    "blocking_decisions": [],
    "implementation": {
-    "built": "identity_fusion.py: the Identity Fusion Function as pure rules (DL-38, DL-39, DL-64), with exhaustive table tests. No Fusion Policy ships, so every answer is unavailable (DL-268)",
-    "remaining": "Fusion Policy values, set from the household voice accuracy results (DL-268); turning a permitted tracker's Room reading into evidence (the permission is built, DL-271), and other sources; use by voice requests; htbw.identity records, kept with the Decision Trace they support (DL-47), which does not exist yet"
+    "built": "identity_fusion.py: the Identity Fusion Function as pure rules (DL-38, DL-39, DL-64), with exhaustive table tests. room_presence.py: permitted trackers' Rooms and occupancy as Room Presence, with uncalibrated starting values, shown to the Person and their caretaker only and used for nothing else (DL-280)",
+    "remaining": "Fusion Policy values for the other purposes, set from the household voice accuracy results (DL-268), and checking the Room Presence starting values against real trackers; voice as evidence; use by voice requests and explanations; htbw.identity records, kept with the Decision Trace they support (DL-47), which does not exist yet"
    }
   },
   {

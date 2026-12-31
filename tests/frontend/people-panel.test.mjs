@@ -1499,3 +1499,36 @@ test("DL-271: a tracker's choice is saved at once, one at a time; a refusal show
   assert.match(html(), /data-tracker-error/);
   assert.match(html(), /data-tracker-allow="device_tracker\.watch"[^>]* checked/, "still on");
 });
+
+test("where a Person probably is follows their open page and stops when it is left (DL-280)", async () => {
+  const { ha, panel, html } = await openAt("/people/alex");
+  const followed = [];
+  let stopped = 0;
+  let send = null;
+  ha.hass.connection = {
+    ...ha.hass.connection,
+    subscribeMessage: (changed, message) => {
+      followed.push(message);
+      send = changed;
+      return Promise.resolve(() => (stopped += 1));
+    },
+  };
+  panel.connectedCallback();
+  await settle();
+  assert.deepEqual(followed, [{ type: "htbw/people/room_presence/subscribe", person_id: "alex" }]);
+  send({ access: "open", rooms: ["Den"], band: "moderate", detected: null, others: { names: [], unnamed: false }, trackers: [{ name: "Watch", room: "Den" }] });
+  assert.match(html(), /Probably Den \(Moderate\)/);
+  panel.route = { path: "/people" };
+  await settle();
+  assert.equal(stopped, 1);
+  send({ access: "unavailable" });
+  assert.ok(!html().includes("data-room-presence"), "a late message changes nothing");
+  panel.route = { path: "/people/alex/setup" };
+  await settle();
+  const before = html();
+  send({ access: "unavailable" });
+  assert.equal(html(), before, "Setup is never redrawn while somebody types there");
+  panel.disconnectedCallback();
+  await settle();
+  assert.equal(stopped, 2);
+});

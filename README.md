@@ -83,7 +83,8 @@ the other.
 its People, its Places and what belongs to the Entire Home: what things are called, which roles may view or
 control them, and how sure the home must be of who is asking. Each has an Overview with current details. It
 creates a conversation agent for each permitted person in the AI service the home chose. With the App, people
-can enroll their voice. It does not recognize voices, answer voice requests or run automations yet.
+can enroll their voice. With a room tracker a person allows, it shows them which room they are probably in, and
+nothing else uses that. It does not recognize voices, answer voice requests or run automations yet.
 
 Installation, setup, supported functionality, use cases, limitations, troubleshooting, and removal:
 [docs/user-guide/htbw-in-home-assistant.md](docs/user-guide/htbw-in-home-assistant.md).

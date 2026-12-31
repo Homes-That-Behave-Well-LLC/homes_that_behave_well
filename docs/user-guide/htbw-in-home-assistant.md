@@ -459,6 +459,21 @@ after them, whether they are enrolled, the trackers they allowed (or which could
 current details, such as upcoming events. A mail count is whatever the mail integration reports, which may
 not be every unread message.
 
+**Where you probably are** is on the Overview once a tracker is allowed in Setup. Only that person and their
+caretaker see it, and it changes by itself while the page is open. It shows a room, how likely that is, and why:
+
+| What the home has | What it does |
+|---|---|
+| One watch or phone | At most Moderate: it may have been left behind, or be placed in the next room by mistake |
+| Two devices that agree | Up to High |
+| Devices in different rooms, one that keeps switching, or a room whose presence sensor detects nobody | Lowers it |
+| A sensor the home doesn't have, or a device that reports no room | Changes nothing |
+
+It also says who it probably was if something happened in that room now. When more than one person may be there,
+it doesn't pick one. People without an allowed tracker can't be counted. It is a likelihood, not proof, and
+nothing uses it to allow or refuse anything. Where devices were is kept in memory for five minutes and never saved.
+Presence sensors count when they are in the Place's vocabulary.
+
 **Setup** has these cards:
 
 - **Care and responsibility**: the person's **role**, whether they are a **minor**, and their
@@ -472,7 +487,8 @@ not be every unread message.
   used yet.
 - **Device Trackers**: tick **Use this to help recognize me** for a watch or phone. It is available only for a
   tracker that reports which room it is in, for example through Bermuda BLE Trilateration. Home or Away is
-  not enough. Only the person or their caretaker can see and choose this. Nothing uses it yet.
+  not enough. Only the person or their caretaker can see and choose this. For now it is used only for
+  **Where you probably are**.
 - **Voice Identity**: see [Voice Enrollment](#voice-enrollment).
 - **Remove BehavesWell Setup**: returns the person's BehavesWell setup to its starting state and deletes their
   voice data. The Home Assistant Person stays as it is. It cannot be undone.
@@ -571,7 +587,7 @@ The App supports **amd64** and **aarch64** systems only.
 - BehavesWell Core does not act on its own yet: it answers no voice requests and runs no automations. What you
   set up is used by its Overviews, by the conversation agents it creates, and by later updates.
 - Voices are not recognized yet, and voice requests do not use **Confirm who is asking**, **2nd approval**,
-  **Device Trackers** or **Preferred voice** yet.
+  **Device Trackers** or **Preferred voice** yet. **Where you probably are** is only shown.
 - **Activity & Evidence** shows changes made in BehavesWell, not yet what devices did or why. Changes made before
   Core 0.26.0 to a Room's vocabulary, a Personal Concierge, or where a capability belongs were not recorded, and some
   other older entries can't say what the value was before. Changes made in Home Assistant itself, including the voice

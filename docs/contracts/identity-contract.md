@@ -124,6 +124,18 @@ Owner-approved 2026-12-28.
   caretaker (DL-273).
 - The Room of a Person's device must come from a reading that names that device's own Room, never from Home or
   Away, and never from the Area of the proxy that heard it (DL-271).
+- Which Room a Person is probably in must be shown only to that Person and a caretaker who decides for them, never to
+  another account, an administrator included (DL-280).
+- A probable Room must use only trackers the Person allowed, and must be worked out for the moment it is shown
+  (DL-280).
+- One tracker alone must never make a probable Room more than Moderate, and trackers alone never more than High
+  (DL-280).
+- A source a home does not have, or that says nothing, must never lower a probable Room (DL-280).
+- When more than one Person may be in the Room, who did something there must be left open, never given to the
+  likelier one (DL-280).
+- A probable Room must never permit or refuse anything (DL-280).
+- Where a tracker recently was must be kept only in memory, for five minutes, and never stored, logged or included in
+  diagnostics (DL-280).
 - The voice accuracy test must record only a Person who has a Voiceprint and has agreed to take part, and must
   say before it starts that the assistant's speech-to-text service also hears the commands (DL-270).
 - The voice accuracy test must keep only its results, never the sound, and must never carry out a command that

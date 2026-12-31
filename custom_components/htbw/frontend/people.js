@@ -20,6 +20,7 @@ import { connectionsCard } from "./connections.js";
 import { frameworkSections } from "./framework-section.js";
 import { securityLevelsCard } from "./security-levels.js";
 import { subjectIcon } from "./glyphs.js";
+import { roomPresenceCard } from "./room-presence.js";
 import { trackerEvidenceCard } from "./tracker-evidence.js";
 import { html } from "./html.js";
 import { setupOverviewCard } from "./overview.js";
@@ -653,7 +654,7 @@ function trackersOff(trackers, person, setupPath) {
 //
 // It is the Person's dashboard (DL-273): everything set up in Setup is here too, with its
 // current details for whoever may view them. Setup is where it is changed.
-export function renderPersonOverview(state, { isAdmin = false, notice = null, concierge = null, overview = null, live = null, trust = null, collapsed = new Set() } = {}) {
+export function renderPersonOverview(state, { isAdmin = false, notice = null, concierge = null, overview = null, live = null, trust = null, presence = null, collapsed = new Set() } = {}) {
   const waiting = notReady(state);
   if (waiting) {
     return waiting;
@@ -712,7 +713,7 @@ export function renderPersonOverview(state, { isAdmin = false, notice = null, co
       concierge: html`${overviewCard("person-status-title", O.statusTitle, "", html`<dl class="setup-rows">${rows}</dl>`)}${conciergeOverview(concierge, link(P.concierge.title))}`,
       stewardship: care,
       "operational-trust": securityLevelsCard(trust, null, { editable: false, link: link(STRINGS.securityLevels.title) }),
-      identity: overviewCard("person-identity-title", O.identityTitle, "", html`${confirm}<dl class="setup-rows">${identityRows}</dl>`),
+      identity: html`${overviewCard("person-identity-title", O.identityTitle, "", html`${confirm}<dl class="setup-rows">${identityRows}</dl>`)}${roomPresenceCard(person, presence)}`,
       foundation: html`${foundation}${services}`,
     },
     collapsed,

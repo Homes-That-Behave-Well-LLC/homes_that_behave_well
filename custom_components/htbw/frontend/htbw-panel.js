@@ -26,6 +26,7 @@ import {
   resetPersonSetup,
   saveConnections,
   getOperationalTrust,
+  followRoomPresence,
   getOverview,
   saveOperationalTrust,
   saveMergedPlace,
@@ -686,6 +687,8 @@ class HtbwPanel extends HTMLElement {
     this._notice = null;
     this._unsubscribe = [];
     this._refreshTimer = null;
+    // Where the open Person probably is, while their page is open (DL-280).
+    this._presence = null;
     // The rendered view, and the Area modal beside it (never redrawn with the view).
     this._app = undefined;
     this._areaDialog = null;
@@ -868,6 +871,7 @@ class HtbwPanel extends HTMLElement {
       this._loadData();
     }
     this._subscribeRegistries();
+    this._syncPresence();
     if (typeof document !== "undefined") {
       watchNativeRenderer();
       watchEntityIconRenderer();
@@ -885,6 +889,7 @@ class HtbwPanel extends HTMLElement {
     }
     this._unsubscribe = [];
     clearTimeout(this._refreshTimer);
+    this._stopPresence();
     this._guard.detach();
   }
 
@@ -899,6 +904,34 @@ class HtbwPanel extends HTMLElement {
     this._unsubscribe = REGISTRY_EVENTS.map((type) =>
       connection.subscribeEvents(() => this._registryChanged(), type).catch(() => null),
     );
+  }
+
+  // Follows the open Person's probable room, and stops as soon as another page is opened.
+  _syncPresence() {
+    const key = this._data.key;
+    if (this._presence?.key === key) {
+      return;
+    }
+    this._stopPresence();
+    if (!key?.startsWith("person:") || typeof this._hass?.connection?.subscribeMessage !== "function") {
+      return;
+    }
+    const presence = { key, view: null, stop: null };
+    this._presence = presence;
+    presence.stop = followRoomPresence(this._hass, key.slice("person:".length), (view) => {
+      if (this._presence !== presence) {
+        return;
+      }
+      presence.view = view;
+      if (this._currentRoute().perspective !== "setup") {
+        this._renderKeepingFocus();
+      }
+    }).catch(() => null);
+  }
+
+  _stopPresence() {
+    this._presence?.stop?.then((stop) => stop?.()).catch(() => {});
+    this._presence = null;
   }
 
   _registryChanged() {
@@ -948,6 +981,7 @@ class HtbwPanel extends HTMLElement {
     } else if (this._data.state.status !== "idle") {
       return; // Already loading or loaded for this view.
     }
+    this._syncPresence();
     // The route can arrive before hass: load as soon as both are present.
     if (key !== null && this._hass) {
       this._loadData();
@@ -1471,6 +1505,7 @@ class HtbwPanel extends HTMLElement {
       levels: this._levels,
       overview: this._overview && this._overview.key === this._data.key ? this._overview : null,
       live: { hass: this._hass },
+      presence: this._presence?.key === this._data.key ? this._presence.view : null,
       collapsed: this._collapsed,
       postureChange: this._postureChange && this._postureChange.key === this._data.key ? this._postureChange : null,
       // Setup input kept while the Overview tab is shown (WP-19): the Overview says so.

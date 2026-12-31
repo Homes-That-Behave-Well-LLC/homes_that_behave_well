@@ -20,12 +20,14 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
 from dataclasses import replace
+from datetime import datetime, timedelta
 from typing import Any
 
 import probatio
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import area_registry as ar
+from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
@@ -107,6 +109,7 @@ from .role_settings import (
     new_capability_count,
 )
 from .room_config import unsupported_assignments, validate_selections
+from .room_presence import room_presence_view
 from .security_levels import SecurityLevelError
 from .storage import PlaceRecord, new_place_id, put
 from .subjects import (
@@ -143,6 +146,8 @@ COMMAND_PEOPLE_LIST = "htbw/people/list"
 COMMAND_PEOPLE_GET = "htbw/people/get"
 COMMAND_VOICE_CONSENT = "htbw/people/voice_identity/consent"
 COMMAND_TRACKER_CHOOSE = "htbw/people/tracker_evidence/choose"
+COMMAND_ROOM_PRESENCE = "htbw/people/room_presence/subscribe"
+ROOM_PRESENCE_INTERVAL = timedelta(seconds=5)
 COMMAND_VOICE_CAPTURE = "htbw/people/voice_identity/capture"
 COMMAND_ACCURACY_AGREE = "htbw/people/voice_accuracy/agree"
 COMMAND_ACCURACY_CAPTURE = "htbw/people/voice_accuracy/capture"
@@ -231,6 +236,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_operational_trust_get,
         ws_operational_trust_save,
         ws_overview_get,
+        ws_room_presence_subscribe,
         ws_place_postures_setup,
         ws_place_posture_set,
     ):
@@ -1496,6 +1502,41 @@ async def ws_overview_get(
         connection.send_error(msg["id"], err.code, "There is nothing to show here")
         return
     connection.send_result(msg["id"], view)
+
+
+@websocket_api.websocket_command(
+    {probatio.Required("type"): COMMAND_ROOM_PRESENCE, probatio.Required("person_id"): str}
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@callback
+def ws_room_presence_subscribe(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Where a Person probably is, while their page is open: theirs and their caretaker's.
+
+    Worked out again every few seconds, because it also changes as a reading gets older, and
+    sent only when it differs. Who may see it is asked again each time.
+    """
+    sent: dict[str, Any] | None = None
+
+    @callback
+    def _send(_now: datetime | None = None) -> None:
+        nonlocal sent
+        entry = household_entry(hass)
+        view = (
+            {"access": "unavailable"}
+            if entry is None
+            else room_presence_view(hass, entry, connection.user, msg["person_id"])
+        )
+        if view != sent:
+            sent = view
+            connection.send_message(websocket_api.event_message(msg["id"], view))
+
+    connection.subscriptions[msg["id"]] = async_track_time_interval(
+        hass, _send, ROOM_PRESENCE_INTERVAL
+    )
+    connection.send_result(msg["id"])
+    _send()
 
 
 @websocket_api.websocket_command({probatio.Required("type"): COMMAND_SETTINGS_CAPABILITIES_REFRESH})

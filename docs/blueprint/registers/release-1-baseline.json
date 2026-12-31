@@ -25,21 +25,21 @@
   {
    "n": 1,
    "metric": "Total active requirements",
-   "value": 2536,
+   "value": 2543,
    "source": "requirements.json",
    "rule": "status ACTIVE"
   },
   {
    "n": 2,
    "metric": "Release 1.0 requirements",
-   "value": 2499,
+   "value": 2506,
    "source": "requirements.json",
    "rule": "release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY)"
   },
   {
    "n": 3,
    "metric": "Release 1.0 requirements already implemented (in whole or part)",
-   "value": 1285,
+   "value": 1292,
    "source": "requirements.json implementation.status",
    "rule": "implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table)"
   },
@@ -1168,8 +1168,8 @@
     "CAP-021"
    ],
    "release": "R1-COMMITTED",
-   "requirements": 120,
-   "requirement_ids": "BW-REQ-0524 to BW-REQ-0531, BW-REQ-0620 to BW-REQ-0629, BW-REQ-1211 to BW-REQ-1222, BW-REQ-1224 to BW-REQ-1226, BW-REQ-1764 to BW-REQ-1773, BW-REQ-2108 to BW-REQ-2127, BW-REQ-2300 to BW-REQ-2319, BW-REQ-2322, BW-REQ-2330, BW-REQ-2334, BW-REQ-2359 to BW-REQ-2363, BW-REQ-2378, BW-REQ-2409, BW-REQ-2464 to BW-REQ-2467, BW-REQ-2469 to BW-REQ-2472, BW-REQ-2477 to BW-REQ-2483, BW-REQ-2485 to BW-REQ-2495, BW-REQ-2512",
+   "requirements": 127,
+   "requirement_ids": "BW-REQ-0524 to BW-REQ-0531, BW-REQ-0620 to BW-REQ-0629, BW-REQ-1211 to BW-REQ-1222, BW-REQ-1224 to BW-REQ-1226, BW-REQ-1764 to BW-REQ-1773, BW-REQ-2108 to BW-REQ-2127, BW-REQ-2300 to BW-REQ-2319, BW-REQ-2322, BW-REQ-2330, BW-REQ-2334, BW-REQ-2359 to BW-REQ-2363, BW-REQ-2378, BW-REQ-2409, BW-REQ-2464 to BW-REQ-2467, BW-REQ-2469 to BW-REQ-2472, BW-REQ-2477 to BW-REQ-2483, BW-REQ-2485 to BW-REQ-2495, BW-REQ-2512, BW-REQ-2540 to BW-REQ-2546",
    "contracts": [
     "docs/contracts/foundation-contract.md",
     "docs/contracts/identity-contract.md",
@@ -2139,7 +2139,7 @@
    "work_packages": [
     "WP-21"
    ],
-   "requirements": 109
+   "requirements": 116
   },
   {
    "id": "CAP-022",
@@ -58801,6 +58801,153 @@
    "verification": [
     "WP-30",
     "WP-76"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2540",
+   "feature": "CAP-021",
+   "component": "CMP-FND",
+   "contract": "docs/contracts/identity-contract.md",
+   "work_packages": [
+    "WP-21"
+   ],
+   "issues": [
+    "#225"
+   ],
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "PARTIAL",
+   "verification": [
+    "WP-21"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2541",
+   "feature": "CAP-021",
+   "component": "CMP-FND",
+   "contract": "docs/contracts/identity-contract.md",
+   "work_packages": [
+    "WP-21"
+   ],
+   "issues": [
+    "#225"
+   ],
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "PARTIAL",
+   "verification": [
+    "WP-21"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2542",
+   "feature": "CAP-021",
+   "component": "CMP-FND",
+   "contract": "docs/contracts/identity-contract.md",
+   "work_packages": [
+    "WP-21"
+   ],
+   "issues": [
+    "#225"
+   ],
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "PARTIAL",
+   "verification": [
+    "WP-21"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2543",
+   "feature": "CAP-021",
+   "component": "CMP-FND",
+   "contract": "docs/contracts/identity-contract.md",
+   "work_packages": [
+    "WP-21"
+   ],
+   "issues": [
+    "#225"
+   ],
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "PARTIAL",
+   "verification": [
+    "WP-21"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2544",
+   "feature": "CAP-021",
+   "component": "CMP-FND",
+   "contract": "docs/contracts/identity-contract.md",
+   "work_packages": [
+    "WP-21"
+   ],
+   "issues": [
+    "#225"
+   ],
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "PARTIAL",
+   "verification": [
+    "WP-21"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2545",
+   "feature": "CAP-021",
+   "component": "CMP-FND",
+   "contract": "docs/contracts/identity-contract.md",
+   "work_packages": [
+    "WP-21"
+   ],
+   "issues": [
+    "#225"
+   ],
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "PARTIAL",
+   "verification": [
+    "WP-21"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2546",
+   "feature": "CAP-021",
+   "component": "CMP-FND",
+   "contract": "docs/contracts/identity-contract.md",
+   "work_packages": [
+    "WP-21"
+   ],
+   "issues": [
+    "#225"
+   ],
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "PARTIAL",
+   "verification": [
+    "WP-21"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   }

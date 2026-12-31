@@ -129,6 +129,8 @@ class HTBWRuntimeData:
     held_phrases: Any = None
     # Who agreed to the voice accuracy test, as (user, Person), until a restart (DL-270).
     accuracy_agreed: set[tuple[str, str]] = field(default_factory=set)
+    # Where each allowed tracker was in the last minutes (``room_presence``, DL-280); memory only.
+    room_trail: Any = None
     # Conversation agents (DL-243): one change at a time, and why one could not be made.
     agents_lock: Lock = field(default_factory=Lock)
     agent_problems: dict[str, str] = field(default_factory=dict)

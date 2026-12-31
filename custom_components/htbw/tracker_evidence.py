@@ -13,7 +13,8 @@ hard-coded here. A sensor's ``area_id`` attribute alone is not enough: Bermuda's
 sensors carry the Area of the proxy that heard the device, not of the device.
 
 A tracker taken off the Person in Home Assistant loses its permission, and putting it back
-needs a new choice. Nothing reads these permissions yet: voice requests will (Milestone 4).
+needs a new choice. ``room_presence`` reads these permissions to show the Person where they
+probably are (DL-280); voice requests will too (Milestone 4).
 """
 
 from __future__ import annotations
@@ -84,7 +85,7 @@ REASON_SHARED = "shared"
 REASON_NO_ROOM = "no_room"
 
 
-def _person_state(hass: HomeAssistant, person_id: str) -> State | None:
+def person_state(hass: HomeAssistant, person_id: str) -> State | None:
     return next(
         (
             s
@@ -148,6 +149,16 @@ def current_room(hass: HomeAssistant, tracker: er.RegistryEntry) -> str | None:
     return areas.pop() if len(areas) == 1 else None
 
 
+def room_sensor_ids(hass: HomeAssistant, tracker: er.RegistryEntry) -> set[str]:
+    """The sensors that could name this tracker's Room."""
+    return {s.entity_id for s in _room_sensors(hass, tracker)}
+
+
+def device_group(hass: HomeAssistant, tracker: er.RegistryEntry) -> str | None:
+    """What stands for the physical device, the same for each tracker of one device."""
+    return min(_related_devices(hass, tracker.device_id), default=None)
+
+
 def reports_room(hass: HomeAssistant, tracker: er.RegistryEntry) -> bool:
     """Whether something names this device's Room, also while the device is away."""
     return any(
@@ -169,6 +180,20 @@ def _unusable(hass: HomeAssistant, person_id: str, entity_id: str) -> str | None
     return None if reports_room(hass, tracker) else REASON_NO_ROOM
 
 
+def usable_tracker(
+    hass: HomeAssistant, person_id: str, registry_id: str
+) -> er.RegistryEntry | None:
+    """An allowed tracker while it is on this Person and on nobody else; None otherwise."""
+    tracker = er.async_get(hass).entities.get_entry(registry_id)
+    if (
+        tracker is None
+        or tracker.entity_id not in (_native_trackers(person_state(hass, person_id)) or [])
+        or _unusable(hass, person_id, tracker.entity_id) == REASON_SHARED
+    ):
+        return None
+    return tracker
+
+
 # --- What the page shows --------------------------------------------------------------------
 
 
@@ -184,6 +209,13 @@ def _own_access(
     return True, None
 
 
+def may_see_trackers(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
+) -> bool:
+    """Whether this user is the Person or a caretaker who decides for them."""
+    return _own_access(hass, entry, user, person_id)[0]
+
+
 def tracker_view(
     hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
 ) -> dict[str, Any]:
@@ -192,7 +224,7 @@ def tracker_view(
     if not allowed:
         return {"access": "private"}
     trust = trust_content(entry.runtime_data.stores)
-    trackers = _native_trackers(_person_state(hass, person_id))
+    trackers = _native_trackers(person_state(hass, person_id))
     if trust is None or trackers is None or household_content(entry) is None:
         return {"access": "unavailable"}
     try:
@@ -274,7 +306,7 @@ async def async_choose_tracker(
         caretaker = _caretaker(content)
         registered = er.async_get(hass).async_get(entity_id)
         if registered is None or entity_id not in (
-            _native_trackers(_person_state(hass, person_id)) or []
+            _native_trackers(person_state(hass, person_id)) or []
         ):
             raise ConsentError(ERR_NOT_ON_PERSON)
         try:
@@ -319,7 +351,7 @@ def _ended(hass: HomeAssistant, permission: TrackerPermission) -> str | None:
     """Why Home Assistant no longer supports a permission; None while it does, or can't say."""
     if not person_exists(hass, permission.person_id):
         return BASIS_PERSON_REMOVED
-    trackers = _native_trackers(_person_state(hass, permission.person_id))
+    trackers = _native_trackers(person_state(hass, permission.person_id))
     if trackers is None:
         return None  # Not loaded: never taken for a removal.
     registry = er.async_get(hass)

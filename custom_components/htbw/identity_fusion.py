@@ -5,10 +5,12 @@ Assertion for one stated purpose. It reads no device, keeps nothing, permits not
 the only place identity evidence is combined (identity-contract.md, *What Identity guarantees
 about fusion*).
 
-**No Fusion Policy ships.** How far each source counts, for how long, and what a Match Level is
-worth are policy values, set from the household's voice accuracy results (DL-268; OD-16). They
-are always given by the caller, and without them every answer is ``unavailable``. What a source
-can never establish is architecture, not policy: ``FusionPolicy`` refuses values that break it.
+**No Fusion Policy ships here.** The only one in use is ``room_presence``'s, which shows a Person
+where they probably are and permits nothing (DL-280). How far each source counts, for how long, and
+what a Match Level is worth are policy values, set from the household's voice accuracy results
+(DL-268; OD-16). They are always given by the caller, and without them every answer is
+``unavailable``. What a source can never establish is architecture, not policy: ``FusionPolicy``
+refuses values that break it.
 
 **How a result is reached** (person-and-identity.md, F1 to F9). For each candidate:
 
