@@ -151,6 +151,8 @@ Owner-approved 2026-12-28.
   comparison; a missing, late or failed comparison must leave the request as it would be without one (DL-293).
 - A voice comparison must count only for the request it was heard in, and its sound must be kept only in memory, only
   until it was compared, and be sent only to the App (DL-293).
+- A voice must be matched to its request by exactly the words returned for it, within seconds and once; when two requests
+  said the same words at once, neither voice may count (DL-294).
 - A voice match alone must never make a voice request surer than Moderate; it must reach High only when the Person's
   devices agree, and must never be surer than its own Match Level (DL-293).
 - A device its Person allowed that reports another Room must lower how sure a voice match makes the request (DL-293).

@@ -55,7 +55,7 @@ from .person_lifecycle import ACTOR_HOME_ASSISTANT
 from .person_setup import household_content
 from .security_levels import OWNER_GUEST, own_resource
 from .speaker import recognize_speaker
-from .stt import async_heard_voice
+from .stt import async_heard_voice, claim_voice
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -187,9 +187,11 @@ class BehavesWellAssistant(conversation.ConversationEntity):
             return _Said("You're signed in, so I don't need a PIN.")
         area_id = self._area(user_input)
         asker = Asker(person_id, user, area_id=area_id)
+        heard = claim_voice(self.entry, user_input.text)
         if user is None:
             # Nobody signed in: a voice device. The voice and who is there tell whose request it is.
-            who = recognize_speaker(self.hass, self.entry, area_id, await async_heard_voice())
+            voice = await async_heard_voice(heard)
+            who = recognize_speaker(self.hass, self.entry, area_id, voice)
             asker = Asker(
                 who.identity.person_id,
                 voice=True,

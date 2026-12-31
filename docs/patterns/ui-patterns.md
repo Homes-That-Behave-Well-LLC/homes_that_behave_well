@@ -285,7 +285,7 @@ needs its own approval (DL-175).
   chosen*, marks what the home's assistants use today *(suggested)*, and appears only with the Voice Evidence App.
 - **Entire Home > Overview > Assist** says in words whether voice recognition is *Off*, *Not connected yet* or *On*. Only
   an administrator sees what is left to do.
-- **Deviations: none in the page.** Standing in as a speech-to-text entity is recorded in DL-293.
+- **Deviations: none** (DL-294).
 
 ### Capability list, permissions and Room Posture (DL-276)
 

@@ -1954,7 +1954,8 @@
     "DL-283",
     "DL-284",
     "DL-289",
-    "DL-293"
+    "DL-293",
+    "DL-294"
    ],
    "scope": "DL-38 deterministic fusion; four bands",
    "tests": "Fusion table tests",
@@ -3134,7 +3135,8 @@
     "DL-289",
     "DL-290",
     "DL-291",
-    "DL-293"
+    "DL-293",
+    "DL-294"
    ],
    "scope": "DL-69, DL-161",
    "tests": "Resolution tests",
@@ -3871,7 +3873,8 @@
     "DL-269",
     "DL-270",
     "DL-292",
-    "DL-293"
+    "DL-293",
+    "DL-294"
    ],
    "scope": "#164-#167",
    "tests": "Validation required (#166)",

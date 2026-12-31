@@ -8,15 +8,16 @@ household chose, and has a copy compared with the enrolled voiceprints meanwhile
   sound ends and runs beside the service. Without one, the request goes on as before.
 - **The copy is kept in memory** only until it was compared. It goes to the Voice Evidence App,
   on the household's own system, and nowhere else.
-- **The result travels with the request.** ``heard_voice`` gives it to BehavesWell's assistant in
-  the same run, once, and never to another request.
+- **The words lead to the result.** Home Assistant gives neither step an identifier of the request,
+  but BehavesWell's assistant receives exactly the words this entity returned. ``claim_voice``
+  finds the voice by them, once and within seconds. The same words heard twice are nobody's.
 """
 
 from __future__ import annotations
 
 import asyncio
 from collections.abc import AsyncGenerator, AsyncIterable
-from contextvars import ContextVar
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any, override
 
@@ -34,12 +35,18 @@ PARALLEL_UPDATES = 0
 # Raw 16 kHz 16-bit mono: 30 seconds of it, more than any request.
 _LONGEST = 30 * 32_000
 _RIFF = b"RIFF"
-# The longest an answer waits for the comparison, and how old one may be to count.
+# The longest an answer waits for the comparison, and how soon the words must reach the assistant.
 _WAIT_SECONDS = 3
-_CURRENT = timedelta(seconds=60)
+_CURRENT = timedelta(seconds=10)
 
-type _Heard = tuple[datetime, asyncio.Task[VoiceComparison]]
-_heard: ContextVar[_Heard | None] = ContextVar("htbw_heard_voice", default=None)
+
+@dataclass(frozen=True, slots=True)
+class HeardVoice:
+    """The comparison of one spoken request, known by its words."""
+
+    words: str
+    at: datetime
+    comparison: asyncio.Task[VoiceComparison]
 
 
 async def async_setup_entry(
@@ -49,15 +56,26 @@ async def async_setup_entry(
     async_add_entities([BehavesWellSpeechToText(entry)])
 
 
-async def async_heard_voice() -> VoiceComparison | None:
-    """What the voice of the request being answered showed; None when nothing did in time."""
-    heard = _heard.get()
-    _heard.set(None)
-    if heard is None or dt_util.utcnow() - heard[0] > _CURRENT:
+@callback
+def claim_voice(entry: HTBWConfigEntry, words: str) -> HeardVoice | None:
+    """The voice that just said exactly this; it is forgotten here, whoever is asking.
+
+    Two that said the same at once can't be told apart, so neither counts.
+    """
+    since = dt_util.utcnow() - _CURRENT
+    current = [heard for heard in entry.runtime_data.heard_voices if heard.at >= since]
+    entry.runtime_data.heard_voices = [heard for heard in current if heard.words != words]
+    said = [heard for heard in current if heard.words == words]
+    return said[0] if len(said) == 1 else None
+
+
+async def async_heard_voice(heard: HeardVoice | None) -> VoiceComparison | None:
+    """What that voice showed; None when nothing did in time."""
+    if heard is None:
         return None
     try:
         async with asyncio.timeout(_WAIT_SECONDS):
-            return await heard[1]
+            return await asyncio.shield(heard.comparison)
     except TimeoutError:
         return None
 
@@ -129,7 +147,6 @@ class BehavesWellSpeechToText(stt.SpeechToTextEntity):
         self, metadata: stt.SpeechMetadata, stream: AsyncIterable[bytes]
     ) -> stt.SpeechResult:
         """The chosen service's own result."""
-        _heard.set(None)
         service = self._service()
         if service is None:
             return stt.SpeechResult(None, stt.SpeechResultState.ERROR)
@@ -174,6 +191,11 @@ class BehavesWellSpeechToText(stt.SpeechToTextEntity):
             result = await service.async_process_audio_stream(metadata, _pass_on())
         # A service that heard the end by itself stops reading before the sound ends.
         _compare()
-        if started is not None:
-            _heard.set((observed_at, started))
+        if started is not None and result.text:
+            now = dt_util.utcnow()
+            data = self.entry.runtime_data
+            data.heard_voices = [
+                *(heard for heard in data.heard_voices if heard.at >= now - _CURRENT),
+                HeardVoice(result.text, now, started),
+            ]
         return result

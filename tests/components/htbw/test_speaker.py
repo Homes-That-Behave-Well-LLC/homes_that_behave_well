@@ -17,6 +17,7 @@ from custom_components.htbw import room_presence
 from custom_components.htbw.identity_fusion import Condition, Observation, Source
 from custom_components.htbw.policy_evaluation import IdentityState
 from custom_components.htbw.speaker import Speaker, recognize_speaker
+from custom_components.htbw.stt import HeardVoice
 from custom_components.htbw.voice_comparison import VoiceComparison
 
 from .test_assist import ALEX, SAM, House, house  # noqa: F401
@@ -130,7 +131,7 @@ async def test_who_am_i_says_how_well_the_voice_matched(
     """Only to the one it recognized, in words."""
     answer: list[VoiceComparison | None] = [None]
 
-    async def _heard() -> VoiceComparison | None:
+    async def _heard(_: Any) -> VoiceComparison | None:
         return answer[0]
 
     monkeypatch.setattr(assistant, "async_heard_voice", _heard)
@@ -152,3 +153,22 @@ async def test_who_am_i_says_how_well_the_voice_matched(
     assert await _ask({SAM: "high"}) == "You're probably Sam. Your voice was a high match."
     # Signed in, the voice is never asked about.
     assert "match" not in (await heard.say("Who am I?")).text
+
+
+async def test_the_words_lead_the_assistant_to_the_voice(heard: House) -> None:
+    """BW-REQ-2600: the whole way from the words heard to who is asking, once."""
+
+    async def _compared() -> VoiceComparison:
+        return _voice({SAM: "very_high"})
+
+    def _hears(words: str) -> None:
+        task = heard.hass.async_create_task(_compared())
+        heard.entry.runtime_data.heard_voices.append(HeardVoice(words, dt_util.utcnow(), task))
+
+    _hears("Who am I?")
+    assert "very high match" in (await heard.say("Who am I?", None)).text
+    assert "match" not in (await heard.say("Who am I?", None)).text
+    # Said by somebody signed in: not theirs to use, and not left for the next one.
+    _hears("Who am I?")
+    await heard.say("Who am I?")
+    assert not heard.entry.runtime_data.heard_voices

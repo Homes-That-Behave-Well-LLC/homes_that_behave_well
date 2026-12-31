@@ -32,7 +32,7 @@ from custom_components.htbw.assist_setup import (
     own_speech,
     speech_service,
 )
-from custom_components.htbw.stt import async_heard_voice
+from custom_components.htbw.stt import async_heard_voice, claim_voice
 from custom_components.htbw.websocket import (
     COMMAND_SETTINGS_HOME_SAVE,
     COMMAND_SETTINGS_ROLES_GET,
@@ -143,6 +143,24 @@ async def _speak(
     return await _own(hass).internal_async_process_audio_stream(metadata, _stream())
 
 
+async def _heard(hass: HomeAssistant, words: str = "synthetic words") -> Any:
+    return await async_heard_voice(claim_voice(_entry(hass), words))
+
+
+async def test_only_the_same_words_lead_to_the_voice(
+    hass: HomeAssistant, ws: Any, service: Service
+) -> None:
+    """BW-REQ-2600: other words find nothing; the same words from two at once are nobody's."""
+    assert (await _choose(ws, SERVICE))["success"]
+    await _speak(hass)
+    assert await _heard(hass, "other words") is None
+    assert await _heard(hass) is not None
+    await _speak(hass)
+    await _speak(hass)
+    assert await _heard(hass) is None
+    assert await _heard(hass) is None, "both are forgotten"
+
+
 async def test_the_sound_goes_on_unchanged_and_is_compared(
     hass: HomeAssistant, ws: Any, service: Service, comparing: Comparing
 ) -> None:
@@ -151,13 +169,13 @@ async def test_the_sound_goes_on_unchanged_and_is_compared(
     said = await _speak(hass)
     assert (said.text, said.result) == ("synthetic words", stt.SpeechResultState.SUCCESS)
     assert service.given == SOUND
-    heard = await async_heard_voice()
+    heard = await _heard(hass)
     assert heard is not None
     assert heard.reason is None
     assert {seen.person_id: seen.match for seen in heard.speech[0]}[SELF] == "high"
     (asked,) = comparing.asked
     assert base64.b64decode(asked["voice_sample"]) == SOUND
-    assert await async_heard_voice() is None, "never for another request"
+    assert await _heard(hass) is None, "never for another request"
 
 
 async def test_a_service_that_hears_the_end_itself(
@@ -167,7 +185,7 @@ async def test_a_service_that_hears_the_end_itself(
     assert (await _choose(ws, SERVICE))["success"]
     service.reads = 2
     await _speak(hass)
-    assert await async_heard_voice() is not None
+    assert await _heard(hass) is not None
     assert base64.b64decode(comparing.asked[0]["voice_sample"]) == SOUND[:1280]
 
 
@@ -179,10 +197,10 @@ async def test_what_is_never_compared(
     other = replace(METADATA, sample_rate=stt.AudioSampleRates.SAMPLERATE_8000)
     for metadata, sound in ((other, SOUND), (METADATA, b""), (METADATA, b"RIFF" + SOUND)):
         assert (await _speak(hass, metadata, sound)).text == "synthetic words"
-        assert await async_heard_voice() is None
+        assert await _heard(hass) is None
     async with _evidence(hass).enrollment_lock:
         assert (await _speak(hass)).text == "synthetic words"
-    assert await async_heard_voice() is None
+    assert await _heard(hass) is None
     assert not comparing.asked
 
 
@@ -198,13 +216,13 @@ async def test_an_answer_never_waits_long_nor_uses_an_old_voice(
     monkeypatch.setattr(speech, "async_compare_voice", _slow)
     monkeypatch.setattr(speech, "_WAIT_SECONDS", 0)
     await _speak(hass)
-    assert await async_heard_voice() is None
+    assert await _heard(hass) is None
     release.set()
     monkeypatch.undo()
     await _speak(hass)
     now = dt_util.utcnow()
     monkeypatch.setattr(speech.dt_util, "utcnow", lambda: now + timedelta(minutes=2))
-    assert await async_heard_voice() is None
+    assert await _heard(hass) is None
     await hass.async_block_till_done()
 
 
@@ -294,7 +312,7 @@ async def test_an_older_kind_of_service(hass: HomeAssistant, ws: Any, comparing:
     hass.data[DATA_PROVIDERS]["older"] = older
     assert (await _choose(ws, "older"))["success"]
     assert (await _speak(hass)).text == "older words"
-    assert await async_heard_voice() is not None
+    assert await _heard(hass, "older words") is not None
 
 
 async def test_it_goes_with_the_entry(hass: HomeAssistant, ws: Any) -> None:

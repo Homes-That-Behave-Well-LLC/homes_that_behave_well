@@ -137,6 +137,8 @@ class HTBWRuntimeData:
     assist: bool = False
     # The same for the speech-to-text entity (DL-293).
     speech: bool = False
+    # Voices just heard, until the assistant receives their words; seconds, in memory only.
+    heard_voices: list[Any] = field(default_factory=list)
     # Conversation agents (DL-243): one change at a time, and why one could not be made.
     agents_lock: Lock = field(default_factory=Lock)
     agent_problems: dict[str, str] = field(default_factory=dict)
