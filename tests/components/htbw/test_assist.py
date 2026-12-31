@@ -489,6 +489,30 @@ async def test_my_watch_is_the_only_one_with_watch_in_its_name(house: House) -> 
     assert "don't have a tracker" in (await house.say(find)).text
 
 
+@pytest.mark.parametrize("name", ["My Watch", "my watch", "Watch", "Alex's Watch"])
+async def test_a_device_called_my_watch_is_found(house: House, name: str) -> None:
+    """BW-REQ-2567: however its owner wrote the name, "my watch" finds it and reads well."""
+    _tracked(house.hass, ALEX)
+    await _ok(
+        house.alex,
+        {"type": COMMAND_TRACKER_NAME, "person_id": ALEX, "entity_id": WATCH, "name": name},
+    )
+    answer = (await house.say("Where is my watch?", "alex")).text
+    assert answer.casefold() == "your watch is in the office."
+    assert "My" not in answer
+    assert assist_words.short_names("My") == {"My"}
+
+
+async def test_a_shared_thing_named_with_the_is_found(house: House) -> None:
+    """BW-REQ-2575: "The Camera Bag" is what "the camera bag" asks for."""
+    _tracked(house.hass, ALEX)
+    _on_person(house.hass, ALEX)
+    house.hass.states.async_set(WATCH, "home", {"friendly_name": "The Camera Bag"})
+    await house.hass.async_block_till_done()
+    await _permit(house.sam, "shared_trackers", ["household"], [])
+    assert (await house.say("Where's the camera bag?")).text == "The Camera Bag is in the Office."
+
+
 async def test_a_room_named_for_somebody_has_no_the(house: House) -> None:
     """ "Tom's Office", never "the Tom's Office"."""
     assert [assist_words.the(n) for n in ("Den", "Tom\u2019s Office", "The Loft")] == [

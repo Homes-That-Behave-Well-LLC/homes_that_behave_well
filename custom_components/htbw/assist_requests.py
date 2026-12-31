@@ -552,7 +552,11 @@ async def async_find(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, 
         if wanted.startswith((possessive(person, "").casefold(), possessive(first, ""))):
             if not any(plain(_native_name(hass, t)) == wanted for t in shared_trackers(hass)):
                 return refused("A person's own devices are only for them to find.", asker)
-    shared = [t for t in shared_trackers(hass) if plain(_native_name(hass, t)) == wanted]
+    shared = [
+        t
+        for t in shared_trackers(hass)
+        if wanted in {plain(n) for n in short_names(_native_name(hass, t))}
+    ]
     if shared:
         if not allowed(
             hass,

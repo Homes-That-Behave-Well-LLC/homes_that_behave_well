@@ -111,7 +111,8 @@ Bermuda should then show an **Area** sensor for it with the name of a room.
 2. Tick the tracker that says **From Private BLE Device**, and save. The list starts with trackers from Private BLE Device
    and the Home Assistant app. **Show all** lists the others, such as simple tags and Bermuda's own trackers.
 3. The person, or their caretaker, ticks **Use this to help recognize me and explain what happened** for each device.
-4. Under **What do you call it?**, type the name you would use to ask for it, such as *my watch* or *Alex's Watch*.
+4. Under **What do you call it?**, type a simple name for it, such as *Watch*. You can then ask
+   "Where is my watch?" *My Watch* and *Alex's Watch* work too.
 5. Say how reliably it shows where the person is: *Very High* for a watch that is always worn, *High* for a phone that is
    nearly always carried.
 

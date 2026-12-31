@@ -1676,7 +1676,7 @@ export const STRINGS = Object.freeze({
       allow: "Use this to help recognize me and explain what happened",
       allowFor: (person) => `Use this to help recognize ${person} and explain what happened`,
       called: "What do you call it?",
-      calledHelp: "The name you use when you ask Assist where it is, such as \"my watch\".",
+      calledHelp: "The name you use when you ask Assist where it is, such as \"Watch\". You can then ask for \"my watch\".",
       reliability: "How reliably does it show where you are?",
       reliabilityFor: (person) => `How reliably does it show where ${person} is?`,
       reliabilityHelp:

@@ -95,13 +95,14 @@ def sentence(text: str) -> str:
 
 
 def short_names(name: str, person: str | None = None) -> frozenset[str]:
-    """A thing's name, and the name without its owner: "Sam's Watch" is also "Watch"."""
+    """A thing's name, and without its owner: "Sam's Watch" and "My Watch" are also "Watch"."""
     name = name.replace("\u2019", "'")
     names = {name}
     if person:
         for owner in (person, person.split()[0]):
             if name.casefold().startswith(start := possessive(owner, "").casefold()):
                 names.add(name[len(start) :])
+    names |= {re.sub(r"^(?:my|the)\s+", "", n, flags=re.IGNORECASE) for n in names}
     return frozenset(n for n in names if n)
 
 
