@@ -542,6 +542,12 @@ arrives with the capability that owns it.
   device or entity, and that one's current value (DL-276).
 - Room Environment on a Place's Overview must show each reading by what the household calls it and its value, and
   the category's own name where the household gave none or it can't be told which (DL-276).
+- Room Environment on a Place's Overview must show the presence and motion sensors in the Place's vocabulary, with the
+  viewer's own permission to see them (DL-281).
+- Room Environment on a Place's Overview must show the Bluetooth proxies Home Assistant has in the Place and whether
+  each is listening, for people to see only (DL-281).
+- Room Environment on a Place's Overview must show who is probably there now, with the level, each allowed device's
+  reported Room and the integration that reports it, and must name a Person only to whoever may see their trackers (DL-281).
 - A reading must be shown with Home Assistant's own rounding and unit wherever BehavesWell shows it (DL-277).
 - Energy that isn't turned on in Home Assistant must be said so, apart from having no meters and from a failure
   to read them (DL-277).

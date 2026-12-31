@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1605,
-  "cited": 245,
-  "file_level_only": 1360
+  "cases": 1614,
+  "cited": 248,
+  "file_level_only": 1366
  },
  "entries": [
   {
@@ -15939,6 +15939,120 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
+   "id": "tests/components/htbw/test_room_presence.py::test_a_place_names_only_whoever_this_account_may_see",
+   "file": "tests/components/htbw/test_room_presence.py",
+   "runner": "pytest",
+   "behaviour": "The caretaker sees both; an administrator only that somebody may be there, or nothing.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_presence.py::test_a_device_elsewhere_is_shown_and_a_merged_place_has_its_areas",
+   "file": "tests/components/htbw/test_room_presence.py",
+   "runner": "pytest",
+   "behaviour": "Both devices are listed with their Room; what can't be read is said.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_proxies.py::test_a_home_without_bluetooth_has_nothing_to_show",
+   "file": "tests/components/htbw/test_room_proxies.py",
+   "runner": "pytest",
+   "behaviour": "test_a_home_without_bluetooth_has_nothing_to_show",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_proxies.py::test_the_bluetooth_devices_area_comes_before_its_providers",
+   "file": "tests/components/htbw/test_room_proxies.py",
+   "runner": "pytest",
+   "behaviour": "test_the_bluetooth_devices_area_comes_before_its_providers",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_proxies.py::test_whether_it_is_listening_not_connected_or_turned_off",
+   "file": "tests/components/htbw/test_room_proxies.py",
+   "runner": "pytest",
+   "behaviour": "test_whether_it_is_listening_not_connected_or_turned_off",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_proxies.py::test_a_place_and_a_merged_place_show_their_proxies",
+   "file": "tests/components/htbw/test_room_proxies.py",
+   "runner": "pytest",
+   "behaviour": "test_a_place_and_a_merged_place_show_their_proxies",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
    "id": "tests/components/htbw/test_save_origin.py::test_the_client_is_read_from_the_sign_in",
    "file": "tests/components/htbw/test_save_origin.py",
    "runner": "pytest",
@@ -28527,6 +28641,27 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/people-panel.test.mjs::an open Place follows who is probably there (DL-281)",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "an open Place follows who is probably there (DL-281)",
+   "cites": [
+    "DL-281"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/people.test.mjs::People cards: picture or the People icon, name, setup status, trackers; each opens its page",
    "file": "tests/frontend/people.test.mjs",
    "runner": "node:test",
@@ -29934,6 +30069,27 @@
    "behaviour": "D: Room Environment shows what each reading is called and its value, never the device (DL-276)",
    "cites": [
     "DL-276"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/place-overview.test.mjs::Room Environment shows the Place's presence sensors and Bluetooth proxies (DL-281)",
+   "file": "tests/frontend/place-overview.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Room Environment shows the Place's presence sensors and Bluetooth proxies (DL-281)",
+   "cites": [
+    "DL-281"
    ],
    "components": [],
    "capabilities": [],
@@ -32152,6 +32308,27 @@
    "runner": "node:test",
    "behaviour": "unclear, not known and unreadable are each said; private and unused show nothing",
    "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/room-presence.test.mjs::a Place shows who is probably there, each device's room and who reported it (DL-281)",
+   "file": "tests/frontend/room-presence.test.mjs",
+   "runner": "node:test",
+   "behaviour": "a Place shows who is probably there, each device's room and who reported it (DL-281)",
+   "cites": [
+    "DL-281"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -35542,7 +35719,7 @@
  ],
  "requirement_counts": {
   "REQUIREMENT": 396,
-  "UNRESOLVED": 571,
+  "UNRESOLVED": 580,
   "FEATURE-LEVEL ONLY": 638
  }
 }

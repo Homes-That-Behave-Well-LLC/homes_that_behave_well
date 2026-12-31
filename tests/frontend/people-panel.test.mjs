@@ -1532,3 +1532,13 @@ test("where a Person probably is follows their open page and stops when it is le
   await settle();
   assert.equal(stopped, 2);
 });
+
+test("an open Place follows who is probably there (DL-281)", async () => {
+  const { ha, panel } = await openAt("/people");
+  const followed = [];
+  ha.hass.connection = { ...ha.hass.connection, subscribeMessage: (_changed, message) => (followed.push(message), Promise.resolve(() => {})) };
+  panel.route = { path: "/places/den" };
+  await settle();
+  assert.deepEqual(followed, [{ type: "htbw/places/room_presence/subscribe", area_id: "den" }]);
+  panel.disconnectedCallback();
+});

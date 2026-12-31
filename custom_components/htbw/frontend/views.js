@@ -21,6 +21,7 @@ import {
   renderPlaceOverview,
   renderPlacesList,
 } from "./places.js";
+import { placePresenceRow } from "./room-presence.js";
 import {
   isGuest,
   personEditAction,
@@ -269,6 +270,7 @@ function renderPlaces(route, appState, context) {
           setupPath: perspectivePath(route, "setup"),
           dirty: Boolean(context.dirty),
           postureChange: context.postureChange ?? null,
+          who: placePresenceRow(context.presence ?? null),
           overview: context.overview ?? null,
           live: context.live ?? null,
           trust: context.trust ?? null,

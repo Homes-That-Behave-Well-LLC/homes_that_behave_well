@@ -1239,21 +1239,60 @@ function environmentOverviewRow(items, purpose, name, detail, hass) {
   return html`<div class="setup-row"><dt>${mdiIcon(purposeIcon(purpose), 20)}<span>${environmentName(items, purpose, current, name)}</span></dt><dd>${value}${stale}</dd></div>`;
 }
 
-function environmentOverview(place, overview, live, setupPath, canChange) {
+// The Place's presence and motion sensors (DL-281): vocabulary entries, by what they are called,
+// with the same permission and value they have in Vocabulary.
+const PRESENCE = new Set(["occupancy", "binary_sensor.motion"]);
+
+function presenceRow(item, hass) {
+  const muted = (text) => html`<span class="subject-meta">${text}</span>`;
+  let value;
+  if (item.details === "private") {
+    value = muted(STRINGS.overview.private);
+  } else if (item.details === "not_permitted") {
+    value = muted(STRINGS.overview.notPermitted);
+  } else {
+    value = item.resources.map((r) =>
+      r.missing || !r.entity_id
+        ? html`<div>${muted(STRINGS.places.goneFromHomeAssistant)}</div>`
+        : html`<div><span class="setup-value" data-live-entity="${r.entity_id}" data-live-capability="${item.capability}">${liveText(hass, r.entity_id, item.capability)}</span></div>`,
+    );
+  }
+  return html`<div class="setup-row" data-presence-row><dt>${mdiIcon(purposeIcon(item.capability), 20)}<span>${item.name}</span></dt><dd>${value}</dd></div>`;
+}
+
+// The Bluetooth proxies Home Assistant has here (DL-281), each named: they have no vocabulary
+// name. A home without any gets no row.
+function proxiesRow(proxies) {
+  if (!proxies) {
+    return "";
+  }
+  const O = STRINGS.overview;
+  const value = proxies.length
+    ? proxies.map((p) => html`<div>${p.name}: <span class="${p.status === "listening" ? "setup-value" : "subject-meta"}">${O.proxyStatus[p.status]}</span></div>`)
+    : html`<span class="subject-meta">${O.proxiesNone}</span>`;
+  return html`<div class="setup-row" data-proxies-row><dt>${mdiIcon("access-point", 20)}<span>${O.proxies}</span></dt><dd>${value}</dd></div>`;
+}
+
+function environmentOverview(place, overview, live, setupPath, canChange, who) {
   const env = place.environment;
   if (!env) {
     return "";
   }
   const items = overview?.view?.items ?? [];
+  const presence = items.filter((item) => PRESENCE.has(item.capability));
   const rows = [
     ...NATIVE_PURPOSES.map((purpose) => environmentOverviewRow(items, purpose, STRINGS.environment[purpose], env.purposes[purpose], live?.hass)),
     ...Object.entries(env.others ?? {}).map(([purpose, detail]) => environmentOverviewRow(items, purpose, STRINGS.capabilities[purpose] ?? purpose, detail, live?.hass)),
+    ...presence.map((item) => presenceRow(item, live?.hass)),
+    who,
+    proxiesRow(env.proxies),
   ];
+  const notes = [presence.length ? STRINGS.overview.presenceNote : "", env.proxies ? STRINGS.overview.proxiesNote : ""].filter(Boolean);
   return overviewCard(
     "overview-environment-title",
     STRINGS.environment.title,
     STRINGS.overview.environmentIntro,
-    html`<dl class="setup-rows">${rows}</dl>`,
+    html`<dl class="setup-rows">${rows}</dl>${notes.map((note) => html`<p class="subject-meta">${note}</p>`)}`,
     setupLink(setupPath, STRINGS.environment.title, canChange),
   );
 }
@@ -1277,7 +1316,7 @@ function vocabularyOverview(overview, live, setupPath, canChange) {
 // under Foundation. Activity & Evidence is beside them (DL-278).
 export function renderPlaceOverview(
   state,
-  { isAdmin, setupPath, dirty = false, postureChange = null, overview = null, live = null, trust = null, collapsed = new Set() },
+  { isAdmin, setupPath, dirty = false, postureChange = null, overview = null, live = null, trust = null, who = "", collapsed = new Set() },
 ) {
   if (state.status === "error" && (!state.data || (state.error && state.error.kind === "not_found"))) {
     if (state.error && state.error.kind === "not_found") {
@@ -1311,7 +1350,7 @@ export function renderPlaceOverview(
           concierge: status,
           // How sure to be who asks for what is here; the backend tells administrators only.
           "operational-trust": securityLevelsCard(trust, null, { editable: false, link: setupLink(setupPath, STRINGS.securityLevels.title, canChange) }),
-          truth: environmentOverview(place, overview, live, setupPath, canChange),
+          truth: environmentOverview(place, overview, live, setupPath, canChange, who),
           foundation: [
             room || canChange ? interactionOverview(place, setupPath, canChange) : "",
             room || canChange ? vocabularyOverview(overview, live, setupPath, canChange) : "",

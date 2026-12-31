@@ -19,6 +19,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant.common import MockConfigEntry, MockUser, async_fire_time_changed
 
+from custom_components.htbw.const import MERGED_ID_PREFIX
 from custom_components.htbw.home_resources import NamedResources
 from custom_components.htbw.identity_fusion import AssertionState, Reason
 from custom_components.htbw.room_presence import (
@@ -30,10 +31,13 @@ from custom_components.htbw.room_presence import (
     Reading,
     RoomTrail,
     assess_room,
+    place_presence_view,
     room_presence_view,
 )
-from custom_components.htbw.websocket import COMMAND_ROOM_PRESENCE
+from custom_components.htbw.storage import PlaceRecord
+from custom_components.htbw.websocket import COMMAND_PLACE_PRESENCE, COMMAND_ROOM_PRESENCE
 
+from .conftest import merged_place_record
 from .test_caretaker_grants import ALEX, CHILD, _assign, _family
 from .test_person_setup import SELF, _household
 from .test_restore_check import Home, app, home  # noqa: F401
@@ -347,3 +351,93 @@ async def test_pretend_sensors_made_with_home_assistants_own_helpers_work(
     ]
     view = await _follow(client)
     assert (view["rooms"], view["band"]) == ([den.name], "moderate")
+
+
+# Who is probably in a Place (DL-281) --------------------------------------------------------
+
+
+async def _follow_place(client: Any, place_id: str) -> dict[str, Any]:
+    await client.send_json_auto_id({"type": COMMAND_PLACE_PRESENCE, "area_id": place_id})
+    assert (await client.receive_json())["success"]
+    return await _next(client)
+
+
+async def test_a_place_names_only_whoever_this_account_may_see(
+    hass: HomeAssistant, tmp_path: Path, hass_ws_client: Any, hass_admin_user: MockUser
+) -> None:
+    """The caretaker sees both; an administrator only that somebody may be there, or nothing."""
+    entry, admin, members = await _family(hass, tmp_path, hass_ws_client, hass_admin_user)
+    alex_user, alex = members[ALEX]
+    areas = ar.async_get(hass)
+    office, kitchen = (areas.async_get_or_create(n).id for n in ("Office", "Kitchen"))
+    assert place_presence_view(hass, entry, alex_user, office) == {"access": "none"}
+
+    assert (await _assign(admin, ALEX))["success"]
+    _tracked(hass, CHILD)
+    tag = _device(hass, "synthetic_tag", identifiers={("synthetic_tag", "alex")})
+    _register(hass, "device_tracker.alex_tag", tag)
+    _register(hass, "sensor.alex_tag_area", tag)
+    hass.states.async_set("sensor.alex_tag_area", "Office")
+    _on_person(hass, ALEX, "device_tracker.alex_tag")
+    assert (await _choose(alex, "high", CHILD))["success"]
+    assert (await _choose(alex, "high", ALEX, "device_tracker.alex_tag"))["success"]
+
+    view = await _follow_place(alex, office)
+    assert view["access"] == "open" and not view["unnamed"]
+    assert sorted((p["is_self"], p["band"]) for p in view["people"]) == [
+        (False, "moderate"),
+        (True, "moderate"),
+    ]
+    (mine,) = [p["trackers"] for p in view["people"] if p["is_self"]]
+    assert mine[0]["room"] == "Office" and mine[0]["here"] and mine[0]["source"] == "synthetic"
+    empty = place_presence_view(hass, entry, alex_user, kitchen)
+    assert empty == {"access": "open", "people": [], "unnamed": False}
+
+    allowed = "custom_components.htbw.room_presence._may_know_somebody_is_there"
+    with patch(allowed, return_value=True):
+        told = place_presence_view(hass, entry, hass_admin_user, office)
+        assert told == {"access": "open", "people": [], "unnamed": True}
+        assert not place_presence_view(hass, entry, hass_admin_user, kitchen)["unnamed"]
+    with patch(allowed, return_value=False):
+        assert place_presence_view(hass, entry, hass_admin_user, office) == {"access": "none"}
+
+
+async def test_a_device_elsewhere_is_shown_and_a_merged_place_has_its_areas(
+    hass: HomeAssistant, tmp_path: Path, hass_ws_client: Any, hass_admin_user: MockUser
+) -> None:
+    """Both devices are listed with their Room; what can't be read is said."""
+    entry = await _household(hass, tmp_path, hass_admin_user)
+    client = await hass_ws_client(hass)
+    _tracked(hass)
+    phone = er.async_get(hass).async_get(PHONE)
+    assert phone is not None
+    _register(hass, "sensor.phone_area", phone.device_id)
+    hass.states.async_set("sensor.phone_area", "Kitchen")
+    assert (await _choose(client, "high"))["success"]
+    assert (await _choose(client, "high", SELF, PHONE))["success"]
+    areas = ar.async_get(hass)
+    office, kitchen = (areas.async_get_or_create(n).id for n in ("Office", "Kitchen"))
+    (person,) = place_presence_view(hass, entry, hass_admin_user, office)["people"]
+    assert person["band"] == "low"
+    assert sorted((t["room"], t["here"]) for t in person["trackers"]) == [
+        ("Kitchen", False),
+        ("Office", True),
+    ]
+    module = "custom_components.htbw.room_presence"
+    merged_id = f"{MERGED_ID_PREFIX}test"
+    record = merged_place_record(merged_id, "Both", [office, kitchen])
+
+    def merged_view(data: dict[str, Any]) -> dict[str, Any]:
+        stored = PlaceRecord(**{**record, "record_id": "synthetic", "data": data})
+        with patch(f"{module}.merged_record", return_value=stored):
+            return place_presence_view(hass, entry, hass_admin_user, merged_id)
+
+    (person,) = merged_view(record["data"])["people"]
+    assert all(t["here"] for t in person["trackers"])
+    assert merged_view({})["people"] == []
+    with patch(f"{module}._readings", side_effect=ValueError):
+        view = place_presence_view(hass, entry, hass_admin_user, office)
+        assert view == {"access": "unavailable"}
+    with patch(f"{module}.trust_content", return_value=None):
+        view = place_presence_view(hass, entry, hass_admin_user, office)
+        assert view == {"access": "unavailable"}

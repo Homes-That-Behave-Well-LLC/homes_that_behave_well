@@ -3,6 +3,7 @@
 // caretaker, works everything out, and nothing here or there uses it to allow or refuse.
 
 import { html } from "./html.js";
+import { mdiIcon } from "./combobox.js";
 import { overviewCard, statusRow } from "./places.js";
 import { STRINGS } from "./strings.js";
 
@@ -26,6 +27,29 @@ function whoText(person, view) {
   const you = person.is_self ? R.you : person.name;
   const names = [you, ...view.others.names, ...(view.others.unnamed ? [R.somebodyElse] : [])];
   return names.length > 1 ? R.oneOf(names) : R.probably(you, R.levels[view.band]);
+}
+
+// Who is probably in a Place (DL-281), a row of its Room Environment. The backend names only the
+// People whose trackers this account may see; a view with nothing to tell gives no row.
+export function placePresenceRow(view) {
+  if (!view || view.access === "none") {
+    return "";
+  }
+  const lines = [];
+  if (view.access === "open") {
+    for (const person of view.people) {
+      const trackers = person.trackers.map((t) => {
+        const text = trackerText(t, [t.here ? t.room : ""]);
+        return html`<li>${t.name}: ${text}${t.source ? ` (${R.from(t.source)})` : ""}</li>`;
+      });
+      lines.push(html`<div data-place-person="${person.band}"><strong class="setup-value">${person.is_self ? R.youHere : person.name} (${R.levels[person.band]})</strong><ul class="references plain">${trackers}</ul></div>`);
+    }
+    if (view.unnamed) {
+      lines.push(html`<div data-place-somebody>${R.somebodyMayBeHere}</div>`);
+    }
+  }
+  const value = view.access !== "open" ? R.unavailable : lines.length ? lines : R.nobodyKnown;
+  return html`<div class="setup-row" data-place-presence><dt>${mdiIcon("account", 20)}<span>${R.whoHere}</span></dt><dd>${value}<p class="subject-meta">${R.placeNote}</p></dd></div>`;
 }
 
 export function roomPresenceCard(person, view) {

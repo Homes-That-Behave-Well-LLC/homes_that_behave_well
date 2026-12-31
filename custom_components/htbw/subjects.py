@@ -65,6 +65,7 @@ from .models import HTBWConfigEntry, RoomInteractionFunctionAssignment
 from .person_setup import household_content
 from .placement import entity_place, placements
 from .room_config import FIELD_REFERENCES
+from .room_proxies import proxies_in
 from .storage import PlaceRecord
 from .vocabulary import (
     CAPABILITIES,
@@ -807,6 +808,7 @@ def get_place(
             label=lambda entity_id: _entity_label(hass, entity_id),
             authority=holders[0].authority if holders else None,
         )
+        _add_proxies(hass, result, {place_id})
     if record is not None:
         result["room"] = {"configured": True, "readable": holders is not None}
     if holders is None:
@@ -828,6 +830,12 @@ def get_place(
         # field is present, empty where nothing is assigned.
         result.update(configuration)
     return result
+
+
+def _add_proxies(hass: HomeAssistant, result: dict[str, Any], area_ids: Set[str]) -> None:
+    """The Bluetooth proxies in the Place, where the home has any (DL-281)."""
+    if (proxies := proxies_in(hass, area_ids)) is not None:
+        result["environment"]["proxies"] = proxies
 
 
 def _merged_place(
@@ -861,6 +869,7 @@ def _merged_place(
         label=lambda entity_id: _entity_label(hass, entity_id),
         authority=overlay.authority,
     )
+    _add_proxies(hass, result, area_ids)
     configuration = _configuration(hass, [*members, overlay], area_ids, placed, is_admin=is_admin)
     result["room"]["functions"] = configuration.pop("functions")
     if "references" in configuration:

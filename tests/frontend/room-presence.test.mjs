@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { roomPresenceCard } from "../../custom_components/htbw/frontend/room-presence.js";
+import { placePresenceRow, roomPresenceCard } from "../../custom_components/htbw/frontend/room-presence.js";
 
 const TOM = { name: "Alex <b>", is_self: true };
 const tracker = (name, room, extra = {}) => ({ name, room, remembered: false, switching: false, reliability: "high", ...extra });
@@ -54,4 +54,21 @@ test("unclear, not known and unreadable are each said; private and unused show n
   for (const nothing of [null, { access: "private" }, VIEW({ trackers: [] })]) {
     assert.equal(roomPresenceCard(TOM, nothing), "");
   }
+});
+
+test("a Place shows who is probably there, each device's room and who reported it (DL-281)", () => {
+  const row = (view) => String(placePresenceRow(view).value ?? placePresenceRow(view));
+  assert.equal(row(null), "");
+  assert.equal(row({ access: "none" }), "");
+  assert.match(row({ access: "unavailable" }), /can&#39;t be worked out/);
+  assert.match(row({ access: "open", people: [], unnamed: false }), /Nobody known right now/);
+  const watch = { name: "Watch <b>", room: "Den", here: true, remembered: false, switching: false, source: "Bermuda BLE Trilateration" };
+  const phone = { name: "Phone", room: "Closet", here: false, remembered: false, switching: false, source: null };
+  const people = [{ name: "Sam", is_self: true, band: "low", trackers: [watch, phone] }, { name: "Robin <i>", is_self: false, band: "moderate", trackers: [] }];
+  const shown = row({ access: "open", unnamed: true, people });
+  assert.match(shown, /You \(Low\)/);
+  assert.match(shown, /Watch &lt;b&gt;: Den \(from Bermuda BLE Trilateration\)</);
+  assert.match(shown, /Phone: Closet\. This disagrees, so it lowers the level</);
+  assert.match(shown, /Robin &lt;i&gt; \(Moderate\)/);
+  assert.match(shown, /Somebody else may be here/);
 });

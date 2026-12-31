@@ -50,6 +50,7 @@ const CAPABILITY_ICONS = Object.freeze({
   leak: "water",
   vibration: "vibrate",
   occupancy: "home-outline",
+  "binary_sensor.motion": "motion-sensor",
   airq_mold_index: "water-check",
   todo: "clipboard-list",
   weather: "weather-partly-cloudy",

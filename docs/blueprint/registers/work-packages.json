@@ -1946,7 +1946,8 @@
     "DL-64",
     "DL-268",
     "DL-271",
-    "DL-280"
+    "DL-280",
+    "DL-281"
    ],
    "scope": "DL-38 deterministic fusion; four bands",
    "tests": "Fusion table tests",

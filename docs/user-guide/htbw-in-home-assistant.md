@@ -407,6 +407,13 @@ name would tell where you were.
   Den, stays in its own Area in Home Assistant. If an item later disappears from Home Assistant, it stays
   assigned and is marked **missing**; if it is unavailable, it is marked **unavailable**. General
   questions to AI follow the Person, so AI is not chosen here.
+- **Room Environment** on the Overview also lists the Place's presence and motion sensors, and the Bluetooth
+  proxies Home Assistant has in that Area: *Listening*, *Not connected* or *Turned off in Home Assistant*. The
+  Area is the one on the proxy's page under Home Assistant's Bluetooth integration, else the one on its own
+  integration's page. Receivers that don't use Home Assistant's Bluetooth integration can't be listed.
+  **Who is probably here** names you and anyone you are the caretaker of, with a level, the room each allowed
+  device reports and which integration says so. Anyone else is only "Somebody else may be here". It is a
+  likelihood, and nothing uses it to allow or refuse anything.
 - **Room Environment** chooses the temperature and humidity sources for the Place. They are saved as the
   Area's own Home Assistant settings.
 - **Room Posture**: each Place chooses in Setup whether it uses Room Postures. People whose role allows it
@@ -473,6 +480,7 @@ It also says who it probably was if something happened in that room now. When mo
 it doesn't pick one. People without an allowed tracker can't be counted. It is a likelihood, not proof, and
 nothing uses it to allow or refuse anything. Where devices were is kept in memory for five minutes and never saved.
 Presence sensors count when they are in the Place's vocabulary.
+A Place's Overview shows its presence sensors and Bluetooth proxies under **Room Environment**.
 
 **Setup** has these cards:
 

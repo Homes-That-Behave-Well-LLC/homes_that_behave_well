@@ -33,6 +33,7 @@ from homeassistant.core import Event, EventStateChangedData, HomeAssistant, Stat
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.loader import IntegrationNotLoaded, async_get_loaded_integration
 from homeassistant.util import dt as dt_util
 
 from .authorization import (
@@ -152,6 +153,19 @@ def current_room(hass: HomeAssistant, tracker: er.RegistryEntry) -> str | None:
 def room_sensor_ids(hass: HomeAssistant, tracker: er.RegistryEntry) -> set[str]:
     """The sensors that could name this tracker's Room."""
     return {s.entity_id for s in _room_sensors(hass, tracker)}
+
+
+def room_source(hass: HomeAssistant, tracker: er.RegistryEntry) -> str | None:
+    """The integration that says which Room this tracker is in now, by its own name (DL-281)."""
+    registry = er.async_get(hass)
+    for state in _room_sensors(hass, tracker):
+        sensor = registry.async_get(state.entity_id)
+        if sensor is not None and _area_named(hass, state) is not None:
+            try:
+                return async_get_loaded_integration(hass, sensor.platform).name
+            except IntegrationNotLoaded:
+                return sensor.platform
+    return None
 
 
 def device_group(hass: HomeAssistant, tracker: er.RegistryEntry) -> str | None:

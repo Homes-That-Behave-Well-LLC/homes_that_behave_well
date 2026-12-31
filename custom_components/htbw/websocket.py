@@ -24,6 +24,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 import probatio
+from homeassistant.auth.models import User
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import area_registry as ar
@@ -109,7 +110,7 @@ from .role_settings import (
     new_capability_count,
 )
 from .room_config import unsupported_assignments, validate_selections
-from .room_presence import room_presence_view
+from .room_presence import place_presence_view, room_presence_view
 from .security_levels import SecurityLevelError
 from .storage import PlaceRecord, new_place_id, put
 from .subjects import (
@@ -147,6 +148,7 @@ COMMAND_PEOPLE_GET = "htbw/people/get"
 COMMAND_VOICE_CONSENT = "htbw/people/voice_identity/consent"
 COMMAND_TRACKER_CHOOSE = "htbw/people/tracker_evidence/choose"
 COMMAND_ROOM_PRESENCE = "htbw/people/room_presence/subscribe"
+COMMAND_PLACE_PRESENCE = "htbw/places/room_presence/subscribe"
 ROOM_PRESENCE_INTERVAL = timedelta(seconds=5)
 COMMAND_VOICE_CAPTURE = "htbw/people/voice_identity/capture"
 COMMAND_ACCURACY_AGREE = "htbw/people/voice_accuracy/agree"
@@ -237,6 +239,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_operational_trust_save,
         ws_overview_get,
         ws_room_presence_subscribe,
+        ws_place_presence_subscribe,
         ws_place_postures_setup,
         ws_place_posture_set,
     ):
@@ -1514,8 +1517,33 @@ def ws_room_presence_subscribe(
 ) -> None:
     """Where a Person probably is, while their page is open: theirs and their caretaker's.
 
-    Worked out again every few seconds, because it also changes as a reading gets older, and
-    sent only when it differs. Who may see it is asked again each time.
+    Who may see it is asked again each time.
+    """
+    _follow_presence(hass, connection, msg, room_presence_view, msg["person_id"])
+
+
+@websocket_api.websocket_command(
+    {probatio.Required("type"): COMMAND_PLACE_PRESENCE, probatio.Required("area_id"): str}
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@callback
+def ws_place_presence_subscribe(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Who is probably in a Place, while its page is open, as this account may know it (DL-281)."""
+    _follow_presence(hass, connection, msg, place_presence_view, msg["area_id"])
+
+
+def _follow_presence(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    work_out: Callable[[HomeAssistant, HTBWConfigEntry, User, str], dict[str, Any]],
+    subject: str,
+) -> None:
+    """Send what ``work_out`` says now and whenever that differs.
+
+    Worked out again every few seconds, because it also changes as a reading gets older.
     """
     sent: dict[str, Any] | None = None
 
@@ -1526,7 +1554,7 @@ def ws_room_presence_subscribe(
         view = (
             {"access": "unavailable"}
             if entry is None
-            else room_presence_view(hass, entry, connection.user, msg["person_id"])
+            else work_out(hass, entry, connection.user, subject)
         )
         if view != sent:
             sent = view

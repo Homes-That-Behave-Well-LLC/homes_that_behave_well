@@ -524,6 +524,17 @@ export const STRINGS = Object.freeze({
     commissioned: "Commissioned",
     interactionIntro: "The devices BehavesWell uses to listen, speak and interact in this Place.",
     environmentIntro: "The readings in this Place, by what you call them.",
+    proxies: "Bluetooth proxies",
+    proxiesNone: "None in this Place",
+    proxyStatus: Object.freeze({
+      listening: "Listening",
+      not_connected: "Not connected",
+      turned_off: "Turned off in Home Assistant",
+    }),
+    proxiesNote:
+      "Bluetooth proxies help Home Assistant work out which room a watch or phone is in. " +
+      "BehavesWell only shows them here.",
+    presenceNote: "Presence and motion sensors show that somebody is here, never who.",
     vocabularyTitle: "Vocabulary",
     vocabularyIntro: "What your household calls things in this Place, and how they are now.",
     vocabularyEmpty: "Nothing here for you to view yet.",
@@ -1557,6 +1568,13 @@ export const STRINGS = Object.freeze({
         none: "None set up for this room",
       }),
       who: (room) => `If something happened in ${room} now`,
+      whoHere: "Who is probably here",
+      youHere: "You",
+      from: (source) => `from ${source}`,
+      somebodyMayBeHere: "Somebody else may be here",
+      nobodyKnown: "Nobody known right now",
+      placeNote:
+        "A likelihood, not proof. It names only people who allowed a tracker and whose trackers you may see.",
       you: "you",
       somebodyElse: "somebody else",
       probably: (who, level) => `It was probably ${who} (${level})`,

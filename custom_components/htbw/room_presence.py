@@ -44,6 +44,15 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
+from .authorization import linked_person_id
+from .commissioning import merged_record, parse_merged
+from .const import MERGED_ID_PREFIX
+from .function_permissions import (
+    OPERATION_VIEW,
+    OPERATIONS,
+    FunctionOutcome,
+    evaluate_function,
+)
 from .identity_fusion import (
     Assertion,
     AssertionState,
@@ -59,6 +68,7 @@ from .identity_fusion import (
 from .models import HTBWConfigEntry
 from .operational_trust_setup import subject_vocabulary
 from .person_lifecycle import trust_content
+from .person_setup import household_content
 from .restore_state import paused
 from .security_levels import BAND_HIGH, BAND_LOW, BAND_MODERATE, BAND_VERY_HIGH, SecurityLevelError
 from .tracker_evidence import (
@@ -68,6 +78,7 @@ from .tracker_evidence import (
     may_see_trackers,
     person_state,
     room_sensor_ids,
+    room_source,
     usable_tracker,
 )
 from .tracker_records import tracker_permissions
@@ -113,6 +124,7 @@ ROOM_PRESENCE_POLICY = FusionPolicy(
 
 _OCCUPANCY = frozenset({"occupancy", "presence"})
 _MOTION = "motion"
+FUNCTION_OCCUPANCY = "occupancy"
 
 DETECTED_SOMEONE = "someone"
 DETECTED_NOBODY = "nobody"
@@ -130,6 +142,7 @@ class Reading:
     switching: bool
     reliability: str | None
     group: str | None
+    source: str | None = None
 
 
 class RoomTrail:
@@ -256,6 +269,7 @@ def _readings(
                 trail.switching(tracker.id, at),
                 reliability,
                 device_group(hass, tracker),
+                room_source(hass, tracker),
             )
         )
     return readings
@@ -404,6 +418,103 @@ def room_presence_view(
             for r in own
         ],
     }
+
+
+def _may_know_somebody_is_there(hass: HomeAssistant, entry: HTBWConfigEntry, user: User) -> bool:
+    """Whether this account's role may view whether somebody is in a Room, never who."""
+    trust = trust_content(entry.runtime_data.stores)
+    decision = evaluate_function(
+        household_content(entry),
+        trust,
+        {FUNCTION_OCCUPANCY: OPERATIONS},
+        resolved_person_id=linked_person_id(hass, user),
+        function=FUNCTION_OCCUPANCY,
+        operation=OPERATION_VIEW,
+    )
+    return decision.outcome is FunctionOutcome.ROLE_PERMITS
+
+
+def _areas_of(entry: HTBWConfigEntry, place_id: str) -> frozenset[str]:
+    """The Place's Areas: its own, or those of a Merged Place."""
+    if not place_id.startswith(MERGED_ID_PREFIX):
+        return frozenset({place_id})
+    record = merged_record(entry, place_id)
+    try:
+        return frozenset(parse_merged(record).area_ids) if record is not None else frozenset()
+    except KeyError, TypeError, ValueError:
+        return frozenset()  # Unreadable: its page says so.
+
+
+def place_presence_view(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, place_id: str
+) -> dict[str, Any]:
+    """Who is probably in this Place now and why, as this account may know it (DL-281).
+
+    A Person is named only to whoever may see their trackers (DL-280). Anybody else is only
+    somebody, and only to an account whose role may view whether somebody is there. ``access``
+    is ``none`` when there is nothing this account could ever be told.
+    """
+    trust = trust_content(entry.runtime_data.stores)
+    at = dt_util.utcnow()
+    try:
+        readings = _readings(hass, entry.runtime_data.room_trail, trust or {}, at)
+    except ValueError:
+        return {"access": "unavailable"}
+    if trust is None:
+        return {"access": "unavailable"}
+    tracked = sorted({r.person_id for r in readings})
+    visible = {p for p in tracked if may_see_trackers(hass, entry, user, p)}
+    somebody = len(visible) < len(tracked) and _may_know_somebody_is_there(hass, entry, user)
+    if not visible and not somebody:
+        return {"access": "none"}
+
+    here = _areas_of(entry, place_id)
+    detected = {
+        room: _detected(hass, entry, user, trust, room)
+        for room in {r.room for r in readings if r.room is not None} & here
+    }
+    order = [None, BAND_LOW, BAND_MODERATE, BAND_HIGH, BAND_VERY_HIGH]
+    areas = ar.async_get(hass)
+    viewer = linked_person_id(hass, user)
+    people: list[dict[str, Any]] = []
+    unnamed = False
+    for person_id in tracked:
+        own = [r for r in readings if r.person_id == person_id]
+        bands = [
+            answer.band
+            for room, seen in detected.items()
+            if (answer := assess_room(room, own, seen, people=frozenset({person_id}), at=at)).state
+            is AssertionState.KNOWN
+        ]
+        if not bands:
+            continue
+        if person_id not in visible:
+            unnamed = somebody
+            continue
+        trackers = []
+        for r in own:
+            state = hass.states.get(r.entity_id)
+            area = areas.async_get_area(r.room) if r.room is not None else None
+            trackers.append(
+                {
+                    "name": state.name if state is not None else r.entity_id,
+                    "room": area.name if area is not None else None,
+                    "here": r.room in here,
+                    "remembered": r.since is not None,
+                    "switching": r.switching,
+                    "source": r.source,
+                }
+            )
+        people.append(
+            {
+                "name": _person_name(hass, person_id),
+                "is_self": person_id == viewer,
+                "band": max(bands, key=order.index),
+                "trackers": trackers,
+            }
+        )
+    people.sort(key=lambda p: (-order.index(p["band"]), p["name"].casefold()))
+    return {"access": "open", "people": people, "unnamed": unnamed}
 
 
 def _person_name(hass: HomeAssistant, person_id: str) -> str:

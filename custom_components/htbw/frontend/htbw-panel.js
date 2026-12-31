@@ -26,6 +26,7 @@ import {
   resetPersonSetup,
   saveConnections,
   getOperationalTrust,
+  followPlacePresence,
   followRoomPresence,
   getOverview,
   saveOperationalTrust,
@@ -906,19 +907,21 @@ class HtbwPanel extends HTMLElement {
     );
   }
 
-  // Follows the open Person's probable room, and stops as soon as another page is opened.
+  // Follows the open Person's probable room, or who is probably in the open Place, and stops as soon as another page is opened.
   _syncPresence() {
     const key = this._data.key;
     if (this._presence?.key === key) {
       return;
     }
     this._stopPresence();
-    if (!key?.startsWith("person:") || typeof this._hass?.connection?.subscribeMessage !== "function") {
+    const [, kind, id] = /^(person|place):(.+)$/.exec(key ?? "") ?? [];
+    if (!kind || typeof this._hass?.connection?.subscribeMessage !== "function") {
       return;
     }
     const presence = { key, view: null, stop: null };
     this._presence = presence;
-    presence.stop = followRoomPresence(this._hass, key.slice("person:".length), (view) => {
+    const follow = kind === "person" ? followRoomPresence : followPlacePresence;
+    presence.stop = follow(this._hass, id, (view) => {
       if (this._presence !== presence) {
         return;
       }
