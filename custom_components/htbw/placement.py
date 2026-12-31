@@ -119,6 +119,12 @@ def _integration(hass: HomeAssistant, domain: str) -> Integration | None:
         return None
 
 
+def integration_name(hass: HomeAssistant, domain: str) -> str:
+    """What an integration is called, or its domain while it isn't loaded."""
+    found = _integration(hass, domain)
+    return found.name if found is not None else domain
+
+
 def in_area(hass: HomeAssistant, entry: er.RegistryEntry) -> bool:
     """True when the entity, or its device, is in an Area (Home Assistant's own rule)."""
     if entry.area_id is not None:

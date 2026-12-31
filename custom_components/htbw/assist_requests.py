@@ -60,6 +60,7 @@ from .models import HTBWConfigEntry
 from .operational_trust_setup import subject_vocabulary
 from .person_lifecycle import acts_as_caretaker, trust_content
 from .person_setup import household_content
+from .placement import integration_name
 from .policy_evaluation import CurrentIdentity, Outcome, evaluate_access
 from .posture_control import (
     ActingAs,
@@ -97,12 +98,16 @@ class Result(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class Reply:
-    """What to say. ``identify``: knowing who asks could change the answer."""
+    """What to say. ``identify``: knowing who asks could change the answer.
+
+    ``sources`` names what the answer was read from, for whoever asks where it came from.
+    """
 
     result: Result
     text: str = ""
     identify: bool = False
     which_room: bool = False
+    sources: tuple[str, ...] = ()
 
 
 UNKNOWN = Reply(Result.UNKNOWN)
@@ -241,6 +246,18 @@ def value_in_words(hass: HomeAssistant, state: State) -> str:
     return said.lower() if said.isascii() else said
 
 
+def source_of(hass: HomeAssistant, state: State, *, named: bool = False) -> str | None:
+    """The integration a value comes from; ``named`` adds the device or entity itself.
+
+    An entity that isn't registered has no integration to name, only its own name.
+    """
+    found = er.async_get(hass).async_get(state.entity_id)
+    source = integration_name(hass, found.platform) if found is not None else None
+    if not named:
+        return source
+    return f"{source} ({state.name})" if source else state.name
+
+
 def capability_label(capability: str) -> str:
     """A capability in plain words, for a sentence."""
     return capability.split(".")[-1].replace("_", " ")
@@ -323,6 +340,7 @@ def room_values(
     registry = er.async_get(hass)
     said: list[str] = []
     each: dict[str, str] = {}
+    sources: dict[str, None] = {}
     withheld = False
     for group in groups:
         for resource in group.resources:
@@ -349,6 +367,8 @@ def room_values(
                 name = f"{name} ({state.attributes.get(ATTR_FRIENDLY_NAME, state.entity_id)})"
             value = value_in_words(hass, state)
             said.append(f"{name}: {value}")
+            if (source := source_of(hass, state, named=True)) is not None:
+                sources[source] = None
             each[resource] = f"{state.attributes.get(ATTR_FRIENDLY_NAME, name)}: {value}"
     place = the(room.names[0])
     if not said:
@@ -362,9 +382,15 @@ def room_values(
         number = f"There {'is' if len(said) == 1 else 'are'} {len(said)}"
         seen = " that you can see" if withheld else ""
         return Reply(
-            Result.ANSWERED, f"{number} in {place}{seen}: {', '.join(said[:MAX_VALUES])}{more}."
+            Result.ANSWERED,
+            f"{number} in {place}{seen}: {', '.join(said[:MAX_VALUES])}{more}.",
+            sources=tuple(sources)[:MAX_VALUES],
         )
-    return Reply(Result.ANSWERED, f"In {place}, {', '.join(said[:MAX_VALUES])}{more}.")
+    return Reply(
+        Result.ANSWERED,
+        f"In {place}, {', '.join(said[:MAX_VALUES])}{more}.",
+        sources=tuple(sources)[:MAX_VALUES],
+    )
 
 
 # --- Room Posture ---------------------------------------------------------------------------

@@ -16,7 +16,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import llm
 
 from custom_components.htbw import assist_services
-from custom_components.htbw.assist_requests import Asker, Result
+from custom_components.htbw.assist_requests import Asker, Result, source_of
 from custom_components.htbw.assist_service_words import Ask, ServiceAsked, read_service
 from custom_components.htbw.assist_tools import HANDLING, BehavesWellAPI, Handling
 from custom_components.htbw.assist_words import stems
@@ -327,7 +327,7 @@ async def test_ones_own_calendar(served: tuple[House, Actions]) -> None:
         {
             "start": "2026-12-31T17:00:00+00:00",
             "end": "2026-12-31T18:00:00+00:00",
-            "summary": "Dentist",
+            "summary": "Dentist.",
             "location": "Main Street",
         }
     ]
@@ -544,7 +544,7 @@ async def test_the_ai_asks_for_services_as_the_person(served: tuple[House, Actio
         {
             "start": "2026-12-31T17:00:00+00:00",
             "end": "2026-12-31T18:00:00+00:00",
-            "summary": "Dentist",
+            "summary": "Dentist.",
             "location": "Main Street",
         }
     ]
@@ -583,6 +583,42 @@ async def test_the_ai_asks_for_services_as_the_person(served: tuple[House, Actio
     for args in ({"kind": "calendar"}, {"kind": "calendar", "name": "Work diary"}):
         said, handling = await _use(Asker(None), get, **args)
         assert "who you are" in said and handling.refused and handling.identify
+
+
+async def test_the_ai_can_say_where_an_answer_came_from(served: tuple[House, Actions]) -> None:
+    """BW-REQ-2583: the integration, once each, and never a mailbox's own name."""
+    house, _ = served
+    api = BehavesWellAPI(hass=house.hass, id="x", name="x")
+    context = llm.LLMContext("x", None, "en", "conversation", None)
+
+    async def _get(asker: Asker, tool: str = "htbw__get_service", **args: Any) -> Any:
+        token = HANDLING.set(Handling(house.entry, asker))
+        try:
+            tools = {t.name: t for t in (await api.async_get_api_instance(context)).tools}
+        finally:
+            HANDLING.reset(token)
+        called = llm.ToolInput(tool_name=tool, tool_args=args)
+        return (await tools[tool].async_call(house.hass, called, context)).data
+
+    sam = Asker(SAM, house.users["sam"])
+    assert (await _get(sam, kind="weather"))["sources"] == ["synthetic"]
+    assert (await _get(sam, kind="email"))["sources"] == ["IMAP"]
+    added = await _get(sam, "htbw__change_list", action="add", items=["tea"])
+    assert added["sources"] == ["synthetic"]
+    room = await _get(sam, "htbw__get_room_values", room="Den", what="temperature")
+    # Not registered in Home Assistant: its own name, with no integration to add.
+    assert len(room["sources"]) == 1 and "(" not in room["sources"][0]
+    (sensor,) = room["sources"]
+    state = next(s for s in house.hass.states.async_all() if s.name == sensor)
+    registry = er.async_get(house.hass)
+    made = registry.async_get_or_create("sensor", "synthetic", "x", suggested_object_id="known")
+    house.hass.states.async_set(made.entity_id, "1", {"friendly_name": "Known"})
+    known = house.hass.states.get(made.entity_id)
+    assert known is not None
+    assert source_of(house.hass, known, named=True) == "synthetic (Known)"
+    assert source_of(house.hass, state) is None
+    # Nothing was read, so there is nothing to name.
+    assert "sources" not in await _get(Asker(None), kind="calendar")
 
 
 async def test_nothing_is_said_when_records_cannot_be_read_or_nothing_is_set_up(

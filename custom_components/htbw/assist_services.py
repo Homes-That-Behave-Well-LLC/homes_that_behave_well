@@ -38,6 +38,7 @@ from .assist_requests import (
     readable,
     refused,
     rooms,
+    source_of,
     value_in_words,
 )
 from .assist_service_words import (
@@ -220,6 +221,12 @@ def _title(state: State, service: Service, several: bool) -> str:
     return f"{service.label} ({state.attributes.get(ATTR_FRIENDLY_NAME, state.entity_id)})"
 
 
+def _sources(hass: HomeAssistant, states: list[State]) -> tuple[str, ...]:
+    """The integrations read, each once. Not the entity: a mailbox may be named by its address."""
+    found = (source_of(hass, state) for state in states)
+    return tuple(dict.fromkeys(s for s in found if s is not None))
+
+
 # --- Calendar -------------------------------------------------------------------------------
 
 
@@ -259,7 +266,8 @@ async def _async_events(
     result = []
     for raw in found.get("events", []):
         begins, all_day = _moment(raw["start"])
-        title = " ".join(str(raw.get("summary") or "").split()) or "an untitled event"
+        # Its time follows, so a title's own full stop would end the sentence early.
+        title = " ".join(str(raw.get("summary") or "").split()).rstrip(". ") or "an untitled event"
         place = " ".join(str(raw.get("location") or "").split())
         result.append(_Event(begins, _moment(raw["end"])[0], all_day, title, place))
     return sorted(result, key=lambda e: e.start)
@@ -521,7 +529,8 @@ async def async_answer(
         if len(named) > 1:
             which = _joined([label for _, label in named], "or")
             return Reply(Result.ANSWERED, f"Do you mean {which}? Please say which list.")
-        return await _async_change_list(hass, asker, *named[0], asked)
+        done = await _async_change_list(hass, asker, *named[0], asked)
+        return replace(done, sources=_sources(hass, [named[0][0]]))
     said = []
     for state, label in named:
         if asked.capability == CALENDAR:
@@ -534,7 +543,9 @@ async def async_answer(
             said.append(_news(state, label))
         else:
             said.append(await _async_list(hass, asker, state.entity_id, label, asked))
-    return Reply(Result.ANSWERED, " ".join(said))
+    return Reply(
+        Result.ANSWERED, " ".join(said), sources=_sources(hass, [state for state, _ in named])
+    )
 
 
 async def async_service_by_words(

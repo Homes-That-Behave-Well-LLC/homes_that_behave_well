@@ -571,6 +571,8 @@ preferred.
   - *News:* the latest headline of each source.
   - *Lists:* only commas separate things, so "macaroni and cheese" is one. Checking off marks a thing as done; nothing is
     deleted. Changing a list needs **Can Control**.
+- **"Where did that come from?"** With an AI source, it can name the integration that a calendar, mail count, headline,
+  forecast, list or room reading came from, and for a room reading the device or entity too.
 - **Lights, speakers and other controls** arrive in a later update. Until then such requests go to the fallback, if you chose
   one.
 

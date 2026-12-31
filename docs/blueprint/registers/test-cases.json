@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1688,
+  "cases": 1689,
   "cited": 258,
-  "file_level_only": 1430
+  "file_level_only": 1431
  },
  "entries": [
   {
@@ -1195,6 +1195,27 @@
    "file": "tests/components/htbw/test_assist_services.py",
    "runner": "pytest",
    "behaviour": "BW-REQ-2583: its tools reach what the asker may, and nothing for nobody.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2583"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_assist_services.py::test_the_ai_can_say_where_an_answer_came_from",
+   "file": "tests/components/htbw/test_assist_services.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2583: the integration, once each, and never a mailbox's own name.",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -37210,7 +37231,7 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 427,
+  "REQUIREMENT": 428,
   "UNRESOLVED": 623,
   "FEATURE-LEVEL ONLY": 638
  }

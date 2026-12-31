@@ -194736,7 +194736,8 @@
    ],
    "native_ha": "Native Assist and conversation (DL-69) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [
-    "tests/components/htbw/test_assist_services.py::test_the_ai_asks_for_services_as_the_person"
+    "tests/components/htbw/test_assist_services.py::test_the_ai_asks_for_services_as_the_person",
+    "tests/components/htbw/test_assist_services.py::test_the_ai_can_say_where_an_answer_came_from"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",

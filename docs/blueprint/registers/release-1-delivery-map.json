@@ -37386,7 +37386,7 @@
    "carried_reason": null,
    "state": "NOT IMPLEMENTED",
    "implementation": "NOT STARTED",
-   "tests": 1,
+   "tests": 2,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
     "WP-60"
