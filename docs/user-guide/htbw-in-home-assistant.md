@@ -552,6 +552,7 @@ preferred.
 
 - It uses the names in your vocabulary. With an AI source, you can also say it in your own words.
 - **Finding things.** It answers with the room now. If it can't tell, it says so, and then where and when it was last seen.
+  "My watch" finds *Tom's Watch BLE* as long as only one of your devices fits; otherwise it asks which one.
   Your own devices are found only for you and your caretaker. Something that is on no person, such as a bag or a pet's
   collar, uses the capability **Things with a tracker** in Entire Home. It never says where a person is.
 - **Lights, speakers and other controls** arrive in a later update. Until then such requests go to the fallback, if you chose

@@ -83,6 +83,17 @@ def possessive(person: str, thing: str) -> str:
     return f"{person}'s {thing}"
 
 
+def the(name: str) -> str:
+    """A Room's name in a sentence: "the Den", but "Tom's Office"."""
+    said = name.replace("\u2019", "'").casefold()
+    return name if "'s " in said or said.startswith("the ") else f"the {name}"
+
+
+def sentence(text: str) -> str:
+    """The text with its first letter in upper case."""
+    return text[:1].upper() + text[1:]
+
+
 def short_names(name: str, person: str | None = None) -> frozenset[str]:
     """A thing's name, and the name without its owner: "Sam's Watch" is also "Watch"."""
     name = name.replace("\u2019", "'")

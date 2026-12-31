@@ -42,7 +42,7 @@ from .assist_requests import (
 )
 from .assist_setup import ASSISTANT_NAME, fallback, not_permitted
 from .assist_tools import HANDLING, BehavesWellAPI, Handling
-from .assist_words import plain
+from .assist_words import plain, the
 from .authorization import linked_person_id
 from .concierge_profiles import KEY_GUEST, agents, person_key
 from .conversation_agents import FUNCTION_AI_CONVERSATION, async_sync_agents
@@ -293,7 +293,7 @@ class BehavesWellAssistant(conversation.ConversationEntity):
                 agent,
                 f"{conversation_id}-ai-{asker.person_id or 'guest'}",
                 text,
-                f"The request comes from the {room.names[0]}." if room is not None else None,
+                f"The request comes from {the(room.names[0])}." if room is not None else None,
             )
         finally:
             HANDLING.reset(token)

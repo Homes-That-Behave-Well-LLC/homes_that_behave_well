@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1654,
+  "cases": 1656,
   "cited": 258,
-  "file_level_only": 1396
+  "file_level_only": 1398
  },
  "entries": [
   {
@@ -413,6 +413,46 @@
    "requirements": [
     "BW-REQ-2574"
    ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_assist.py::test_my_watch_is_the_only_one_with_watch_in_its_name",
+   "file": "tests/components/htbw/test_assist.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2567: a longer name in Home Assistant is enough while only one device fits.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2567"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_assist.py::test_a_room_named_for_somebody_has_no_the",
+   "file": "tests/components/htbw/test_assist.py",
+   "runner": "pytest",
+   "behaviour": "\"Tom's Office\", never \"the Tom's Office\".",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -36527,8 +36567,8 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 409,
-  "UNRESOLVED": 607,
+  "REQUIREMENT": 410,
+  "UNRESOLVED": 608,
   "FEATURE-LEVEL ONLY": 638
  }
 }

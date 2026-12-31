@@ -34,7 +34,7 @@ from homeassistant.helpers.translation import async_translate_state
 from homeassistant.util import dt as dt_util
 
 from .assist_records import assist_records
-from .assist_words import Kind, plain, possessive, read, short_names
+from .assist_words import Kind, plain, possessive, read, sentence, short_names, the
 from .authorization import ATTR_PERSON_ID, PERSON_DOMAIN
 from .commissioning import merged_by_area, merged_places, place_records
 from .environment import NATIVE_PURPOSES
@@ -267,7 +267,7 @@ def room_values(
         wanted = plain(what)
         groups = [g for g in groups if wanted in (plain(g.name), capability_label(g.capability))]
     if not groups:
-        return Reply(Result.ANSWERED, f"Nothing like that is set up in the {room.names[0]}.")
+        return Reply(Result.ANSWERED, f"Nothing like that is set up in {the(room.names[0])}.")
     registry = er.async_get(hass)
     said: list[str] = []
     withheld = False
@@ -295,13 +295,13 @@ def room_values(
             if len(group.resources) > 1:
                 name = f"{name} ({state.attributes.get(ATTR_FRIENDLY_NAME, state.entity_id)})"
             said.append(f"{name}: {_value(hass, state)}")
-    place = room.names[0]
+    place = the(room.names[0])
     if not said:
         if withheld:
-            return refused(f"I can't tell you that about the {place}.", asker)
-        return Reply(Result.ANSWERED, f"Nothing in the {place} is reporting right now.")
+            return refused(f"I can't tell you that about {place}.", asker)
+        return Reply(Result.ANSWERED, f"Nothing in {place} is reporting right now.")
     more = f", and {len(said) - MAX_VALUES} more" if len(said) > MAX_VALUES else ""
-    return Reply(Result.ANSWERED, f"In the {place}, {', '.join(said[:MAX_VALUES])}{more}.")
+    return Reply(Result.ANSWERED, f"In {place}, {', '.join(said[:MAX_VALUES])}{more}.")
 
 
 # --- Room Posture ---------------------------------------------------------------------------
@@ -335,43 +335,43 @@ def _posture_allowed(
 
 def room_posture(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, room: Room) -> Reply:
     """The Room's current posture."""
-    place = room.names[0]
+    place = the(room.names[0])
     if not _uses_postures(entry, room):
-        return Reply(Result.ANSWERED, f"The {place} doesn't use Room Postures.")
+        return Reply(Result.ANSWERED, sentence(f"{place} doesn't use Room Postures."))
     if not any(
         _posture_allowed(hass, entry, asker, o) for o in (OPERATION_VIEW, OPERATION_CONTROL)
     ):
-        return refused(f"I can't tell you the {place}'s posture.", asker)
+        return refused(f"I can't tell you {place}'s posture.", asker)
     name = posture_names(entry).get(current_posture_id(entry, room.place_id) or "")
     if name is None:
-        return Reply(Result.ANSWERED, f"The {place} has no posture right now.")
-    return Reply(Result.ANSWERED, f"The {place} is in {name}.")
+        return Reply(Result.ANSWERED, sentence(f"{place} has no posture right now."))
+    return Reply(Result.ANSWERED, sentence(f"{place} is in {name}."))
 
 
 async def async_change_posture(
     hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, room: Room, posture_id: str
 ) -> Reply:
     """Change it, as the Place's Overview does: checked again as it is saved."""
-    place = room.names[0]
+    place = the(room.names[0])
     name = posture_names(entry).get(posture_id)
     if name is None:
         return Reply(Result.ANSWERED, "There's no Room Posture called that.")
     if not _uses_postures(entry, room):
-        return Reply(Result.ANSWERED, f"The {place} doesn't use Room Postures.")
+        return Reply(Result.ANSWERED, sentence(f"{place} doesn't use Room Postures."))
     acting = ActingAs(
         asker.person_id,
         asker.user.id if asker.user is not None else _NOBODY,
         lambda: _posture_allowed(hass, entry, asker, OPERATION_CONTROL),
     )
     if not acting.permits():
-        return refused(f"You can't change the {place}'s posture.", asker)
+        return refused(f"You can't change {place}'s posture.", asker)
     if current_posture_id(entry, room.place_id) == posture_id:
-        return Reply(Result.ANSWERED, f"The {place} is already in {name}.")
+        return Reply(Result.ANSWERED, sentence(f"{place} is already in {name}."))
     try:
         await async_set_posture(hass, entry, acting, room.place_id, posture_id)
     except PostureControlError:
-        return Reply(Result.REFUSED, f"I couldn't change the {place}. Nothing was changed.")
-    return Reply(Result.ANSWERED, f"The {place} is now in {name}.")
+        return Reply(Result.REFUSED, f"I couldn't change {place}. Nothing was changed.")
+    return Reply(Result.ANSWERED, sentence(f"{place} is now in {name}."))
 
 
 # --- Finding something ----------------------------------------------------------------------
@@ -502,10 +502,10 @@ async def _async_where(hass: HomeAssistant, thing: _Thing) -> str:
     room = current_room(hass, thing.tracker)
     area = ar.async_get(hass).async_get_area(room) if room is not None else None
     if area is not None:
-        return f"{thing.label} is in the {area.name}."
+        return f"{thing.label} is in {the(area.name)}."
     seen = await _async_last_seen(hass, thing.tracker)
     history = (
-        f" It was last seen in the {seen[0]} {_when(seen[1], dt_util.utcnow())}." if seen else ""
+        f" It was last seen in {the(seen[0])} {_when(seen[1], dt_util.utcnow())}." if seen else ""
     )
     state = hass.states.get(thing.tracker.entity_id)
     if state is not None and state.state == STATE_HOME:
@@ -529,6 +529,18 @@ async def async_find(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, 
     except ValueError:
         return Reply(Result.REFUSED, "BehavesWell can't read its settings right now.")
     hits = [t for t in things if (t.own or not mine) and wanted in {plain(n) for n in t.names}]
+    if not hits and mine:
+        # "My watch" is "Tom's Watch BLE" while nothing else of theirs is a watch.
+        words = set(wanted.split())
+        near = {
+            device_group(hass, t.tracker) or t.tracker.id: t
+            for t in things
+            if t.own and any(words <= set(plain(n).split()) for n in t.names)
+        }
+        if len(near) > 1:
+            named = " or ".join(sorted(t.label[0].lower() + t.label[1:] for t in near.values()))
+            return Reply(Result.ANSWERED, f"Do you mean {named}? Please ask with its full name.")
+        hits = list(near.values())
     if hits:
         return Reply(Result.ANSWERED, " ".join([await _async_where(hass, t) for t in hits]))
     if mine and asker.person_id is None:

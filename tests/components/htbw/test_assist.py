@@ -473,6 +473,36 @@ async def test_finding_ones_own_things(house: House, monkeypatch: pytest.MonkeyP
         assert answer["error"]["code"] == code
 
 
+async def test_my_watch_is_the_only_one_with_watch_in_its_name(house: House) -> None:
+    """BW-REQ-2567: a longer name in Home Assistant is enough while only one device fits."""
+    _tracked(house.hass, ALEX)
+    phone = "device_tracker.synthetic_phone"
+    house.hass.states.async_set(WATCH, "home", {"friendly_name": "Alex's Watch BLE"})
+    house.hass.states.async_set(phone, "home", {"friendly_name": "Alex's Phone BLE"})
+    find = "Where is my watch?"
+    assert (await house.say(find, "alex")).text == "Your Watch BLE is in the Office."
+    assert (await house.say("Where is my BLE?", "alex")).text == (
+        "Do you mean your Phone BLE or your Watch BLE? Please ask with its full name."
+    )
+    assert "don't have a tracker" in (await house.say("Where is my wat?", "alex")).text
+    # Somebody else's is still not theirs to find.
+    assert "don't have a tracker" in (await house.say(find)).text
+
+
+async def test_a_room_named_for_somebody_has_no_the(house: House) -> None:
+    """ "Tom's Office", never "the Tom's Office"."""
+    assert [assist_words.the(n) for n in ("Den", "Tom\u2019s Office", "The Loft")] == [
+        "the Den",
+        "Tom\u2019s Office",
+        "The Loft",
+    ]
+    ar.async_get(house.hass).async_update(house.den, name="Tom's Office")
+    assert (await house.say("Set Tom's Office to Night")).text == "Tom's Office is now in Night."
+    assert (await house.say("What's the temperature in Tom's Office?")).text.startswith(
+        "In Tom's Office, Temperature: 71.5"
+    )
+
+
 async def test_a_thing_on_no_person_is_found_by_permission(house: House) -> None:
     """BW-REQ-2575: a tracker on a bag; Household may, Guest may not, never one on a person."""
     _tracked(house.hass, ALEX)

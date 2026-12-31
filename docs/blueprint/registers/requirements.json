@@ -53,11 +53,11 @@
    "NOT APPLICABLE": 7
   },
   "decision_units_carried_by_contracts": 79,
-  "with_requirement_level_tests": 260,
+  "with_requirement_level_tests": 261,
   "by_test_coverage": {
    "FEATURE-LEVEL ONLY": 614,
-   "NONE": 1699,
-   "REQUIREMENT-LEVEL": 260
+   "NONE": 1698,
+   "REQUIREMENT-LEVEL": 261
   },
   "by_runtime_verification": {
    "AWAITING HA-DEV RUNTIME VERIFICATION": 1157,
@@ -89,8 +89,8 @@
   },
   "release_1_by_test_coverage": {
    "FEATURE-LEVEL ONLY": 614,
-   "NONE": 1662,
-   "REQUIREMENT-LEVEL": 260
+   "NONE": 1661,
+   "REQUIREMENT-LEVEL": 261
   },
   "by_implementation": {
    "AUTOMATED VERIFIED": 144,
@@ -193456,8 +193456,10 @@
     "WP-60"
    ],
    "native_ha": "Native Assist and conversation (DL-69) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_assist.py::test_my_watch_is_the_only_one_with_watch_in_its_name"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
