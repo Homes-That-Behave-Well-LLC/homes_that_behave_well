@@ -20,7 +20,7 @@ probably are (DL-280); voice requests will too (Milestone 4).
 from __future__ import annotations
 
 import logging
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Any
 
 from homeassistant.auth.models import User
@@ -301,21 +301,21 @@ def _tracker(
 # --- The choice -----------------------------------------------------------------------------
 
 
-async def async_choose_tracker(
+def tracker_choice(
     hass: HomeAssistant,
     entry: HTBWConfigEntry,
     user: User,
     person_id: str,
     entity_id: str,
     reliability: str | None,
-) -> None:
-    """Let a tracker help recognize the Person, this reliably; None stops it.
+    at: str,
+) -> Callable[[dict[str, Any]], None]:
+    """The change that lets a tracker help recognize the Person, this reliably; None stops it.
 
-    Raises ``ConsentError``, having changed nothing. Authority is asked again inside the
-    write, so what was lost while it waited is never used.
+    Both raise ``ConsentError``. Authority is asked now and again inside the write, so what
+    was lost while it waited is never used.
     """
     own = subject_relationship(hass, user, person_id) is SubjectRelationship.SELF
-    stores = entry.runtime_data.stores
 
     def _caretaker(trust: Mapping[str, Any] | None = None) -> str | None:
         if reliability is None:
@@ -331,9 +331,6 @@ async def async_choose_tracker(
         return delegated_authority(hass, entry, user, person_id, decision, trust).caretaker_id
 
     _caretaker()
-    if stores is None or trust_content(stores) is None or household_content(entry) is None:
-        raise ConsentError(ERR_STORE)
-    at = dt_util.utcnow().isoformat()
 
     def _change(content: dict[str, Any]) -> None:
         caretaker = _caretaker(content)
@@ -373,8 +370,7 @@ async def async_choose_tracker(
         )
         confirm_consent(content, key)
 
-    if not (await stores.async_commit(STORE_TRUST, _change)).verified:
-        raise ConsentError(ERR_NOT_SAVED)
+    return _change
 
 
 # --- When Home Assistant changes ------------------------------------------------------------

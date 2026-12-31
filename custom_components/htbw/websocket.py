@@ -32,7 +32,7 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
-from .assist_pin import async_name_tracker, async_save_pin
+from .assist_pin import async_save_pin
 from .assist_setup import AssistSetupError, assist_view, async_add_to_assist
 from .authorization import linked_person_id
 from .capability_catalog import async_capability_names
@@ -123,8 +123,8 @@ from .subjects import (
     room_capabilities,
 )
 from .subjects import reference_label as unmerge_label
-from .tracker_evidence import async_choose_tracker
 from .tracker_records import RELIABILITIES
+from .tracker_save import async_save_trackers
 from .vocabulary import VocabularyError, VocabularyGroup, validate_function_names, validate_groups
 from .voice_accuracy import (
     async_agree,
@@ -148,8 +148,7 @@ COMMAND_ENVIRONMENT_UPDATE = "htbw/places/environment/update"
 COMMAND_PEOPLE_LIST = "htbw/people/list"
 COMMAND_PEOPLE_GET = "htbw/people/get"
 COMMAND_VOICE_CONSENT = "htbw/people/voice_identity/consent"
-COMMAND_TRACKER_CHOOSE = "htbw/people/tracker_evidence/choose"
-COMMAND_TRACKER_NAME = "htbw/people/tracker_evidence/name"
+COMMAND_TRACKERS_SAVE = "htbw/people/tracker_evidence/save"
 COMMAND_PIN_SAVE = "htbw/people/pin/save"
 COMMAND_ASSIST_ADD = "htbw/assist/add"
 COMMAND_ROOM_PRESENCE = "htbw/people/room_presence/subscribe"
@@ -219,8 +218,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_people_list,
         ws_people_get,
         ws_voice_consent,
-        ws_tracker_choose,
-        ws_tracker_name,
+        ws_trackers_save,
         ws_pin_save,
         ws_assist_add,
         ws_voice_capture,
@@ -415,53 +413,29 @@ async def ws_voice_consent(
 
 @websocket_api.websocket_command(
     {
-        probatio.Required("type"): COMMAND_TRACKER_CHOOSE,
+        probatio.Required("type"): COMMAND_TRACKERS_SAVE,
         probatio.Required("person_id"): str,
-        probatio.Required("entity_id"): str,
-        probatio.Required("reliability"): probatio.Any(None, probatio.In(RELIABILITIES)),
+        probatio.Required("changes"): [
+            {
+                probatio.Required("entity_id"): str,
+                probatio.Optional("name"): str,
+                probatio.Optional("reliability"): probatio.Any(None, probatio.In(RELIABILITIES)),
+            }
+        ],
     }
 )
 @websocket_api.ws_require_user(allow_system_user=False)
 @websocket_api.async_response
-async def ws_tracker_choose(
+async def ws_trackers_save(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """Whether one of the Person's trackers may help recognize them (DL-271)."""
+    """The Person's Device Trackers card, saved as a whole (DL-271, DL-287)."""
     await _async_person_change(
         hass,
         connection,
         msg,
-        lambda entry: async_choose_tracker(
-            hass,
-            entry,
-            connection.user,
-            msg["person_id"],
-            msg["entity_id"],
-            msg["reliability"],
-        ),
-    )
-
-
-@websocket_api.websocket_command(
-    {
-        probatio.Required("type"): COMMAND_TRACKER_NAME,
-        probatio.Required("person_id"): str,
-        probatio.Required("entity_id"): str,
-        probatio.Required("name"): str,
-    }
-)
-@websocket_api.ws_require_user(allow_system_user=False)
-@websocket_api.async_response
-async def ws_tracker_name(
-    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
-) -> None:
-    """What the Person calls one of their trackers (DL-287)."""
-    await _async_person_change(
-        hass,
-        connection,
-        msg,
-        lambda entry: async_name_tracker(
-            hass, entry, connection.user, msg["person_id"], msg["entity_id"], msg["name"]
+        lambda entry: async_save_trackers(
+            hass, entry, connection.user, msg["person_id"], msg["changes"]
         ),
     )
 

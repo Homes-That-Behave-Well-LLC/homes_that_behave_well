@@ -48,7 +48,7 @@ from custom_components.htbw.websocket import (
     COMMAND_SETTINGS_ROLES_SAVE,
     COMMAND_SETUP_RESET,
     COMMAND_SETUP_UPDATE,
-    COMMAND_TRACKER_NAME,
+    COMMAND_TRACKERS_SAVE,
 )
 
 from .access_review import confirming
@@ -81,6 +81,9 @@ PIN = "4826"
         ("switch this room to night mode", ("change_posture", "", None, "m")),
         ("Set the den to Night and lock the door", None),
         ("Turn on the lights in the den", None),
+        ("How many shades do we have in the den?", ("values", "shades", "d", None)),
+        ("How many lights are on in the den?", ("values", "lights on", "d", None)),
+        ("How many are there", None),
         ("How are you", ("values", "you", None, None)),
         ("Tell me a joke", ("values", "a joke", None, None)),
         ("Write a poem about the den", None),
@@ -434,10 +437,9 @@ async def test_finding_ones_own_things(house: House, monkeypatch: pytest.MonkeyP
     named = await _ok(
         house.alex,
         {
-            "type": COMMAND_TRACKER_NAME,
+            "type": COMMAND_TRACKERS_SAVE,
             "person_id": ALEX,
-            "entity_id": WATCH,
-            "name": "Alex's Watch",
+            "changes": [{"entity_id": WATCH, "name": "Alex's Watch"}],
         },
     )
     assert named["tracker_evidence"]["trackers"][0]["called"] == "Alex's Watch"
@@ -468,7 +470,11 @@ async def test_finding_ones_own_things(house: House, monkeypatch: pytest.MonkeyP
     ):
         answer = await _call(
             client,
-            {"type": COMMAND_TRACKER_NAME, "person_id": ALEX, "entity_id": entity, "name": name},
+            {
+                "type": COMMAND_TRACKERS_SAVE,
+                "person_id": ALEX,
+                "changes": [{"entity_id": entity, "name": name}],
+            },
         )
         assert answer["error"]["code"] == code
 
@@ -495,7 +501,11 @@ async def test_a_device_called_my_watch_is_found(house: House, name: str) -> Non
     _tracked(house.hass, ALEX)
     await _ok(
         house.alex,
-        {"type": COMMAND_TRACKER_NAME, "person_id": ALEX, "entity_id": WATCH, "name": name},
+        {
+            "type": COMMAND_TRACKERS_SAVE,
+            "person_id": ALEX,
+            "changes": [{"entity_id": WATCH, "name": name}],
+        },
     )
     answer = (await house.say("Where is my watch?", "alex")).text
     assert answer.casefold() == "your watch is in the office."
@@ -815,6 +825,64 @@ async def test_nothing_is_said_when_the_records_cannot_be_read(
 # What can't be answered, said plainly -------------------------------------------------------
 
 
+async def test_one_or_several_are_found_and_counted(
+    house: House, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """DL-285: "shades" is what the household called "Shade"; only what may be seen is counted."""
+    for entity, name in (("one", "Den Shade 1"), ("two", "Piano Shade")):
+        house.hass.states.async_set(f"sensor.{entity}", "open", {"friendly_name": name})
+    shades = NamedResources("Shade", "temperature", ("sensor.one", "sensor.two"))
+    groups = [shades, NamedResources("Lamp heat", "temperature", ("sensor.den_temperature",))]
+    monkeypatch.setattr(assist_requests, "room_groups", lambda *_: list(groups))
+    both = "Den Shade 1: open, Piano Shade: open."
+    assert (await house.say("How many shades are in the den?")).text == (
+        f"There are 2 in the Den: {both}"
+    )
+    # The same device under two names is one device.
+    groups.append(NamedResources("Shades", "temperature", ("sensor.one",)))
+    assert (await house.say("How many shades do we have in the den?")).text.startswith(
+        "There are 2"
+    )
+    groups.pop()
+    for said in ("What are the shades in the den?", "What is the shade in the den?"):
+        assert (await house.say(said)).text == (
+            "In the Den, Shade (Den Shade 1): open, Shade (Piano Shade): open."
+        )
+    assert (await house.say("How is the piano shade in the den?")).text == (
+        "In the Den, Piano Shade: open."
+    )
+    assert (await house.say("What is the lamp in the den?")).text.startswith(
+        "In the Den, Lamp heat: 71.5"
+    )
+    # What isn't there is left to the AI, never answered as nothing.
+    assert "don't know how" in (await house.say("How many kites are in the den?")).text
+    asker = assist_requests.Asker(SAM)
+    room = assist_requests.rooms(house.hass, house.entry)[0]
+    assert (
+        "Nothing called"
+        in assist_requests.room_values(house.hass, house.entry, asker, room, "?").text
+    )
+    may = assist_requests.allowed
+    monkeypatch.setattr(
+        assist_requests, "allowed", lambda *a, **k: k["resource"] != "sensor.two" and may(*a, **k)
+    )
+    assert (await house.say("How many shades are in the den?")).text == (
+        "There is 1 in the Den that you can see: Den Shade 1: open."
+    )
+    groups.clear()
+    empty = assist_requests.room_values(house.hass, house.entry, asker, room)
+    assert empty.text == "Nothing is set up in the Den yet."
+
+
+@pytest.mark.parametrize(
+    ("several", "one"),
+    [("shades", "shade"), ("batteries", "battery"), ("switches", "switch"), ("glass", "glass")],
+)
+def test_several_are_named_like_one(several: str, one: str) -> None:
+    """Whether the household typed one or several makes no difference."""
+    assert assist_words.words_of(several) == assist_words.words_of(one)
+
+
 async def test_a_room_says_what_is_and_is_not_there(
     house: House, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -829,7 +897,7 @@ async def test_a_room_says_what_is_and_is_not_there(
     asker = assist_requests.Asker(SAM)
     room = assist_requests.rooms(house.hass, house.entry)[0]
     nothing = assist_requests.room_values(house.hass, house.entry, asker, room, "kite")
-    assert nothing.text == "Nothing like that is set up in the Den."
+    assert nothing.text == "Nothing called kite is set up in the Den."
     groups[:] = [NamedResources("Lamp heat", "temperature", ("sensor.no",))]
     assert "is reporting right now" in (await house.say("How is the den?")).text
     assert (await house.say("What posture is this room in?")).text == "Which room do you mean?"

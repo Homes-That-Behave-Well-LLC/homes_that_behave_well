@@ -34,7 +34,7 @@ from homeassistant.helpers.translation import async_translate_state
 from homeassistant.util import dt as dt_util
 
 from .assist_records import assist_records
-from .assist_words import Kind, plain, possessive, read, sentence, short_names, the
+from .assist_words import Kind, plain, possessive, read, sentence, short_names, the, words_of
 from .authorization import ATTR_PERSON_ID, PERSON_DOMAIN
 from .commissioning import merged_by_area, merged_places, place_records
 from .environment import NATIVE_PURPOSES
@@ -255,21 +255,60 @@ def room_groups(hass: HomeAssistant, entry: HTBWConfigEntry, room: Room) -> list
     return [g for g in groups if not any(own_capability(r) for r in g.resources)]
 
 
+def _called(hass: HomeAssistant, groups: list[NamedResources], what: str) -> list[NamedResources]:
+    """What was asked for: by the household's name or its capability, then by part of a name.
+
+    One or several make no difference: "shades" is what the household called "Shade". Last
+    comes a single device by its own name, such as "piano shade".
+    """
+    wanted = words_of(what)
+    if not wanted:
+        return []
+    names = [(g, words_of(g.name), words_of(capability_label(g.capability))) for g in groups]
+    if exact := [g for g, name, kind in names if wanted in (name, kind)]:
+        return exact
+    if part := [g for g, name, kind in names if wanted <= name or wanted <= kind]:
+        return part
+    registry = er.async_get(hass)
+    result: list[NamedResources] = []
+    for group in groups:
+        for resource in group.resources:
+            found = registry.entities.get_entry(resource)
+            state = hass.states.get(found.entity_id if found is not None else resource)
+            name = state.attributes.get(ATTR_FRIENDLY_NAME, "") if state is not None else ""
+            if wanted <= words_of(name):
+                result.append(NamedResources(name, group.capability, (resource,)))
+    return result
+
+
 def room_values(
-    hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, room: Room, what: str | None = None
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    asker: Asker,
+    room: Room,
+    what: str | None = None,
+    *,
+    count: bool = False,
 ) -> Reply:
-    """What the devices of a Room say now: everything, or one name or capability."""
+    """What the devices of a Room say now: everything, or one name or capability.
+
+    ``count`` also says how many there are, of those the asker may see.
+    """
     try:
         groups = room_groups(hass, entry, room)
     except ValueError:
         return Reply(Result.REFUSED, "BehavesWell can't read its settings right now.")
     if what is not None:
-        wanted = plain(what)
-        groups = [g for g in groups if wanted in (plain(g.name), capability_label(g.capability))]
+        groups = _called(hass, groups, what)
+        if not groups:
+            return Reply(
+                Result.ANSWERED, f"Nothing called {plain(what)} is set up in {the(room.names[0])}."
+            )
     if not groups:
-        return Reply(Result.ANSWERED, f"Nothing like that is set up in {the(room.names[0])}.")
+        return Reply(Result.ANSWERED, f"Nothing is set up in {the(room.names[0])} yet.")
     registry = er.async_get(hass)
     said: list[str] = []
+    each: dict[str, str] = {}
     withheld = False
     for group in groups:
         for resource in group.resources:
@@ -294,13 +333,23 @@ def room_values(
             name = group.name or capability_label(group.capability).capitalize()
             if len(group.resources) > 1:
                 name = f"{name} ({state.attributes.get(ATTR_FRIENDLY_NAME, state.entity_id)})"
-            said.append(f"{name}: {_value(hass, state)}")
+            value = _value(hass, state)
+            said.append(f"{name}: {value}")
+            each[resource] = f"{state.attributes.get(ATTR_FRIENDLY_NAME, name)}: {value}"
     place = the(room.names[0])
     if not said:
         if withheld:
             return refused(f"I can't tell you that about {place}.", asker)
         return Reply(Result.ANSWERED, f"Nothing in {place} is reporting right now.")
+    if count:
+        said = list(each.values())
     more = f", and {len(said) - MAX_VALUES} more" if len(said) > MAX_VALUES else ""
+    if count:
+        number = f"There {'is' if len(said) == 1 else 'are'} {len(said)}"
+        seen = " that you can see" if withheld else ""
+        return Reply(
+            Result.ANSWERED, f"{number} in {place}{seen}: {', '.join(said[:MAX_VALUES])}{more}."
+        )
     return Reply(Result.ANSWERED, f"In {place}, {', '.join(said[:MAX_VALUES])}{more}.")
 
 
@@ -609,11 +658,9 @@ async def async_by_words(
             groups = room_groups(hass, entry, room)
         except ValueError:
             groups = []
-        if asked.what not in {
-            n for g in groups for n in (plain(g.name), capability_label(g.capability))
-        }:
+        if not _called(hass, groups, asked.what):
             return UNKNOWN
-        return room_values(hass, entry, asker, room, asked.what)
+        return room_values(hass, entry, asker, room, asked.what, count=asked.count)
     if room is None:
         return _WHICH_ROOM
     if asked.kind is Kind.VALUES:

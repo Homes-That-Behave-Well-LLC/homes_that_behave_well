@@ -30,6 +30,8 @@ _VALUE = _ASK | {
     *("room", "here", "it", "about", "status", "happening", "going", "on", "doing", "state"),
     *("reading", "at", "there", "please"),
 }
+# "How many shades do we have in the Den?" "Are on" is kept: it asks for only some of them.
+_COUNT = (_VALUE - {"on"}) | {"many", "do", "does", "have", "has", "we", "i", "you", "got"}
 _POSTURE = _ASK | {
     "the",
     "current",
@@ -66,6 +68,7 @@ class Asked:
     what: str = ""
     room: str | None = None
     posture: str | None = None
+    count: bool = False
 
 
 def plain(text: str) -> str:
@@ -76,6 +79,19 @@ def plain(text: str) -> str:
     while (shorter := _POLITE.sub("", said)) != said:
         said = shorter
     return said
+
+
+def _one(word: str) -> str:
+    """A word as it is for one of them: "shades" is "shade", "batteries" is "battery"."""
+    for end, one in (("ies", "y"), ("ches", "ch"), ("shes", "sh"), ("xes", "x"), ("sses", "ss")):
+        if word.endswith(end) and len(word) > len(end) + 1:
+            return word.removesuffix(end) + one
+    return word[:-1] if len(word) > 3 and word.endswith("s") and word[-2] != "s" else word
+
+
+def words_of(text: str) -> frozenset[str]:
+    """The words of a name, for one or for several of them alike."""
+    return frozenset(_one(w) for w in plain(text).split())
 
 
 def possessive(person: str, thing: str) -> str:
@@ -133,6 +149,9 @@ def read(text: str, rooms: Mapping[str, str], postures: Mapping[str, str]) -> As
         return None
     if {"posture", "mode"} & set(words) and set(words) <= _POSTURE:
         return Asked(Kind.POSTURE, room=room)
+    if words[:2] == ["how", "many"]:
+        what = " ".join(w for w in words if w not in _COUNT)
+        return Asked(Kind.VALUES, what, room=room, count=True) if what else None
     what = " ".join(_MEANS.get(w, w) for w in words if w not in _VALUE)
     if not what and room is None and not {"room", "here"} & set(words):
         return None

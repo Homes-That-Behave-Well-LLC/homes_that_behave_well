@@ -105,7 +105,8 @@ class RoomValuesTool(_Tool):
     name = "htbw__get_room_values"
     description = (
         "Get what the devices in a room say now, such as its temperature, and its Room Posture. "
-        "Leave room out for the room the request came from; leave what out for everything."
+        "Leave room out for the room the request came from; leave what out for everything. "
+        "When what isn't found, leave it out and answer from everything there."
     )
     parameters = probatio.Schema({probatio.Optional("room"): str, probatio.Optional("what"): str})
     annotations = llm.ToolAnnotations(read_only=True)

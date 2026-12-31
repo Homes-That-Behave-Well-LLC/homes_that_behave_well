@@ -1669,7 +1669,9 @@ export const STRINGS = Object.freeze({
         "A watch or phone is evidence of who is in a room. BehavesWell needs evidence like this whenever it must know " +
         "who somebody is without them being signed in, such as before it reads out a calendar, and to explain who " +
         "probably did something. A device never decides alone.",
-      help: "Each choice is saved right away. The devices are the ones on the Person in Home Assistant.",
+      help: "The devices are the ones on the Person in Home Assistant.",
+      save: "Save Device Trackers",
+      cancel: "Cancel",
       manage: "Add or remove devices",
       manageLabel: (person) => `Add or remove the devices of ${person}`,
       manageByAdmin: "An administrator can add or remove devices.",
@@ -1714,7 +1716,7 @@ export const STRINGS = Object.freeze({
         name_too_long: "That name is too long. Nothing was changed.",
         pin_not_authorized: "You can't change this name. Nothing was changed.",
         tracker_not_available: "That tracker can't be used right now. Nothing was changed.",
-        not_saved: "The choice could not be saved. Nothing was changed.",
+        not_saved: "Your changes could not be saved. Nothing was changed.",
         unknown: "This change is not available. Nothing was changed.",
       }),
     }),

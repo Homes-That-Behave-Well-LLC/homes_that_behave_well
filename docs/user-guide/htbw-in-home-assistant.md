@@ -507,7 +507,8 @@ A Place's Overview shows its presence sensors and Device Detectors under **Room 
   help recognize me and explain what happened**, then say how reliably it shows where you are, from *Low: often
   left somewhere else* to *Very High: always worn or carried*. The box is available only for a tracker that
   reports which room it is in, for example through Bermuda BLE Trilateration; Home or Away is not enough. **What do you
-  call it?** is the name you use to ask Assist where it is. Only
+  call it?** is the name you use to ask Assist where it is. Select **Save Device Trackers** when you are done; it is
+  available once something has changed. Only
   the person or their caretaker can see and choose this. The box is used only for **Where you probably are**
   and **Who is probably here**; asking Assist where your own device is works without it.
 - **PIN for shared screens**: 4 to 8 digits that tell Assist who you are on a shared tablet. Only the person can set it,
@@ -546,7 +547,7 @@ preferred.
 | Ask | For example |
 |---|---|
 | Where something with a tracker is | "Where is my watch?" "Where is the camera bag?" |
-| What a Place's devices say now | "What's the temperature in the den?" "How is the den?" |
+| What a Place's devices say now | "What's the temperature in the den?" "How is the den?" "How many shades are in the den?" |
 | A Place's Room Posture | "What posture is the den in?" "Set the den to Night" |
 | General questions, when your role allows AI | "Why is the sky blue?" |
 

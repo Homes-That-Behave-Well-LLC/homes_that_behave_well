@@ -12,8 +12,6 @@ import {
   assignCaretaker,
   createMergedPlace,
   addToAssist,
-  chooseTracker,
-  nameTracker,
   savePin,
   decideVoiceConsent,
   getConcierge,
@@ -40,6 +38,7 @@ import {
   savePostureSettings,
   refreshCapabilities,
   saveSettings,
+  saveTrackers,
   setCaretakerPermissions,
   setPlacePosture,
   setPostureParticipation,
@@ -61,7 +60,7 @@ import { mergeDirty, mergeEligible, mergeProblem, toggleSelection, unmergeReady 
 import { nextActive, normalize } from "./combobox.js";
 import { changedDraft, levelsDirty, levelsPayload } from "./security-levels.js";
 import { pinReady } from "./assist-pin.js";
-import { SUGGESTED_RELIABILITY } from "./tracker-evidence.js";
+import { SUGGESTED_RELIABILITY, trackerChanges } from "./tracker-evidence.js";
 import { conciergeDirty, conciergePayload, conciergeText } from "./concierge.js";
 import { REVIEW_DECLINED, withAccessReview } from "./access-review.js";
 import { personPlace } from "./connections.js";
@@ -715,7 +714,7 @@ class HtbwPanel extends HTMLElement {
     this._personOpener = null;
     // The Person's own Voice Identity choice in progress, or its error (WP-21).
     this._voice = null;
-    // One tracker's choice being saved, or how it ended (DL-271).
+    // The Device Trackers card: what isn't saved yet, or how saving ended (DL-271, DL-287).
     this._tracker = null;
     // A PIN being typed or saved: held only while its Person's page is open (DL-287).
     this._pin = null;
@@ -780,6 +779,13 @@ class HtbwPanel extends HTMLElement {
       discard: () => this._discardConcierge(),
       afterFailure: () => this._focus("[data-concierge-error]") ?? this._focus("#concierge-title"),
     };
+    // Device Trackers, on a Person's Setup page (DL-271, DL-287).
+    this._trackerSource = {
+      isDirty: () => this._trackerChanges().length > 0,
+      save: () => this._saveTrackers(),
+      discard: () => this._discardTrackers(),
+      afterFailure: () => this._focus("[data-tracker-error]") ?? this._focus("#tracker-evidence-title"),
+    };
     // Operational Trust, on a Place's, a Person's or Guest's Setup tab or Settings (DL-259).
     this._levelsSource = {
       isDirty: () => this._levelsAreDirty(),
@@ -789,6 +795,7 @@ class HtbwPanel extends HTMLElement {
     };
     this._guard.register(this._levelsSource);
     this._guard.register(this._conciergeSource);
+    this._guard.register(this._trackerSource);
     this._guard.register(this._setupSource);
     this._guard.register(this._mergeSource);
     this._guard.register(this._careSource);
@@ -2280,55 +2287,79 @@ class HtbwPanel extends HTMLElement {
       return;
     }
     await this._guard.leave(() => this._confirmReset(person), {
-      sources: [this._careSource, this._setupSource, this._conciergeSource, this._levelsSource],
+      sources: [this._careSource, this._setupSource, this._conciergeSource, this._trackerSource, this._levelsSource],
     });
   }
 
-  // One tracker's choice, saved at once (DL-271). The answer is the Person, which replaces the
-  // page; a refusal shows what is really saved again.
-  async _chooseTracker(entityId, reliability, focus) {
+  _trackerDraft() {
     const personId = this._currentPerson()?.person_id;
-    if (!personId || (this._tracker && this._tracker.pending)) {
+    return (personId && this._tracker?.personId === personId && this._tracker.draft) || {};
+  }
+
+  _trackerChanges() {
+    return trackerChanges(this._currentPerson()?.tracker_evidence, this._trackerDraft());
+  }
+
+  // What is chosen on the Device Trackers card and not saved yet (DL-271, DL-287).
+  _draftTracker(entityId, change) {
+    const person = this._currentPerson();
+    if (!person || this._tracker?.pending) {
       return;
     }
-    const key = `person:${personId}`;
-    this._tracker = { personId, pending: true };
+    const draft = this._trackerDraft();
+    this._tracker = { personId: person.person_id, draft: { ...draft, [entityId]: { ...draft[entityId], ...change } } };
+  }
+
+  // Typing keeps the field as it is: only the buttons follow.
+  _onTrackerInput(target) {
+    this._draftTracker(target.dataset.trackerName, { name: target.value });
+    const idle = this._trackerChanges().length === 0;
+    for (const action of ["trackers-save", "trackers-cancel"]) {
+      const button = this.shadowRoot.querySelector(`[data-action="${action}"]`);
+      if (button) {
+        button.disabled = idle;
+      }
+    }
+    this._guard.sync();
+  }
+
+  _discardTrackers() {
+    this._tracker = null;
     this._render();
+  }
+
+  // Resolves true once the backend has confirmed it. The answer is the Person, which replaces
+  // the page; what was refused stays in the fields to correct. ``only``: these changes and
+  // nothing else that is still being chosen.
+  async _saveTrackers(only = null) {
+    const personId = this._currentPerson()?.person_id;
+    if (!personId || this._tracker?.pending) {
+      return false;
+    }
+    const changes = only ?? this._trackerChanges();
+    if (!changes.length) {
+      return true;
+    }
+    const key = `person:${personId}`;
+    const draft = this._trackerDraft();
+    this._tracker = { personId, draft, pending: true };
+    this._render();
+    let result;
     try {
-      const person = await chooseTracker(this._hass, personId, entityId, reliability);
-      this._tracker = { personId, saved: true };
+      const person = await saveTrackers(this._hass, personId, changes);
+      result = { draft: only ? draft : {}, saved: true };
       if (this._data.key === key) {
         this._data = { key, state: { ...this._data.state, status: "ready", data: person } };
       }
     } catch (err) {
-      this._tracker = { personId, error: (err && err.code) || "unknown" };
+      result = { draft, error: (err && err.code) || "unknown" };
     }
-    this._render();
-    this._focusQuietly(focus, `input[data-tracker-allow="${entityId}"]`);
-  }
-
-  // What the Person calls a tracker (DL-287): saved when the field is left, so focus stays
-  // wherever they went.
-  async _nameTracker(entityId, name) {
-    const person = this._currentPerson();
-    if (!person) {
-      return;
+    if (this._data.key === key) {
+      this._tracker = { personId, ...result };
+      this._render();
+      this._focusQuietly(result.saved ? "[data-tracker-saved]" : "[data-tracker-error]", "#tracker-evidence-title");
     }
-    const personId = person.person_id;
-    const key = `person:${personId}`;
-    const held = person.tracker_evidence?.trackers?.find((t) => t.entity_id === entityId);
-    // Home Assistant's own name is the same as none of their own.
-    const chosen = name.trim() === held?.name ? "" : name.trim();
-    try {
-      const saved = await nameTracker(this._hass, personId, entityId, chosen);
-      this._tracker = { personId, saved: true };
-      if (this._data.key === key) {
-        this._data = { key, state: { ...this._data.state, status: "ready", data: saved } };
-      }
-    } catch (err) {
-      this._tracker = { personId, error: (err && err.code) || "unknown" };
-    }
-    this._renderKeepingFocus();
+    return Boolean(result.saved);
   }
 
   _onPinInput(target) {
@@ -2384,20 +2415,20 @@ class HtbwPanel extends HTMLElement {
 
   _onTrackerChange(target) {
     if (target.matches("input[data-tracker-name]")) {
-      this._nameTracker(target.dataset.trackerName, target.value);
+      this._onTrackerInput(target);
       return true;
     }
-    if (target.matches("input[data-tracker-allow]")) {
-      const id = target.dataset.trackerAllow;
-      this._chooseTracker(id, target.checked ? SUGGESTED_RELIABILITY : null, `input[data-tracker-allow="${id}"]`);
-      return true;
+    const allow = target.matches("input[data-tracker-allow]");
+    if (!allow && !target.matches("select[data-tracker-reliability]")) {
+      return false;
     }
-    if (target.matches("select[data-tracker-reliability]")) {
-      const id = target.dataset.trackerReliability;
-      this._chooseTracker(id, target.value, `select[data-tracker-reliability="${id}"]`);
-      return true;
-    }
-    return false;
+    const id = allow ? target.dataset.trackerAllow : target.dataset.trackerReliability;
+    const held = this._currentPerson()?.tracker_evidence?.trackers?.find((t) => t.entity_id === id);
+    const on = (held?.allowed && held.reliability) || SUGGESTED_RELIABILITY;
+    this._draftTracker(id, { reliability: allow ? (target.checked ? on : null) : target.value });
+    this._render();
+    this._focus(allow ? `input[data-tracker-allow="${id}"]` : `select[data-tracker-reliability="${id}"]`);
+    return true;
   }
 
   async _confirmReset(person) {
@@ -2874,7 +2905,12 @@ class HtbwPanel extends HTMLElement {
       } else if (action.dataset.action === "tracker-confirm") {
         const id = action.dataset.entityId;
         const held = this._currentPerson()?.tracker_evidence?.trackers?.find((t) => t.entity_id === id);
-        this._chooseTracker(id, held?.reliability ?? SUGGESTED_RELIABILITY, `input[data-tracker-allow="${id}"]`);
+        this._saveTrackers([{ entity_id: id, reliability: held?.reliability ?? SUGGESTED_RELIABILITY }]);
+      } else if (action.dataset.action === "trackers-save") {
+        this._saveTrackers();
+      } else if (action.dataset.action === "trackers-cancel") {
+        this._discardTrackers();
+        this._focus("input[data-tracker-name]");
       } else if (action.dataset.action === "assist-pin-save") {
         this._savePin(this._pin?.draft?.pin ?? "");
       } else if (action.dataset.action === "assist-pin-remove") {
@@ -2989,7 +3025,7 @@ class HtbwPanel extends HTMLElement {
     }
     // Caretaker permissions being chosen (DL-233) stay while the same Person is shown.
     if (!samePerson) {
-      sources.push(this._careSource);
+      sources.push(this._careSource, this._trackerSource);
     }
     // So does how sure to be who asks, while the same Place's Setup tab, Person or Guest is shown.
     const samePage = target !== null && dataKeyFor(target) === this._data.key;
@@ -3270,6 +3306,10 @@ class HtbwPanel extends HTMLElement {
     }
     if (target instanceof Element && target.matches("input[data-assist-pin]")) {
       this._onPinInput(target);
+      return;
+    }
+    if (target instanceof Element && target.matches("input[data-tracker-name]")) {
+      this._onTrackerInput(target);
       return;
     }
     if (target instanceof Element && target.matches("textarea[data-concierge-text]")) {

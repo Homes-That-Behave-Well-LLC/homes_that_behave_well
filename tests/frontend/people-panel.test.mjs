@@ -1468,23 +1468,18 @@ test("DL-287: a PIN is typed twice, saved once and never kept; an administrator 
   let view = { available: true, set: false, can_set: true, can_remove: false };
   let fail = null;
   const saves = [];
-  const evidence = { access: "open", blocker: null, trackers: [{ entity_id: "device_tracker.watch", name: "Watch", called: null, allowed: false, paused: false, restored_off: false, reliability: null, reason: null, room: null }] };
   ha.hass.callWS = async (msg) => {
-    if (msg.type === "htbw/people/pin/save" || msg.type === "htbw/people/tracker_evidence/name") {
+    if (msg.type === "htbw/people/pin/save") {
       saves.push(msg);
       if (fail) {
         throw { code: fail };
       }
-      if ("pin" in msg) {
-        view = { ...view, set: msg.pin !== null, can_remove: msg.pin !== null };
-      } else {
-        evidence.trackers[0].called = msg.name || null;
-      }
+      view = { ...view, set: msg.pin !== null, can_remove: msg.pin !== null };
     } else if (msg.type !== "htbw/people/get") {
       return base(msg);
     }
     const person = await base({ type: "htbw/people/get", person_id: "alex" });
-    return { ...person, assist_pin: view, tracker_evidence: structuredClone(evidence) };
+    return { ...person, assist_pin: view };
   };
   await panel._loadData();
   const type = (key, value) => panel._onPinInput({ dataset: { assistPin: key }, value });
@@ -1509,19 +1504,6 @@ test("DL-287: a PIN is typed twice, saved once and never kept; an administrator 
   await settle();
   assert.equal(saves.at(-1).pin, null);
   assert.match(html(), /data-assist-pin-set="no".*PIN removed\./s);
-  // What a tracker is called: Home Assistant's own name is none of their own.
-  const name = (value) => change(panel, { tag: "input", "data-tracker-name": "device_tracker.watch", value });
-  name(" Running watch ");
-  await settle();
-  assert.deepEqual([saves.at(-1).name, saves.at(-1).entity_id], ["Running watch", "device_tracker.watch"]);
-  assert.match(html(), /data-tracker-name="device_tracker\.watch"[^>]* value="Running watch"/);
-  name("Watch");
-  await settle();
-  assert.equal(saves.at(-1).name, "");
-  fail = "tracker_name_taken";
-  name("Phone");
-  await settle();
-  assert.match(html(), /data-tracker-error>Another of these devices already has that name/);
 });
 
 test("DL-287: who may not set a PIN is told who may", () => {
@@ -1533,44 +1515,108 @@ test("DL-287: who may not set a PIN is told who may", () => {
   assert.equal(card(undefined), "");
 });
 
-test("DL-271: a tracker's choice is saved at once, one at a time; a refusal shows what is saved", async () => {
-  const { ha, panel, html } = await openAt("/people/alex/setup");
+async function withTrackers() {
+  const opened = await openAt("/people/alex/setup");
+  const { ha, panel } = opened;
   const original = ha.hass.callWS;
-  const tracker = { entity_id: "device_tracker.watch", name: "Watch", allowed: false, paused: false, restored_off: false, reliability: null, reason: null, room: null };
-  let refuse = null;
+  const row = (id, name) => ({ entity_id: id, name, called: null, allowed: false, paused: false, restored_off: false, reliability: null, reason: null, room: null });
+  const trackers = [row("device_tracker.watch", "Watch"), row("device_tracker.phone", "Phone")];
   const sent = [];
+  const server = { refuse: null };
   ha.hass.callWS = async (msg) => {
-    if (msg.type === "htbw/people/tracker_evidence/choose") {
-      sent.push(msg.reliability);
-      if (refuse) {
-        throw { code: refuse };
+    if (msg.type === "htbw/people/tracker_evidence/save") {
+      sent.push(msg.changes);
+      if (server.refuse) {
+        throw { code: server.refuse };
       }
-      Object.assign(tracker, { allowed: msg.reliability !== null, reliability: msg.reliability, paused: false });
+      for (const { entity_id, ...change } of msg.changes) {
+        const held = trackers.find((t) => t.entity_id === entity_id);
+        if ("name" in change) held.called = change.name || null;
+        if ("reliability" in change) Object.assign(held, { allowed: change.reliability !== null, reliability: change.reliability, paused: false });
+      }
     } else if (msg.type !== "htbw/people/get") {
       return original(msg);
     }
     const person = await original({ type: "htbw/people/get", person_id: "alex" });
-    return { ...person, tracker_evidence: { access: "open", blocker: null, trackers: [{ ...tracker }] } };
+    return { ...person, tracker_evidence: { access: "open", blocker: null, trackers: structuredClone(trackers) } };
   };
   await panel._loadData();
-  const tick = (checked) => change(panel, { tag: "input", "data-tracker-allow": "device_tracker.watch", checked });
-  tick(true);
-  tick(true);
+  const press = async (action, extra = {}) => {
+    click(panel, { tag: "button", "data-action": action, ...extra });
+    await settle();
+  };
+  const tick = (id, checked) => change(panel, { tag: "input", "data-tracker-allow": id, checked });
+  const level = (id, value) => change(panel, { tag: "select", "data-tracker-reliability": id, value });
+  const name = (id, value) => panel._onTrackerInput({ dataset: { trackerName: id }, value });
+  return { ...opened, trackers, sent, server, press, tick, level, name };
+}
+
+const SAVE_IDLE = /data-action="trackers-save" disabled/;
+
+test("the Device Trackers card waits for Save, which is available only for a change", async () => {
+  const { html, panel, sent, press, tick, level, name } = await withTrackers();
+  const [watch, phone] = ["device_tracker.watch", "device_tracker.phone"];
+  assert.match(html(), SAVE_IDLE);
+  tick(watch, true);
+  assert.match(html(), /data-tracker-allow="device_tracker\.watch"[^>]* checked/);
+  assert.ok(!SAVE_IDLE.test(html()));
+  tick(watch, false);
+  assert.match(html(), SAVE_IDLE, "back as it was is no change");
+  tick(watch, true);
+  level(watch, "very_high");
+  name(watch, " My Watch ");
+  name(phone, "Phone");
   await settle();
-  assert.deepEqual(sent, ["moderate"], "one save at a time, at the suggested reliability");
+  assert.deepEqual(sent, [], "nothing is saved before Save");
+  await press("trackers-save");
+  assert.deepEqual(sent, [[{ entity_id: watch, name: "My Watch", reliability: "very_high" }]], "together, and only what changed");
   assert.match(html(), /data-tracker-saved/);
-  change(panel, { tag: "select", "data-tracker-reliability": "device_tracker.watch", value: "high" });
-  await settle();
-  tracker.paused = true;
+  assert.match(html(), SAVE_IDLE);
+  assert.match(html(), /data-tracker-name="device_tracker\.watch"[^>]* value="My Watch"/);
+  // Turning it off and on again keeps how reliable it was.
+  tick(watch, false);
+  assert.match(html(), /data-tracker-reliability="device_tracker\.watch"[^>]* disabled/);
+  tick(watch, true);
+  assert.equal(panel._trackerChanges().length, 0);
+  // Home Assistant's own name is none of their own.
+  name(watch, "Watch");
+  await press("trackers-save");
+  assert.deepEqual(sent.at(-1), [{ entity_id: watch, name: "" }]);
+});
+
+test("Device Trackers: Cancel puts back what is saved, a refusal keeps the input, leaving asks first", async () => {
+  const { html, panel, sent, server, press, tick, name } = await withTrackers();
+  const watch = "device_tracker.watch";
+  name(watch, "Bag");
+  tick(watch, true);
+  await press("trackers-cancel");
+  assert.match(html(), SAVE_IDLE);
+  assert.match(html(), /data-tracker-name="device_tracker\.watch"[^>]* value="Watch"/);
+  server.refuse = "tracker_name_taken";
+  name(watch, "Phone");
+  await press("trackers-save");
+  assert.match(html(), /data-tracker-error>Another of these devices already has that name/);
+  assert.match(html(), /value="Phone"/);
+  assert.ok(!SAVE_IDLE.test(html()), "it can be corrected and saved again");
+  assert.equal(panel._guard.dirtySources(panel._departing("/people")).length, 1);
+  assert.equal(panel._guard.dirtySources(panel._departing("/people/alex")).length, 0, "kept while the same Person is shown");
+  assert.equal(sent.length, 1);
+  assert.equal(await panel._trackerSource.save(), false);
+  server.refuse = null;
+  assert.equal(await panel._trackerSource.save(), true);
+  assert.equal(await panel._trackerSource.save(), true, "nothing left to save");
+  assert.equal(sent.length, 3);
+});
+
+test("Device Trackers: Confirm after a restore saves only that device", async () => {
+  const { html, panel, trackers, sent, press, name } = await withTrackers();
+  Object.assign(trackers[0], { allowed: true, reliability: "high", paused: true });
   await panel._loadData();
-  click(panel, { tag: "button", "data-action": "tracker-confirm", "data-entity-id": "device_tracker.watch" });
-  await settle();
-  refuse = "not_saved";
-  tick(false);
-  await settle();
-  assert.deepEqual(sent, ["moderate", "high", "high", null]);
-  assert.match(html(), /data-tracker-error/);
-  assert.match(html(), /data-tracker-allow="device_tracker\.watch"[^>]* checked/, "still on");
+  name("device_tracker.phone", "My Phone");
+  await press("tracker-confirm", { "data-entity-id": "device_tracker.watch" });
+  assert.deepEqual(sent, [[{ entity_id: "device_tracker.watch", reliability: "high" }]]);
+  assert.match(html(), /value="My Phone"/, "the rest is still being chosen");
+  assert.ok(!SAVE_IDLE.test(html()));
 });
 
 test("where a Person probably is follows their open page and stops when it is left (DL-280)", async () => {

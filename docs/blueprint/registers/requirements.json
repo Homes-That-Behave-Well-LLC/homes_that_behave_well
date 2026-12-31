@@ -193942,7 +193942,8 @@
    ],
    "native_ha": "Native Assist and conversation (DL-69) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [
-    "tests/components/htbw/test_assist.py::test_finding_ones_own_things"
+    "tests/components/htbw/test_assist.py::test_finding_ones_own_things",
+    "tests/components/htbw/test_tracker_evidence.py::test_the_card_is_saved_together_or_not_at_all"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",

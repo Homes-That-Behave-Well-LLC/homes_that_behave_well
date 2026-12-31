@@ -17,7 +17,7 @@ Conversations and wrong tries are held in memory only.
 from __future__ import annotations
 
 from asyncio import Lock
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any
@@ -218,34 +218,34 @@ async def async_save_pin(
         await _async_save(entry, _change)
 
 
-async def async_name_tracker(
+def tracker_names(
     hass: HomeAssistant,
     entry: HTBWConfigEntry,
     user: User,
     person_id: str,
-    entity_id: str,
-    name: str,
-) -> None:
-    """What the Person calls one of their trackers; empty for Home Assistant's own name."""
+    names: Mapping[str, str],
+) -> Callable[[dict[str, Any]], None]:
+    """The change to what the Person calls these trackers; empty for Home Assistant's own name."""
     # Imported here: tracker_evidence imports the modules that set up a Person.
     from .tracker_evidence import own_trackers  # noqa: PLC0415
 
-    chosen = normalize_name(name)
-    if len(chosen) > NAME_MAX_LENGTH:
+    chosen = {entity_id: normalize_name(name) for entity_id, name in names.items()}
+    if any(len(name) > NAME_MAX_LENGTH for name in chosen.values()):
         raise PersonSetupError(ERR_NAME_LONG)
 
     def _change(content: dict[str, Any]) -> None:
         if not may_set(hass, entry, user, person_id):
             raise PersonSetupError(ERR_NOT_AUTHORIZED)
         mine = own_trackers(hass, person_id)
-        if entity_id not in mine:
+        if not set(chosen) <= set(mine):
             raise PersonSetupError(ERR_UNAVAILABLE)
         held = assist_records(content).get(person_id)
-        others = {
-            n.casefold() for t, n in (held.names if held else {}).items() if t != mine[entity_id]
-        }
-        if chosen and chosen.casefold() in others:
+        # Compared as they will be, so that two devices can exchange their names in one save.
+        after = dict(held.names if held else {}) | {mine[e]: n for e, n in chosen.items()}
+        given = [name.casefold() for name in after.values() if name]
+        if len(given) != len(set(given)):
             raise PersonSetupError(ERR_NAME_TAKEN)
-        set_name(content, person_id, mine[entity_id], chosen or None)
+        for entity_id, name in chosen.items():
+            set_name(content, person_id, mine[entity_id], name or None)
 
-    await _async_save(entry, _change)
+    return _change

@@ -115,6 +115,7 @@ Bermuda should then show an **Area** sensor for it with the name of a room.
    "Where is my watch?" *My Watch* and *Alex's Watch* work too.
 5. Say how reliably it shows where the person is: *Very High* for a watch that is always worn, *High* for a phone that is
    nearly always carried.
+6. Select **Save Device Trackers**.
 
 You don't need to add Bermuda's tracker for the same device. BehavesWell Core finds the room either way, and counts both as
 one device.

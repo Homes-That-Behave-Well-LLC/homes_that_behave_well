@@ -26,10 +26,10 @@ export function decideVoiceConsent(hass, personId, decision) {
   return hass.callWS({ type: "htbw/people/voice_identity/consent", person_id: personId, decision });
 }
 
-// Whether one of the Person's Home Assistant trackers may help recognize them, and how
-// reliable it is; null stops it (DL-271). Only the Person or their caretaker may.
-export function nameTracker(hass, personId, entityId, name) {
-  return hass.callWS({ type: "htbw/people/tracker_evidence/name", person_id: personId, entity_id: entityId, name });
+// What changed on the Person's Device Trackers card, saved together (DL-271, DL-287): for each
+// tracker its name, and how reliable it is, or null to stop it helping to recognize them.
+export function saveTrackers(hass, personId, changes) {
+  return hass.callWS({ type: "htbw/people/tracker_evidence/save", person_id: personId, changes });
 }
 
 // A Person's PIN for shared screens, or null to remove it (DL-287). The answer never has it.
@@ -40,10 +40,6 @@ export function savePin(hass, personId, pin) {
 // Adds BehavesWell Core to Home Assistant's assistants (DL-286); answers where it stands.
 export function addToAssist(hass) {
   return hass.callWS({ type: "htbw/assist/add" });
-}
-
-export function chooseTracker(hass, personId, entityId, reliability) {
-  return hass.callWS({ type: "htbw/people/tracker_evidence/choose", person_id: personId, entity_id: entityId, reliability });
 }
 
 // The ten recordings go to Home Assistant once, after the last phrase, and nowhere else

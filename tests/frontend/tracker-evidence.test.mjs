@@ -64,8 +64,8 @@ test("private, unreadable and empty each say so; saving and its outcome are anno
   assert.match(card(PERSON([])), /data-tracker-none/);
   const person = PERSON([TRACKER()]);
   assert.match(card(person, { pending: true }), /data-tracker-allow[^>]* disabled[\s\S]*role="status">Saving/);
-  assert.match(card(person, { saved: true }), /role="status" data-tracker-saved>Saved\./);
-  assert.match(card(person, { error: "not_saved" }), /role="alert" data-tracker-error>The choice could not be saved/);
+  assert.match(card(person, { saved: true }), /role="status" tabindex="-1" data-tracker-saved>Saved\./);
+  assert.match(card(person, { error: "not_saved" }), /role="alert" tabindex="-1" data-tracker-error>Your changes could not be saved/);
   assert.match(card(person, { error: "other" }), /This change is not available/);
 });
 

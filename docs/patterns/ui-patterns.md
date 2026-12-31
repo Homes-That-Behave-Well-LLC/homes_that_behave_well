@@ -467,6 +467,7 @@ no unsupported frontend hook may be added to protect it. Every other route above
 | Vocabulary cards | Explicit *Save* (gray until a valid change, then blue; BW-REQ-1898) | Room Setup source; a typed name counts at once |
 | Vocabulary *Delete* | Immediate (DL-171) | None needed: no false warning |
 | Merged Place name | Explicit *Rename* | Room Setup source; blue while changed |
+| Device Trackers card (WP-21, DL-271, DL-287) | Explicit *Save Device Trackers* (gray until a change, then blue) | Device Trackers source |
 | Merge and Unmerge forms | Explicit *Create Merged Place* / *Unmerge* | Merge source |
 | Create/Update Area dialog | Explicit *Create* / *Save* | Area dialog source; replaces the browser `confirm` |
 | Integration and Household Settings | Home Assistant options flow | Home Assistant's own; preserved |
@@ -1467,7 +1468,10 @@ technical detail needed to commission and diagnose the system.
 - **PIN for shared screens** is a card under Identity in a Person's Setup. The PIN is typed twice in masked fields, is
   cleared when it is saved, and is never shown again. **Save PIN** is available only when both match. Whoever may not set
   it sees who may, not the fields.
-- **What do you call it?** is a field on each of a Person's Device Trackers. It is saved when the field is left.
+- **What do you call it?** is a field on each of a Person's Device Trackers. It, the
+  choice to use the device and how reliable it is wait for the card's one **Save Device Trackers** button, gray until
+  something changed, and are saved together or not at all. Leaving with unsaved changes asks first. **Confirm**, after a
+  restored backup, is an action of its own and saves only that device.
 - **Assist** in Entire Home's Setup is one choice with its own **Save**, below AI source. On the Overview it shows the AI
   service, the fallback, and BehavesWell Core's place in Assist in words, not by color alone. Only an administrator sees
   what is left to do.

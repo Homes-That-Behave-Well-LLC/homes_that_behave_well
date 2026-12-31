@@ -21,6 +21,7 @@ from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant.common import MockConfigEntry, MockUser
 from pytest_homeassistant.typing import WebSocketGenerator
 
+from custom_components.htbw import tracker_save
 from custom_components.htbw.const import STORE_TRUST
 from custom_components.htbw.restore_check import ISSUE_CHANGES, ISSUE_CONSENT, ISSUE_PAUSED
 from custom_components.htbw.restore_state import paused
@@ -32,7 +33,7 @@ from custom_components.htbw.tracker_records import (
     tracker_permissions,
     withdraw,
 )
-from custom_components.htbw.websocket import COMMAND_SETUP_RESET, COMMAND_TRACKER_CHOOSE
+from custom_components.htbw.websocket import COMMAND_SETUP_RESET, COMMAND_TRACKERS_SAVE
 
 from .test_caretaker_grants import ALEX, CHILD, _assign, _fail_trust_writes, _family
 from .test_person_setup import OTHER, SELF, _household, _ws
@@ -153,10 +154,9 @@ async def _choose(
     return await _ws(
         client,
         {
-            "type": COMMAND_TRACKER_CHOOSE,
+            "type": COMMAND_TRACKERS_SAVE,
             "person_id": person_id,
-            "entity_id": tracker,
-            "reliability": reliability,
+            "changes": [{"entity_id": tracker, "reliability": reliability}],
         },
     )
 
@@ -170,6 +170,54 @@ async def _view(client: Any, person_id: str = SELF) -> dict[str, Any]:
 async def _watch(client: Any, person_id: str = SELF) -> dict[str, Any]:
     tracker: dict[str, Any] = (await _view(client, person_id))["trackers"][0]
     return tracker
+
+
+async def _save(client: Any, *changes: dict[str, Any]) -> dict[str, Any]:
+    return await _ws(
+        client,
+        {"type": COMMAND_TRACKERS_SAVE, "person_id": SELF, "changes": list(changes)},
+    )
+
+
+async def test_the_card_is_saved_together_or_not_at_all(
+    hass: HomeAssistant,
+    tmp_path: Path,
+    hass_ws_client: WebSocketGenerator,
+    hass_admin_user: MockUser,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """BW-REQ-2574: names and choices are one write; one refusal changes nothing."""
+    entry = await _household(hass, tmp_path, hass_admin_user)
+    client = await hass_ws_client(hass)
+    _tracked(hass)
+    both = {"entity_id": WATCH, "name": "My Watch", "reliability": "high"}
+    refused = await _save(client, both, {"entity_id": PHONE, "reliability": "low"})
+    assert refused["error"]["code"] == "tracker_not_available"
+    refused = await _save(client, both, {"entity_id": PHONE, "name": "my watch"})
+    assert refused["error"]["code"] == "tracker_name_taken"
+    watch, phone = (await _view(client))["trackers"]
+    assert (watch["called"], watch["allowed"], phone["called"]) == (None, False, None)
+    assert (await _save(client, both, {"entity_id": PHONE, "name": "My Phone"}))["success"]
+    watch, phone = (await _view(client))["trackers"]
+    assert (watch["called"], watch["reliability"], phone["called"]) == (
+        "My Watch",
+        "high",
+        "My Phone",
+    )
+    # Two devices can exchange names in one save, and a name alone leaves the choice as it is.
+    swapped = await _save(
+        client, {"entity_id": WATCH, "name": "My Phone"}, {"entity_id": PHONE, "name": "My Watch"}
+    )
+    watch, phone = swapped["result"]["tracker_evidence"]["trackers"]
+    assert (watch["called"], phone["called"], watch["allowed"]) == ("My Phone", "My Watch", True)
+    assert len(held_by(_trust(entry), SELF)) == 1
+    # What can't be read is never replaced.
+    name = {"entity_id": WATCH, "name": "Watch"}
+    entry.runtime_data.stores.stores[STORE_TRUST]._verified["content"]["assist"] = []
+    assert (await _save(client, name))["error"]["code"] == "trust_unavailable"
+    assert _trust(entry)["assist"] == []
+    monkeypatch.setattr(tracker_save, "household_content", lambda _: None)
+    assert (await _save(client, name))["error"]["code"] == "trust_unavailable"
 
 
 async def test_a_tracker_starts_off_and_its_person_turns_it_on_and_off(

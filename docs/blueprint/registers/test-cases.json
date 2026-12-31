@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1659,
+  "cases": 1664,
   "cited": 258,
-  "file_level_only": 1401
+  "file_level_only": 1406
  },
  "entries": [
   {
@@ -667,6 +667,46 @@
    "file": "tests/components/htbw/test_assist.py",
    "runner": "pytest",
    "behaviour": "Fail closed: no name, no PIN, no value.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_assist.py::test_one_or_several_are_found_and_counted",
+   "file": "tests/components/htbw/test_assist.py",
+   "runner": "pytest",
+   "behaviour": "DL-285: \"shades\" is what the household called \"Shade\"; only what may be seen is counted.",
+   "cites": [
+    "DL-285"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_assist.py::test_several_are_named_like_one",
+   "file": "tests/components/htbw/test_assist.py",
+   "runner": "pytest",
+   "behaviour": "Whether the household typed one or several makes no difference.",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -18633,6 +18673,27 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
+   "id": "tests/components/htbw/test_tracker_evidence.py::test_the_card_is_saved_together_or_not_at_all",
+   "file": "tests/components/htbw/test_tracker_evidence.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2574: names and choices are one write; one refusal changes nothing.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2574"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
    "id": "tests/components/htbw/test_tracker_evidence.py::test_a_tracker_starts_off_and_its_person_turns_it_on_and_off",
    "file": "tests/components/htbw/test_tracker_evidence.py",
    "runner": "pytest",
@@ -29407,13 +29468,49 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/people-panel.test.mjs::DL-271: a tracker's choice is saved at once, one at a time; a refusal shows what is saved",
+   "id": "tests/frontend/people-panel.test.mjs::the Device Trackers card waits for Save, which is available only for a change",
    "file": "tests/frontend/people-panel.test.mjs",
    "runner": "node:test",
-   "behaviour": "DL-271: a tracker's choice is saved at once, one at a time; a refusal shows what is saved",
-   "cites": [
-    "DL-271"
-   ],
+   "behaviour": "the Device Trackers card waits for Save, which is available only for a change",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people-panel.test.mjs::Device Trackers: Cancel puts back what is saved, a refusal keeps the input, leaving asks first",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Device Trackers: Cancel puts back what is saved, a refusal keeps the input, leaving asks first",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people-panel.test.mjs::Device Trackers: Confirm after a restore saves only that device",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Device Trackers: Confirm after a restore saves only that device",
+   "cites": [],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -36628,8 +36725,8 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 412,
-  "UNRESOLVED": 609,
+  "REQUIREMENT": 413,
+  "UNRESOLVED": 613,
   "FEATURE-LEVEL ONLY": 638
  }
 }
