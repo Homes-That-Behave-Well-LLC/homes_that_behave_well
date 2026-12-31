@@ -1403,7 +1403,7 @@ test("BW-REQ-2421: an administrator chooses how sure to be, and a 2nd approval, 
   assert.match(html(), /data-framework-section="operational-trust"/);
   assert.match(html(), /Work &lt;b&gt;/);
   assert.match(html(), /<h4 class="care-heading banner"><span>AI Conversation<\/span><\/h4>/);
-  assert.match(html(), /Voice requests don&#39;t use these yet/);
+  assert.match(html(), /show who is asking, up to Moderate/);
   assert.match(html(), /data-level-note>Suggested: Moderate\./);
   // DL-260: the established identity levels, by their own names.
   const offered = html().match(/<select[^>]*data-security-level[^>]*>(.*?)<\/select>/s)[1];

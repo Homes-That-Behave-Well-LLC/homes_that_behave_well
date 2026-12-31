@@ -2,8 +2,8 @@
 
 The first use of the Identity Fusion Function (``identity_fusion``) on live evidence: the Room
 each tracker a Person allowed reports (DL-271), and whether the Room's own occupancy sensors
-detect anybody. It answers for this moment only, for the Person and their caretaker to see.
-**It only explains: nothing may use it to permit or refuse anything** (DL-279).
+detect anybody. It answers for this moment only: for the Person and their caretaker to see, and to
+tell who is speaking to a voice device there (``recognized_in``, DL-289), never above Moderate.
 
 **Every home has different sensors.** What is missing counts for nothing, for or against, and
 no integration is named here. A home with none gets "not known".
@@ -46,7 +46,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from .authorization import linked_person_id
-from .commissioning import merged_record, parse_merged
+from .commissioning import merged_by_area, merged_record, parse_merged
 from .const import MERGED_ID_PREFIX
 from .function_permissions import (
     OPERATION_VIEW,
@@ -70,6 +70,7 @@ from .models import HTBWConfigEntry
 from .operational_trust_setup import subject_vocabulary
 from .person_lifecycle import trust_content
 from .person_setup import household_content
+from .policy_evaluation import CurrentIdentity, IdentityState
 from .restore_state import paused
 from .security_levels import BAND_HIGH, BAND_LOW, BAND_MODERATE, BAND_VERY_HIGH, SecurityLevelError
 from .tracker_evidence import (
@@ -83,6 +84,9 @@ from .tracker_evidence import (
     usable_tracker,
 )
 from .tracker_records import tracker_permissions
+
+# The most a voice request is believed to be somebody's because their devices are there (DL-289).
+VOICE_LIMIT = BAND_MODERATE
 
 REMEMBERED = timedelta(minutes=2)
 TRAIL_KEPT = timedelta(minutes=5)
@@ -279,13 +283,14 @@ def _readings(
 def _detected(
     hass: HomeAssistant,
     entry: HTBWConfigEntry,
-    user: User,
+    user: User | None,
     trust: Mapping[str, Any],
     room: str,
 ) -> str | None:
     """Whether the Room's sensors detect anybody; None when it has none set up to say.
 
-    Only sensors set up for that Place, and that this account may read.
+    Only sensors set up for that Place, and that this account may read. Without an account it is
+    BehavesWell's own question, and nobody is told the answer.
     """
     try:
         _, groups = subject_vocabulary(hass, entry, trust, f"place:{room}")
@@ -297,7 +302,7 @@ def _detected(
         for identifier in {r for group in groups for r in group.resources}
         if (found := registry.entities.get_entry(identifier) or registry.async_get(identifier))
         and found.domain == "binary_sensor"
-        and user.permissions.check_entity(found.entity_id, POLICY_READ)
+        and (user is None or user.permissions.check_entity(found.entity_id, POLICY_READ))
         and (state := hass.states.get(found.entity_id)) is not None
         and state.attributes.get(ATTR_DEVICE_CLASS) in {*_OCCUPANCY, _MOTION}
     ]
@@ -374,6 +379,46 @@ def probable_rooms(
         }
         rooms = [room for room in rooms if trust[room] == max(trust.values())]
     return rooms, best
+
+
+def recognized_in(
+    hass: HomeAssistant, entry: HTBWConfigEntry, area_id: str | None
+) -> CurrentIdentity:
+    """Who is speaking to a voice device in this Area, as far as allowed devices tell (DL-289).
+
+    Somebody only when exactly one Person is probably in that Place and none of their devices is
+    anywhere else. Devices show who is there, not who speaks, so they never give more than
+    ``VOICE_LIMIT``. A visitor without a device is never seen. Anything unclear is nobody.
+    """
+    trust = trust_content(entry.runtime_data.stores)
+    if area_id is None or trust is None:
+        return CurrentIdentity()
+    at = dt_util.utcnow()
+    try:
+        readings = _readings(hass, entry.runtime_data.room_trail, trust, at)
+    except ValueError:
+        return CurrentIdentity()
+    merged = merged_by_area(entry).get(area_id)
+    here = frozenset({area_id, *(merged.area_ids if merged is not None else ())})
+    detected = {
+        room: _detected(hass, entry, None, trust, room)
+        for room in {r.room for r in readings if r.room is not None}
+    }
+    nearby: list[tuple[str, str | None]] = []
+    for person_id in sorted({r.person_id for r in readings}):
+        own = [r for r in readings if r.person_id == person_id]
+        theirs = {r.room for r in own if r.room is not None}
+        rooms, band = probable_rooms(
+            person_id, own, {room: detected[room] for room in detected if room in theirs}, at
+        )
+        if not here.isdisjoint(rooms):
+            nearby.append((person_id, band if theirs <= here else None))
+    if len(nearby) > 1:
+        return CurrentIdentity(IdentityState.AMBIGUOUS)
+    if not nearby or nearby[0][1] is None:
+        return CurrentIdentity()
+    person_id, band = nearby[0]
+    return CurrentIdentity(IdentityState.KNOWN, person_id, min(band, VOICE_LIMIT, key=_BANDS.index))
 
 
 def room_presence_view(

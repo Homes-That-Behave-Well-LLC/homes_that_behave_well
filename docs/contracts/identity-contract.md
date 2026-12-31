@@ -142,7 +142,11 @@ Owner-approved 2026-12-28.
 - A source a home does not have, or that says nothing, must never lower a probable Room (DL-280).
 - When more than one Person may be in the Room, who did something there must be left open, never given to the
   likelier one (DL-280).
-- A probable Room must never permit or refuse anything (DL-280).
+- A probable Room must never permit or refuse anything (DL-280), except that it may tell whose voice request it is
+  (DL-289).
+- A voice request may be taken as a Person's only when that Person alone is probably in the voice assistant's Place and
+  none of their allowed devices reports another Room; otherwise nobody is recognized (DL-289).
+- Devices alone must never make a voice request surer than Moderate (DL-289).
 - Where a tracker recently was must be kept only in memory, for five minutes, and never stored, logged or included in
   diagnostics (DL-280).
 - The voice accuracy test must record only a Person who has a Voiceprint and has agreed to take part, and must

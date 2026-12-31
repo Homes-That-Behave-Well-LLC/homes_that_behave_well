@@ -129,7 +129,8 @@ one device.
 - **Ask Assist** "Where is my watch?", if BehavesWell Core is your assistant there. See
   [Ask BehavesWell in Assist](htbw-in-home-assistant.md#ask-behaveswell-in-assist).
 
-The levels are a likelihood, not proof. For now they are only shown; nothing is allowed or refused because of them.
+The levels are a likelihood, not proof. They also tell a voice assistant
+in that room who is asking, never surer than Moderate.
 
 ## If something isn't right
 

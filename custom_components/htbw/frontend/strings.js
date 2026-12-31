@@ -798,7 +798,7 @@ export const STRINGS = Object.freeze({
     levelsHelp:
       "None accepts anyone whose role allows it. From Low to Very high, the evidence of who is asking must be stronger, " +
       "so the higher the level, the more often the person is asked to approve in the app.",
-    later: "Voice requests don't use these yet: they take effect in a later update.",
+    later: "For voice requests, the devices a person allowed show who is asking, up to Moderate. Anything needing more, or a 2nd approval, can't be asked by voice yet.",
     administrators: "You can see these, but not change them.",
     unavailable: "These can't be read right now.",
     view: "To view",
@@ -1575,7 +1575,7 @@ export const STRINGS = Object.freeze({
         "A caretaker or an administrator sets these up for you.",
       disclosure:
         "Removing something here deletes nothing from the device or from the account with the provider. " +
-        "The home doesn't use these yet: that arrives in a later update.",
+        "Assist and voice assistants answer about calendars and mail set up here.",
     }),
     // Guest (DL-33, DL-227): a household setting, never a Person, a user or an identity.
     guest: Object.freeze({
@@ -1604,7 +1604,7 @@ export const STRINGS = Object.freeze({
       titleFor: (person) => `Where ${person} probably is`,
       intro: "Worked out from the devices allowed in Setup and the room's own sensors.",
       note:
-        "This is a likelihood, not proof, and nothing uses it to allow or refuse anything. " +
+        "This is a likelihood, not proof. It also tells whose voice request it is, never surer than Moderate. " +
         "People without an allowed tracker can't be counted.",
       unavailable: "This can't be worked out right now.",
       room: "Room",
@@ -1712,7 +1712,7 @@ export const STRINGS = Object.freeze({
         shared: "Not available: this tracker is also on another Person in Home Assistant.",
         not_registered: "Not available: Home Assistant can't identify this tracker reliably.",
       }),
-      later: "For now it shows who is probably where, on the Overview of a Person and a Place, and lets Assist tell you where your device is. Knowing you by voice and explanations will use it in later updates.",
+      later: "For now it shows who is probably where, on the Overview of a Person and a Place, and lets Assist tell you where your device is. It also tells who is asking a voice assistant in that room, up to Moderate. Your voiceprint and explanations will use it in later updates.",
       saved: "Saved.",
       working: "Saving…",
       errors: Object.freeze({

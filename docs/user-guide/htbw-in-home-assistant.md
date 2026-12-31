@@ -343,8 +343,10 @@ approval**. The choice appears under **Operational Trust** on the Setup page whe
 - **None** means anyone whose role allows it can see or hear it.
 - Someone signed in to Home Assistant as themselves is already known. The levels are meant for voice
   requests.
-- **A voice request counts as Guest for now**, because voices are not recognized yet. Guest is never given something
-  that confirms who is asking. The 2nd approval is not used yet.
+- **A voice request** is judged by the devices people allowed under **Device Trackers**, and counts as **Moderate at
+  most**. See [Who is asking](#ask-behaveswell-in-assist). Anything set to High, Very High or a 2nd approval can't be asked
+  by voice yet. When nobody is recognized, the request counts as Guest, who is never given something that confirms who
+  is asking.
 
 ### Activity & Evidence
 
@@ -421,7 +423,7 @@ name would tell where you were.
   **Who is probably here** names you and anyone you are the caretaker of, with a level, the room each allowed
   device reports and which integration says so. If only a device seems to be here, it says where that person
   probably is instead. Anyone else is only "Somebody else may be here". It is a
-  likelihood, and nothing uses it to allow or refuse anything.
+  likelihood, not proof.
 - **Room Environment** chooses the temperature and humidity sources for the Place. They are saved as the
   Area's own Home Assistant settings.
 - **Room Posture**: each Place chooses in Setup whether it uses Room Postures. People whose role allows it
@@ -486,8 +488,8 @@ caretaker see it, and it changes by itself while the page is open. It shows a ro
 | A sensor the home doesn't have, or a device that reports no room | Changes nothing |
 
 It also says who it probably was if something happened in that room now. When more than one person may be there,
-it doesn't pick one. People without an allowed tracker can't be counted. It is a likelihood, not proof, and
-nothing uses it to allow or refuse anything. Where devices were is kept in memory for five minutes and never saved.
+it doesn't pick one. People without an allowed tracker can't be counted. It is a likelihood, not proof. It also tells
+whose voice request it is, up to Moderate. Where devices were is kept in memory for five minutes and never saved.
 Presence sensors count when they are in the Place's vocabulary.
 A Place's Overview shows its presence sensors and Device Detectors under **Room Environment**.
 
@@ -511,8 +513,8 @@ A Place's Overview shows its presence sensors and Device Detectors under **Room 
   reports which room it is in, for example through Bermuda BLE Trilateration; Home or Away is not enough. **What do you
   call it?** is the name you use to ask Assist where it is. Select **Save Device Trackers** when you are done; it is
   available once something has changed. Only
-  the person or their caretaker can see and choose this. The box is used only for **Where you probably are**
-  and **Who is probably here**; asking Assist where your own device is works without it.
+  the person or their caretaker can see and choose this. The box is used for **Where you probably are**,
+  **Who is probably here** and knowing who asks a voice assistant; asking Assist where your own device is works without it.
 - **PIN for shared screens**: 4 to 8 digits that tell Assist who you are on a shared tablet. Only the person can set it,
   or their caretaker if they have one. An administrator can remove it but never sees it. See
   [Ask BehavesWell in Assist](#ask-behaveswell-in-assist).
@@ -584,7 +586,14 @@ preferred.
   for five minutes without a request. It never opens Setup. After five wrong tries there is a one-minute wait.
 - **Type the PIN; don't say it.** Its digits show while you type, because the window is Home Assistant's own. Afterwards the
   conversation keeps only dots, and no AI service or other assistant receives it.
-- **On a voice device** everyone is Guest until voices are recognized.
+- **On a voice assistant** BehavesWell looks at which allowed devices are in that room. When exactly one person fits, the
+  request is theirs, with their role, their own calendar and mail, and their devices. It counts as Moderate at most.
+  - If devices of two people are there, or one of the person's devices is in another room, nobody is picked and the request
+    is Guest's. So "Where is my watch?" can't be answered by voice while the watch and phone are in different rooms.
+  - **A visitor without a device can't be noticed.** If you are in the room, a visitor's request can be taken for yours.
+    Set anything you don't want said aloud then, such as your calendar, to **High**.
+  - The voice assistant must be assigned to an Area in Home Assistant.
+  - Your voiceprint is not used yet. A request passed to the fallback always counts as Guest's.
 
 **The fallback.** A request BehavesWell refuses is never passed on. One it doesn't recognize is passed on only if the person
 asking may use everything that assistant can reach, because BehavesWell can't check what it does. If not, BehavesWell says
@@ -683,8 +692,8 @@ The App supports **amd64** and **aarch64** systems only.
 
 - BehavesWell Core does not act on its own yet: it runs no automations. In Assist it does what is listed in
   [Ask BehavesWell in Assist](#ask-behaveswell-in-assist), and does not control lights, speakers or other devices yet.
-- Voices are not recognized yet, so a voice request counts as Guest. **2nd approval**, **Device Trackers** and **Preferred
-  voice** are not used for voice requests. **Where you probably are** is only shown.
+- Voices are not recognized yet: a voice request is known only by the devices in the room, up to Moderate. **2nd approval**
+  and **Preferred voice** are not used for voice requests.
 - BehavesWell Core reads requests by itself in English only. In other languages it needs the AI source.
 - Another assistant chosen in Assist, and voice services outside Home Assistant such as Alexa or Google Home, do not go
   through BehavesWell Core and do not follow its permissions.

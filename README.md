@@ -84,7 +84,7 @@ its People, its Places and what belongs to the Entire Home: what things are call
 control them, and how sure the home must be of who is asking. Each has an Overview with current details. It
 creates a conversation agent for each permitted person in the AI service the home chose. With the App, people
 can enroll their voice. With a room tracker a person allows, it shows them which room they are probably in, and
-nothing else uses that. Chosen as Home Assistant's assistant, it answers in Assist and on voice devices: where something
+knows whose request it is when they ask a voice assistant there. Chosen as Home Assistant's assistant, it answers in Assist and on voice devices: where something
 is, what a room's devices say, its Room Posture, calendars, mail counts, news, weather, shopping and to-do lists, and
 general questions, each by what the person's role allows. It does
 not recognize voices, control lights and other devices, or run automations yet.

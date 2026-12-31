@@ -6,7 +6,8 @@ chooses BehavesWell Core as its assistant. In order: who is asking and where; wh
 BehavesWell doesn't recognize may go to the assistant the household chose. A refusal never does.
 
 - **Signed in** is known. **A shared screen** is asked for a PIN only when it matters.
-  **A voice** is Guest until voice evidence is connected (WP-24).
+  **A voice** is the one Person whose allowed devices are in that Room, never surer than
+  Moderate (DL-289), and otherwise Guest. The voiceprint isn't connected yet (#165).
 - **A PIN is never kept or passed on**: a message of digits is masked before Home Assistant
   sees it as conversation, and other assistants have conversations of their own.
 """
@@ -51,6 +52,7 @@ from .function_permissions import OPERATION_CONTROL
 from .models import HTBWConfigEntry
 from .person_lifecycle import ACTOR_HOME_ASSISTANT
 from .person_setup import household_content
+from .room_presence import recognized_in
 from .security_levels import OWNER_GUEST, own_resource
 
 _LOGGER = logging.getLogger(__name__)
@@ -171,7 +173,12 @@ class BehavesWellAssistant(conversation.ConversationEntity):
             if user is None:
                 return _Said("Please don't say a PIN out loud. Type it on a screen instead.")
             return _Said("You're signed in, so I don't need a PIN.")
-        asker = Asker(person_id, user, user is None, self._area(user_input))
+        area_id = self._area(user_input)
+        asker = Asker(person_id, user, area_id=area_id)
+        if user is None:
+            # Nobody signed in: a voice device. Who is there may tell whose request it is.
+            who = recognized_in(self.hass, self.entry, area_id)
+            asker = Asker(who.person_id, voice=True, area_id=area_id, band=who.band)
         # "Which room?" is answered with just the room.
         if (asked := desk.waiting.pop(key, None)) is not None and self._is_room(text):
             text = f"{asked} in the {plain(text).removeprefix('in ').removeprefix('the ')}"
@@ -215,7 +222,10 @@ class BehavesWellAssistant(conversation.ConversationEntity):
         reply = await self._async_ask_ai(user_input, conversation_id, asker, text)
         if reply.result is not Result.UNKNOWN:
             return reply
-        reply = await self._async_pass_on(user_input, conversation_id, asker, text)
+        # What another assistant does can't be checked thing by thing, so being recognized by
+        # evidence opens nothing there: a voice request is Guest's.
+        passing = asker if asker.band is None else replace(asker, person_id=None, band=None)
+        reply = await self._async_pass_on(user_input, conversation_id, passing, text)
         if reply.result is not Result.UNKNOWN:
             return reply
         return Reply(Result.ANSWERED, _DONT_KNOW, identify=asker.person_id is None)
@@ -283,7 +293,11 @@ class BehavesWellAssistant(conversation.ConversationEntity):
         asker: Asker,
         text: str,
     ) -> Reply:
-        if (agent := self._agent(asker)) is None:
+        # Somebody recognized but not surely enough for their own agent still has Guest's.
+        agent = self._agent(asker)
+        if agent is None and asker.band is not None:
+            agent = self._agent(replace(asker, person_id=None, band=None))
+        if agent is None:
             return Reply(Result.UNKNOWN)
         room = room_of(self.hass, self.entry, asker.area_id)
         handling = Handling(self.entry, asker)

@@ -29,6 +29,7 @@ from homeassistant.util import dt as dt_util
 
 from .assist_requests import (
     UNKNOWN,
+    UNSURE,
     Asker,
     Reply,
     Result,
@@ -38,6 +39,7 @@ from .assist_requests import (
     readable,
     refused,
     rooms,
+    signed_in,
     source_of,
     value_in_words,
 )
@@ -521,6 +523,8 @@ async def async_answer(
             for r in s.group.resources
         ):
             return Reply(Result.ANSWERED, f"I can't reach {chosen[0].label} right now.")
+        if asker.band is not None and _permitted(hass, entry, signed_in(asker), chosen, operation):
+            return refused(UNSURE, asker)
         verb = "change" if changes else "look at"
         return refused(f"You can't {verb} {_joined([s.label for s in chosen])}.", asker)
     several = {s.label: sum(o is s for o, _ in found) > 1 for s, _ in found}

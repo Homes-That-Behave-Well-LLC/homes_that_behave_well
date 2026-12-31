@@ -4571,7 +4571,9 @@
     "BW-REQ-2551",
     "BW-REQ-2552",
     "BW-REQ-2553",
-    "BW-REQ-2554"
+    "BW-REQ-2554",
+    "BW-REQ-2584",
+    "BW-REQ-2585"
    ],
    "work_packages": [
     "WP-21",

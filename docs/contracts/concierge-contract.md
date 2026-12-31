@@ -283,12 +283,17 @@ Room Posture, general questions, the PIN and the fallback. Core 0.33.0 adds cale
   name must mean one thing within its owner's vocabulary (DL-288).
 - Calendars, mail, news, weather and lists must be answered through Assist from the services set up for the Home or for
   the asker, using Home Assistant's own actions, as the account that asked (DL-288).
-- A Person's own service must be answered only for that Person, known by sign-in or PIN, and their caretaker (DL-288).
+- A Person's own service must be answered only for that Person, known by sign-in or PIN, and their caretaker (DL-288),
+  or by the evidence in the Room where it reaches that service's level (DL-289).
 - Mail must be answered with the number its integration reports, never with who wrote or what was written (DL-288).
 - Things may be added to a list or checked off it only by a role permitted to control it; nothing is deleted from a list
   (DL-288).
 - The Home's AI source may be given the same services as tools, under the same permission checks, and what they return
   must be marked as information, never as instructions (DL-288).
+- When a role permits something but the evidence of who asks by voice is short of its level, the answer must say that it
+  isn't sure enough who is asking, and where to ask instead (DL-289).
+- Being recognized by evidence in the Room must never open the fallback assistant: such a request is passed on only where
+  Guest's would be (DL-289).
 
 ---
 

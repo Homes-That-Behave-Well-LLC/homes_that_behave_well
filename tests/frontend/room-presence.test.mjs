@@ -24,7 +24,7 @@ test("one room: the level, each device, the sensors and who it probably was", ()
   assert.match(card, /Somebody is detected there/);
   assert.match(card, /If something happened in Den now/);
   assert.match(card, /It was probably you \(High\)/);
-  assert.match(card, /nothing uses it to allow or refuse anything/);
+  assert.match(card, /tells whose voice request it is, never surer than Moderate/);
   assert.ok(!/\d\s*%/.test(card), "never a percentage");
 });
 

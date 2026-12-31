@@ -14,7 +14,7 @@ answers from what is true now, so it can never say or do more here than it would
 from __future__ import annotations
 
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from enum import StrEnum
 from functools import partial
@@ -61,7 +61,7 @@ from .operational_trust_setup import subject_vocabulary
 from .person_lifecycle import acts_as_caretaker, trust_content
 from .person_setup import household_content
 from .placement import integration_name
-from .policy_evaluation import CurrentIdentity, Outcome, evaluate_access
+from .policy_evaluation import CurrentIdentity, IdentityState, Outcome, evaluate_access
 from .posture_control import (
     ActingAs,
     PostureControlError,
@@ -71,7 +71,14 @@ from .posture_control import (
     participating_places,
 )
 from .room_postures import FUNCTION_ROOM_POSTURE, active_postures
-from .security_levels import OWNER_HOME, OWNER_PLACE, own_capability, own_resource
+from .security_levels import (
+    BAND_MODERATE,
+    BANDS,
+    OWNER_HOME,
+    OWNER_PLACE,
+    own_capability,
+    own_resource,
+)
 from .tracker_evidence import (
     current_room,
     device_group,
@@ -116,12 +123,24 @@ _WHICH_ROOM = Reply(Result.ANSWERED, "Which room do you mean?", which_room=True)
 
 @dataclass(frozen=True, slots=True)
 class Asker:
-    """Who is asking and where. ``user`` is their own account, or the shared screen's."""
+    """Who is asking and where. ``user`` is their own account, or the shared screen's.
+
+    ``band`` is how sure that is, for somebody recognized by evidence in the Room (DL-289).
+    Without it a known Person signed in or gave their PIN, and only their role counts.
+    """
 
     person_id: str | None = None
     user: User | None = None
     voice: bool = False
     area_id: str | None = None
+    band: str | None = None
+
+    @property
+    def identity(self) -> CurrentIdentity:
+        """What the evidence established, for the permission engine."""
+        if self.person_id is None or self.band is None:
+            return CurrentIdentity()
+        return CurrentIdentity(IdentityState.KNOWN, self.person_id, self.band)
 
 
 @dataclass(frozen=True, slots=True)
@@ -131,6 +150,14 @@ class Room:
     place_id: str
     names: tuple[str, ...]
     areas: tuple[str, ...]
+
+
+UNSURE = "I'm not sure enough that it's you asking. Please ask in the app, where you're signed in."
+
+
+def signed_in(asker: Asker) -> Asker:
+    """The same Person if nothing had to be confirmed: tells a role's no from being unsure."""
+    return replace(asker, band=None)
 
 
 def refused(text: str, asker: Asker) -> Reply:
@@ -154,7 +181,7 @@ def allowed(
     """Whether the asker may do this now, by the one permission engine."""
     household, trust = household_content(entry), trust_content(entry.runtime_data.stores)
     catalog = household_catalog(entry)
-    if asker.person_id is not None:
+    if asker.person_id is not None and asker.band is None:
         return (
             evaluate_function(
                 household,
@@ -171,7 +198,7 @@ def allowed(
             household,
             trust,
             catalog,
-            who=CurrentIdentity(),
+            who=asker.identity,
             owner=owner,
             capability=capability,
             resource=resource,
@@ -341,26 +368,25 @@ def room_values(
     said: list[str] = []
     each: dict[str, str] = {}
     sources: dict[str, None] = {}
-    withheld = False
+    withheld = unsure = False
     for group in groups:
         for resource in group.resources:
             found = registry.entities.get_entry(resource)
             state = hass.states.get(found.entity_id if found is not None else resource)
             if state is None:
                 continue
-            if not (
-                allowed(
-                    hass,
-                    entry,
-                    asker,
-                    owner=OWNER_PLACE,
-                    capability=group.capability,
-                    resource=resource,
-                    operation=OPERATION_VIEW,
-                )
-                and readable(asker, state.entity_id)
-            ):
+            may = partial(
+                allowed,
+                hass,
+                entry,
+                owner=OWNER_PLACE,
+                capability=group.capability,
+                resource=resource,
+                operation=OPERATION_VIEW,
+            )
+            if not (may(asker) and readable(asker, state.entity_id)):
                 withheld = True
+                unsure = unsure or (asker.band is not None and may(signed_in(asker)))
                 continue
             name = group.name or capability_label(group.capability).capitalize()
             if len(group.resources) > 1:
@@ -372,6 +398,8 @@ def room_values(
             each[resource] = f"{state.attributes.get(ATTR_FRIENDLY_NAME, name)}: {value}"
     place = the(room.names[0])
     if not said:
+        if unsure:
+            return refused(UNSURE, asker)
         if withheld:
             return refused(f"I can't tell you that about {place}.", asker)
         return Reply(Result.ANSWERED, f"Nothing in {place} is reporting right now.")
@@ -642,6 +670,9 @@ async def async_find(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, 
             return Reply(Result.ANSWERED, f"Do you mean {named}? Please ask with its full name.")
         hits = list(near.values())
     if hits:
+        # Where somebody's own devices are is private, like everything else of their own.
+        if asker.band is not None and BANDS.index(asker.band) < BANDS.index(BAND_MODERATE):
+            return refused(UNSURE, asker)
         return Reply(Result.ANSWERED, " ".join([await _async_where(hass, t) for t in hits]))
     if mine and asker.person_id is None:
         return refused("I need to know who you are to find that.", asker)
@@ -656,16 +687,18 @@ async def async_find(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, 
         t for t in shared_trackers(hass) if _is_called(wanted, short_names(_native_name(hass, t)))
     ]
     if shared:
-        if not allowed(
+        may = partial(
+            allowed,
             hass,
             entry,
-            asker,
             owner=OWNER_HOME,
             capability=FUNCTION_SHARED_TRACKERS,
             resource=own_resource(FUNCTION_SHARED_TRACKERS, OWNER_HOME),
             operation=OPERATION_VIEW,
-        ):
-            return refused("You can't use that here.", asker)
+        )
+        if not may(asker):
+            unsure = asker.band is not None and may(signed_in(asker))
+            return refused(UNSURE if unsure else "You can't use that here.", asker)
         found = [
             _Thing(_native_name(hass, t), frozenset(), t)
             for t in shared
