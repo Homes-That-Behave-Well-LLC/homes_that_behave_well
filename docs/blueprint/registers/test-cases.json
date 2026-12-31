@@ -4,8 +4,8 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1697,
-  "cited": 258,
+  "cases": 1698,
+  "cited": 259,
   "file_level_only": 1439
  },
  "entries": [
@@ -305,6 +305,27 @@
    "behaviour": "DL-285: the PIN alone says who it is, for that window only, and is never repeated.",
    "cites": [
     "DL-285"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_assist.py::test_who_am_i_says_who_and_why",
+   "file": "tests/components/htbw/test_assist.py",
+   "runner": "pytest",
+   "behaviour": "DL-290: signed in, by PIN, or not known; without the AI source.",
+   "cites": [
+    "DL-290"
    ],
    "components": [],
    "capabilities": [],
@@ -37384,7 +37405,7 @@
  ],
  "requirement_counts": {
   "REQUIREMENT": 428,
-  "UNRESOLVED": 631,
+  "UNRESOLVED": 632,
   "FEATURE-LEVEL ONLY": 638
  }
 }

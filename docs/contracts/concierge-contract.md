@@ -294,6 +294,8 @@ Room Posture, general questions, the PIN and the fallback. Core 0.33.0 adds cale
   isn't sure enough who is asking, and where to ask instead (DL-289).
 - Being recognized by evidence in the Room must never open the fallback assistant: such a request is passed on only where
   Guest's would be (DL-289).
+- Asked who is asking, BehavesWell Core must answer by itself with whom it takes the asker for and why, as "probably" when
+  only evidence in the Room says so, and must never say who else is there (DL-290).
 
 ---
 

@@ -85,6 +85,12 @@ PIN = "4826"
         ("How many lights are on in the den?", ("values", "lights on", "d", None)),
         ("How many are there", None),
         ("How are you", ("values", "you", None, None)),
+        ("Who am I?", ("who", "", None, None)),
+        ("What's my name?", ("who", "", None, None)),
+        ("Do you know who I am", ("who", "", None, None)),
+        ("Who's speaking please", ("who", "", None, None)),
+        ("Who am I meeting tomorrow", None),
+        ("Who is in the den", None),
         ("Tell me a joke", ("values", "a joke", None, None)),
         ("Write a poem about the den", None),
         ("", None),
@@ -361,6 +367,21 @@ async def test_a_shared_screen_asks_for_a_pin_only_when_it_matters(house: House)
     assert not (await _pin(house.tablet, ALEX, None))["success"]
     assert "signed in" in (await house.say("7391")).text
     assert "out loud" in (await house.say("7391", None)).text
+    assert not house.asked
+
+
+async def test_who_am_i_says_who_and_why(house: House) -> None:
+    """DL-290: signed in, by PIN, or not known; without the AI source."""
+    assert (await house.say("Who am I?")).text == "You're Sam. You're signed in."
+    assert (await house.say("Who am I?", "alex")).text == "You're Alex. You're signed in."
+    unknown = "This screen isn't signed in as a person, so I can't tell who's asking."
+    assert (await house.say("Who am I?", "tablet")).text == unknown
+    assert (await house.say("Who am I?", None)).text == "I can't tell who's asking."
+    assert (await _pin(house.sam, SAM, PIN))["success"]
+    asked = await house.say("Who am I?", "tablet")
+    assert (asked.text, asked.more) == ("What's your PIN?", True)
+    told = await house.say(PIN, "tablet", asked.window)
+    assert told.text == "Thanks, Sam. You're Sam. You gave your PIN."
     assert not house.asked
 
 

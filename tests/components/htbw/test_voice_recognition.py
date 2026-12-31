@@ -98,6 +98,8 @@ async def test_the_one_person_there_is_asking(heard: House) -> None:
     assert (who.state, who.person_id, who.band) == (IdentityState.KNOWN, SAM, "moderate")
     assert "71.5" in (await heard.say("What's the temperature?", None)).text
     assert (await heard.say("Where is my watch?", None)).text == "Your Watch is in the Den."
+    probably = "You're probably Sam, going by your devices in this room."
+    assert (await heard.say("Who am I?", None)).text == probably
     # Elsewhere, or with no Area, nobody is.
     assert recognized_in(heard.hass, heard.entry, None).person_id is None
     _move(heard, AREA_SENSOR, "Office")
@@ -119,6 +121,7 @@ async def test_two_people_there_is_nobody(heard: House) -> None:
     assert (await _allow(heard.alex, "very_high", ALEX, BAG))["success"]
     who = recognized_in(heard.hass, heard.entry, heard.den)
     assert (who.state, who.person_id) == (IdentityState.AMBIGUOUS, None)
+    assert (await heard.say("Who am I?", None)).text == "I can't tell who's asking."
     assert "can't tell you" in (await heard.say("What's the temperature?", None)).text
 
 

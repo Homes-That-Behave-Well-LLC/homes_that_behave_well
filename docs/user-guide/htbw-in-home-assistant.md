@@ -558,6 +558,7 @@ preferred.
 | News | "What's the latest news?" |
 | The weather | "What's the weather tomorrow?" "Will it rain this weekend?" |
 | A shopping or to-do list | "What's on the shopping list?" "Add milk, eggs to the shopping list" "Check milk off the shopping list" |
+| Who it takes you for | "Who am I?" "What's my name?" |
 | General questions, when your role allows AI | "Why is the sky blue?" |
 
 - It uses the names in your vocabulary. With an AI source, you can also say it in your own words.
@@ -575,6 +576,11 @@ preferred.
     deleted. Changing a list needs **Can Control**.
 - **"Where did that come from?"** With an AI source, it can name the integration that a calendar, mail count, headline,
   forecast, list or room reading came from, and for a room reading the device or entity too.
+- **"Who am I?"** says who it takes you for and why: signed in, your PIN, or your devices in the room. It never says who
+  else is there. It is a quick way to check what a voice assistant recognizes. BehavesWell answers it itself, so your name
+  isn't sent to an AI service for it.
+- **An automation that listens for a sentence always goes first.** Home Assistant runs it before any assistant, so
+  BehavesWell never hears that sentence. If a question is answered only with "Done", look for such an automation.
 - **Lights, speakers and other controls** arrive in a later update. Until then such requests go to the fallback, if you chose
   one.
 

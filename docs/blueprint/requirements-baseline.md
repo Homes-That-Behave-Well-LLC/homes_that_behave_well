@@ -21,17 +21,17 @@ Each requirement records its extraction confidence. Contract units and rules are
 |---|---|
 | Functions | 25 |
 | Features | 70 |
-| Numbered requirements (active) | 2584 |
-| Release 1.0 | 2547 |
+| Numbered requirements (active) | 2585 |
+| Release 1.0 | 2548 |
 | Release 2.0 | 6 |
 | Release 3.0 | 4 |
 | Exploratory | 1 |
 | Unassigned (open release, see section 9) | 26 |
-| Product requirements | 2530 |
+| Product requirements | 2531 |
 | Home Assistant quality requirements | 54 |
 | Definition gaps | 106 |
 | Compound (decompose) | 79 |
-| Extraction confidence HIGH / MEDIUM / LOW | 1732 / 273 / 572 |
+| Extraction confidence HIGH / MEDIUM / LOW | 1733 / 273 / 572 |
 | Decision units carried by contracts (not duplicated) | 79 |
 
 ## 3. Functions and features (view A)
@@ -71,7 +71,7 @@ Each requirement records its extraction confidence. Contract units and rules are
 | BW-FN-10 Identity and Voice | CAP-034 Passive conversation-state evidence | Unassigned | 9 | 0 | no | Not accepted | — |
 | BW-FN-11 Communication and multi-surface delivery | CAP-081 Communication and delivery lifecycle (the directive's 'messaging') | 1.0 | 85 | 0 | no | Not accepted | — |
 | BW-FN-11 Communication and multi-surface delivery | CAP-082 Delivery Surface capability declarations (voice assistants, Sonos, kiosks, phones, remotes) | 1.0 | 10 | 0 | no | Not accepted | — |
-| BW-FN-12 Concierge requests, General Questions and Home Intelligence | CAP-080 Concierge request routing and command resolution (Room Capability Model) | 1.0 | 127 | 0 | no | Not accepted | — |
+| BW-FN-12 Concierge requests, General Questions and Home Intelligence | CAP-080 Concierge request routing and command resolution (Room Capability Model) | 1.0 | 128 | 0 | no | Not accepted | — |
 | BW-FN-12 Concierge requests, General Questions and Home Intelligence | CAP-083 Compound intent and compound parameter handling | Unassigned | 9 | 0 | no | Not accepted | — |
 | BW-FN-12 Concierge requests, General Questions and Home Intelligence | CAP-042 General Reasoning authorization and provider fallback | 1.0 | 27 | 0 | partial | Not accepted | #223 |
 | BW-FN-12 Concierge requests, General Questions and Home Intelligence | CAP-150 Home Intelligence hosting boundary | Unassigned (unverified) | 1 | 0 | no | Not accepted | #190 |
@@ -117,7 +117,7 @@ Implementation status comes from the feature's readiness unless a requirement ha
 |---|---|
 | AUTOMATED VERIFIED | 144 |
 | IMPLEMENTED | 482 |
-| NOT STARTED | 1245 |
+| NOT STARTED | 1246 |
 | OWNER ACCEPTED | 113 |
 | OWNER RUNTIME VERIFIED | 30 |
 | PARTIAL | 533 |
@@ -125,14 +125,14 @@ Implementation status comes from the feature's readiness unless a requirement ha
 | Release 1.0 test coverage | Requirements |
 |---|---|
 | FEATURE-LEVEL ONLY | 614 |
-| NONE | 1665 |
+| NONE | 1666 |
 | REQUIREMENT-LEVEL | 268 |
 
 | Runtime verification (all releases) | Requirements |
 |---|---|
 | AWAITING HA-DEV RUNTIME VERIFICATION | 1159 |
 | FEATURE-LEVEL HA-DEV RUNTIME VERIFIED | 44 |
-| NOT APPLICABLE (not implemented) | 1282 |
+| NOT APPLICABLE (not implemented) | 1283 |
 | OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation)) | 2 |
 | OWNER RUNTIME VERIFIED (Core 0.18.0 Framework People review (HA-DEV, Owner runtime validation)) | 1 |
 | OWNER RUNTIME VERIFIED (Core 0.18.0 Framework and Room Posture review (HA-DEV, Owner runtime validation)) | 13 |
@@ -244,9 +244,9 @@ Extended Intelligence's own design lives in the separate `home_steward` reposito
 | Test cases | Count |
 |---|---|
 | REQUIREMENT | 428 |
-| UNRESOLVED | 631 |
+| UNRESOLVED | 632 |
 | FEATURE-LEVEL ONLY | 638 |
-| Total | 1697 |
+| Total | 1698 |
 | Unclear purpose (name does not state the behaviour) | 1 |
 
 No test cites a requirement yet. Requirement-level links come only from explicit evidence: tests named in the Quality Scale assessment, and the curated map [registers/test-requirement-map.json](registers/test-requirement-map.json) (Merged Place recovery and diagnostics). Every other test is linked to its feature only. Annotating tests with `BW-REQ` references is work package WP-03; the builder picks them up automatically. Test files were not modified.
@@ -388,7 +388,7 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-5 | WP-51 | Asset Intelligence adoption (migration) | R1-COMMITTED | CAP-065 | 12 | DEC-17 | APPROVED_NOT_BUILT |
 | PH-5 | WP-52 | Person Environmental Requirements | R1-COMMITTED | CAP-024 | 7 | DEC-20 | APPROVED_NOT_BUILT |
 | PH-5 | WP-53 | Stewardship obligations | R1-COMMITTED | CAP-064 | 74 | — | APPROVED_NOT_BUILT |
-| PH-6 | WP-60 | Concierge command resolution and Room Capability Model | R1-COMMITTED | CAP-080 | 127 | DL-236 DL-246 DL-285 DL-286 DL-287 DL-288 DL-289 | IN_PROGRESS |
+| PH-6 | WP-60 | Concierge command resolution and Room Capability Model | R1-COMMITTED | CAP-080 | 128 | DL-236 DL-246 DL-285 DL-286 DL-287 DL-288 DL-289 DL-290 | IN_PROGRESS |
 | PH-6 | WP-61 | Communication and delivery across surfaces | R1-COMMITTED | CAP-081 CAP-082 | 95 | DEC-12 DL-258 DL-259 | APPROVED_NOT_BUILT |
 | PH-6 | WP-62 | Continuity: preferences, restoration, Follow-Me | R1-COMMITTED | CAP-023 CAP-070 | 120 | DL-239 DL-248 DL-251 | APPROVED_NOT_BUILT |
 | PH-7 | WP-70 | Gold evidence completion and External Storage documentation | R1-FOUNDATION | CAP-100 CAP-120 CAP-121 CAP-140 | 88 | DL-253 | APPROVED_NOT_BUILT |

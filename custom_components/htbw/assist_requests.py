@@ -46,7 +46,7 @@ from .assist_words import (
     the,
     words_of,
 )
-from .authorization import ATTR_PERSON_ID, PERSON_DOMAIN
+from .authorization import ATTR_PERSON_ID, PERSON_DOMAIN, linked_person_id
 from .commissioning import merged_by_area, merged_places, place_records
 from .environment import NATIVE_PURPOSES
 from .function_permissions import (
@@ -714,6 +714,23 @@ async def async_find(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, 
 # --- BehavesWell's own reading ---------------------------------------------------------------
 
 
+def who_is_asking(hass: HomeAssistant, asker: Asker) -> Reply:
+    """Who BehavesWell takes the asker for, and why (DL-290). Never anybody else in the Room."""
+    name = people_names(hass).get(asker.person_id or "", "").split()
+    if not name:
+        text = "I can't tell who's asking."
+        if asker.user is not None:
+            text = "This screen isn't signed in as a person, so I can't tell who's asking."
+        return refused(text, asker)
+    if asker.band is not None:
+        text = f"You're probably {name[0]}, going by your devices in this room."
+    elif asker.user is not None and linked_person_id(hass, asker.user) == asker.person_id:
+        text = f"You're {name[0]}. You're signed in."
+    else:
+        text = f"You're {name[0]}. You gave your PIN."
+    return Reply(Result.ANSWERED, text)
+
+
 async def async_by_words(
     hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, text: str
 ) -> Reply:
@@ -726,6 +743,8 @@ async def async_by_words(
     )
     if asked is None:
         return UNKNOWN
+    if asked.kind is Kind.WHO:
+        return who_is_asking(hass, asker)
     if asked.kind is Kind.FIND:
         return await async_find(hass, entry, asker, asked.what)
     room = next((r for r in known if r.place_id == asked.room), None)

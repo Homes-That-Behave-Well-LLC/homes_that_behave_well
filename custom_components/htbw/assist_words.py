@@ -20,6 +20,10 @@ _FIND = re.compile(
     r"^(?:where (?:is|are|did i (?:leave|put|lose))|find|locate|have you seen|do you know where)"
     r"\s+(?P<what>.+?)(?:\s+(?:is|are|right now|now|please|at))*$"
 )
+_WHO = re.compile(
+    r"^(?:(?:do you know |tell me )?who (?:am i|i am)|what is my name|do you know (?:me|my name)"
+    r"|who is (?:asking|speaking|talking)|who do you think i am)(?: right now| now| please)*$"
+)
 _CHANGE = frozenset({"set", "change", "switch", "put", "make", "turn", "start"})
 _AROUND = frozenset(
     {"the", "room", "posture", "to", "in", "into", "on", "for", "mode", "this", "a", "now", "here"}
@@ -67,6 +71,7 @@ class Kind(StrEnum):
     VALUES = "values"
     POSTURE = "posture"
     CHANGE_POSTURE = "change_posture"
+    WHO = "who"
 
 
 @dataclass(frozen=True, slots=True)
@@ -150,6 +155,8 @@ def _take(said: str, names: Collection[str]) -> tuple[str | None, str]:
 def read(text: str, rooms: Mapping[str, str], postures: Mapping[str, str]) -> Asked | None:
     """What was asked, or None. The maps give a Place or posture for each plain name."""
     said = plain(text)
+    if _WHO.match(said) is not None:
+        return Asked(Kind.WHO)
     if (found := _FIND.match(said)) is not None:
         return Asked(Kind.FIND, found["what"])
     name, rest = _take(said, rooms)
