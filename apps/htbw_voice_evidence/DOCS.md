@@ -16,12 +16,14 @@ installations, settings and stored Voiceprints are unaffected by the rename.
 
 - **Enrollment.** It creates one **Voiceprint** from the ten phrases a person records in BehavesWell Core, then
   keeps or deletes the recordings as the household chose.
-- **Accuracy test.** It checks how well the enrolled voices are told apart, using commands people read for the
-  test. It keeps results, never the sound, and deletes them with the Voiceprint.
-- **Comparison, not in use yet.** It can compare a voice with every enrolled Voiceprint and give each a Match
-  Level. This stays switched off until its accuracy has been tested with real voices.
+- **Training.** It says how closely each command a person reads matches their Voiceprint, and adds those commands to it
+  when the person chooses. It keeps the results and a voiceprint of each command, never the sound, and deletes them with
+  the Voiceprint.
+- **Comparison, not used for everyday requests yet.** It can compare a voice with every enrolled Voiceprint and give
+  each a Match Level. How close a voice must be depends on the household's language; a language that hasn't been measured
+  gets the strictest limits. English, Spanish, Catalan, Gujarati and Tamil have been measured.
 
-People enroll, test and delete their voice in BehavesWell Core, on their own page under **People**. This App has
+People enroll, train and delete their voice in BehavesWell Core, on their own page under **People**. This App has
 no page of its own for that.
 
 The App does not resolve who a person is, does not compute identity confidence, and does

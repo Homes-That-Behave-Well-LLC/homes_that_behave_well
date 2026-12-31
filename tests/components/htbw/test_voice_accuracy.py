@@ -1,4 +1,4 @@
-"""WP-91 (#164, DL-270): the household voice accuracy test, from the panel to the App.
+"""WP-91 (#164; DL-270, DL-292): training a voiceprint, from the panel to the App.
 
 Verifies BW-REQ-2490 and BW-REQ-2491. The App and the voice assistant are synthetic, and the
 sound is generated, never anyone's voice.
@@ -7,6 +7,7 @@ sound is generated, never anyone's voice.
 from __future__ import annotations
 
 import base64
+import re
 from pathlib import Path
 from typing import Any
 
@@ -24,6 +25,8 @@ from custom_components.htbw.websocket import (
     COMMAND_ACCURACY_AGREE,
     COMMAND_ACCURACY_CAPTURE,
     COMMAND_ACCURACY_DELETE,
+    COMMAND_ACCURACY_KEEP,
+    COMMAND_ACCURACY_RESET,
     COMMAND_ACCURACY_RESULTS,
 )
 
@@ -34,6 +37,8 @@ from .test_voice_assistant_capture import SATELLITE, Assistant, _code, _sound
 from .test_voice_assistant_capture import assistant as assistant  # noqa: PLC0414
 
 URL = "http://local-htbw-voice-evidence:8099/v1/accuracy"
+RESET_URL = "http://local-htbw-voice-evidence:8099/v1/voiceprints/reset"
+LEVELS = {"level_before": "low", "level_now": "moderate"}
 GROUP = {"distance": "near", "length": "short", "tested": 1, "compared": 1, "right": 1}
 
 
@@ -43,6 +48,8 @@ class Scoring:
     def __init__(self) -> None:
         self.samples: list[dict[str, Any]] = []
         self.deleted: list[str] = []
+        self.added = 0
+        self.languages: list[str | None] = []
         self.answer: dict[str, Any] = {}
 
     def _say(self, name: str, method: str, url: Any, usual: Any) -> AiohttpClientMockResponse:
@@ -57,14 +64,23 @@ class Scoring:
 
     async def sample(self, method: str, url: Any, data: Any) -> AiohttpClientMockResponse:
         self.samples.append(data)
-        usual = {"person_id": data["person_id"], "outcome": "scored", "reason_code": None}
+        usual = {"person_id": data["person_id"], "outcome": "scored", "reason_code": None, **LEVELS}
         return self._say("sample", method, url, usual)
 
     async def results(self, method: str, url: Any, data: Any) -> AiohttpClientMockResponse:
-        read = [{"command": s["command"], "distance": s["distance"]} for s in self.samples]
+        self.languages.append(url.query.get("language"))
+        read = [
+            {"command": s["command"], "distance": s["distance"], **LEVELS, "score": 0.7}
+            for s in self.samples
+        ]
         people = [
             {"person_id": OTHER, "read": [{"command": 7, "distance": "far"}], "groups": []},
-            {"person_id": SELF, "read": read, "groups": [{**GROUP, "score": 0.7}]},
+            {
+                "person_id": SELF,
+                "read": read,
+                "groups": [{**GROUP, "score": 0.7}],
+                "added": self.added,
+            },
         ]
         usual = {"outcome": "reported", "reason_code": None, "people": people}
         return self._say("results", method, url, usual)
@@ -74,13 +90,25 @@ class Scoring:
         usual = {"person_id": data["person_id"], "outcome": "deleted", "reason_code": None}
         return self._say("delete", method, url, usual)
 
+    async def keep(self, method: str, url: Any, data: Any) -> AiohttpClientMockResponse:
+        self.added = len(self.samples)
+        usual = {"person_id": data["person_id"], "outcome": "kept", "reason_code": None}
+        return self._say("keep", method, url, usual)
+
+    async def reset(self, method: str, url: Any, data: Any) -> AiohttpClientMockResponse:
+        self.added = 0
+        usual = {"person_id": data["person_id"], "outcome": "reset", "reason_code": None}
+        return self._say("reset", method, url, usual)
+
 
 @pytest.fixture
 def scoring(voice_app: EnrollingApp, aioclient_mock: AiohttpClientMocker) -> Scoring:
-    voice_app.capabilities = ["enrollment", "accuracy_test"]
+    voice_app.capabilities = ["enrollment", "accuracy_test", "voiceprint_training"]
     voice_app.people.append(SELF)
     fake = Scoring()
-    aioclient_mock.get(URL, side_effect=fake.results)
+    aioclient_mock.get(re.compile(rf"^{re.escape(URL)}\?"), side_effect=fake.results)
+    aioclient_mock.post(f"{URL}/keep", side_effect=fake.keep)
+    aioclient_mock.post(RESET_URL, side_effect=fake.reset)
     aioclient_mock.post(f"{URL}/samples", side_effect=fake.sample)
     aioclient_mock.post(f"{URL}/delete", side_effect=fake.delete)
     return fake
@@ -126,13 +154,20 @@ async def _delete(ws: Any, who: str = SELF) -> Any:
     return await _ws(ws, {"type": COMMAND_ACCURACY_DELETE, "person_id": who})
 
 
+async def _keep(ws: Any, who: str = SELF) -> Any:
+    return await _ws(ws, {"type": COMMAND_ACCURACY_KEEP, "person_id": who})
+
+
+async def _reset(ws: Any, who: str = SELF) -> Any:
+    return await _ws(ws, {"type": COMMAND_ACCURACY_RESET, "person_id": who})
+
+
 async def test_nothing_listens_until_the_person_agrees(
     ws: Any, scoring: Scoring, assistant: Assistant
 ) -> None:
     assert (await _voice(ws))["accuracy"] == {
         "available": True,
         "blocker": None,
-        "alone": True,
         "assistants": [
             {"entity_id": SATELLITE, "name": "Kitchen assistant", "area": "Synthetic Kitchen"}
         ],
@@ -144,8 +179,8 @@ async def test_nothing_listens_until_the_person_agrees(
     assistant.heard = [_sound(1), None]
     answer = await _read(ws)
     assert answer["success"], answer
-    # The page learns that it is done, and nothing of the sound, the words or the score.
-    assert answer["result"] is None
+    # The page learns the two levels, and nothing of the sound, the words or the score.
+    assert answer["result"] == LEVELS
     (call,) = assistant.calls
     assert call.data["question"] == "Read the command now."
     assert scoring.samples == [
@@ -154,6 +189,7 @@ async def test_nothing_listens_until_the_person_agrees(
             "command": 0,
             "distance": "near",
             "length": "short",
+            "language": "en",
             "voice_sample": base64.b64encode(_sound(1)).decode(),
         }
     ]
@@ -161,13 +197,35 @@ async def test_nothing_listens_until_the_person_agrees(
     assert (scoring.samples[1]["length"], scoring.samples[1]["distance"]) == ("longer", "far")
 
 
-async def test_the_results_are_this_persons_counts_and_nothing_else(ws: Any) -> None:
+async def test_the_results_are_this_persons_counts_and_levels_and_nothing_else(
+    ws: Any, scoring: Scoring
+) -> None:
     await _agree(ws)
     await _read(ws, 3)
     assert (await _results(ws))["result"] == {
-        "read": [{"command": 3, "distance": "near"}],
+        "read": [{"command": 3, "distance": "near", **LEVELS}],
         "groups": [GROUP],
+        "added": 0,
     }
+    assert set(scoring.languages) == {"en"}
+
+
+async def test_nothing_is_added_until_the_person_keeps_it_and_it_can_be_taken_out(
+    ws: Any, scoring: Scoring
+) -> None:
+    await _agree(ws)
+    await _read(ws, 3)
+    assert (await _results(ws))["result"]["added"] == 0
+    assert (await _keep(ws))["result"]["added"] == 1
+    assert (await _reset(ws))["result"]["added"] == 0
+    scoring.answer["keep"] = {
+        "person_id": SELF,
+        "outcome": "not_changed",
+        "reason_code": "nothing_to_keep",
+    }
+    assert _code(await _keep(ws)) == "accuracy_failed_nothing_to_keep"
+    scoring.answer["reset"] = {"person_id": OTHER, "outcome": "reset"}
+    assert _code(await _reset(ws)) == "accuracy_failed_malformed_response"
 
 
 async def test_deleting_the_results_ends_the_agreement(
@@ -185,7 +243,7 @@ async def test_no_one_else_can_run_it_or_see_it(
 ) -> None:
     """An administrator, but neither this Person nor their caretaker."""
     voice_app.people.append(OTHER)
-    for step in (_agree, _results, _delete):
+    for step in (_agree, _results, _delete, _keep, _reset):
         assert (await step(ws, OTHER))["success"] is False
     assert (await _read(ws, who=OTHER))["success"] is False
     assert assistant.calls == []
@@ -208,13 +266,8 @@ async def test_why_it_cannot_be_started(
     assert (offer["available"], offer["blocker"]) == (False, "no_assistant")
     assistant.state()
 
-    # Somebody else is enrolled: there is a voice to tell this one apart from.
-    voice_app.people.append(OTHER)
-    await evidence.async_refresh()
-    assert (await _voice(ws))["accuracy"]["alone"] is False
-    voice_app.people.remove(OTHER)
-
-    voice_app.capabilities = ["enrollment"]
+    # An App that scores commands but can't say how close they came is too old.
+    voice_app.capabilities = ["enrollment", "accuracy_test"]
     assert _code(await _agree(ws)) == "app_update_needed"
     assert (await _voice(ws))["accuracy"]["blocker"] == "app_update_needed"
 
@@ -288,6 +341,11 @@ async def test_a_command_that_was_not_heard_is_not_sent(
         ("<html>", "accuracy_failed_malformed_response"),
         ([], "accuracy_failed_malformed_response"),
         ({"person_id": OTHER, "outcome": "scored"}, "accuracy_failed_malformed_response"),
+        ({"person_id": SELF, "outcome": "scored"}, "accuracy_failed_malformed_response"),
+        (
+            {"person_id": SELF, "outcome": "scored", **LEVELS, "level_now": 0.7},
+            "accuracy_failed_malformed_response",
+        ),
         ({"person_id": SELF, "outcome": "unavailable"}, "accuracy_failed_unknown"),
         (
             {"person_id": SELF, "outcome": "x", "reason_code": "unsupported_audio"},
@@ -336,6 +394,6 @@ async def test_without_the_household_or_the_app_connection(
             voice_evidence.VoiceEvidenceConnection, "from_entry", classmethod(lambda *_: None)
         )
         manager = entry.runtime_data.voice_evidence
-        assert await manager.async_accuracy("", None) == (None, "app_not_configured")
+        assert await manager.async_accuracy("accuracy", None) == (None, "app_not_configured")
     monkeypatch.setattr(websocket, "household_entry", lambda _hass: None)
     assert _code(await _agree(ws)) == "not_loaded"

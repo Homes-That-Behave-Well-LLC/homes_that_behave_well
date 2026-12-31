@@ -76,6 +76,15 @@ export function deleteVoiceTest(hass, personId) {
   return hass.callWS({ type: "htbw/people/voice_accuracy/delete", person_id: personId });
 }
 
+// Adds the commands read to the voiceprint, or takes out everything that was added (DL-292).
+export function keepVoiceTraining(hass, personId) {
+  return hass.callWS({ type: "htbw/people/voice_accuracy/keep", person_id: personId });
+}
+
+export function resetVoiceTraining(hass, personId) {
+  return hass.callWS({ type: "htbw/people/voice_accuracy/reset", person_id: personId });
+}
+
 // One phrase, saved by the App so the enrollment can be finished later (DL-264).
 export function saveVoicePhrase(hass, personId, index, recording, microphone = null) {
   return postEnrollment(hass, { person_id: personId, index, recording, ...(microphone ? { microphone } : {}) });

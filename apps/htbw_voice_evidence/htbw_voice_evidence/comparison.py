@@ -30,10 +30,15 @@ def similarity(sample: np.ndarray, voiceprint: np.ndarray) -> float:
 
 
 def compare(
-    sample: np.ndarray, voiceprints: Mapping[str, np.ndarray], mapper: MatchLevelMapper
+    sample: np.ndarray,
+    voiceprints: Mapping[str, np.ndarray],
+    mapper: MatchLevelMapper,
+    *,
+    language: str | None,
+    seconds: float,
 ) -> dict[str, MatchLevel]:
     """A Match Level for every Voiceprint, by person_id. Fails whole, never in part."""
     return {
-        person_id: mapper.map(similarity(sample, embeddings))
+        person_id: mapper.map(similarity(sample, embeddings), language=language, seconds=seconds)
         for person_id, embeddings in voiceprints.items()
     }

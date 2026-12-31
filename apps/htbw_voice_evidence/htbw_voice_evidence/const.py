@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Final
 
-APP_VERSION: Final = "0.5.2"
+APP_VERSION: Final = "0.6.0"
 CONTRACT_VERSION: Final = "1.0"
 
 DEFAULT_PORT: Final = 8099
@@ -26,6 +26,10 @@ CAPABILITY_ENROLLMENT_RESUME: Final = "enrollment_resume"
 CAPABILITY_COMPARISON: Final = "comparison"
 # ... and scores commands a known Person reads, for the household accuracy test (DL-270).
 CAPABILITY_ACCURACY_TEST: Final = "accuracy_test"
+# ... and says how each command matched, and can keep them in the Voiceprint (DL-292).
+CAPABILITY_TRAINING: Final = "voiceprint_training"
+# A Voiceprint holds its enrollment phrases and at most this many in all (DL-269).
+VOICEPRINT_MAX_ELEMENTS: Final = 40
 # How many commands BehavesWell Core has each Person read at each distance.
 ACCURACY_COMMAND_COUNT: Final = 20
 # An unfinished enrollment and everything it saved is deleted after this many days (DL-264).
@@ -88,6 +92,8 @@ REASON_NO_CURRENT_VOICEPRINT: Final = "no_current_voiceprint"
 REASON_VOICEPRINTS_INCOMPATIBLE: Final = "voiceprints_incompatible"
 REASON_UNSUPPORTED_SAMPLE: Final = "unsupported_audio"
 MAX_REQUEST_ID_LENGTH: Final = 128
+MAX_LANGUAGE_LENGTH: Final = 35
+REASON_NOTHING_TO_KEEP: Final = "nothing_to_keep"
 # Voice Identity branch in HTBW Connected Storage (DL-151 Decision 7, #212).
 REASON_EXTERNAL_STORAGE_NOT_PROVISIONED: Final = "external_storage_not_provisioned"
 REASON_EXTERNAL_STORAGE_AMBIGUOUS: Final = "external_storage_ambiguous"

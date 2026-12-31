@@ -128,7 +128,9 @@ from .tracker_save import async_save_trackers
 from .vocabulary import VocabularyError, VocabularyGroup, validate_function_names, validate_groups
 from .voice_accuracy import (
     async_agree,
+    async_forget_added,
     async_forget_results,
+    async_keep_commands,
     async_results,
     async_test_command,
 )
@@ -159,6 +161,8 @@ COMMAND_ACCURACY_AGREE = "htbw/people/voice_accuracy/agree"
 COMMAND_ACCURACY_CAPTURE = "htbw/people/voice_accuracy/capture"
 COMMAND_ACCURACY_RESULTS = "htbw/people/voice_accuracy/results"
 COMMAND_ACCURACY_DELETE = "htbw/people/voice_accuracy/delete"
+COMMAND_ACCURACY_KEEP = "htbw/people/voice_accuracy/keep"
+COMMAND_ACCURACY_RESET = "htbw/people/voice_accuracy/reset"
 COMMAND_VOICE_RETRY = "htbw/people/voice_identity/retry_deletion"
 COMMAND_SETUP_UPDATE = "htbw/people/setup/update"
 COMMAND_SETUP_RESET = "htbw/people/setup/reset"
@@ -226,6 +230,8 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_accuracy_capture,
         ws_accuracy_results,
         ws_accuracy_delete,
+        ws_accuracy_keep,
+        ws_accuracy_reset,
         ws_voice_retry,
         ws_setup_update,
         ws_setup_reset,
@@ -559,7 +565,7 @@ async def ws_accuracy_agree(
 async def ws_accuracy_capture(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """Record and score one command; answers when it is done, never with the sound."""
+    """Record and score one command; answers with its two levels, never with the sound."""
     await _async_accuracy(
         hass,
         connection,
@@ -584,7 +590,7 @@ async def ws_accuracy_capture(
 async def ws_accuracy_results(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """The Person's own accuracy test counts (DL-270)."""
+    """The Person's own accuracy test counts and levels (DL-270, DL-292)."""
     await _async_accuracy(
         hass,
         connection,
@@ -607,6 +613,40 @@ async def ws_accuracy_delete(
         connection,
         msg,
         lambda entry: async_forget_results(hass, entry, connection.user, msg["person_id"]),
+    )
+
+
+@websocket_api.websocket_command(
+    {probatio.Required("type"): COMMAND_ACCURACY_KEEP, probatio.Required("person_id"): str}
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.async_response
+async def ws_accuracy_keep(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Add the commands the Person read to their voiceprint (DL-292)."""
+    await _async_accuracy(
+        hass,
+        connection,
+        msg,
+        lambda entry: async_keep_commands(hass, entry, connection.user, msg["person_id"]),
+    )
+
+
+@websocket_api.websocket_command(
+    {probatio.Required("type"): COMMAND_ACCURACY_RESET, probatio.Required("person_id"): str}
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.async_response
+async def ws_accuracy_reset(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Put the Person's voiceprint back to its enrollment phrases (DL-269)."""
+    await _async_accuracy(
+        hass,
+        connection,
+        msg,
+        lambda entry: async_forget_added(hass, entry, connection.user, msg["person_id"]),
     )
 
 

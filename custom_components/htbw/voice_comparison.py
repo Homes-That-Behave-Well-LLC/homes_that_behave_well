@@ -4,11 +4,11 @@ Asks the Voice Evidence App to compare one voice sample with every current Voice
 turns its answer into observations for ``identity_fusion``. It decides nothing: a Match Level
 is the App's own value, kept as reported, and never a confidence band.
 
-**Nothing calls this for everyday requests.** Listening to them needs its own approval and its
-own consent wording (DL-268, DL-269), and the App cannot compare until its levels are
-calibrated.
+**Nothing calls this for everyday requests yet** (#165). The App cannot compare until its levels
+are calibrated for its encoder.
 
-The App is told an opaque request id, when the voice was heard and the sound, nothing else.
+The App is told an opaque request id, when the voice was heard, the household's language and the
+sound, nothing else.
 An answer is used whole or not at all: one that misses a Person, or that was made with another
 encoder, is rejected and the App is asked for its state again. Somebody whose consent does not
 stand is left out, also when it was withdrawn while the App was working.

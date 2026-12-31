@@ -306,6 +306,8 @@ CAPABILITY_ENROLLMENT = "enrollment"
 CAPABILITY_ENROLLMENT_RESUME = "enrollment_resume"
 # ... and when it scores commands for the household accuracy test (DL-270).
 CAPABILITY_ACCURACY_TEST = "accuracy_test"
+# ... and when it says how each command matched and can add them to the Voiceprint (DL-292).
+CAPABILITY_TRAINING = "voiceprint_training"
 # ... and when its Match Levels are calibrated, so it can answer Contract C (DL-268).
 CAPABILITY_COMPARISON = "comparison"
 
@@ -392,9 +394,9 @@ async def async_request_accuracy(
     path: str,
     body: dict[str, Any] | None,
 ) -> tuple[dict[str, Any] | None, str]:
-    """One accuracy test request (DL-270). Without a body it reads the results."""
+    """One accuracy test request (DL-270). Without a body it reads."""
     return await _async_request_json(
-        hass, connection, f"/v1/accuracy{path}", body, VOICE_EVIDENCE_ENROLL_TIMEOUT_SECONDS
+        hass, connection, f"/v1/{path}", body, VOICE_EVIDENCE_ENROLL_TIMEOUT_SECONDS
     )
 
 
@@ -580,8 +582,8 @@ class VoiceEvidenceManager:
         )
 
     def supports_accuracy_test(self) -> bool:
-        """Whether the installed App scores commands for the accuracy test (DL-270)."""
-        return self.status is not None and CAPABILITY_ACCURACY_TEST in (
+        """Whether the installed App scores commands and can train with them (DL-270, DL-292)."""
+        return self.status is not None and {CAPABILITY_ACCURACY_TEST, CAPABILITY_TRAINING} <= set(
             self.status.optional_capabilities
         )
 
@@ -604,13 +606,17 @@ class VoiceEvidenceManager:
     async def async_compare(
         self, request_id: str, observed_at: str, sound: bytes
     ) -> tuple[dict[str, Any] | None, str]:
-        """One Contract C request, with nothing about who, where or on what device."""
+        """One Contract C request, with nothing about who, where or on what device.
+
+        The household's language sets how close a match must be (DL-292).
+        """
         connection = VoiceEvidenceConnection.from_entry(self.entry)
         if connection is None:
             return None, "app_not_configured"
         body = {
             "request_id": request_id,
             "observed_at": observed_at,
+            "language": self.hass.config.language,
             "voice_sample": base64.b64encode(sound).decode("ascii"),
         }
         return await _async_request_json(
@@ -635,9 +641,10 @@ class VoiceEvidenceManager:
             "command": command,
             "distance": distance,
             "length": length,
+            "language": self.hass.config.language,
             "voice_sample": base64.b64encode(sound).decode("ascii"),
         }
-        return await self.async_accuracy("/samples", body)
+        return await self.async_accuracy("accuracy/samples", body)
 
     def retention_applied(self) -> bool:
         """Whether the App reports the household's choice about recordings as applied.

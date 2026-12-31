@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.0
+
+- **Train your voiceprint** (issue #164, DL-292), with BehavesWell Core 0.36.0:
+  - Each command a person reads gets two Match Levels: with the enrollment phrases alone, and with the commands read
+    before it. It is matched first and added afterwards.
+  - `POST /v1/accuracy/keep` adds the commands to the Voiceprint: the ten enrollment phrases always stay, with the
+    latest 30 commands. `POST /v1/voiceprints/reset` takes them out again.
+  - The voice numbers of each command are kept with the results and deleted with them. The sound is never stored.
+  - Results from an earlier version have no voice numbers, so those commands have to be read again.
+- **Match Levels are calibrated** for the pinned encoder (DL-292), by language and length of speech, from public
+  recordings with simulated room sound. A language that wasn't measured gets the strictest limits. Comparisons now
+  answer with levels; BehavesWell Core doesn't use them for everyday requests yet.
+
 ## 0.5.2
 
 - **App icon** (issue #228, DL-275): Home Assistant shows the approved BehavesWell Voice Evidence mark

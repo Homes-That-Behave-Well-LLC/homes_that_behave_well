@@ -20,6 +20,7 @@ from aiohttp import web
 
 from . import accuracy, const
 from .api import create_app
+from .calibration import CALIBRATED_COMPATIBILITY_ID, CalibratedMatchLevelMapper
 from .comparison import compare
 from .encoder import (
     Encoder,
@@ -80,9 +81,15 @@ EncoderFactory = Callable[[bytes, EncoderIdentity], Encoder]
 MapperFactory = Callable[[str], MatchLevelMapper]
 
 
-def default_mapper_factory(_compatibility_id: str) -> MatchLevelMapper:
-    """No encoder has a calibration yet (DL-268)."""
+def default_mapper_factory(compatibility_id: str) -> MatchLevelMapper:
+    """The measured levels, for the one encoder they were measured with (DL-292)."""
+    if compatibility_id == CALIBRATED_COMPATIBILITY_ID:
+        return CalibratedMatchLevelMapper()
     return UncalibratedMatchLevelMapper()
+
+
+def _seconds(pcm: bytes) -> float:
+    return len(pcm) / (const.AUDIO_SAMPLE_RATE_HZ * const.AUDIO_SAMPLE_WIDTH_BYTES)
 
 
 def default_encoder_factory(model_bytes: bytes, identity: EncoderIdentity) -> Encoder:
@@ -590,7 +597,7 @@ class EvidenceRuntime:
                 const.CAPABILITY_ENROLLMENT_RESUME,
                 const.CAPABILITY_ACCURACY_TEST,
                 *(
-                    [const.CAPABILITY_COMPARISON]
+                    [const.CAPABILITY_COMPARISON, const.CAPABILITY_TRAINING]
                     if identity and self._mapper_factory(identity.compatibility_id).calibrated
                     else []
                 ),
@@ -685,7 +692,9 @@ class EvidenceRuntime:
         log_event(_LOGGER, logging.INFO, "contract_b_enrollment", outcome=outcome, reason=reason)
         return {"person_id": person_id, "outcome": outcome, "reason_code": reason}
 
-    def compare_voice(self, request_id: str, pcm: bytes) -> dict[str, Any]:
+    def compare_voice(
+        self, request_id: str, pcm: bytes, language: str | None = None
+    ) -> dict[str, Any]:
         """Contract C for one voice sample (blocking; the API runs it off the loop).
 
         Either one Match Level for every current Voiceprint, or one technical outcome. The
@@ -696,14 +705,14 @@ class EvidenceRuntime:
             "request_id": request_id,
             "compatibility_id": encoder.identity.compatibility_id if encoder else None,
         }
-        outcome, reason, matches = self._compare(encoder, pcm)
+        outcome, reason, matches = self._compare(encoder, pcm, language)
         log_event(_LOGGER, logging.INFO, "contract_c_comparison", outcome=outcome, reason=reason)
         if matches is None:
             return {**answer, "outcome": outcome, "reason_code": reason}
         return {**answer, "results": [{"matches": matches}]}
 
     def _compare(
-        self, encoder: Encoder | None, pcm: bytes
+        self, encoder: Encoder | None, pcm: bytes, language: str | None
     ) -> tuple[str, str | None, list[dict[str, str]] | None]:
         status, reason = self.availability()
         if encoder is None or status != "available":
@@ -729,6 +738,8 @@ class EvidenceRuntime:
                 encoder.embed(pcm),
                 {record.person_id: self.store.load_embeddings(record) for record in current},
                 mapper,
+                language=language,
+                seconds=_seconds(pcm),
             )
         except EncoderInputError:
             return const.OUTCOME_NO_USABLE_OBSERVATION, const.REASON_UNSUPPORTED_SAMPLE, None
@@ -755,15 +766,65 @@ class EvidenceRuntime:
         }
 
     def score_accuracy(
-        self, person_id: str, command: int, distance: str, length: str, pcm: bytes
+        self,
+        person_id: str,
+        command: int,
+        distance: str,
+        length: str,
+        pcm: bytes,
+        language: str | None = None,
     ) -> dict[str, Any]:
         """Score one command ``person_id`` read for the accuracy test (blocking; DL-270).
 
-        The sample is held in memory only. Answers ``scored`` or why not, never the score.
+        The sample is held in memory only. Answers ``scored`` with its Match Levels, or why
+        not; never the score.
         """
         outcome, reason = self._score_accuracy(person_id, command, distance, length, pcm)
         log_event(_LOGGER, logging.INFO, "accuracy_sample", outcome=outcome, reason=reason)
-        return {"person_id": person_id, "outcome": outcome, "reason_code": reason}
+        answer = {"person_id": person_id, "outcome": outcome, "reason_code": reason}
+        if outcome != "scored":
+            return answer
+        encoder = self._encoder
+        current = self._current_voiceprints(encoder.identity.compatibility_id) if encoder else {}
+        read = self._read_commands(current[person_id], language) if person_id in current else []
+        latest = read[-1] if read else {}
+        return {**answer, **{key: latest.get(key) for key in ("level_before", "level_now")}}
+
+    def _read_commands(
+        self, record: VoiceprintRecord, language: str | None
+    ) -> list[dict[str, Any]]:
+        """The commands read, in order, each with its two Match Levels (DL-292).
+
+        ``level_before`` is with the enrollment phrases alone and ``level_now`` with the
+        commands read before it too. None when the encoder has no calibration.
+        """
+        trials = accuracy.from_json(
+            self.store.read_accuracy(record.person_id), record.compatibility_id
+        )
+        mapper = self._mapper_factory(record.compatibility_id)
+        levels: list[tuple[str | None, str | None]] = [(None, None)] * len(trials)
+        if trials and mapper.calibrated:
+            try:
+                found = accuracy.matches(self.store.load_embeddings(record), trials)
+            except (EncoderError, StorageError, OSError, ValueError):
+                found = []
+            if found:
+                levels = [
+                    (
+                        mapper.map(before, language=language, seconds=trial.seconds).value,
+                        mapper.map(now, language=language, seconds=trial.seconds).value,
+                    )
+                    for (before, now), trial in zip(found, trials, strict=True)
+                ]
+        return [
+            {
+                "command": trial.command,
+                "distance": trial.distance,
+                "level_before": before,
+                "level_now": now,
+            }
+            for trial, (before, now) in zip(trials, levels, strict=True)
+        ]
 
     def _score_accuracy(
         self, person_id: str, command: int, distance: str, length: str, pcm: bytes
@@ -778,15 +839,22 @@ class EvidenceRuntime:
                 return const.OUTCOME_UNAVAILABLE, const.REASON_NO_CURRENT_VOICEPRINT
             if not any(pcm):
                 raise EncoderInputError("the sample is silent")
-            own, others = accuracy.score(
-                encoder.embed(pcm),
-                {key: self.store.load_embeddings(record) for key, record in current.items()},
-                person_id,
-            )
-            seconds = len(pcm) / (const.AUDIO_SAMPLE_RATE_HZ * const.AUDIO_SAMPLE_WIDTH_BYTES)
+            sample = encoder.embed(pcm)
+            prints = {key: self.store.load_embeddings(record) for key, record in current.items()}
+            # Without anything added: a command read again must not be compared with itself.
+            prints[person_id] = accuracy.enrolled_part(prints[person_id])
+            own, others = accuracy.score(sample, prints, person_id)
             self.lifecycle.save_accuracy(
                 current[person_id],
-                accuracy.Trial(command, distance, length, round(seconds, 2), own, others),
+                accuracy.Trial(
+                    command,
+                    distance,
+                    length,
+                    round(_seconds(pcm), 2),
+                    own,
+                    others,
+                    tuple(float(value) for value in sample),
+                ),
             )
         except EncoderInputError:
             return const.OUTCOME_NO_USABLE_OBSERVATION, const.REASON_UNSUPPORTED_SAMPLE
@@ -798,24 +866,53 @@ class EvidenceRuntime:
             return const.OUTCOME_COMPARISON_FAILED, const.REASON_ENROLLMENT_STORAGE_ERROR
         return "scored", None
 
-    def accuracy_results(self) -> dict[str, Any]:
-        """What the accuracy test found so far, in counts only (blocking; DL-270)."""
+    def accuracy_results(self, language: str | None = None) -> dict[str, Any]:
+        """What the accuracy test found so far: counts and Match Levels (blocking; DL-270)."""
         encoder = self._encoder
         status, reason = self.availability()
         if encoder is None or status != "available":
             return {"outcome": const.OUTCOME_UNAVAILABLE, "reason_code": reason}
         active = encoder.identity.compatibility_id
         people = []
-        for person_id in self._current_voiceprints(active):
+        for person_id, record in self._current_voiceprints(active).items():
             trials = accuracy.from_json(self.store.read_accuracy(person_id), active)
             people.append(
                 {
                     "person_id": person_id,
-                    "read": [{"command": t.command, "distance": t.distance} for t in trials],
+                    "read": self._read_commands(record, language),
                     "groups": accuracy.summarize(trials),
+                    "added": max(0, record.embedding_count - const.ENROLLMENT_RECORDING_COUNT),
                 }
             )
         return {"outcome": "reported", "reason_code": None, "people": people}
+
+    def keep_commands(self, person_id: str) -> dict[str, Any]:
+        """Add the commands read to the Person's Voiceprint (blocking; DL-292)."""
+        return self._change_voiceprint(person_id, "kept", keep=True)
+
+    def forget_added(self, person_id: str) -> dict[str, Any]:
+        """Take everything added to the Voiceprint out again (blocking; DL-269)."""
+        return self._change_voiceprint(person_id, "reset", keep=False)
+
+    def _change_voiceprint(self, person_id: str, done: str, *, keep: bool) -> dict[str, Any]:
+        status, reason = self.availability()
+        if self.lifecycle is None or status != "available":
+            outcome = const.OUTCOME_UNAVAILABLE
+        else:
+            outcome = "not_changed"
+            try:
+                if not keep:
+                    self.lifecycle.forget_added(person_id)
+                elif not self.lifecycle.keep_commands(person_id):
+                    reason = const.REASON_NOTHING_TO_KEEP
+                if reason is None:
+                    outcome = done
+            except VoiceprintNotFoundError:
+                reason = const.REASON_NO_CURRENT_VOICEPRINT
+            except (EncoderUnavailableError, StorageError, OSError, ValueError):
+                reason = const.REASON_ENROLLMENT_STORAGE_ERROR
+        log_event(_LOGGER, logging.INFO, "voiceprint_training", outcome=outcome, reason=reason)
+        return {"person_id": person_id, "outcome": outcome, "reason_code": reason}
 
     def delete_accuracy(self, person_id: str) -> dict[str, Any]:
         """Delete the Person's accuracy test results; their Voiceprint stays (blocking)."""

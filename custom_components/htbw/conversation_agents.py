@@ -84,8 +84,9 @@ CONF_WEB_SEARCH = "web_search"
 # What an agent is told about the web (DL-291). It also tells an agent with it from one without.
 _WEB = (
     "You may search the web for general and current questions, and to say more about a news "
-    "headline. Say that it came from the web and name the site. Never put anything about this "
-    "home or the people in it in a search."
+    "headline. If the story's own page can't be read, search for what other sites say about the "
+    "same story before you say there is no more. Say that it came from the web and name the site. "
+    "Never put anything about this home or the people in it in a search."
 )
 _NO_WEB = (
     "You can't search the web. About a news story, say only what its headline and summary say, "

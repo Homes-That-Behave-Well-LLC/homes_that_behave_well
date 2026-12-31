@@ -418,13 +418,15 @@ used, nothing is chosen until the person chooses. An assistant prompts and stops
 enrollment (DL-266). Once nothing is left of an enrollment, the consent row says it ended and why, and the button is *Voice
 Enrollment* again (DL-265).
 
-**Voice accuracy test (DL-270).** Once someone is enrolled, the Voice Identity card also has *Test voice
-recognition*, for the Person or the caretaker who may enroll them, disabled with the reason when it can't be
-used. It opens a dialog (`voice-accuracy-dialog.js`): what the test involves with *Agree and start*, one card for
+**Train your voiceprint (DL-270, DL-292).** Once someone is enrolled, the Voice Identity card also has *Train your
+voiceprint*, for the Person or the caretaker who may enroll them, disabled with the reason when it can't be
+used. It opens a dialog (`voice-accuracy-dialog.js`): what training involves with *Agree and start*, one card for
 each command, first close to a voice assistant and then from across the Room, then the results. The next command
-follows by itself until *Pause*, and it waits before the move across the Room. Results are counts, for short and
-longer commands and for each distance, and never a score. They say when there was no one to be told apart from.
-Closing keeps what was read; *Delete results* asks first.
+follows by itself until *Pause*, and it waits before the move across the Room. After each command, two Match Levels
+show how it matched the original voiceprint and the one with the phrases added so far. The results count the commands
+at each level, both ways, and never show a score; the *told apart* counts appear only when someone else is enrolled.
+*Keep these phrases* is the only thing that changes the voiceprint, and *Take out added phrases* undoes it. Closing
+keeps what was read; *Delete results* asks first.
 
 **Shown, not set here (DL-252).** What the household chose in Home Assistant and BehavesWell only reads, such
 as the Energy dashboard's meters in Entire Home > Setup, is a plain list with a link to where Home Assistant sets

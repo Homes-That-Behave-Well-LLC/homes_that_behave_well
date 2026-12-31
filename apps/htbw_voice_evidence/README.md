@@ -21,9 +21,11 @@ What it does today:
   BehavesWell Core's Connected Storage, and are checked again after a restore.
 - **Enrollment** (issue #163): ten phrases become one Voiceprint. An enrollment can be finished later while
   the household keeps recordings (DL-264).
-- **Comparison** (issue #164): built, but it answers `unavailable` (`uncalibrated`) until Match Levels are
-  calibrated from an accuracy test with real voices (DL-268).
-- **Accuracy test** (DL-270): scores commands a known person read and reports counts only.
+- **Comparison** (issue #164): Match Levels are calibrated for the pinned encoder, by the household's language and the
+  length of the speech (DL-292). With any other encoder it answers `unavailable` (`uncalibrated`). Nothing in
+  BehavesWell Core uses it for everyday requests yet.
+- **Training and accuracy test** (DL-270, DL-292): scores commands a known person read, reports counts and Match
+  Levels, and adds the commands to the Voiceprint when asked.
 
 What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 Household documentation: [DOCS.md](DOCS.md). Model licence: [MODEL_LICENSE.md](MODEL_LICENSE.md).
@@ -48,9 +50,10 @@ Port 8099, internal network only. Every route requires `Authorization: Bearer <a
 | `GET /v1/status`, `GET /v1/health` | A | Status, reasons and `optional_capabilities` |
 | `POST /v1/enrollments` | B | Create a Voiceprint |
 | `POST /v1/enrollments/recordings` | B | Save one phrase, only while the household keeps recordings |
-| `POST /v1/comparisons` | C | Compare one sample with every current Voiceprint; `uncalibrated` for now |
+| `POST /v1/comparisons` | C | Compare one sample with every current Voiceprint |
 | `POST /v1/enrollments/delete` | D | Delete one person's data, or the whole household's |
-| `POST /v1/accuracy/samples`, `GET /v1/accuracy`, `POST /v1/accuracy/delete` | Accuracy test | Score a command, report counts, delete results |
+| `POST /v1/accuracy/samples`, `GET /v1/accuracy`, `POST /v1/accuracy/delete` | Accuracy test | Score a command, report counts and Match Levels, delete results |
+| `POST /v1/accuracy/keep`, `POST /v1/voiceprints/reset` | Training | Add the commands read to the Voiceprint; go back to the enrollment phrases |
 
 `POST /v1/enrollments` takes `{"person_id": "...", "recordings": [ten base64 strings]}`, each raw 16 kHz
 16-bit mono PCM, or `{"person_id": "...", "saved": true}` to use the ten saved phrases. It answers

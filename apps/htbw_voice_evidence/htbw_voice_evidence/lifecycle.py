@@ -20,7 +20,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .accuracy import Trial, from_json, to_json, with_trial
+from .accuracy import Trial, enrolled_part, from_json, to_json, with_commands, with_trial
 from .const import ENROLLMENT_RECORDING_COUNT
 from .encoder import Encoder, EncoderError, EncoderInputError, validate_embedding
 from .features import AudioContractError, pcm_s16le_to_array
@@ -356,6 +356,47 @@ class VoiceprintLifecycle:
             self._store.write_accuracy(
                 record.person_id, to_json(record.compatibility_id, with_trial(saved, trial))
             )
+
+    def keep_commands(self, person_id: str) -> int:
+        """Add the commands read in the test to the Voiceprint; returns how many it now has.
+
+        They take the place of what was added before. The enrollment phrases always stay.
+        """
+        validate_person_id(person_id)
+        with self._lock:
+            record = self._changeable(person_id)
+            saved = from_json(self._store.read_accuracy(person_id), record.compatibility_id)
+            if not saved:
+                return 0
+            old = self._store.load_embeddings(record)
+            return self._replace_elements(record, with_commands(old, saved))
+
+    def forget_added(self, person_id: str) -> None:
+        """Put the Voiceprint back to its enrollment phrases alone; idempotent."""
+        validate_person_id(person_id)
+        with self._lock:
+            record = self._changeable(person_id)
+            old = self._store.load_embeddings(record)
+            if len(old) > ENROLLMENT_RECORDING_COUNT:
+                self._replace_elements(record, enrolled_part(old))
+
+    def _changeable(self, person_id: str) -> VoiceprintRecord:
+        """The Person's current Voiceprint, for the active encoder."""
+        self._require_writes_allowed()
+        active = self._require_encoder().identity.compatibility_id
+        record = self._store.get_voiceprint(person_id)
+        if (
+            record is None
+            or record.state is not VoiceprintState.CURRENT
+            or record.compatibility_id != active
+        ):
+            raise VoiceprintNotFoundError("no current Voiceprint for this person")
+        return record
+
+    def _replace_elements(self, record: VoiceprintRecord, matrix: np.ndarray) -> int:
+        self._store.write_voiceprint(record, matrix, replace_existing=True)
+        log_event(_LOGGER, logging.INFO, "voiceprint_updated", elements=len(matrix))
+        return len(matrix) - ENROLLMENT_RECORDING_COUNT
 
     def delete_accuracy(self, person_id: str) -> bool:
         with self._lock:

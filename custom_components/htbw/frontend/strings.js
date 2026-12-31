@@ -1765,10 +1765,10 @@ export const STRINGS = Object.freeze({
       savedUntil: (date) => `If this isn't finished by ${date}, the recordings are deleted and the consent ends.`,
       delete: "Delete",
       // The household accuracy test (DL-270).
-      test: "Test voice recognition",
+      test: "Train your voiceprint",
       testBlockers: Object.freeze({
-        no_assistant: "Testing voice recognition needs a voice assistant that is connected and that you can control.",
-        app_update_needed: "Testing voice recognition needs a newer version of the Voice Evidence app.",
+        no_assistant: "Training a voiceprint needs a voice assistant that is connected and that you can control.",
+        app_update_needed: "Training a voiceprint needs a newer version of the Voice Evidence app.",
       }),
       profile: "Voice profile",
       // What the phrases were recorded with (DL-144), and by whom when a caretaker did it.
@@ -2098,7 +2098,7 @@ export const STRINGS = Object.freeze({
   }),
   // The household voice accuracy test (WP-91, DL-270).
   voiceAccuracy: Object.freeze({
-    title: "Test voice recognition",
+    title: "Train your voiceprint",
     // Ten short commands, then ten longer ones: the results are told apart by it.
     commands: Object.freeze([
       "Turn on the lights.",
@@ -2122,20 +2122,32 @@ export const STRINGS = Object.freeze({
       "Lower the office shades when the sun comes in.",
       "What's the temperature outside, and will it rain tonight?",
     ]),
-    noOneYet:
-      "No one else is enrolled yet, so this test can't show a result: there is no one to tell this voice apart from. " +
-      "Have someone else finish Voice Enrollment first.",
-    never: "The commands are only for this test. None of them is carried out.",
+    never: "The commands are only for training. None of them is carried out.",
+    levels: Object.freeze({ no_match: "No match", low: "Low", moderate: "Moderate", high: "High", very_high: "Very high" }),
+    where: Object.freeze({ near: "close by", far: "across the room" }),
+    lastMatch: (command) => `How “${command}” matched:`,
+    match: "Match",
+    original: "Original voiceprint",
+    withAdded: "With phrases added",
+    eachCommand: "Show each command",
+    keep: "Keep these phrases",
+    added: (n) => (n === 1 ? "The voiceprint has 1 phrase added to it." : `The voiceprint has ${n} phrases added to it.`),
+    reset: "Take out added phrases",
     speechToText:
       "Home Assistant also sends each command to that voice assistant's speech-to-text service, " +
       "which may be outside your home.",
     self: Object.freeze({
       what: () =>
         "You'll read 20 everyday commands close to a voice assistant, then the same 20 from across " +
-        "the room. It shows how often your voice is told apart from everyone else enrolled here.",
+        "the room. After each one you see how well it matched your voiceprint, and whether the phrases " +
+        "added so far help. Your voiceprint changes only if you keep them at the end.",
       kept: () =>
-        "The Voice Evidence app keeps only the results, never the sound. You can delete them at any " +
-        "time, and they are deleted with your voice profile.",
+        "The Voice Evidence app keeps the results and a voiceprint of each command, never the sound. You can " +
+        "delete them at any time, and they are deleted with your voice profile.",
+      levels: () => "How many commands reached each match level. Each was matched before it was added.",
+      keep: () =>
+        "If more commands reach a higher level with phrases added, keep them. Your 10 enrollment phrases always " +
+        "stay, and the latest 30 commands join them.",
       agree: () => "By selecting Agree and start, you agree to take part.",
       instruction: () => "Select Read command. When the voice assistant asks, read it aloud in your normal voice.",
       where: Object.freeze({
@@ -2147,10 +2159,15 @@ export const STRINGS = Object.freeze({
     delegated: Object.freeze({
       what: (name) =>
         `${name} will read 20 everyday commands close to a voice assistant, then the same 20 from ` +
-        `across the room. It shows how often ${name}'s voice is told apart from everyone else enrolled here.`,
+        `across the room. After each one you see how well it matched ${name}'s voiceprint, and whether the phrases ` +
+        "added so far help. The voiceprint changes only if you keep them at the end.",
       kept: () =>
-        "The Voice Evidence app keeps only the results, never the sound. You can delete them at any " +
-        "time, and they are deleted with the voice profile.",
+        "The Voice Evidence app keeps the results and a voiceprint of each command, never the sound. You can " +
+        "delete them at any time, and they are deleted with the voice profile.",
+      levels: () => "How many commands reached each match level. Each was matched before it was added.",
+      keep: (name) =>
+        `If more commands reach a higher level with phrases added, keep them. ${name}'s 10 enrollment phrases always ` +
+        "stay, and the latest 30 commands join them.",
       agree: (name) => `By selecting Agree and start, you agree for ${name} to take part, as their caretaker.`,
       instruction: (name) =>
         `Select Read command. When the voice assistant asks, have ${name} read it aloud in their normal voice.`,
@@ -2172,7 +2189,7 @@ export const STRINGS = Object.freeze({
     finishLater: "Stop and see results",
     listening: "Wait for the voice assistant to ask, then read the command. The next one follows by itself.",
     pausing: "Pausing after this command.",
-    resultsTitle: "Voice recognition results",
+    resultsTitle: "How well your voice matched",
     working: "Working…",
     commandsRead: "Commands",
     recognized: "Recognized",
@@ -2181,22 +2198,20 @@ export const STRINGS = Object.freeze({
     outOf: (right, compared) => `${right} of ${compared}`,
     noOneElse: "No one to compare with",
     notRead: "Not read yet",
-    alone:
-      "Some commands were read while no one else was enrolled, so there was no one to tell apart. To " +
-      "count them, have someone else enroll, delete these results and run the test again.",
     left: (n) => (n === 1 ? "1 command hasn't been read yet." : `${n} commands haven't been read yet.`),
     resume: "Read the rest",
     tryAgain: "Try again",
     delete: "Delete results",
     deleteTitle: "Delete these results?",
-    deleteMessage: "The test results will be deleted. The voice profile stays.",
+    deleteMessage: "The results will be deleted. The voice profile stays, with any phrases already added to it.",
     errors: Object.freeze({
       not_loaded: "BehavesWell Core isn't running right now. Try again in a moment.",
       assistant_not_heard: "The voice assistant didn't hear the command. Try again.",
       assistant_cut_short: "The voice assistant stopped listening too early. Try again.",
-      accuracy_not_agreed: "The test was stopped. Close it, then start again.",
+      accuracy_not_agreed: "The training was stopped. Close it, then start again.",
       accuracy_not_enrolled: "There's no voice profile to test. Finish Voice Enrollment first.",
       accuracy_failed_no_current_voiceprint: "There's no voice profile to test. Finish Voice Enrollment first.",
+      accuracy_failed_nothing_to_keep: "There are no commands to add. Read some first.",
       accuracy_failed_unsupported_audio: "The recording couldn't be used. Read the command again.",
       accuracy_failed_storage_error:
         "The Voice Evidence app couldn't use its storage. Check the home's Connected Storage.",

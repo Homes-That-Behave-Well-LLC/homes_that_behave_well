@@ -179,5 +179,5 @@ def test_uncalibrated_mapper_never_guesses(similarity: float) -> None:
     mapper = UncalibratedMatchLevelMapper()
     assert mapper.calibrated is False
     with pytest.raises(MatchLevelUncalibratedError) as info:
-        mapper.map(similarity)
+        mapper.map(similarity, language="en", seconds=2.0)
     assert info.value.reason_code == "uncalibrated"

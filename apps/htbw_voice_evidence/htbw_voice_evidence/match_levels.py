@@ -1,7 +1,7 @@
-"""Governed Match Level vocabulary and the (uncalibrated) mapper interface.
+"""Governed Match Level vocabulary and the mapper interface.
 
-No numeric thresholds are defined yet. They follow an accuracy test with real voices (DL-268);
-until then every mapping attempt fails explicitly instead of guessing.
+The numbers are in ``calibration`` and belong to one encoder. For any other, every mapping
+attempt fails explicitly instead of guessing.
 """
 
 from __future__ import annotations
@@ -50,13 +50,13 @@ class MatchLevelMapper(Protocol):
     @property
     def calibrated(self) -> bool: ...
 
-    def map(self, similarity: float) -> MatchLevel: ...
+    def map(self, similarity: float, *, language: str | None, seconds: float) -> MatchLevel: ...
 
 
 class UncalibratedMatchLevelMapper:
-    """The only mapper so far: always reports that no calibration exists."""
+    """For an encoder nobody measured: always reports that no calibration exists."""
 
     calibrated = False
 
-    def map(self, similarity: float) -> MatchLevel:
+    def map(self, similarity: float, *, language: str | None, seconds: float) -> MatchLevel:
         raise MatchLevelUncalibratedError("Match Level calibration is not available")

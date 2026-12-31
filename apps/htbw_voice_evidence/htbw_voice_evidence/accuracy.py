@@ -1,9 +1,13 @@
-"""The household voice accuracy test (#164; DL-268, DL-270).
+"""The household voice accuracy test, and training a Voiceprint with it (#164; DL-270, DL-292).
 
 A Person who has a Voiceprint reads commands BehavesWell Core chose, so who is speaking is known.
 Each is scored against every current Voiceprint and only the result is kept, beside that Person's
 Voiceprint, so deleting one deletes the other. A result names no one else, the sound is never
-stored, and no score leaves the App: callers get counts.
+stored, and no score leaves the App: callers get counts and Match Levels.
+
+A result also keeps the command's own voice numbers, so it can join the Voiceprint. Each command
+is matched twice, before it is added to anything: with the enrollment phrases alone, and with
+the commands read before it as well. The same words read at the other distance never count.
 """
 
 from __future__ import annotations
@@ -15,6 +19,7 @@ from typing import Any
 import numpy as np
 
 from .comparison import similarity
+from .const import ENROLLMENT_RECORDING_COUNT, VOICEPRINT_MAX_ELEMENTS
 
 DISTANCES = ("near", "far")
 LENGTHS = ("short", "longer")
@@ -30,6 +35,7 @@ class Trial:
     seconds: float
     own: float
     others: tuple[float, ...]
+    vector: tuple[float, ...]
 
     @property
     def compared(self) -> bool:
@@ -67,6 +73,7 @@ def from_json(data: Any, compatibility_id: str) -> list[Trial]:
                 float(raw["seconds"]),
                 float(raw["own"]),
                 tuple(float(value) for value in raw["others"]),
+                tuple(float(value) for value in raw["vector"]),
             )
             for raw in data["trials"]
         ]
@@ -75,10 +82,40 @@ def from_json(data: Any, compatibility_id: str) -> list[Trial]:
 
 
 def with_trial(trials: Iterable[Trial], new: Trial) -> list[Trial]:
-    """``trials`` with ``new``, in place of the same command read at the same distance before."""
+    """``trials`` in the order they were read, without an earlier reading of the same one."""
     key = (new.distance, new.command)
     kept = [trial for trial in trials if (trial.distance, trial.command) != key]
-    return sorted([*kept, new], key=lambda t: (t.distance, t.command))
+    return [*kept, new]
+
+
+def enrolled_part(voiceprint: np.ndarray) -> np.ndarray:
+    """The enrollment phrases, which always come first and always stay."""
+    return voiceprint[:ENROLLMENT_RECORDING_COUNT]
+
+
+def with_commands(voiceprint: np.ndarray, trials: Sequence[Trial]) -> np.ndarray:
+    """The enrollment phrases and the latest commands there is room for."""
+    enrolled = enrolled_part(voiceprint)
+    room = VOICEPRINT_MAX_ELEMENTS - len(enrolled)
+    added = [t.vector for t in trials][-room:]
+    if not added:
+        return enrolled
+    return np.concatenate([enrolled, np.array(added, dtype=enrolled.dtype)])
+
+
+def matches(voiceprint: np.ndarray, trials: Sequence[Trial]) -> list[tuple[float, float]]:
+    """For each command: similarity to the enrollment phrases, and with those read before it."""
+    found = []
+    for at, trial in enumerate(trials):
+        sample = np.array(trial.vector)
+        before = [t for t in trials[:at] if t.command != trial.command]
+        found.append(
+            (
+                similarity(sample, enrolled_part(voiceprint)),
+                similarity(sample, with_commands(voiceprint, before)),
+            )
+        )
+    return found
 
 
 def summarize(trials: Sequence[Trial]) -> list[dict[str, Any]]:

@@ -44,6 +44,10 @@ async def _results(runtime: Any) -> Any:
     return body
 
 
+def _names(read: list[dict[str, Any]]) -> list[tuple[int, str]]:
+    return [(r["command"], r["distance"]) for r in read]
+
+
 @pytest.fixture
 async def enrolled(runtime_factory):
     runtime = await runtime_factory()
@@ -53,7 +57,8 @@ async def enrolled(runtime_factory):
 
 
 def _trial(command: int = 0, own: float = 0.5, others: tuple[float, ...] = (0.1,), **kw: Any):
-    return Trial(command, kw.get("distance", "near"), kw.get("length", "short"), 1.0, own, others)
+    distance, length = kw.get("distance", "near"), kw.get("length", "short")
+    return Trial(command, distance, length, 1.0, own, others, kw.get("vector", (1.0, 0.0)))
 
 
 def test_right_means_closer_to_the_speaker_than_to_anyone_else() -> None:
@@ -94,10 +99,8 @@ async def test_a_command_is_scored_and_only_counts_come_back(enrolled, branch, c
     caplog.set_level(logging.DEBUG)
     before = set(branch.rglob("*"))
     status, body = await _send(enrolled)
-    assert (status, body) == (
-        200,
-        {"person_id": FIRST, "outcome": "scored", "reason_code": None},
-    )
+    scored = {"person_id": FIRST, "outcome": "scored", "reason_code": None}
+    assert (status, body) == (200, {**scored, "level_before": None, "level_now": None})
     (added,) = set(branch.rglob("*")) - before
     assert added.name == ACCURACY_FILE
     saved = added.read_text(encoding="utf-8")
@@ -109,11 +112,12 @@ async def test_a_command_is_scored_and_only_counts_come_back(enrolled, branch, c
         "seconds",
         "own",
         "others",
+        "vector",
     }
     report = await _results(enrolled)
     first, second = report["people"]
-    assert set(first) == {"person_id", "read", "groups"}
-    assert first["read"] == [{"command": 0, "distance": "near"}]
+    assert set(first) == {"person_id", "read", "groups", "added"}
+    assert _names(first["read"]) == [(0, "near")]
     assert (first["groups"][0]["tested"], first["groups"][0]["compared"]) == (1, 1)
     assert set(first["groups"][0]) == {"distance", "length", "tested", "compared", "right"}
     assert second["read"] == []
@@ -126,11 +130,10 @@ async def test_reading_a_command_again_replaces_its_result(enrolled):
     await _send(enrolled, distance="far")
     await _send(enrolled, command=19, length="longer")
     first = (await _results(enrolled))["people"][0]
-    assert first["read"] == [
-        {"command": 0, "distance": "far"},
-        {"command": 0, "distance": "near"},
-        {"command": 19, "distance": "near"},
-    ]
+    assert _names(first["read"]) == [(0, "near"), (0, "far"), (19, "near")]
+    await _send(enrolled)
+    first = (await _results(enrolled))["people"][0]
+    assert _names(first["read"])[-1] == (0, "near"), "in the order they were read"
 
 
 async def test_results_survive_a_restart_and_go_with_the_voiceprint(enrolled, branch):
@@ -243,6 +246,9 @@ async def test_results_that_do_not_apply_are_not_reported(enrolled, branch, save
         {"length": "long"},
         {"voice_sample": "not base64!"},
         {"room": "synthetic"},
+        {"language": ""},
+        {"language": 5},
+        {"language": "x" * 36},
     ],
 )
 async def test_a_malformed_sample_is_refused(enrolled, changes):
@@ -252,9 +258,12 @@ async def test_a_malformed_sample_is_refused(enrolled, changes):
 async def test_a_malformed_person_or_body_is_refused(enrolled):
     secret = enrolled.secrets.current()
     assert (await _send(enrolled, person_id=""))[0] == 400
-    for path in ("/v1/accuracy/samples", "/v1/accuracy/delete"):
+    changes = ("/v1/accuracy/delete", "/v1/accuracy/keep", "/v1/voiceprints/reset")
+    for path in ("/v1/accuracy/samples", *changes):
         assert (await api_post(enrolled, path, [], secret))[0] == 400
-    assert (await api_post(enrolled, "/v1/accuracy/delete", {"person_id": ""}, secret))[0] == 400
+    for path in changes:
+        assert (await api_post(enrolled, path, {"person_id": ""}, secret))[0] == 400
+    assert (await api_get(enrolled, "/v1/accuracy?language=", secret))[0] == 400
 
 
 async def test_the_test_needs_the_secret_and_is_offered(enrolled):

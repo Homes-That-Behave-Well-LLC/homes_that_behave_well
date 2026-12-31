@@ -1,13 +1,17 @@
-"""The household voice accuracy test (WP-91, #164; DL-268, DL-270).
+"""Training a voiceprint, which is also the voice accuracy test (WP-91, #164; DL-270, DL-292).
 
 A Person who has a voiceprint reads everyday commands to a voice assistant, near it and across
-the Room, and the App says how often it told them apart from everyone else enrolled.
+the Room. The App says how close each one came, as a Match Level: to the enrollment phrases
+alone, and with the commands read before it too. It also says how often it told the Person apart
+from everyone else enrolled. Nothing joins the voiceprint until the Person keeps it, and what was
+added can be taken out again.
 
 Only the Person, or the caretaker who may enroll them, can run it, and only after agreeing for
 that Person: the first screen says the assistant's speech-to-text service hears the commands
 too. ``voice_assistant_capture`` records each one, which ends at speech-to-text, so none is ever
 carried out. The sound goes to the App once and is not kept here or there. The App keeps the
-results and answers with counts; nothing is stored in Home Assistant.
+results and each command's voice numbers, and answers with counts and levels; nothing is stored
+in Home Assistant.
 
 Agreement is for this run of Home Assistant and is never consent to anything else.
 """
@@ -17,6 +21,7 @@ from __future__ import annotations
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
+from urllib.parse import urlencode
 
 from homeassistant.auth.models import User
 from homeassistant.core import HomeAssistant
@@ -30,6 +35,7 @@ from .voice_assistant_capture import (
     assistants,
     async_record,
 )
+from .voice_comparison import MATCH_LEVELS
 from .voice_enrollment import (
     EnrollmentBlocker,
     acting_caretaker,
@@ -88,12 +94,6 @@ def accuracy_offer(
     return {
         "available": blocker is None,
         "blocker": blocker,
-        # Nobody else is enrolled: the test could compare this voice with no one.
-        "alone": not any(
-            evidence.voiceprint_exists(other)
-            for other in evidence.reported_person_ids() or ()
-            if other != person_id
-        ),
         "assistants": [{"entity_id": a.entity_id, "name": a.name, "area": a.area} for a in found],
     }
 
@@ -115,8 +115,16 @@ async def _ready(
         yield evidence
 
 
+def _levels(raw: dict[str, Any]) -> dict[str, str]:
+    """How one command matched: to the enrollment phrases, and with those read before it."""
+    levels = {key: raw[key] for key in ("level_before", "level_now")}
+    if not set(levels.values()) <= set(MATCH_LEVELS):
+        raise ValueError("Not a Match Level")
+    return levels
+
+
 async def _call(
-    evidence: VoiceEvidenceManager, path: str = "", body: dict[str, Any] | None = None
+    evidence: VoiceEvidenceManager, path: str, body: dict[str, Any] | None = None
 ) -> dict[str, Any]:
     payload, reason = await evidence.async_accuracy(path, body)
     if payload is None:
@@ -133,15 +141,17 @@ def _expect(payload: dict[str, Any], person_id: str, outcome: str) -> None:
 
 
 async def _results(evidence: VoiceEvidenceManager, person_id: str) -> dict[str, Any]:
-    """This Person's counts and which commands they have read; never anyone else's."""
-    payload = await _call(evidence)
+    """This Person's counts, commands and levels; never anyone else's."""
+    language = urlencode({"language": evidence.hass.config.language})
+    payload = await _call(evidence, f"accuracy?{language}")
     if payload.get("outcome") != "reported":
         raise ConsentError(f"{ERR_FAILED}_{payload.get('reason_code') or 'unknown'}")
     try:
         own = next(p for p in payload["people"] if p["person_id"] == person_id)
         return {
             "read": [
-                {"command": int(r["command"]), "distance": str(r["distance"])} for r in own["read"]
+                {"command": int(r["command"]), "distance": str(r["distance"]), **_levels(r)}
+                for r in own["read"]
             ],
             "groups": [
                 {
@@ -151,6 +161,7 @@ async def _results(evidence: VoiceEvidenceManager, person_id: str) -> dict[str, 
                 }
                 for g in own["groups"]
             ],
+            "added": int(own["added"]),
         }
     except (KeyError, StopIteration, TypeError, ValueError) as err:
         raise ConsentError(f"{ERR_FAILED}_malformed_response") from err
@@ -181,8 +192,8 @@ async def async_test_command(
     command: int,
     distance: str,
     entity_id: str,
-) -> None:
-    """Have the assistant record one command, and the App score it."""
+) -> dict[str, str]:
+    """Have the assistant record one command, and the App score it; answers with its levels."""
     acting_caretaker(hass, entry, user, person_id)
     if not 0 <= command < COMMAND_COUNT or distance not in DISTANCES:
         raise ConsentError(ERR_INVALID_COMMAND)
@@ -207,6 +218,30 @@ async def async_test_command(
         if payload[0] is None:
             raise ConsentError(f"{ERR_FAILED}_{payload[1]}")
         _expect(payload[0], person_id, "scored")
+        try:
+            return _levels(payload[0])
+        except (KeyError, TypeError, ValueError) as err:
+            raise ConsentError(f"{ERR_FAILED}_malformed_response") from err
+
+
+async def async_keep_commands(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
+) -> dict[str, Any]:
+    """Add the commands read to the voiceprint; answers with the results as they are now."""
+    async with _ready(hass, entry, user, person_id) as evidence:
+        payload = await _call(evidence, "accuracy/keep", {"person_id": person_id})
+        _expect(payload, person_id, "kept")
+        return await _results(evidence, person_id)
+
+
+async def async_forget_added(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
+) -> dict[str, Any]:
+    """Put the voiceprint back to its enrollment phrases."""
+    async with _ready(hass, entry, user, person_id) as evidence:
+        payload = await _call(evidence, "voiceprints/reset", {"person_id": person_id})
+        _expect(payload, person_id, "reset")
+        return await _results(evidence, person_id)
 
 
 async def async_forget_results(
@@ -214,6 +249,6 @@ async def async_forget_results(
 ) -> None:
     """Delete the Person's results and end their agreement; the voiceprint stays."""
     async with _ready(hass, entry, user, person_id) as evidence:
-        payload = await _call(evidence, "/delete", {"person_id": person_id})
+        payload = await _call(evidence, "accuracy/delete", {"person_id": person_id})
         _expect(payload, person_id, "deleted")
     forget_accuracy_agreement(entry, person_id)

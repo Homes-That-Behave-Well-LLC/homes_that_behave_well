@@ -7,12 +7,17 @@ import base64
 import binascii
 from collections.abc import Awaitable, Callable
 from datetime import datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from aiohttp import web
 
 from .accuracy import DISTANCES, LENGTHS
-from .const import ACCURACY_COMMAND_COUNT, ENROLLMENT_MAX_REQUEST_BYTES, MAX_REQUEST_ID_LENGTH
+from .const import (
+    ACCURACY_COMMAND_COUNT,
+    ENROLLMENT_MAX_REQUEST_BYTES,
+    MAX_LANGUAGE_LENGTH,
+    MAX_REQUEST_ID_LENGTH,
+)
 from .storage import InvalidPersonIdError, validate_person_id
 
 if TYPE_CHECKING:
@@ -157,19 +162,26 @@ def _aware_time(value: object) -> bool:
         return False
 
 
+def _language(value: object) -> bool:
+    """A language tag, or None when the household's isn't known."""
+    return value is None or (isinstance(value, str) and 0 < len(value) <= MAX_LANGUAGE_LENGTH)
+
+
 async def handle_comparison(request: web.Request) -> web.Response:
-    """Contract C: ``{"request_id", "observed_at", "voice_sample"}``.
+    """Contract C: ``{"request_id", "observed_at", "voice_sample"}``, and ``"language"`` if known.
 
     ``voice_sample`` is base64 of raw 16 kHz 16-bit mono PCM and ``observed_at`` a time with an
-    offset. Nothing else is accepted: no Person, Room, device or conversation crosses this
-    boundary (identity-contract.md, Contract C). Answers ``results`` with a Match Level for
-    every current Voiceprint, or one technical ``outcome`` with its ``reason_code``.
+    offset. ``language`` is the household's, which sets how close a match must be; without it
+    the strictest applies. Nothing else is accepted: no Person, Room, device or conversation
+    crosses this boundary (identity-contract.md, Contract C). Answers ``results`` with a Match
+    Level for every current Voiceprint, or one technical ``outcome`` with its ``reason_code``.
     """
     try:
         body = await request.json()
     except ValueError:
         return web.json_response({"error": "invalid_request"}, status=400)
-    if not isinstance(body, dict) or set(body) != {"request_id", "observed_at", "voice_sample"}:
+    fields = {"request_id", "observed_at", "voice_sample"}
+    if not isinstance(body, dict) or set(body) - {"language"} != fields:
         return web.json_response({"error": "invalid_request"}, status=400)
     request_id = body["request_id"]
     decoded = await asyncio.to_thread(_decode_recordings, [body["voice_sample"]])
@@ -177,10 +189,13 @@ async def handle_comparison(request: web.Request) -> web.Response:
         not isinstance(request_id, str)
         or not 0 < len(request_id) <= MAX_REQUEST_ID_LENGTH
         or not _aware_time(body["observed_at"])
+        or not _language(body.get("language"))
         or decoded is None
     ):
         return web.json_response({"error": "invalid_request"}, status=400)
-    result = await asyncio.to_thread(request.app[RUNTIME_KEY].compare_voice, request_id, decoded[0])
+    result = await asyncio.to_thread(
+        request.app[RUNTIME_KEY].compare_voice, request_id, decoded[0], body.get("language")
+    )
     return web.json_response(result)
 
 
@@ -189,15 +204,18 @@ async def handle_accuracy_sample(request: web.Request) -> web.Response:
 
     ``{"person_id", "command", "distance", "length", "voice_sample"}``: who is reading, which
     command, ``near`` or ``far``, ``short`` or ``longer``, and base64 PCM as in Contract C.
-    BehavesWell Core sends it only for a Person who agreed. Answers ``{"person_id", "outcome",
-    "reason_code"}``, never a score. Sending a command again replaces its result.
+    ``language`` may be added, as in Contract C. BehavesWell Core sends it only for a Person who
+    agreed. Answers ``{"person_id", "outcome", "reason_code"}``, and when it was scored
+    ``level_before`` and ``level_now``: its Match Level with the enrollment phrases alone, and
+    with the commands read before it too. Never a score. Sending a command again
+    replaces its result.
     """
     try:
         body = await request.json()
     except ValueError:
         return web.json_response({"error": "invalid_request"}, status=400)
     fields = {"person_id", "command", "distance", "length", "voice_sample"}
-    if not isinstance(body, dict) or set(body) != fields:
+    if not isinstance(body, dict) or set(body) - {"language"} != fields:
         return web.json_response({"error": "invalid_request"}, status=400)
     try:
         validate_person_id(body["person_id"])
@@ -209,6 +227,7 @@ async def handle_accuracy_sample(request: web.Request) -> web.Response:
         or not 0 <= body["command"] < ACCURACY_COMMAND_COUNT
         or body["distance"] not in DISTANCES
         or body["length"] not in LENGTHS
+        or not _language(body.get("language"))
         or decoded is None
     ):
         return web.json_response({"error": "invalid_request"}, status=400)
@@ -219,17 +238,28 @@ async def handle_accuracy_sample(request: web.Request) -> web.Response:
         body["distance"],
         body["length"],
         decoded[0],
+        body.get("language"),
     )
     return web.json_response(result)
 
 
 async def handle_accuracy_results(request: web.Request) -> web.Response:
-    """Accuracy test results so far: counts for each Person who took part (DL-270)."""
-    return web.json_response(await asyncio.to_thread(request.app[RUNTIME_KEY].accuracy_results))
+    """Results so far for each Person who took part: counts and Match Levels (DL-270, DL-292).
+
+    ``?language=`` is the household's, as in Contract C.
+    """
+    language = request.query.get("language")
+    if not _language(language):
+        return web.json_response({"error": "invalid_request"}, status=400)
+    return web.json_response(
+        await asyncio.to_thread(request.app[RUNTIME_KEY].accuracy_results, language)
+    )
 
 
-async def handle_accuracy_delete(request: web.Request) -> web.Response:
-    """Delete one Person's accuracy test results: ``{"person_id"}`` (DL-270)."""
+async def _for_one_person(
+    request: web.Request, change: Callable[[EvidenceRuntime, str], dict[str, Any]]
+) -> web.Response:
+    """Run ``change`` for the one Person named: ``{"person_id"}``."""
     try:
         body = await request.json()
     except ValueError:
@@ -240,8 +270,23 @@ async def handle_accuracy_delete(request: web.Request) -> web.Response:
         validate_person_id(body["person_id"])
     except InvalidPersonIdError:
         return web.json_response({"error": "invalid_person_id"}, status=400)
-    result = await asyncio.to_thread(request.app[RUNTIME_KEY].delete_accuracy, body["person_id"])
+    result = await asyncio.to_thread(change, request.app[RUNTIME_KEY], body["person_id"])
     return web.json_response(result)
+
+
+async def handle_accuracy_delete(request: web.Request) -> web.Response:
+    """Delete one Person's accuracy test results (DL-270)."""
+    return await _for_one_person(request, lambda runtime, person: runtime.delete_accuracy(person))
+
+
+async def handle_accuracy_keep(request: web.Request) -> web.Response:
+    """Add the commands one Person read to their Voiceprint (DL-292)."""
+    return await _for_one_person(request, lambda runtime, person: runtime.keep_commands(person))
+
+
+async def handle_voiceprint_reset(request: web.Request) -> web.Response:
+    """Put one Person's Voiceprint back to its enrollment phrases (DL-269)."""
+    return await _for_one_person(request, lambda runtime, person: runtime.forget_added(person))
 
 
 async def handle_health(request: web.Request) -> web.Response:
@@ -262,4 +307,6 @@ def create_app(runtime: EvidenceRuntime) -> web.Application:
     app.router.add_get("/v1/accuracy", handle_accuracy_results)
     app.router.add_post("/v1/accuracy/samples", handle_accuracy_sample)
     app.router.add_post("/v1/accuracy/delete", handle_accuracy_delete)
+    app.router.add_post("/v1/accuracy/keep", handle_accuracy_keep)
+    app.router.add_post("/v1/voiceprints/reset", handle_voiceprint_reset)
     return app

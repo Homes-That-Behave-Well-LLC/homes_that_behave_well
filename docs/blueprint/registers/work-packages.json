@@ -1827,7 +1827,8 @@
     "DL-264",
     "DL-265",
     "DL-266",
-    "DL-267"
+    "DL-267",
+    "DL-292"
    ],
    "scope": "#163",
    "tests": "App and Core tests",
@@ -3866,7 +3867,8 @@
     "DEC-01",
     "DL-268",
     "DL-269",
-    "DL-270"
+    "DL-270",
+    "DL-292"
    ],
    "scope": "#164-#167",
    "tests": "Validation required (#166)",

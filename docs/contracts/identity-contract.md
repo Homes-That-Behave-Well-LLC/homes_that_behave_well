@@ -151,10 +151,15 @@ Owner-approved 2026-12-28.
   diagnostics (DL-280).
 - The voice accuracy test must record only a Person who has a Voiceprint and has agreed to take part, and must
   say before it starts that the assistant's speech-to-text service also hears the commands (DL-270).
-- The voice accuracy test must keep only its results, never the sound, and must never carry out a command that
-  is read for it (DL-270).
-- Voice accuracy test results must be stored only by the App, must leave it only as counts, and must be deleted
-  with the Person's Voiceprint (DL-270).
+- The voice accuracy test must keep only its results and each command's voice numbers, never the sound, and must
+  never carry out a command that is read for it (DL-270, DL-292).
+- Voice accuracy test results must be stored only by the App, must leave it only as counts and Match Levels, and
+  must be deleted with the Person's Voiceprint (DL-270, DL-292).
+- Each command read for training must be matched before it is added, with the enrollment phrases alone and with the
+  commands read before it, and both Match Levels must be shown only to that Person or their caretaker (DL-292).
+- Commands read for training must change a Voiceprint only when the Person or their caretaker keeps them, and
+  everything added must be removable without enrolling again (DL-292).
+- A Voiceprint must hold its ten enrollment phrases and at most the thirty latest phrases added to it (DL-269, DL-292).
 - Real Voice Identity enrollment is authorized for implementation when its scheduled milestone is
   reached; this authorizes neither earlier implementation nor Production activation.
 
@@ -459,7 +464,7 @@ reasoning material.
 
 | Direction | Conceptual content |
 |---|---|
-| HTBW → App | `request_id`; `observed_at`; `voice_sample` |
+| HTBW → App | `request_id`; `observed_at`; `language` (optional, DL-292); `voice_sample` |
 | App → HTBW | `request_id`; `compatibility_id`; one or more `results`. Each result carries an optional `region` (present only when speech-region segmentation is in use, **DL-147**), an optional `observation_quality` (`adequate` or `degraded`), and `matches` — **one `{person_id, match_level}` entry for every eligible enrolled Voiceprint**. Alternatively, the App returns one technical outcome: `unavailable`, `incompatible`, `comparison_failed`, or `no_usable_observation` |
 
 - **`request_id`** is opaque and minted by HTBW. It pairs a response with its request and carries **no**
@@ -470,6 +475,8 @@ reasoning material.
   finished processing, or when HTBW received the response. HTBW holds it authoritatively in its
   interaction record and supplies it once. **No other timestamp is invented**, and there is **no
   provider expiry**, because freshness belongs to Identity (**DL-38**).
+- **`language`** is the household's, as Home Assistant has it. It only sets how close a voice must be for each
+  Match Level; it says nothing about who is speaking (DL-292).
 - **The Voiceprint population is never sent.** The App already holds it. HTBW also never sends a Person
   roster, Room, occupancy, presence, BLE, Identity confidence, Trust, authorization, or Concierge
   context.
@@ -497,6 +504,8 @@ and return the **complete** set.
   resynchronizes through Contract A. A partial result is never consumed.
 - Until Match Levels are calibrated for the active encoder, the App must answer `unavailable` with the reason
   `uncalibrated`, must not list `comparison` among its capabilities, and must never guess a level (DL-268).
+- Match Levels must be calibrated for one exact encoder, by language and length of speech; a language that was not
+  measured must get the strictest limits, never the loosest (DL-292).
 - When Contract A reports no `current` Voiceprint, HTBW does not request a comparison. If one is
   requested anyway, the App returns `unavailable`, naming the missing enrollment (**DL-50** §18).
 

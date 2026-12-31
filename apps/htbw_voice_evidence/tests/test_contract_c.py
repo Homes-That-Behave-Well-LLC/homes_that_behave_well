@@ -26,7 +26,7 @@ class SyntheticMapper:
 
     calibrated = True
 
-    def map(self, value: float) -> MatchLevel:
+    def map(self, value: float, *, language: str | None, seconds: float) -> MatchLevel:
         return MatchLevel.VERY_HIGH if value > 0.99 else MatchLevel.LOW
 
 
@@ -75,7 +75,13 @@ def test_what_cannot_be_compared_fails(sample, voiceprint) -> None:
 
 def test_every_very_high_match_is_returned() -> None:
     same = np.ones((10, 4))
-    levels = compare(np.ones(4), {FIRST: same, SECOND: same}, SyntheticMapper())
+    levels = compare(
+        np.ones(4),
+        {FIRST: same, SECOND: same},
+        SyntheticMapper(),
+        language="en",
+        seconds=2.0,
+    )
     assert levels == {FIRST: MatchLevel.VERY_HIGH, SECOND: MatchLevel.VERY_HIGH}
 
 
@@ -102,7 +108,7 @@ async def test_a_comparison_leaves_nothing_behind(enrolled, branch):
 
 
 async def test_nothing_is_rated_without_a_calibration(runtime_factory, enrolled):
-    """The App as shipped: no level is guessed, and the capability isn't offered (DL-268)."""
+    """An encoder nobody measured: no level is guessed, and nothing is offered (DL-268)."""
     _, report, _ = await api_get(enrolled, "/v1/status", enrolled.secrets.current())
     assert "comparison" in report["optional_capabilities"]
     shipped = await runtime_factory()

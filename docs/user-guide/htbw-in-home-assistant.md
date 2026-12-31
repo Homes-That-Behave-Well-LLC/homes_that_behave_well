@@ -649,13 +649,18 @@ the App, Connected Storage and Voice Identity to be on (see [Voice Identity](#vo
   A minor needs a caretaker to enroll, and stays enrolled if that caretaker is later removed.
 - **Delete** asks you to confirm, then deletes the Voiceprint and every recording and revokes the consent.
   To enroll again, start over.
-- **Test voice recognition** checks how well enrolled voices are told apart, using everyday commands read near
-  a voice assistant and from across the room. The commands are never carried out, and only results are kept.
-  It needs two or more enrolled people to show a result, because it counts how often the right one is picked. It adds
-  nothing to a Voiceprint.
+- **Train your voiceprint** has you read 20 everyday commands to a voice assistant, first close by and then from across
+  the room. The commands are never carried out.
+  - After each one you see two match levels, from *No match* to *Very high*: how it matched your original voiceprint,
+    and how it matched with the phrases added so far. The levels usually rise only a little at a time.
+  - At the end, select **Keep these phrases** if they helped. Your voiceprint doesn't change until you do. Your ten
+    enrollment phrases always stay, and up to 30 of the latest commands join them. **Take out added phrases** goes back
+    to the ten.
+  - The App keeps the results and a voiceprint of each command, never the sound. Only you or your caretaker see the
+    levels. If you read the commands before Core 0.36.0, read them again.
+  - When someone else is enrolled too, the results also show how often your voice was told apart from theirs.
 
-**The home does not recognize voices yet.** Enrolling prepares for it. Recognition is turned on only after
-accuracy has been tested with real voices.
+**The home does not recognize voices in everyday requests yet.** Enrolling and training prepare for it.
 
 ## What BehavesWell Core provides
 

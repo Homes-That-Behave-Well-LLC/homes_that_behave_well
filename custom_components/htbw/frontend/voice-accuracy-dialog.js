@@ -1,6 +1,9 @@
-// The household voice accuracy test (WP-91, Issue #164; DL-270): what it involves, twenty
-// everyday commands read near a voice assistant and again from across the Room, then counts of
-// how often the voice was recognized.
+// Train your voiceprint (WP-91, Issue #164; DL-270, DL-292): what it involves, twenty everyday
+// commands read near a voice assistant and again from across the Room, then how well each one
+// matched and whether to keep them.
+//
+// Each command is matched before it is added: with the enrollment phrases alone, and with the
+// commands read before it too. Both levels show as soon as it is read.
 //
 // Agreeing on the first screen comes before anything listens. The assistant asks for each
 // command and Home Assistant stops at speech-to-text, so none is ever carried out. Only
@@ -9,7 +12,7 @@
 //
 // A native <dialog>, as Voice Enrollment is (DL-172).
 
-import { agreeToVoiceTest, deleteVoiceTest, getVoiceTest, readTestCommand } from "./api.js";
+import { agreeToVoiceTest, deleteVoiceTest, getVoiceTest, keepVoiceTraining, readTestCommand, resetVoiceTraining } from "./api.js";
 import { DIALOG_STYLE } from "./area-dialog-view.js";
 import { html } from "./html.js";
 import { STRINGS } from "./strings.js";
@@ -20,6 +23,7 @@ const A = STRINGS.voiceAccuracy;
 // The backend counts the first ten as short and the rest as longer (voice_accuracy.py).
 export const COMMANDS = A.commands;
 const DISTANCES = ["near", "far"];
+const LEVELS = ["very_high", "high", "moderate", "low", "no_match"];
 
 const STYLE = `
 .dialog-content p { margin: 0; }
@@ -35,6 +39,8 @@ progress { width: 100%; accent-color: var(--primary-color); }
 .results { width: 100%; border-collapse: collapse; }
 .results th, .results td { padding: 8px 4px; text-align: start; border-bottom: 1px solid var(--divider-color); }
 .results thead th { color: var(--secondary-text-color); font-weight: var(--ha-font-weight-medium, 500); }
+.last-match { margin: 0; padding: 12px 16px; border-inline-start: 4px solid var(--primary-color); background: var(--secondary-background-color); }
+.results-scroll { overflow-x: auto; }
 .results tbody th { font-weight: var(--ha-font-weight-normal, 400); }
 `;
 
@@ -46,7 +52,6 @@ function newState() {
     name: "",
     delegated: false,
     assistants: [],
-    alone: false,
     source: "",
     queue: [],
     at: 0,
@@ -54,6 +59,7 @@ function newState() {
     running: false,
     pending: false,
     results: null,
+    last: null,
     error: null,
   };
 }
@@ -98,9 +104,16 @@ function introStep(state) {
   const T = words(state);
   return frame(
     A.title,
-    html`${state.alone ? html`<p class="alert" role="note" data-test-alone>${A.noOneYet}</p>` : ""}<p>${T.what(state.name)}</p><p>${A.never}</p><p data-test-disclosure>${A.speechToText}</p><p>${T.kept(state.name)}</p>${sourceChoice(state)}<p><strong>${T.agree(state.name)}</strong></p>${alertBox(state.error)}`,
+    html`<p>${T.what(state.name)}</p><p>${A.never}</p><p data-test-disclosure>${A.speechToText}</p><p>${T.kept(state.name)}</p>${sourceChoice(state)}<p><strong>${T.agree(state.name)}</strong></p>${alertBox(state.error)}`,
     [button("close", A.cancel, "plain", state.pending), button("agree", A.start, "accent", state.pending || !state.source)],
   );
+}
+
+// What the command just read showed; the next one is already on screen below it.
+function lastMatch(last) {
+  return last
+    ? html`<p class="last-match" role="status" data-last-match="${last.level_before}-${last.level_now}">${A.lastMatch(COMMANDS[last.command])}<br>${A.original}: <strong>${A.levels[last.level_before]}</strong><br>${A.withAdded}: <strong>${A.levels[last.level_now]}</strong></p>`
+    : "";
 }
 
 function readStep(state) {
@@ -111,6 +124,7 @@ function readStep(state) {
   return frame(
     A.commandTitle(done + 1, total),
     html`<progress max="${total}" value="${done}" aria-label="${A.progress}"></progress>
+${lastMatch(state.last)}
 <p data-test-distance="${item.distance}"><strong>${T.where[item.distance](state.name)}</strong></p>
 <blockquote class="command-card${state.listening ? " listening" : ""}" lang="en">${COMMANDS[item.command]}</blockquote>
 <p class="quiet" role="status">${state.listening ? (state.running ? A.listening : A.pausing) : T.instruction(state.name)}</p>${alertBox(state.error)}
@@ -127,19 +141,37 @@ function resultsTable(groups) {
   return html`<table class="results"><thead><tr><th scope="col">${A.commandsRead}</th><th scope="col">${A.recognized}</th></tr></thead><tbody>${groups.map(row)}</tbody></table>`;
 }
 
+// How many commands reached each level, with the original voiceprint and with those added.
+function levelsTable(read) {
+  const count = (key, level) => read.filter((r) => r[key] === level).length;
+  return html`<table class="results" data-test-levels><thead><tr><th scope="col">${A.match}</th><th scope="col">${A.original}</th><th scope="col">${A.withAdded}</th></tr></thead><tbody>${LEVELS.map(
+    (level) => html`<tr data-test-level="${level}"><th scope="row">${A.levels[level]}</th><td>${count("level_before", level)}</td><td>${count("level_now", level)}</td></tr>`,
+  )}</tbody></table>`;
+}
+
+function commandsTable(read) {
+  return html`<details class="results-scroll"><summary>${A.eachCommand}</summary><table class="results"><thead><tr><th scope="col">${A.commandsRead}</th><th scope="col">${A.original}</th><th scope="col">${A.withAdded}</th></tr></thead><tbody>${read.map(
+    (r) => html`<tr><th scope="row"><span lang="en">${COMMANDS[r.command]}</span> <span class="quiet">${A.where[r.distance]}</span></th><td>${A.levels[r.level_before]}</td><td>${A.levels[r.level_now]}</td></tr>`,
+  )}</tbody></table></details>`;
+}
+
 function resultsStep(state) {
   const { results } = state;
   const T = words(state);
   const left = results ? remaining(results.read).length : 0;
-  const alone = results?.groups.some((g) => g.tested > g.compared);
+  const read = results?.read ?? [];
+  // Telling people apart needs somebody else; the levels above it don't.
+  const compared = results?.groups.some((g) => g.compared);
   return frame(
     A.resultsTitle,
-    html`${state.pending ? html`<p role="status">${A.working}</p>` : ""}${results ? html`<p>${T.meaning(state.name)}</p>${resultsTable(results.groups)}${alone ? html`<p class="quiet" data-test-alone>${A.alone}</p>` : ""}${left ? html`<p class="quiet">${A.left(left)}</p>` : ""}` : ""}${alertBox(state.error)}`,
+    html`${state.pending ? html`<p role="status">${A.working}</p>` : ""}${results ? html`${read.length ? html`<p>${T.levels(state.name)}</p>${levelsTable(read)}${commandsTable(read)}<p>${T.keep(state.name)}</p>` : ""}${results.added ? html`<p data-test-added="${results.added}">${A.added(results.added)}</p>` : ""}${compared ? html`<p>${T.meaning(state.name)}</p>${resultsTable(results.groups)}` : ""}${left ? html`<p class="quiet">${A.left(left)}</p>` : ""}` : ""}${alertBox(state.error)}`,
     [
-      results?.read.length ? button("delete", A.delete, "plain danger", state.pending) : "",
+      read.length ? button("delete", A.delete, "plain danger", state.pending) : "",
+      results?.added ? button("reset", A.reset, "plain", state.pending) : "",
       results ? "" : button("results", A.tryAgain, "outlined", state.pending),
       results && left ? button("resume", A.resume, "outlined", state.pending) : "",
-      button("close", A.close, "accent", state.pending),
+      read.length ? button("keep-commands", A.keep, "accent", state.pending) : "",
+      button("close", A.close, read.length ? "outlined" : "accent", state.pending),
     ],
   );
 }
@@ -192,7 +224,6 @@ export class HtbwVoiceAccuracyDialog extends HTMLElement {
       name: person.name,
       delegated: Boolean(consent?.delegated),
       assistants,
-      alone: accuracy.alone === true,
       source: assistants.length === 1 ? assistants[0].entity_id : "",
     };
     this._mount();
@@ -213,6 +244,8 @@ export class HtbwVoiceAccuracyDialog extends HTMLElement {
       delete: () => this._set({ step: "delete" }, '[data-test="keep"]'),
       keep: () => this._set({ step: "results" }, "#test-title"),
       "confirm-delete": () => this._delete(),
+      "keep-commands": () => this._change(keepVoiceTraining),
+      reset: () => this._change(resetVoiceTraining),
       close: () => this.close(),
     };
     return steps[action]?.();
@@ -248,8 +281,9 @@ export class HtbwVoiceAccuracyDialog extends HTMLElement {
       const { queue, at, personId, source } = this._state;
       this._set({ listening: true });
       let failed = null;
+      let levels = null;
       try {
-        await readTestCommand(this._hass, personId, queue[at], source);
+        levels = await readTestCommand(this._hass, personId, queue[at], source);
       } catch (error) {
         failed = error?.code ?? "unknown";
       }
@@ -260,6 +294,7 @@ export class HtbwVoiceAccuracyDialog extends HTMLElement {
         this._set({ listening: false, running: false, error: failed }, '[data-test="read"]');
         return;
       }
+      this._state.last = { ...levels, command: queue[at].command };
       await this._advance(this._state.running);
     } while (this._run === run && this._state.running);
   }
@@ -280,6 +315,17 @@ export class HtbwVoiceAccuracyDialog extends HTMLElement {
     this._set({ step: "results", results: null, pending: true, error: null }, "#test-title");
     try {
       const results = await getVoiceTest(this._hass, this._state.personId);
+      this._set({ results, pending: false }, "#test-title");
+    } catch (error) {
+      this._set({ pending: false, error: error?.code ?? "unknown" }, '[role="alert"]');
+    }
+  }
+
+  // Keeping what was read, or taking it out again: the answer is the results as they are now.
+  async _change(change) {
+    this._set({ pending: true, error: null });
+    try {
+      const results = await change(this._hass, this._state.personId);
       this._set({ results, pending: false }, "#test-title");
     } catch (error) {
       this._set({ pending: false, error: error?.code ?? "unknown" }, '[role="alert"]');

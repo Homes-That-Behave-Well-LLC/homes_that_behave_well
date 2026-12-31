@@ -129,7 +129,8 @@ async def test_the_app_is_told_nothing_but_the_sound_and_when(
     await _compare(hass)
     await _compare(hass)
     first, second = comparing.asked
-    assert first.keys() == {"request_id", "observed_at", "voice_sample"}
+    assert first.keys() == {"request_id", "observed_at", "language", "voice_sample"}
+    assert first["language"] == hass.config.language
     assert base64.b64decode(first["voice_sample"]) == SOUND
     assert first["observed_at"] == HEARD.isoformat()
     assert first["request_id"] != second["request_id"]
