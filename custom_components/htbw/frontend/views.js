@@ -259,6 +259,7 @@ function renderPlaces(route, appState, context) {
           isAdmin,
           form: context.form ?? null,
           notice: context.notice ?? null,
+          live: context.live ?? null,
           trust: context.trust ?? null,
           levels: context.levels ?? null,
           collapsed,

@@ -186,7 +186,14 @@ test("a Person's Setup: every card is on the Overview, with nothing private in w
 test("trackers: none turned on says where to choose them; nobody else is told", () => {
   const none = structuredClone(PERSON);
   none.data.tracker_evidence.trackers[0].allowed = false;
-  assert.match(renderPersonOverview(none).value, /None turned on yet\.<\/span> <a href="\/htbw\/people\/alex\/setup" data-nav>Choose them in Setup/);
+  assert.match(renderPersonOverview(none).value, /Watch &lt;b&gt; is available\. Not turned on to help recognize you\.<\/span> <a href="\/htbw\/people\/alex\/setup" data-nav>Choose in Setup/);
+  none.data.is_self = false;
+  assert.match(renderPersonOverview(none).value, /Not turned on to help recognize Alex\./, "a caretaker reads whose");
+  // One that reports no room can't be turned on, so it is never called available.
+  none.data.tracker_evidence.trackers[0].reason = "no_room";
+  assert.match(renderPersonOverview(none).value, /Watch &lt;b&gt; can&#39;t be used to help recognize Alex yet\.<\/span> <a [^>]*>See why in Setup</);
+  none.data.tracker_evidence.trackers = [];
+  assert.match(renderPersonOverview(none).value, /Home Assistant has no device tracker for this Person\.<\/span><\/dd>/, "nothing to choose, so no link");
   const other = structuredClone(PERSON);
   other.data.tracker_evidence = { access: "private" };
   assert.ok(!renderPersonOverview(other).value.includes("data-overview-trackers"));

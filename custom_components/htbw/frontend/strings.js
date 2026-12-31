@@ -681,7 +681,7 @@ export const STRINGS = Object.freeze({
         noneHere: "Nothing with this capability can be chosen for the home.",
         noMoreHere: "Nothing else with this capability can be chosen for the home.",
         noneWithLabels: "Nothing else has a chosen Label. Clear a Label to see more.",
-        notChoosable: "A device in an Area is set up in its Room, and what a Person connected as their own isn't listed. To move a capability here, choose Entire Home under Belongs to in Capability settings and permissions.",
+        notChoosable: "Only what belongs to Entire Home is listed, whichever Area its device is in. What a Person connected as their own isn't. To move a capability here, choose Entire Home under Belongs to in Capability settings and permissions.",
       }),
     }),
     // The household's meters, only read from Home Assistant (DL-252).
@@ -701,6 +701,7 @@ export const STRINGS = Object.freeze({
       meterUnavailable: "(unavailable)",
       notSetUp: "The Energy dashboard has no meters yet. Add them in Home Assistant and they appear here.",
       unavailable: "Home Assistant's Energy dashboard settings can't be read right now, so the home's energy use isn't available. Nothing else is affected.",
+      notEnabled: "Energy isn't turned on in Home Assistant, so there is nothing to show. To use it, add energy: to Home Assistant's configuration.yaml and restart Home Assistant.",
       open: "Open Energy settings in Home Assistant",
     }),
     aiSource: Object.freeze({
@@ -1070,8 +1071,12 @@ export const STRINGS = Object.freeze({
       setup: "BehavesWell Setup",
       identityTitle: "Identity & Evidence",
       evidenceTrackers: "Trackers",
-      noEvidenceTrackers: "None turned on yet.",
-      chooseTrackers: "Choose them in Setup",
+      noEvidenceTrackers: "Home Assistant has no device tracker for this Person.",
+      trackersAvailable: (names, other) =>
+        `${names.join(", ")} ${names.length === 1 ? "is" : "are"} available. Not turned on to help recognize ${other ?? "you"}.`,
+      trackersUnusable: (names, other) => `${names.join(", ")} can't be used to help recognize ${other ?? "you"} yet.`,
+      chooseTrackers: "Choose in Setup",
+      whyTrackers: "See why in Setup",
       confirmConsent: "BehavesWell was restored from a backup. Confirm your consent in Setup before your voice is used again.",
       confirmConsentOther: (name) => `BehavesWell was restored from a backup. Confirm consent for ${name} in Setup before their voice is used again.`,
       persona: "Persona",

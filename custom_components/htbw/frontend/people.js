@@ -632,6 +632,17 @@ function noticeFor(person, notice) {
   return html`<p class="${notice.kind === "person-created-no-sign-in" ? "notice warning-box" : "success"}" role="status">${text}</p>`;
 }
 
+// None turned on: what could be, or that none of them can be used yet (DL-271, DL-277). Why a
+// tracker can't be used is in Setup, beside it.
+function trackersOff(trackers, person, setupPath) {
+  const O = P.overview;
+  const names = (list) => list.map((t) => t.name ?? t.entity_id);
+  const usable = trackers.filter((t) => !t.reason);
+  const whose = person.is_self ? null : person.name;
+  const text = usable.length ? O.trackersAvailable(names(usable), whose) : O.trackersUnusable(names(trackers), whose);
+  return html`<span class="setup-value" data-overview-trackers>${text}</span> <a href="${setupPath}" data-nav>${usable.length ? O.chooseTrackers : O.whyTrackers}</a>`;
+}
+
 // A Person's Overview tab, the default. Left, about two-thirds, in Framework sections
 // (DL-239, standard section 14.5): Person Status under Concierge, care and responsibility
 // under Stewardship, Identity & Evidence under Identity, and the Person's Home Assistant
@@ -674,7 +685,9 @@ export function renderPersonOverview(state, { isAdmin = false, notice = null, co
         O.evidenceTrackers,
         allowed.length
           ? html`<ul class="references plain" data-overview-trackers>${allowed.map((t) => html`<li>${t.name}</li>`)}</ul>`
-          : html`<span class="setup-value" data-overview-trackers>${O.noEvidenceTrackers}</span> <a href="${setupPath}" data-nav>${O.chooseTrackers}</a>`,
+          : evidence.trackers.length
+            ? trackersOff(evidence.trackers, person, setupPath)
+            : html`<span class="subject-meta" data-overview-trackers>${O.noEvidenceTrackers}</span>`,
       ),
     );
   }

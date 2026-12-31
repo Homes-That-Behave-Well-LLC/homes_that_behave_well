@@ -167,6 +167,25 @@ test("D: Room Environment shows what each reading is called and its value, never
   assert.ok(view("/places/study/setup", ADMIN, STUDY).includes("ha-state-icon"), "Room Setup keeps its approved native icons");
 });
 
+test("Room Environment uses Home Assistant's own rounding, on Overview and in Setup, and stays current (DL-277)", () => {
+  const hass = {
+    states: { "sensor.study_temperature": { state: "21.4732", attributes: { unit_of_measurement: "°C" } } },
+    formatEntityState: (s) => `${Number(s.state).toFixed(1)} °C`,
+  };
+  const exact = structuredClone(STUDY);
+  exact.environment.purposes.temperature.selected.value = "21.4732";
+  const overview = section(view("/places/study", ADMIN, exact, { live: { hass } }), "overview-environment-title");
+  assert.match(overview, /<span class="setup-value" data-live-entity="sensor\.study_temperature" data-live-capability="temperature">21\.5 °C<\/span>/);
+  const setup = section(view("/places/study/setup", ADMIN, exact, { live: { hass } }), "environment-title");
+  assert.match(setup, /21\.5 °C/);
+  assert.ok(!overview.includes("21.4732") && !setup.includes("21.4732"));
+});
+
+test("a link in text has Home Assistant's link colour, never the browser's (DL-277)", () => {
+  const css = readFileSync(new URL("../../custom_components/htbw/frontend/htbw-panel.js", import.meta.url), "utf8");
+  assert.match(css, /:where\(a\) \{ color: var\(--primary-color\); \}/);
+});
+
 test("E and F: each vocabulary term with its capability and exactly its own devices or entities", () => {
   const card = section(view("/places/study", ADMIN, STUDY), "overview-vocabulary-title");
   // Category, what it is called, the device or entity and its value now (DL-276).

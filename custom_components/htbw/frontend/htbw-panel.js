@@ -137,6 +137,8 @@ nav.primary a:hover, nav.perspectives a:hover { background: var(--secondary-back
 nav.primary a[aria-current="page"], nav.perspectives a[aria-current="page"] {
   color: var(--primary-color); border-bottom-color: var(--primary-color);
 }
+/* A link in text is Home Assistant's link colour, never the browser's own (DL-277). */
+:where(a) { color: var(--primary-color); }
 a:focus-visible, button:focus-visible, summary:focus-visible, h1:focus-visible {
   outline: 2px solid var(--primary-color); outline-offset: 2px;
 }

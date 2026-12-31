@@ -387,7 +387,8 @@
     "DEC-07",
     "DEC-16",
     "DL-273",
-    "DL-276"
+    "DL-276",
+    "DL-277"
    ],
    "scope": "Review sections 176-178; ha-dev-clean-baseline.md",
    "tests": "Review section 181 acceptance tests",
@@ -2316,7 +2317,8 @@
     "DL-264",
     "DL-272",
     "DL-273",
-    "DL-276"
+    "DL-276",
+    "DL-277"
    ],
    "scope": "DL-139",
    "tests": "Association tests",
@@ -2420,7 +2422,8 @@
     "DL-246",
     "DL-247",
     "DL-248",
-    "DL-252"
+    "DL-252",
+    "DL-277"
    ],
    "issues": [
     "#242"

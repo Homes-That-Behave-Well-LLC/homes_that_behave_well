@@ -102,6 +102,9 @@ async def test_no_meter_and_unreadable_are_told_apart(
     hass: HomeAssistant, manager: Any, status: str
 ) -> None:
     """Neither offers the capability, and neither is an error for anything else."""
+    # Energy that isn't turned on in Home Assistant is said so, never as a failure (DL-277).
+    assert energy_view(hass, manager) == {"status": "not_enabled", "meters": []}
+    hass.config.components.add("energy")
     assert energy_view(hass, manager) == {"status": status, "meters": []}
     assert not energy_configured(manager)
 
@@ -158,7 +161,7 @@ async def test_the_home_views_its_meters_and_nobody_operates_them(
         ).outcome
 
     view, function = await _view()
-    assert (view["energy"]["status"], function) == ("unavailable", None)
+    assert (view["energy"]["status"], function) == ("not_enabled", None)
 
     hass.config.components.add("energy")
     manager = await async_energy_manager(hass)

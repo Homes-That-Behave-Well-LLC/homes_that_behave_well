@@ -838,7 +838,7 @@ test("Room Environment: each row shows the native icon of its selected source, b
   // The fallback is the row's existing bundled icon, at the existing size.
   assert.ok(rows[0].icon.includes(`<span class="entity-fallback">${String(mdiIcon("thermometer", 20))}</span>`));
   assert.ok(rows[1].icon.includes(`<span class="entity-fallback">${String(mdiIcon("water-percent", 20))}</span>`));
-  assert.ok(rows[2].icon.includes(`<span class="entity-fallback">${String(mdiIcon("devices", 20))}</span>`));
+  assert.ok(rows[2].icon.includes(`<span class="entity-fallback">${String(mdiIcon("molecule-co2", 20))}</span>`));
   assert.match(rows[0].icon, /--mdc-icon-size: 20px/);
   // Names, values and units are unchanged.
   const card = envCard(AIR);
@@ -905,9 +905,9 @@ test("Room Environment icons add no listeners, timers, mappings or private icon 
   assert.match(places, /return source\?\.id \? entityIcon\(\{ id: source\.id \}, 20, fallback\) : fallback;/);
   const overviewRow = places.slice(places.indexOf("function environmentOverviewRow"), places.indexOf("function environmentOverview("));
   assert.ok(overviewRow.includes("mdiIcon(purposeIcon(purpose), 20)") && !overviewRow.includes("sourceIcon"));
-  // No category-to-icon table was added: the bundled icons are the three existing ones.
+  // No second table of icons: the bundled ones are the resource selectors' own (DL-277).
   const purposeIcon = places.slice(places.indexOf("function purposeIcon"), places.indexOf("function sourceIcon"));
-  assert.ok(purposeIcon.includes('return purpose === "temperature" ? "thermometer" : purpose === "humidity" ? "water-percent" : "devices";'));
+  assert.ok(purposeIcon.includes("return iconName(null, purpose);"));
 });
 
 test("Room Setup stays on screen while the Place refreshes after a save", () => {

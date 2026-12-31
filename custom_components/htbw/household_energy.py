@@ -9,7 +9,8 @@ that choice and never asks for it again, copies it, or changes it.
   is exported by Home Assistant's Energy integration, but its documentation does not describe
   reading the chosen meters. A test checks it against the pinned Home Assistant version.
 - **Fails safe.** If it cannot be read, household energy is unavailable and nothing else is
-  affected. With no meter chosen, the capability is not available and Entire Home > Setup says so.
+  affected. With Energy not turned on, or no meter chosen, the capability is not available and
+  Entire Home > Setup says which.
 - Individual devices the dashboard tracks are not household meters: what they use is already
   inside the whole home's figure, so they are not listed.
 """
@@ -30,6 +31,7 @@ ENERGY_DOMAIN = "energy"
 FUNCTION_HOUSEHOLD_ENERGY = "household_energy"
 
 STATUS_READY = "ready"
+STATUS_NOT_ENABLED = "not_enabled"
 STATUS_NOT_SET_UP = "not_set_up"
 STATUS_UNAVAILABLE = "unavailable"
 
@@ -97,6 +99,8 @@ def energy_view(hass: HomeAssistant, manager: Any, *, statistics: bool = False) 
 
     ``statistics`` adds Home Assistant's identifier of each, to read how much it counted.
     """
+    if ENERGY_DOMAIN not in hass.config.components:
+        return {"status": STATUS_NOT_ENABLED, "meters": []}
     meters = household_meters(manager)
     if meters is None:
         return {"status": STATUS_UNAVAILABLE, "meters": []}

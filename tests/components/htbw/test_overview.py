@@ -237,6 +237,7 @@ async def test_the_homes_meters_are_named_by_to_view_with_the_statistic_to_read(
     """DL-273, DL-252: which meters, for whoever may view them; never a reading, never stored."""
     entry = hass.config_entries.async_entries("htbw")[0]
     assert (await _home_part(home.admin))["energy"] is None, "no meter, no card"
+    hass.config.components.add("energy")
     entry.runtime_data.energy = _Manager(
         _preferences(
             {"type": "water", "stat_energy_from": "sensor.water", "name": "Garden"},

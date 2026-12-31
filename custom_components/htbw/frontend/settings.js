@@ -340,8 +340,10 @@ function energyCard(view) {
     const kind = E.kinds[meter.kind] ?? E.kinds.other;
     return html`<li data-energy-meter="${meter.kind}">${kind}${meter.name ? `: ${meter.name}` : ""}${meter.available ? "" : ` ${E.meterUnavailable}`}</li>`;
   };
-  const body = energy.status === "ready" ? html`<ul class="settings-energy">${energy.meters.map(row)}</ul>` : html`<p class="${energy.status === "unavailable" ? "notice" : "subject-meta"}">${energy.status === "unavailable" ? E.unavailable : E.notSetUp}</p>`;
-  return overviewCard("settings-energy-title", E.title, E.intro, html`<div data-energy-status="${energy.status}">${body}</div><p class="subject-meta"><a href="/config/energy" data-nav>${E.open}</a></p>`);
+  const body = energy.status === "ready" ? html`<ul class="settings-energy">${energy.meters.map(row)}</ul>` : html`<p class="${energy.status === "unavailable" ? "notice" : "subject-meta"}">${energy.status === "unavailable" ? E.unavailable : energy.status === "not_enabled" ? E.notEnabled : E.notSetUp}</p>`;
+  // Home Assistant has no Energy settings page to open while Energy isn't turned on.
+  const open = energy.status === "not_enabled" ? "" : html`<p class="subject-meta"><a href="/config/energy" data-nav>${E.open}</a></p>`;
+  return overviewCard("settings-energy-title", E.title, E.intro, html`<div data-energy-status="${energy.status}">${body}</div>${open}`);
 }
 
 // --- Roles ----------------------------------------------------------------------------------

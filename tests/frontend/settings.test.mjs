@@ -83,7 +83,11 @@ test("the household's meters are shown read-only, or why there are none (DL-252)
   assert.match(ready, /<a href="\/config\/energy" data-nav>Open Energy settings in Home Assistant<\/a>/);
   assert.match(card({ status: "not_set_up", meters: [] }), /has no meters yet/);
   assert.match(card({ status: "unavailable", meters: [] }), /can&#39;t be read right now[^]*Nothing else is affected/);
-  for (const status of ["ready", "not_set_up", "unavailable"]) {
+  // Energy not turned on in Home Assistant is no fault, and has no settings page (DL-277).
+  const off = card({ status: "not_enabled", meters: [] });
+  assert.match(off, /class="subject-meta">Energy isn&#39;t turned on in Home Assistant/);
+  assert.ok(!off.includes("can&#39;t be read") && !off.includes("/config/energy"));
+  for (const status of ["ready", "not_set_up", "not_enabled", "unavailable"]) {
     assert.doesNotMatch(card({ status, meters: [] }), /<input|<select|<button/, "nothing to change or save");
   }
   assert.ok(!render(VIEW()).includes("settings-energy-title"));

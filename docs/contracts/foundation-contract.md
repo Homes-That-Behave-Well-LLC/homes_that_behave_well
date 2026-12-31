@@ -542,6 +542,10 @@ arrives with the capability that owns it.
   device or entity, and that one's current value (DL-276).
 - Room Environment on a Place's Overview must show each reading by what the household calls it and its value, and
   the category's own name where the household gave none or it can't be told which (DL-276).
+- A reading must be shown with Home Assistant's own rounding and unit wherever BehavesWell shows it (DL-277).
+- Energy that isn't turned on in Home Assistant must be said so, apart from having no meters and from a failure
+  to read them (DL-277).
+- A device tracker that can't be used to help recognize a Person must never be called available (DL-277).
 - Each protected service a Person, Guest, a Room or the Home has set up, such as a mailbox or calendar, shows
   in Operational Trust the security level it requires, starting where BehavesWell suggests, and an administrator
   can change it; a Person's own also by whoever may change their page (DL-262).

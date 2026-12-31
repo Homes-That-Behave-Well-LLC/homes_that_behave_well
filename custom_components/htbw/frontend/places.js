@@ -7,12 +7,12 @@
 // Assignments and Room vocabulary, so both are shown under the Foundation perspective.
 
 import { nativeIcon } from "./area-icon.js";
-import { combobox, mdiIcon } from "./combobox.js";
+import { combobox, iconName, mdiIcon } from "./combobox.js";
 import { entityIcon } from "./entity-icon.js";
 import { frameworkSections } from "./framework-section.js";
 import { subjectIcon } from "./glyphs.js";
 import { html } from "./html.js";
-import { setupOverviewCard } from "./overview.js";
+import { liveText, setupOverviewCard } from "./overview.js";
 import { mergeEligible, placeCards, unmergeReady } from "./merge.js";
 import { HOME_SETUP, buildPath } from "./routes.js";
 import { securityLevelsCard } from "./security-levels.js";
@@ -672,20 +672,32 @@ export function environmentChanges(place, choices) {
   return changes;
 }
 
-function reading(source) {
+// A reading in Home Assistant's own words, so its rounding and unit are the ones shown
+// everywhere else in Home Assistant (DL-277); as the Place was read while there is no state.
+function readingText(source, hass) {
+  if (source.value === null || source.value === undefined) {
+    return "";
+  }
+  const state = hass?.states?.[source.id];
+  if (state && hass.formatEntityState && state.state !== "unavailable" && state.state !== "unknown") {
+    return hass.formatEntityState(state);
+  }
+  return `${source.value}${source.unit ? ` ${source.unit}` : ""}`;
+}
+
+function reading(source, hass) {
   if (!source) {
     return "";
   }
   if (!source.available) {
     return tag(STRINGS.places.unavailableTag, true);
   }
-  return source.value !== null && source.value !== undefined
-    ? html` <span class="subject-meta">${source.value}${source.unit ? ` ${source.unit}` : ""}</span>`
-    : "";
+  const text = readingText(source, hass);
+  return text ? html` <span class="subject-meta">${text}</span>` : "";
 }
 
 function purposeIcon(purpose) {
-  return purpose === "temperature" ? "thermometer" : purpose === "humidity" ? "water-percent" : "devices";
+  return iconName(null, purpose);
 }
 
 // The row's icon is the icon of the source in use, drawn by Home Assistant from that
@@ -710,7 +722,7 @@ function nativeNote(detail, shown) {
   return html`<p class="role-status subject-meta">${text}</p>`;
 }
 
-function nativeRow(place, form, purpose, { editable, disabled }) {
+function nativeRow(place, form, purpose, { editable, disabled, hass }) {
   const detail = place.environment.purposes[purpose];
   const options = environmentOptions(detail);
   const count = detail.count ?? options.length;
@@ -723,7 +735,7 @@ function nativeRow(place, form, purpose, { editable, disabled }) {
     value = html`<span class="subject-meta">${STRINGS.places.notConfigured}</span>`;
   } else if (count === 1 || !editable) {
     value = current
-      ? html`<span class="setup-value">${current.label}</span>${reading(current)}`
+      ? html`<span class="setup-value">${current.label}</span>${reading(current, hass)}`
       : html`<span class="warning">${STRINGS.environment.chooseSource}</span>`;
     note = nativeNote(detail, current);
   } else {
@@ -734,7 +746,7 @@ function nativeRow(place, form, purpose, { editable, disabled }) {
       options: options.map((o) => ({
         id: o.id,
         label: o.label,
-        secondary: o.available ? `${o.value ?? ""}${o.unit ? ` ${o.unit}` : ""}`.trim() : STRINGS.places.unavailableTag,
+        secondary: o.available ? readingText(o, hass) : STRINGS.places.unavailableTag,
         domain: "sensor",
       })),
       capability: purpose,
@@ -745,7 +757,7 @@ function nativeRow(place, form, purpose, { editable, disabled }) {
     note = pending
       ? html`<p class="role-status">${STRINGS.places.notSavedTag}</p>`
       : current
-        ? html`<p class="role-status">${reading(current)}</p>`
+        ? html`<p class="role-status">${reading(current, hass)}</p>`
         : html`<p class="role-status warning">${STRINGS.environment.chooseSource}</p>`;
   }
   return html`<div class="setup-row"><dt>${sourceIcon(purpose, count ? current : null)}<span>${STRINGS.environment[purpose]}</span></dt><dd>${value}${note}</dd></div>`;
@@ -755,7 +767,7 @@ function nativeRow(place, form, purpose, { editable, disabled }) {
 // purpose of a Merged Place). Zero: not configured. One: used, and recorded at the next
 // save. Several: an administrator chooses in Setup; elsewhere they are listed, none chosen.
 // A recorded source no longer commissioned is kept and said so; nothing replaces it.
-function choiceRow(form, purpose, name, detail, { editable, disabled }) {
+function choiceRow(form, purpose, name, detail, { editable, disabled, hass }) {
   const options = environmentOptions(detail);
   const count = detail.count ?? options.length;
   const recordedSource = selectedSource(detail);
@@ -777,7 +789,7 @@ function choiceRow(form, purpose, name, detail, { editable, disabled }) {
       options: options.map((o) => ({
         id: o.id,
         label: o.label,
-        secondary: o.available ? `${o.value ?? ""}${o.unit ? ` ${o.unit}` : ""}`.trim() : STRINGS.places.unavailableTag,
+        secondary: o.available ? readingText(o, hass) : STRINGS.places.unavailableTag,
         domain: "sensor",
       })),
       capability: purpose,
@@ -788,12 +800,12 @@ function choiceRow(form, purpose, name, detail, { editable, disabled }) {
     note = pending
       ? html`<p class="role-status">${STRINGS.places.notSavedTag}</p>`
       : current
-        ? html`<p class="role-status">${reading(current)}</p>`
+        ? html`<p class="role-status">${reading(current, hass)}</p>`
         : html`<p class="role-status warning">${STRINGS.environment.chooseSource}</p>`;
   } else if (current) {
-    value = html`<span class="setup-value">${current.label}</span>${reading(current)}`;
+    value = html`<span class="setup-value">${current.label}</span>${reading(current, hass)}`;
   } else {
-    const items = options.map((c) => html`<li>${c.label}${reading(c)}</li>`);
+    const items = options.map((c) => html`<li>${c.label}${reading(c, hass)}</li>`);
     value = html`<span class="subject-meta">${STRINGS.environment.severalSources(count)}</span>${items.length ? html`<ul class="references">${items}</ul>` : ""}`;
   }
   return html`<div class="setup-row"><dt>${sourceIcon(purpose, current)}<span>${name}</span></dt><dd>${value}${note}${staleNote}${meaning}</dd></div>`;
@@ -808,21 +820,21 @@ export function environmentChanged(place, form) {
 }
 
 // Every Room Environment row of Setup, editable or not.
-function environmentRows(place, form, { editable, disabled }) {
+function environmentRows(place, form, { editable, disabled, hass }) {
   const env = place.environment;
   const merged = env.mode === "merged";
   const rows = NATIVE_PURPOSES.map((purpose) =>
     merged
-      ? choiceRow(form, purpose, STRINGS.environment[purpose], env.purposes[purpose], { editable, disabled })
-      : nativeRow(place, form, purpose, { editable, disabled }),
+      ? choiceRow(form, purpose, STRINGS.environment[purpose], env.purposes[purpose], { editable, disabled, hass })
+      : nativeRow(place, form, purpose, { editable, disabled, hass }),
   );
   const others = Object.entries(env.others ?? {}).map(([purpose, detail]) =>
-    choiceRow(form, purpose, STRINGS.capabilities[purpose] ?? purpose, detail, { editable, disabled }),
+    choiceRow(form, purpose, STRINGS.capabilities[purpose] ?? purpose, detail, { editable, disabled, hass }),
   );
   return html`${rows}${others}`;
 }
 
-function environmentCard(place, form, isAdmin) {
+function environmentCard(place, form, isAdmin, hass) {
   const env = place.environment;
   if (!env) {
     return "";
@@ -839,7 +851,7 @@ function environmentCard(place, form, isAdmin) {
 <p class="subject-meta">${STRINGS.environment.moldNote}</p>`;
   return html`<section class="setup-card" aria-labelledby="environment-title"><h3 id="environment-title" class="card-title">${STRINGS.environment.title}</h3>
 <p class="card-intro">${STRINGS.environment.intro}</p>
-<dl class="setup-rows">${environmentRows(place, form, { editable, disabled })}</dl>
+<dl class="setup-rows">${environmentRows(place, form, { editable, disabled, hass })}</dl>
 ${native}
 ${editable ? saveSelections(form, "environment", environmentChanged(place, form)) : ""}${cardFeedback(form, "environment")}
 ${pending}</section>`;
@@ -1055,7 +1067,7 @@ export function placeEditable(place, isAdmin) {
 // The Foundation perspective of a selected Place: Room Setup (#226). Its cards save on
 // their own and the household stays here after every save. While the Place refreshes,
 // the last loaded data stays on screen, so nothing collapses or jumps.
-export function renderPlaceFoundation(state, { isAdmin, form, notice = null, trust = null, levels = null, collapsed = new Set() }) {
+export function renderPlaceFoundation(state, { isAdmin, form, notice = null, live = null, trust = null, levels = null, collapsed = new Set() }) {
   if (state.status === "error" && (!state.data || (state.error && state.error.kind === "not_found"))) {
     if (state.error && state.error.kind === "not_found") {
       return html`<p class="notice">${STRINGS.places.placeGone}</p>
@@ -1098,7 +1110,7 @@ export function renderPlaceFoundation(state, { isAdmin, form, notice = null, tru
       concierge: postureSetupCard(place, workspace, editable),
       // How sure to be who asks for each of its devices (DL-259).
       "operational-trust": securityLevelsCard(trust, levels, { editable: isAdmin }),
-      truth: environmentCard(place, workspace, isAdmin),
+      truth: environmentCard(place, workspace, isAdmin, live?.hass),
       foundation: [
         workspace && place.kind === "merged" ? mergedNameForm(place, workspace) : "",
         room || editable ? interactionCard(place, workspace, editable) : "",
@@ -1204,7 +1216,7 @@ function environmentName(items, purpose, source, name) {
 // Room Environment, read-only (DL-276): what each reading is called and its value, or Not
 // configured, from the existing projection. Which device gives it is in Vocabulary and Setup.
 // Nothing is averaged, chosen or invented.
-function environmentOverviewRow(items, purpose, name, detail) {
+function environmentOverviewRow(items, purpose, name, detail, hass) {
   const options = environmentOptions(detail);
   const count = detail.count ?? options.length;
   const current = selectedSource(detail);
@@ -1214,7 +1226,9 @@ function environmentOverviewRow(items, purpose, name, detail) {
     const known = current.value !== null && current.value !== undefined;
     value =
       current.available && known
-        ? html`<span class="setup-value">${current.value}${current.unit ? ` ${current.unit}` : ""}</span>`
+        ? hass?.states?.[current.id]
+          ? html`<span class="setup-value" data-live-entity="${current.id}" data-live-capability="${purpose}">${liveText(hass, current.id, purpose)}</span>`
+          : html`<span class="setup-value">${readingText(current, hass)}</span>`
         : reading(current) || html`<span class="subject-meta">${STRINGS.environment.noValue}</span>`;
   } else if (!count) {
     value = html`<span class="subject-meta">${STRINGS.places.notConfigured}</span>`;
@@ -1224,15 +1238,15 @@ function environmentOverviewRow(items, purpose, name, detail) {
   return html`<div class="setup-row"><dt>${mdiIcon(purposeIcon(purpose), 20)}<span>${environmentName(items, purpose, current, name)}</span></dt><dd>${value}${stale}</dd></div>`;
 }
 
-function environmentOverview(place, overview, setupPath, canChange) {
+function environmentOverview(place, overview, live, setupPath, canChange) {
   const env = place.environment;
   if (!env) {
     return "";
   }
   const items = overview?.view?.items ?? [];
   const rows = [
-    ...NATIVE_PURPOSES.map((purpose) => environmentOverviewRow(items, purpose, STRINGS.environment[purpose], env.purposes[purpose])),
-    ...Object.entries(env.others ?? {}).map(([purpose, detail]) => environmentOverviewRow(items, purpose, STRINGS.capabilities[purpose] ?? purpose, detail)),
+    ...NATIVE_PURPOSES.map((purpose) => environmentOverviewRow(items, purpose, STRINGS.environment[purpose], env.purposes[purpose], live?.hass)),
+    ...Object.entries(env.others ?? {}).map(([purpose, detail]) => environmentOverviewRow(items, purpose, STRINGS.capabilities[purpose] ?? purpose, detail, live?.hass)),
   ];
   return overviewCard(
     "overview-environment-title",
@@ -1296,7 +1310,7 @@ export function renderPlaceOverview(
           concierge: status,
           // How sure to be who asks for what is here; the backend tells administrators only.
           "operational-trust": securityLevelsCard(trust, null, { editable: false, link: setupLink(setupPath, STRINGS.securityLevels.title, canChange) }),
-          truth: environmentOverview(place, overview, setupPath, canChange),
+          truth: environmentOverview(place, overview, live, setupPath, canChange),
           foundation: [
             room || canChange ? interactionOverview(place, setupPath, canChange) : "",
             room || canChange ? vocabularyOverview(overview, live, setupPath, canChange) : "",

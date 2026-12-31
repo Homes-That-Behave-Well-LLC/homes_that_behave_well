@@ -295,7 +295,8 @@ and the Room Postures. The page's title includes your home's name from Home Assi
 - **Shared devices and services**: name what belongs to everyone, such as the weather, a shared calendar, a
   shopping list or the home's mailbox. It works like **Devices & Capabilities** in [Places](#places).
 - **Energy, water and gas**: the meters you chose for Home Assistant's Energy dashboard. BehavesWell only
-  reads them. Add or change meters in Home Assistant.
+  reads them. Add or change meters in Home Assistant. If the card says Energy isn't turned on, add `energy:` to
+  Home Assistant's `configuration.yaml` and restart it.
 - **AI source**: the AI service that answers general questions for everyone. BehavesWell Core creates a
   conversation agent in that service for each person whose role allows it, and for Guest.
 - **Roles**: the home starts with **Household** and **Guest**. Rename them or add your own, and tick which
@@ -431,7 +432,7 @@ in Home Assistant. Administrators can add or edit a Person here, and it is saved
 a Person is done only in Home Assistant.
 
 **Overview** is that person's dashboard: whether they are home, their role, who they look after and who looks
-after them, whether they are enrolled, the trackers they allowed, and their own devices and services with
+after them, whether they are enrolled, the trackers they allowed (or which could be turned on), and their own devices and services with
 current details, such as upcoming events. A mail count is whatever the mail integration reports, which may
 not be every unread message.
 

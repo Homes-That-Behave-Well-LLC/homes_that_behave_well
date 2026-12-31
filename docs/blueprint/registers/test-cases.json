@@ -4,8 +4,8 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1555,
-  "cited": 242,
+  "cases": 1557,
+  "cited": 244,
   "file_level_only": 1313
  },
  "entries": [
@@ -29064,6 +29064,48 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/place-overview.test.mjs::Room Environment uses Home Assistant's own rounding, on Overview and in Setup, and stays current (DL-277)",
+   "file": "tests/frontend/place-overview.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Room Environment uses Home Assistant's own rounding, on Overview and in Setup, and stays current (DL-277)",
+   "cites": [
+    "DL-277"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/place-overview.test.mjs::a link in text has Home Assistant's link colour, never the browser's (DL-277)",
+   "file": "tests/frontend/place-overview.test.mjs",
+   "runner": "node:test",
+   "behaviour": "a link in text has Home Assistant's link colour, never the browser's (DL-277)",
+   "cites": [
+    "DL-277"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/place-overview.test.mjs::E and F: each vocabulary term with its capability and exactly its own devices or entities",
    "file": "tests/frontend/place-overview.test.mjs",
    "runner": "node:test",
@@ -34539,7 +34581,7 @@
  ],
  "requirement_counts": {
   "REQUIREMENT": 375,
-  "UNRESOLVED": 542,
+  "UNRESOLVED": 544,
   "FEATURE-LEVEL ONLY": 638
  }
 }

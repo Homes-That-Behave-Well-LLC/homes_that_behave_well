@@ -233,7 +233,8 @@ needs its own approval (DL-175).
   `minmax(0, 2fr) minmax(280px, 1fr)` above it.
 - **Deviations: none new.**
   - The Overview uses bundled icons only. Native entity icons (`ha-state-icon`, DL-177 and DL-178)
-    stay on their approved Room Setup surfaces.
+    stay on their approved Room Setup surfaces. The bundled icon of a reading is the one Home Assistant
+    gives that kind of sensor (DL-277), from the one table in `combobox.js`.
   - No dialog is built. The event detail dialog needs its own DL-175 approval (standard L-3).
 
 ### Narrow-screen navigation (WP-11, DEC-15, DL-218)

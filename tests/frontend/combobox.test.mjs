@@ -66,6 +66,13 @@ test("icons: Home Assistant's domain icon, else the capability's, Labels their o
   assert.equal(iconName({ kind: "device", domain: null }, "interface"), "tablet");
   assert.equal(iconName({ kind: "label" }), "label-outline");
   assert.equal(iconName({ domain: "sensor" }), "devices");
+  // Home Assistant's icon for each kind of reading, and for a list (DL-277).
+  const readings = { carbon_dioxide: "molecule-co2", carbon_monoxide: "molecule-co", nitrogen_dioxide: "molecule", pm25: "molecule", illuminance: "brightness-5", noise: "ear-hearing", pressure: "gauge", airq_mold_index: "water-check", occupancy: "home-outline" };
+  for (const [capability, name] of Object.entries(readings)) {
+    assert.equal(iconName(null, capability), name);
+    assert.match(MDI[name], /^M[0-9 ,.MLHVCSQTAZmlhvcsqtaz-]+$/, name);
+  }
+  assert.equal(iconName({ domain: "todo" }, "todo"), "clipboard-list");
   for (const name of ["speaker", "water-percent", "tablet", "label-outline", "devices", "microphone", "remote", "magnify"]) {
     assert.match(MDI[name], /^M[0-9 ,.MLHVCSQTAZmlhvcsqtaz-]+$/, name);
   }
