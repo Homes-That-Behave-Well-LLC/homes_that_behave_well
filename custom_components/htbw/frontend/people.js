@@ -767,7 +767,7 @@ export function renderPersonSetup(state, { isAdmin, notice = null, voice = null,
     {
       concierge: canChange ? conciergeCard(concierge) : "",
       stewardship: careCard(person, isAdmin, isAdmin || Boolean(person.care && person.care.can_choose_caretakers), care && care.personId === person.person_id ? care : null),
-      identity: html`${voiceIdentityCard(person, "person-voice-title", voice && voice.personId === person.person_id ? voice : null)}${trackerEvidenceCard(person, tracker && tracker.personId === person.person_id ? tracker : null)}`,
+      identity: html`${voiceIdentityCard(person, "person-voice-title", voice && voice.personId === person.person_id ? voice : null)}${trackerEvidenceCard(person, tracker && tracker.personId === person.person_id ? tracker : null, isAdmin)}`,
       // How sure to be who asks for each of their own (DL-248, DL-259).
       "operational-trust": securityLevelsCard(trust, levels, { editable: canChange }),
       foundation: html`${native}${connectionsCard(connections, form, person)}`,

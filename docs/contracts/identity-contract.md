@@ -118,6 +118,9 @@ Owner-approved 2026-12-28.
   enrollment phrases, and must be deleted with the Voiceprint (DL-269).
 - A Person's Home Assistant tracker must not be used as evidence of who they are until the Person, or a
   caretaker who may give their consent, turns that on for that tracker; an administrator never can (DL-271).
+- That permission must say that the tracker is used both to recognize the Person and to explain what happened (DL-282).
+- Person Setup must let an administrator reach which trackers are on the Person, and must show how reliable each one
+  is asked to be before it is turned on (DL-282).
 - A tracker taken off the Person in Home Assistant must lose that permission, and must need a new choice if it
   is put back (DL-271).
 - The trackers allowed to help recognize a Person must be shown on their Overview only to that Person and their

@@ -4,8 +4,8 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1614,
-  "cited": 248,
+  "cases": 1615,
+  "cited": 249,
   "file_level_only": 1366
  },
  "entries": [
@@ -34089,10 +34089,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/tracker-evidence.test.mjs::a tracker starts off, says its room, and asks how reliable it is only once it is on",
+   "id": "tests/frontend/tracker-evidence.test.mjs::a tracker starts off, says its room, and shows how reliable it is, to set once it is on",
    "file": "tests/frontend/tracker-evidence.test.mjs",
    "runner": "node:test",
-   "behaviour": "a tracker starts off, says its room, and asks how reliable it is only once it is on",
+   "behaviour": "a tracker starts off, says its room, and shows how reliable it is, to set once it is on",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -34170,6 +34170,27 @@
    "runner": "node:test",
    "behaviour": "private, unreadable and empty each say so; saving and its outcome are announced",
    "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/tracker-evidence.test.mjs::an administrator adds and removes devices from the card; anybody else is told who can (DL-282)",
+   "file": "tests/frontend/tracker-evidence.test.mjs",
+   "runner": "node:test",
+   "behaviour": "an administrator adds and removes devices from the card; anybody else is told who can (DL-282)",
+   "cites": [
+    "DL-282"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -35719,7 +35740,7 @@
  ],
  "requirement_counts": {
   "REQUIREMENT": 396,
-  "UNRESOLVED": 580,
+  "UNRESOLVED": 581,
   "FEATURE-LEVEL ONLY": 638
  }
 }

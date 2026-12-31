@@ -31,11 +31,11 @@ function trackerRow(person, view, tracker, index, busy) {
   } else if (tracker.restored_off) {
     notes.push(html`<p class="notice" data-tracker-restored>${T.restoredOff}</p>`);
   }
-  const options = LEVELS.map((l) => html`<option value="${l}"${l === tracker.reliability ? html` selected` : ""}>${T.levels[l]}</option>`);
+  const level = tracker.reliability ?? SUGGESTED_RELIABILITY;
+  const options = LEVELS.map((l) => html`<option value="${l}"${l === level ? html` selected` : ""}>${T.levels[l]}</option>`);
   const locked = busy || Boolean(view.blocker);
-  const reliability = tracker.allowed
-    ? html`<div class="field-row"><label for="${id}-level">${question}</label><select id="${id}-level" class="care-select" data-tracker-reliability="${tracker.entity_id}" aria-label="${name}: ${question}"${locked ? html` disabled` : ""}>${options}</select></div>`
-    : "";
+  // Always shown, so that everybody knows it is asked; it can be set once the device is on (DL-282).
+  const reliability = html`<div class="field-row"><label for="${id}-level">${question}</label><select id="${id}-level" class="care-select" data-tracker-reliability="${tracker.entity_id}" aria-label="${name}: ${question}"${locked || !tracker.allowed ? html` disabled` : ""}>${options}</select></div>${tracker.allowed || fixed ? "" : html`<p class="subject-meta">${T.reliabilityLater}</p>`}`;
   const confirm =
     tracker.paused && !view.blocker
       ? html`<p class="care-actions"><button type="button" class="button accent" data-action="tracker-confirm" data-entity-id="${tracker.entity_id}" aria-label="${T.confirm}: ${name}"${busy ? html` disabled` : ""}>${T.confirm}</button></p>`
@@ -43,18 +43,27 @@ function trackerRow(person, view, tracker, index, busy) {
   return html`<li><h4 class="care-heading">${name}</h4><label class="care-permission" for="${id}"><input type="checkbox" id="${id}" data-tracker-allow="${tracker.entity_id}" aria-label="${name}: ${label}" aria-describedby="${id}-notes"${tracker.allowed ? html` checked` : ""}${fixed ? html` disabled` : ""}> ${label}</label>${reliability}<div id="${id}-notes">${notes}</div>${confirm}</li>`;
 }
 
-// ``state``: { pending, error, saved } for this Person's page.
-export function trackerEvidenceCard(person, state = null) {
+// Which devices are on the Person is Home Assistant's, changed in the Edit person dialog, which
+// only an administrator may do (DL-282).
+function manageDevices(person, canManage) {
+  return canManage
+    ? html`<p class="care-actions"><button type="button" class="button outlined" data-action="edit-person" data-person-id="${person.person_id}" data-mode="update" aria-label="${T.manageLabel(person.name)}">${T.manage}</button></p>`
+    : html`<p class="subject-meta" data-tracker-admin>${T.manageByAdmin}</p>`;
+}
+
+// ``state``: { pending, error, saved } for this Person's page. ``canManage``: an administrator.
+export function trackerEvidenceCard(person, state = null, canManage = false) {
   const view = person.tracker_evidence;
   if (!view) {
     return "";
   }
   const title = "tracker-evidence-title";
+  const manage = manageDevices(person, canManage);
   if (view.access !== "open") {
-    return overviewCard(title, T.title, T.intro, html`<p class="${view.access === "private" ? "subject-meta" : "notice"}" data-tracker-access="${view.access}">${T[view.access]}</p>`);
+    return overviewCard(title, T.title, T.intro, html`<p class="${view.access === "private" ? "subject-meta" : "notice"}" data-tracker-access="${view.access}">${T[view.access]}</p>${manage}`);
   }
   if (!view.trackers.length) {
-    return overviewCard(title, T.title, T.intro, html`<p class="subject-meta" data-tracker-none>${T.none}</p>`);
+    return overviewCard(title, T.title, T.intro, html`<p class="subject-meta" data-tracker-none>${T.none}</p>${manage}`);
   }
   const { pending = false, error = null, saved = false } = state ?? {};
   const outcome = error
@@ -65,11 +74,10 @@ export function trackerEvidenceCard(person, state = null) {
         ? html`<p class="success" role="status" data-tracker-saved>${T.saved}</p>`
         : "";
   const rows = view.trackers.map((t, index) => trackerRow(person, view, t, index, pending));
-  const help = view.trackers.some((t) => t.allowed) ? html`<p class="subject-meta">${T.reliabilityHelp}</p>` : "";
   return overviewCard(
     title,
     T.title,
     T.intro,
-    html`${view.blocker ? html`<p class="notice" data-tracker-caretaker>${T.caretaker}</p>` : ""}<p class="subject-meta">${T.help}</p><ul class="security-levels" data-tracker-evidence>${rows}</ul>${help}<p class="notice">${T.later}</p>${outcome}`,
+    html`${view.blocker ? html`<p class="notice" data-tracker-caretaker>${T.caretaker}</p>` : ""}<p class="subject-meta">${T.help}</p><ul class="security-levels" data-tracker-evidence>${rows}</ul>${manage}<p class="subject-meta">${T.reliabilityHelp}</p><p class="notice">${T.later}</p>${outcome}`,
   );
 }

@@ -1582,21 +1582,33 @@ export const STRINGS = Object.freeze({
     }),
     trackerEvidence: Object.freeze({
       title: "Device Trackers",
-      intro: "A watch or phone in the same room is one more piece of evidence of who is speaking. It never decides alone.",
-      help: "Each choice is saved right away. The list comes from the Person in Home Assistant.",
-      allow: "Use this to help recognize me",
-      allowFor: (person) => `Use this to help recognize ${person}`,
+      intro:
+        "A watch or phone is evidence of who is in a room. BehavesWell needs evidence like this whenever it must know " +
+        "who somebody is without them being signed in, such as before it reads out a calendar, and to explain who " +
+        "probably did something. A device never decides alone.",
+      help: "Each choice is saved right away. The devices are the ones on the Person in Home Assistant.",
+      manage: "Add or remove devices",
+      manageLabel: (person) => `Add or remove the devices of ${person}`,
+      manageByAdmin: "An administrator can add or remove devices.",
+      allow: "Use this to help recognize me and explain what happened",
+      allowFor: (person) => `Use this to help recognize ${person} and explain what happened`,
       reliability: "How reliably does it show where you are?",
       reliabilityFor: (person) => `How reliably does it show where ${person} is?`,
       reliabilityHelp:
-        "For example, High for a watch that is always worn, or Low for a phone that is often left in another room. " +
-        "This is your own judgment, not a measurement.",
-      levels: Object.freeze({ low: "Low", moderate: "Moderate", high: "High", very_high: "Very High" }),
+        "This is your own judgment, not a measurement. For example, Very High for a watch that is always worn, or " +
+        "High for a phone that is nearly always carried. Two devices in the same room make each other's evidence stronger.",
+      reliabilityLater: "You can set this once the device is turned on above.",
+      levels: Object.freeze({
+        low: "Low: often left somewhere else",
+        moderate: "Moderate: usually carried",
+        high: "High: nearly always carried",
+        very_high: "Very High: always worn or carried",
+      }),
       room: (area) => `Now in: ${area}`,
       noRoomNow: "No room reported right now",
       on: "On",
       off: "Off",
-      none: "This Person has no device trackers in Home Assistant yet. An administrator can add them.",
+      none: "This Person has no device trackers yet.",
       private: "Only the Person or their caretaker can see and choose this.",
       unavailable: "Your choices can't be read right now, so no tracker is used.",
       caretaker: "Your caretaker chooses this for you. You can always turn one off.",
@@ -1608,7 +1620,7 @@ export const STRINGS = Object.freeze({
         shared: "Not available: this tracker is also on another Person in Home Assistant.",
         not_registered: "Not available: Home Assistant can't identify this tracker reliably.",
       }),
-      later: "For now it only shows where you probably are, on the Overview. Voice requests will use it in a later update.",
+      later: "For now it only shows who is probably where, on the Overview of a Person and a Place. Voice requests and explanations will use it in later updates.",
       saved: "Saved.",
       working: "Saving…",
       errors: Object.freeze({

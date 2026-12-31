@@ -493,10 +493,13 @@ A Place's Overview shows its presence sensors and Bluetooth proxies under **Room
 - **Personal Concierge**: how the home's AI talks with this person. The text is sent to your AI provider with
   each question, and Home Assistant administrators can read it. **Preferred voice** can be chosen but is not
   used yet.
-- **Device Trackers**: tick **Use this to help recognize me** for a watch or phone. It is available only for a
-  tracker that reports which room it is in, for example through Bermuda BLE Trilateration. Home or Away is
-  not enough. Only the person or their caretaker can see and choose this. For now it is used only for
-  **Where you probably are**.
+- **Device Trackers**: the watches and phones that show where the person is. An administrator can select
+  **Add or remove devices** to change which ones are on the Home Assistant Person. For each, tick **Use this to
+  help recognize me and explain what happened**, then say how reliably it shows where you are, from *Low: often
+  left somewhere else* to *Very High: always worn or carried*. The box is available only for a tracker that
+  reports which room it is in, for example through Bermuda BLE Trilateration; Home or Away is not enough. Only
+  the person or their caretaker can see and choose this. For now it is used only for **Where you probably are**
+  and **Who is probably here**.
 - **Voice Identity**: see [Voice Enrollment](#voice-enrollment).
 - **Remove BehavesWell Setup**: returns the person's BehavesWell setup to its starting state and deletes their
   voice data. The Home Assistant Person stays as it is. It cannot be undone.

@@ -9,17 +9,19 @@ const TRACKER = (extra = {}) => ({ entity_id: "device_tracker.watch", name: "Wat
 const PERSON = (trackers, extra = {}) => ({ person_id: "alex", name: "Alex", is_self: true, tracker_evidence: { access: "open", blocker: null, trackers }, ...extra });
 const card = (person, state) => String(trackerEvidenceCard(person, state).value ?? trackerEvidenceCard(person, state));
 
-test("a tracker starts off, says its room, and asks how reliable it is only once it is on", () => {
+test("a tracker starts off, says its room, and shows how reliable it is, to set once it is on", () => {
   const off = card(PERSON([TRACKER()]));
-  assert.match(off, /data-tracker-allow="device_tracker\.watch"[^>]*> Use this to help recognize me/);
-  assert.ok(!/ checked| disabled/.test(off));
+  assert.match(off, /data-tracker-allow="device_tracker\.watch"[^>]*> Use this to help recognize me and explain what happened/);
+  assert.ok(!/data-tracker-allow[^>]*( checked| disabled)/.test(off));
   assert.match(off, /Watch &lt;b&gt;/, "names are escaped");
   assert.match(off, /Now in: Office/);
-  assert.ok(!off.includes("data-tracker-reliability"));
+  assert.match(off, /data-tracker-reliability[^>]* disabled/, "seen, not available yet");
+  assert.match(off, /<option value="moderate" selected>/);
+  assert.ok(off.includes("once the device is turned on above"));
   const on = card(PERSON([TRACKER({ allowed: true, reliability: "high", room: null })]));
   assert.match(on, /data-tracker-allow="device_tracker\.watch"[^>]* checked/);
-  for (const [value, label] of [["low", "Low"], ["moderate", "Moderate"], ["high", "High"], ["very_high", "Very High"]]) {
-    assert.match(on, new RegExp(`<option value="${value}"[^>]*>${label}</option>`));
+  for (const [value, label] of [["low", "Low: "], ["moderate", "Moderate: "], ["high", "High: "], ["very_high", "Very High: "]]) {
+    assert.match(on, new RegExp(`<option value="${value}"[^>]*>${label}[^<]+</option>`));
   }
   assert.match(on, /<option value="high" selected>/);
   assert.match(on, /No room reported right now/);
@@ -65,6 +67,16 @@ test("private, unreadable and empty each say so; saving and its outcome are anno
   assert.match(card(person, { saved: true }), /role="status" data-tracker-saved>Saved\./);
   assert.match(card(person, { error: "not_saved" }), /role="alert" data-tracker-error>The choice could not be saved/);
   assert.match(card(person, { error: "other" }), /This change is not available/);
+});
+
+test("an administrator adds and removes devices from the card; anybody else is told who can (DL-282)", () => {
+  const draw = (person, admin) => String(trackerEvidenceCard(person, null, admin).value);
+  const closed = PERSON([], { tracker_evidence: { access: "private" } });
+  for (const person of [PERSON([TRACKER()]), PERSON([]), closed]) {
+    assert.match(draw(person, true), /data-action="edit-person" data-person-id="alex" data-mode="update"[^>]*>Add or remove devices</);
+    assert.ok(!draw(person, false).includes("edit-person"));
+    assert.match(draw(person, false), /data-tracker-admin/);
+  }
 });
 
 test("the card is part of Identity on the Person's Setup page", () => {
