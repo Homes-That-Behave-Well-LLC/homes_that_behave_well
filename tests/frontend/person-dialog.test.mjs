@@ -172,9 +172,71 @@ test("dirty: what closing would discard, per mode", () => {
 
 test("device trackers: Home Assistant's device_tracker entities only, by name", () => {
   assert.deepEqual(form.trackerOptions(STATES), [
-    { entity_id: "device_tracker.alex_phone", name: "Alex's phone" },
-    { entity_id: "device_tracker.sam_watch", name: "Sam's watch" },
+    { entity_id: "device_tracker.alex_phone", name: "Alex's phone", platform: null },
+    { entity_id: "device_tracker.sam_watch", name: "Sam's watch", platform: null },
   ]);
+});
+
+// A home with one watch tracked twice, a tablet with the app, and a tag on a painting.
+const HOME = {
+  watch_ble: ["Watch", "private_ble_device"],
+  watch_ble_bermuda: ["Watch Bermuda Tracker", "bermuda"],
+  tablet: ["Tablet", "mobile_app"],
+  painting: ["Painting", "bermuda"],
+};
+const homeStates = Object.fromEntries(Object.entries(HOME).map(([id, [name]]) => [`device_tracker.${id}`, { entity_id: `device_tracker.${id}`, attributes: { friendly_name: name } }]));
+const homeEntities = Object.fromEntries(Object.entries(HOME).map(([id, [, platform]]) => [`device_tracker.${id}`, { entity_id: `device_tracker.${id}`, platform }]));
+const NAMES = { private_ble_device: "Private BLE Device", bermuda: "Bermuda BLE Trilateration", mobile_app: "Mobile App" };
+
+async function openedHome({ entities = homeEntities, entry = SAM, failNames = false } = {}) {
+  const ha = homeAssistant();
+  const { callWS } = ha.hass;
+  ha.hass.states = homeStates;
+  ha.hass.entities = entities;
+  ha.hass.callWS = async (msg) => {
+    if (msg.type === "manifest/list") {
+      if (failNames) {
+        throw new Error("no names");
+      }
+      return msg.integrations.map((domain) => ({ domain, name: NAMES[domain] }));
+    }
+    return msg.type === "person/list" ? { storage: [structuredClone(entry)], config: [] } : callWS(msg);
+  };
+  const dialog = new HtbwPersonDialog();
+  await dialog.open({ hass: ha.hass, mode: "update", personId: entry.id });
+  const listed = () => [...dialog.markup().matchAll(/data-tracker="device_tracker\.(\w+)"/g)].map((m) => m[1]);
+  const showAll = (checked) => {
+    dialog._state = { ...dialog._state, showAllTrackers: checked };
+  };
+  return { dialog, listed, showAll };
+}
+
+test("BW-REQ-2552: trackers of personal devices are listed first, the others behind Show all", async () => {
+  const { dialog, listed, showAll } = await openedHome();
+  assert.deepEqual(listed(), ["tablet", "watch_ble"]);
+  assert.match(dialog.markup(), /From Private BLE Device</);
+  assert.match(dialog.markup(), /data-show-all="trackers"/);
+  showAll(true);
+  assert.deepEqual(listed(), ["painting", "tablet", "watch_ble", "watch_ble_bermuda"]);
+  assert.match(dialog.markup(), /From Bermuda BLE Trilateration</);
+  dialog.toggleTracker("device_tracker.painting", true);
+  showAll(false);
+  assert.deepEqual(listed(), ["painting", "tablet", "watch_ble"], "one that was chosen stays in sight");
+  dialog.toggleTracker("device_tracker.painting", false);
+  assert.deepEqual(listed(), ["painting", "tablet", "watch_ble"], "and does not vanish when it is turned off again");
+});
+
+test("BW-REQ-2552: a tracker already on the Person is always listed", async () => {
+  const { listed } = await openedHome({ entry: { ...SAM, device_trackers: ["device_tracker.watch_ble_bermuda"] } });
+  assert.deepEqual(listed(), ["tablet", "watch_ble", "watch_ble_bermuda"]);
+});
+
+test("BW-REQ-2552: a home without either integration sees every tracker, and names are only a help", async () => {
+  const tags = Object.fromEntries(Object.keys(homeEntities).map((id) => [id, { entity_id: id, platform: "bermuda" }]));
+  const other = await openedHome({ entities: tags, failNames: true });
+  assert.equal(other.listed().length, 4);
+  assert.ok(!other.dialog.markup().includes("data-show-all"), "nothing more to show");
+  assert.ok(other.dialog.markup().includes("device_tracker.painting</span>"), "the entity, when the name can't be read");
 });
 
 test("errors: refusal, invalid input, a taken username and lost connection are told apart", () => {

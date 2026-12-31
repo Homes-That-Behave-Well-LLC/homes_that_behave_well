@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1615,
+  "cases": 1618,
   "cited": 249,
-  "file_level_only": 1366
+  "file_level_only": 1369
  },
  "entries": [
   {
@@ -29677,6 +29677,63 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/person-dialog.test.mjs::BW-REQ-2552: trackers of personal devices are listed first, the others behind Show all",
+   "file": "tests/frontend/person-dialog.test.mjs",
+   "runner": "node:test",
+   "behaviour": "BW-REQ-2552: trackers of personal devices are listed first, the others behind Show all",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/person-dialog.test.mjs::BW-REQ-2552: a tracker already on the Person is always listed",
+   "file": "tests/frontend/person-dialog.test.mjs",
+   "runner": "node:test",
+   "behaviour": "BW-REQ-2552: a tracker already on the Person is always listed",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/person-dialog.test.mjs::BW-REQ-2552: a home without either integration sees every tracker, and names are only a help",
+   "file": "tests/frontend/person-dialog.test.mjs",
+   "runner": "node:test",
+   "behaviour": "BW-REQ-2552: a home without either integration sees every tracker, and names are only a help",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/person-dialog.test.mjs::errors: refusal, invalid input, a taken username and lost connection are told apart",
    "file": "tests/frontend/person-dialog.test.mjs",
    "runner": "node:test",
@@ -35740,7 +35797,7 @@
  ],
  "requirement_counts": {
   "REQUIREMENT": 396,
-  "UNRESOLVED": 581,
+  "UNRESOLVED": 584,
   "FEATURE-LEVEL ONLY": 638
  }
 }

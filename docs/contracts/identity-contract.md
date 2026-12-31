@@ -121,6 +121,9 @@ Owner-approved 2026-12-28.
 - That permission must say that the tracker is used both to recognize the Person and to explain what happened (DL-282).
 - Person Setup must let an administrator reach which trackers are on the Person, and must show how reliable each one
   is asked to be before it is turned on (DL-282).
+- Where trackers are put on a Person, those of integrations for personal devices must be listed first, with the
+  integration each comes from. Every other tracker must stay available, one already on the Person must always be
+  listed, and a home without such an integration must see them all (DL-283).
 - A tracker taken off the Person in Home Assistant must lose that permission, and must need a new choice if it
   is put back (DL-271).
 - The trackers allowed to help recognize a Person must be shown on their Overview only to that Person and their

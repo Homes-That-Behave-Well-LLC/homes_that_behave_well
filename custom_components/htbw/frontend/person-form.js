@@ -178,12 +178,33 @@ export function userPayload(form) {
   };
 }
 
-// The device trackers Home Assistant has, by name, for the device tracker choices.
-export function trackerOptions(states) {
+// The integrations that track somebody's own phone, watch or tablet. Their trackers are listed
+// first; every other one stays behind Show all and can still be chosen (DL-283).
+const PERSONAL_INTEGRATIONS = Object.freeze(["private_ble_device", "mobile_app"]);
+
+// The device trackers Home Assistant has, by name, for the device tracker choices, each with
+// the integration that made it where Home Assistant's entity list says.
+export function trackerOptions(states, entities = null) {
   return Object.values(states ?? {})
     .filter((state) => typeof state?.entity_id === "string" && state.entity_id.startsWith("device_tracker."))
-    .map((state) => ({ entity_id: state.entity_id, name: state.attributes?.friendly_name || state.entity_id }))
+    .map((state) => ({
+      entity_id: state.entity_id,
+      name: state.attributes?.friendly_name || state.entity_id,
+      platform: entities?.[state.entity_id]?.platform ?? null,
+    }))
     .sort((a, b) => a.name.localeCompare(b.name) || a.entity_id.localeCompare(b.entity_id));
+}
+
+// Which trackers the dialog lists: those for personal devices and those in ``kept`` (on the
+// Person already, or changed while the dialog is open), or every one with Show all. A home with
+// no personal device tracker sees them all. ``more``: whether Show all has anything to add.
+export function listedTrackers(options, kept, showAll) {
+  const personal = (tracker) => PERSONAL_INTEGRATIONS.includes(tracker.platform);
+  if (!options.some(personal)) {
+    return { listed: options, more: false };
+  }
+  const first = options.filter((tracker) => personal(tracker) || kept.has(tracker.entity_id));
+  return { listed: showAll ? options : first, more: first.length < options.length };
 }
 
 // Home Assistant's error for a write, as a message key; Home Assistant's own explanation

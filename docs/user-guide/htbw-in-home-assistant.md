@@ -494,7 +494,9 @@ A Place's Overview shows its presence sensors and Bluetooth proxies under **Room
   each question, and Home Assistant administrators can read it. **Preferred voice** can be chosen but is not
   used yet.
 - **Device Trackers**: the watches and phones that show where the person is. An administrator can select
-  **Add or remove devices** to change which ones are on the Home Assistant Person. For each, tick **Use this to
+  **Add or remove devices** to change which ones are on the Home Assistant Person. That list starts with
+  trackers for personal devices, from Private BLE Device and the Home Assistant app, and says which integration
+  each comes from; **Show all** lists every other one. See [Set up room tracking](room-tracking.md). For each, tick **Use this to
   help recognize me and explain what happened**, then say how reliably it shows where you are, from *Low: often
   left somewhere else* to *Very High: always worn or carried*. The box is available only for a tracker that
   reports which room it is in, for example through Bermuda BLE Trilateration; Home or Away is not enough. Only

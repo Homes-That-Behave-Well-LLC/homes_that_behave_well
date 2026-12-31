@@ -408,6 +408,7 @@ Canonical scenarios: [../scenarios/README.md](../scenarios/README.md).
 | File | Status | Disposition |
 |---|---|---|
 | `htbw-in-home-assistant.md` | Operational — household administrator documentation | **New** (2026-11-08) — installation, setup, functionality, data updates, use cases, limitations, troubleshooting, privacy, and removal for the shipped Integration and App. **Creates no authority**; canon prevails on any difference |
+| `room-tracking.md` | Operational — household administrator documentation | **New** (2026-12-31, DL-283) — setting up Bluetooth proxies, Bermuda, Private BLE Device and a Person's trackers for room tracking. Draft for the Owner's review. **Creates no authority** |
 
 ## 17. `docs/visual-canon/` and `design/prototypes/`
 
@@ -2078,6 +2079,8 @@ bringing the total to 186: `../models/communication.md` and
 **Revised 2026-12-31 (Bluetooth proxies and presence sensors in Room Environment, DL-281; Issues #226, #247).** No new Markdown file. `decision-ledger.md` records DL-281; `../contracts/foundation-contract.md` states the rules; `../user-guide/htbw-in-home-assistant.md` describes Core 0.28.0. `../../README.md` and the App's documents needed no change. `../blueprint/release-1-implementation-baseline.md` is version 0.83.0.
 
 **Revised 2026-12-31 (Device Trackers in Person Setup, DL-282; Issues #225, #247).** No new Markdown file. `decision-ledger.md` records DL-282; `../contracts/identity-contract.md` states the rules; `../user-guide/htbw-in-home-assistant.md` describes Core 0.29.0. `../../README.md` and the App's documents needed no change. `../blueprint/release-1-implementation-baseline.md` is version 0.84.0.
+
+**Revised 2026-12-31 (Trackers offered for a Person and the room tracking guide, DL-283; Issues #225, #247, #267).** Adds `docs/user-guide/room-tracking.md` (Operational; household administrator documentation, creates no authority). `decision-ledger.md` records DL-283; `../contracts/identity-contract.md` states the rule; `../user-guide/htbw-in-home-assistant.md` describes Core 0.30.0. `../../README.md` and the App's documents needed no change. `../blueprint/release-1-implementation-baseline.md` is version 0.85.0.
 
 **Revised 2026-12-30 (household documents made accurate, and kept so; Owner direction; WP-13, WP-22; Issues #226, #163).** No new Markdown file. `../user-guide/htbw-in-home-assistant.md`, the repository `README.md`, and the App's `README.md`, `DOCS.md` and `CHANGELOG.md` describe Core 0.23.0 and App 0.5.2 as built: People, Entire Home, roles, permissions, Voice Enrollment and restore notices are added, and statements about Room subentries, Add Room and unavailable enrollment are removed. `AGENTS.md` (*Verification*) requires a change people can see to update them in the same change.
 

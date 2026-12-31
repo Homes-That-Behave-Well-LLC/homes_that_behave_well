@@ -2109,6 +2109,8 @@ export const STRINGS = Object.freeze({
       "Choose the devices whose location shows where this Person is. With several, the most " +
       "recent one counts.",
     trackersNone: "Home Assistant has no device trackers yet.",
+    trackerFrom: (integration) => `From ${integration}`,
+    trackersAllHint: "Also lists tags, routers and other trackers that may not be somebody's own phone, watch or tablet.",
     login: "Sign-in",
     allowLogin: "Allow login",
     allowLoginHint: "Creates a Home Assistant user so this Person can sign in.",

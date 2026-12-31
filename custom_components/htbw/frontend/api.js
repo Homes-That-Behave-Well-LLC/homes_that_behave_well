@@ -227,6 +227,12 @@ export function listPersonRegistry(hass) {
 }
 
 // Resolves with the new Person, including its id.
+// The integrations' own names (Home Assistant's manifests), by domain.
+export async function integrationNames(hass, domains) {
+  const manifests = await hass.callWS({ type: "manifest/list", integrations: domains });
+  return Object.fromEntries(manifests.map((manifest) => [manifest.domain, manifest.name]));
+}
+
 export function createPerson(hass, fields) {
   return hass.callWS({ type: "person/create", ...fields });
 }

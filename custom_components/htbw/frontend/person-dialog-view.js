@@ -9,7 +9,7 @@
 import { svg } from "./area-icon.js";
 import { html } from "./html.js";
 import { MDI } from "./mdi.js";
-import { personFormProblem, personSaveReady, safePictureUrl, sameNameExists, wantsLogin } from "./person-form.js";
+import { listedTrackers, personFormProblem, personSaveReady, safePictureUrl, sameNameExists, wantsLogin } from "./person-form.js";
 import { STRINGS } from "./strings.js";
 
 const S = STRINGS.personDialog;
@@ -52,11 +52,20 @@ function trackerChoices(state, disabled) {
     ...state.trackers,
     ...state.form.device_trackers.filter((id) => !known.has(id)).map((id) => ({ entity_id: id, name: id })),
   ];
-  const list = options.length
-    ? html`<ul class="checks">${options.map(
+  const { listed, more } = listedTrackers(options, new Set([...state.keptTrackers, ...chosen]), state.showAllTrackers);
+  // The integration tells apart trackers with the same name; without it, the entity does.
+  const from = (tracker) => {
+    const name = state.integrations[tracker.platform];
+    return name ? S.trackerFrom(name) : tracker.entity_id;
+  };
+  const showAll = more
+    ? html`<label class="check show-all"><input type="checkbox" data-show-all="trackers" ${state.showAllTrackers ? html`checked` : ""} ${disabled} aria-describedby="trackers-all-hint"><span>${STRINGS.places.showAll}<span class="option-secondary" id="trackers-all-hint">${S.trackersAllHint}</span></span></label>`
+    : "";
+  const list = listed.length
+    ? html`<ul class="checks">${listed.map(
         (tracker) =>
-          html`<li><label class="check"><input type="checkbox" data-tracker="${tracker.entity_id}" ${chosen.has(tracker.entity_id) ? html`checked` : ""} ${disabled}><span>${tracker.name}<span class="option-secondary">${tracker.entity_id}</span></span></label></li>`,
-      )}</ul>`
+          html`<li><label class="check"><input type="checkbox" data-tracker="${tracker.entity_id}" ${chosen.has(tracker.entity_id) ? html`checked` : ""} ${disabled}><span>${tracker.name}<span class="option-secondary">${from(tracker)}</span></span></label></li>`,
+      )}</ul>${showAll}`
     : html`<p class="field-hint">${S.trackersNone}</p>`;
   return html`<fieldset class="field trackers"><legend class="field-label">${S.trackers}</legend><p class="field-hint">${S.trackersHint}</p>${list}</fieldset>`;
 }
@@ -132,6 +141,7 @@ ${handoff}
 
 // Dialog additions to the shared Area dialog style: check lists.
 export const PERSON_DIALOG_STYLE = `
+.show-all { margin-top: 12px; }
 .checks { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 label.check { display: flex; align-items: flex-start; gap: 10px; min-height: 40px; cursor: pointer; }
 label.check input { width: 18px; height: 18px; margin: 3px 0 0; flex: none; }

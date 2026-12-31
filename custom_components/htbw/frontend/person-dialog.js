@@ -26,6 +26,7 @@ import {
   createSignIn,
   createUser,
   deleteUser,
+  integrationNames,
   listPersonRegistry,
   listUsers,
   updateOwnProfile,
@@ -66,6 +67,10 @@ function newState() {
     form: emptyPersonForm(),
     names: [],
     trackers: [],
+    // Trackers that stay listed without Show all: on the Person already, or changed here.
+    keptTrackers: [],
+    showAllTrackers: false,
+    integrations: {},
     account: null,
     status: "loading",
     pending: null,
@@ -131,7 +136,7 @@ export class HtbwPersonDialog extends HTMLElement {
   async open({ hass, mode, personId = null }) {
     this._hass = hass;
     const token = ++this._token;
-    this._state = { ...newState(), open: true, mode, personId, trackers: trackerOptions(hass?.states) };
+    this._state = { ...newState(), open: true, mode, personId, trackers: trackerOptions(hass?.states, hass?.entities) };
     this._mount();
     this._render();
     this._showModal();
@@ -167,8 +172,30 @@ export class HtbwPersonDialog extends HTMLElement {
       names: all.filter((p) => p.id !== personId).map((p) => p.name),
       account: mode === "update" ? accountOf(users, entry.user_id) : null,
       form: entry ? personFormFrom(entry) : emptyPersonForm(),
+      keptTrackers: entry?.device_trackers ?? [],
     };
     this._render({ focus: "#person-name" });
+    if (mode !== "self") {
+      await this._nameIntegrations(token);
+    }
+  }
+
+  // Which integration each tracker comes from, by name. The dialog works without it.
+  async _nameIntegrations(token) {
+    const domains = [...new Set(this._state.trackers.map((t) => t.platform).filter(Boolean))].sort();
+    if (!domains.length) {
+      return;
+    }
+    try {
+      const integrations = await integrationNames(this._hass, domains);
+      if (token === this._token && this._state.open) {
+        this._readFields();
+        this._state = { ...this._state, integrations };
+        this._render();
+      }
+    } catch {
+      // The names are a help only; each tracker still shows its entity.
+    }
   }
 
   _context() {
@@ -399,6 +426,7 @@ export class HtbwPersonDialog extends HTMLElement {
 
   toggleTracker(entityId, on) {
     const current = this._state.form.device_trackers.filter((id) => id !== entityId);
+    this._state = { ...this._state, keptTrackers: [...this._state.keptTrackers, entityId] };
     this.setField("device_trackers", on ? [...current, entityId] : current);
   }
 
@@ -487,6 +515,10 @@ export class HtbwPersonDialog extends HTMLElement {
       this._readFields();
       this.toggleTracker(target.dataset.tracker, target.checked);
       this._render({ focus: `input[data-tracker="${target.dataset.tracker}"]` });
+    } else if (target.matches("input[data-show-all]")) {
+      this._readFields();
+      this._state = { ...this._state, showAllTrackers: target.checked };
+      this._render({ focus: "input[data-show-all]" });
     } else if (target.matches('input[type="checkbox"][data-field]')) {
       this._readFields();
       this.setField(target.dataset.field, target.checked);
