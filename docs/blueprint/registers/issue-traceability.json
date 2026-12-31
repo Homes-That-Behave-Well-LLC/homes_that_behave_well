@@ -4587,7 +4587,9 @@
     "BW-REQ-2602",
     "BW-REQ-2603",
     "BW-REQ-2604",
-    "BW-REQ-2605"
+    "BW-REQ-2605",
+    "BW-REQ-2606",
+    "BW-REQ-2607"
    ],
    "work_packages": [
     "WP-21",

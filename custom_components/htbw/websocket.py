@@ -114,6 +114,7 @@ from .role_settings import (
 from .room_config import unsupported_assignments, validate_selections
 from .room_presence import place_presence_view, room_presence_view
 from .security_levels import SecurityLevelError
+from .speaker import voice_reach
 from .storage import PlaceRecord, new_place_id, put
 from .subjects import (
     get_place,
@@ -1521,6 +1522,18 @@ async def ws_connections_save(
     )
 
 
+def _trust_view(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, subject: str
+) -> dict[str, Any]:
+    view = operational_trust_view(hass, entry, user, subject)
+    person_id = subject.removeprefix("person:")
+    if view["entries"] and person_id != subject:
+        # What a voice request could reach at most, for them and their caretaker (DL-295).
+        if (reach := voice_reach(hass, entry, user, person_id)) is not None:
+            view["reach"] = reach
+    return view
+
+
 @websocket_api.websocket_command(
     {
         probatio.Required("type"): COMMAND_OPERATIONAL_TRUST_SAVE,
@@ -1546,7 +1559,7 @@ async def ws_operational_trust_save(
     except SecurityLevelError as err:
         connection.send_error(msg["id"], err.code, "This change is not available")
         return
-    connection.send_result(msg["id"], operational_trust_view(hass, entry, connection.user, subject))
+    connection.send_result(msg["id"], _trust_view(hass, entry, connection.user, subject))
 
 
 @websocket_api.websocket_command(
@@ -1568,7 +1581,7 @@ async def ws_operational_trust_get(
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
         return
     try:
-        view = operational_trust_view(hass, entry, connection.user, msg["subject"])
+        view = _trust_view(hass, entry, connection.user, msg["subject"])
     except SecurityLevelError as err:
         connection.send_error(msg["id"], err.code, "There is nothing to confirm here")
         return

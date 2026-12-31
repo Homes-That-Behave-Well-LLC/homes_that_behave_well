@@ -13,15 +13,17 @@ import pytest
 from homeassistant.util import dt as dt_util
 
 from custom_components.htbw import conversation as assistant
-from custom_components.htbw import room_presence
+from custom_components.htbw import room_presence, speaker
+from custom_components.htbw.consent import ConsentState
 from custom_components.htbw.identity_fusion import Condition, Observation, Source
 from custom_components.htbw.policy_evaluation import IdentityState
 from custom_components.htbw.speaker import Speaker, recognize_speaker
 from custom_components.htbw.stt import HeardVoice
 from custom_components.htbw.voice_comparison import VoiceComparison
+from custom_components.htbw.websocket import COMMAND_OPERATIONAL_TRUST_GET
 
-from .test_assist import ALEX, SAM, House, house  # noqa: F401
-from .test_tracker_evidence import AREA_SENSOR
+from .test_assist import ALEX, SAM, House, _ok, house  # noqa: F401
+from .test_tracker_evidence import AREA_SENSOR, WATCH
 from .test_tracker_evidence import _choose as _allow
 from .test_voice_recognition import BAG, BAG_ROOM, _move, _second, heard  # noqa: F401
 
@@ -172,3 +174,71 @@ async def test_the_words_lead_the_assistant_to_the_voice(heard: House) -> None:
     _hears("Who am I?")
     await heard.say("Who am I?")
     assert not heard.entry.runtime_data.heard_voices
+
+
+async def test_the_most_a_voice_request_can_reach(
+    heard: House, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """DL-295: by the same rules as a request, with what this Person has now."""
+    enrolled, compared = [False], [False]
+    evidence = heard.entry.runtime_data.voice_evidence
+    monkeypatch.setattr(
+        evidence, "current_voiceprints", lambda: frozenset({SAM} if enrolled[0] else ())
+    )
+    monkeypatch.setattr(speaker, "voices_compared", lambda *_: compared[0])
+    monkeypatch.setattr(speaker, "voice_identity_consent", lambda *_: ConsentState.GRANTED)
+
+    def _reach(who: str = "sam") -> dict[str, Any] | None:
+        return speaker.voice_reach(heard.hass, heard.entry, heard.users[who], SAM)
+
+    def _level() -> str | None:
+        found = _reach()
+        assert found is not None
+        level: str | None = found["level"]
+        return level
+
+    # Also while the device is elsewhere: it is about what could be, not what is.
+    _move(heard, AREA_SENSOR, "Office")
+    found = _reach()
+    assert found is not None
+    assert (found["level"], found["enrolled"], found["compared"]) == ("moderate", False, False)
+    ways = {row["level"]: row["ways"] for row in found["levels"]}
+    assert ways["moderate"] == [
+        {"voice": "moderate", "devices": []},
+        {"voice": None, "devices": ["Watch"]},
+    ], "either is enough"
+    assert ways["high"] == [{"voice": "high", "devices": ["Watch"]}], "both, in their own words"
+    assert ways["very_high"] == [], "one device is not enough"
+    enrolled[0] = True
+    assert _level() == "moderate", "enrolled, but voices are not compared"
+    compared[0] = True
+    assert _level() == "high"
+    _second(heard, SAM, WATCH)
+    _move(heard, BAG_ROOM, "Office")
+    assert (await _allow(heard.sam, "very_high", SAM, BAG))["success"]
+    assert _level() == "very_high"
+    for tracker in (WATCH, BAG):
+        assert (await _allow(heard.sam, None, SAM, tracker))["success"]
+    assert _level() == "moderate", "a voice alone"
+    enrolled[0] = False
+    found = _reach()
+    assert found is not None
+    assert (found["level"], found["devices"]) == (None, False)
+    assert [len(row["ways"]) for row in found["levels"]] == [1, 1, 0, 0]
+    assert _reach("alex") is None, "nobody else is told"
+
+
+async def test_a_seldom_carried_device_reaches_less(heard: House) -> None:
+    assert (await _allow(heard.sam, "low", SAM))["success"]
+    found = speaker.voice_reach(heard.hass, heard.entry, heard.users["sam"], SAM)
+    assert found is not None
+    assert found["level"] == "low"
+    who = recognize_speaker(heard.hass, heard.entry, heard.den, None)
+    assert who.identity.band == "low", "as a real request"
+
+
+async def test_it_comes_with_what_is_asked_of_them(heard: House) -> None:
+    ask = {"type": COMMAND_OPERATIONAL_TRUST_GET, "subject": f"person:{SAM}"}
+    seen = await _ok(heard.sam, ask)
+    assert ("reach" in seen) == bool(seen["entries"])
+    assert "reach" not in await _ok(heard.alex, ask)

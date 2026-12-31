@@ -318,6 +318,13 @@ def assist_view(hass: HomeAssistant, entry: HTBWConfigEntry, user: User) -> dict
     return view
 
 
+def voices_compared(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool:
+    """Whether BehavesWell's assistant listens through its own speech-to-text, so voices count."""
+    agent = own_agent(hass, entry)
+    mine = [p for p in assistants(hass) if agent is not None and p.conversation_engine == agent]
+    return _voice_stands(hass, entry, mine) == "connected"
+
+
 def _voice_stands(hass: HomeAssistant, entry: HTBWConfigEntry, mine: list[Any]) -> str | None:
     if entry.runtime_data.voice_evidence is None or not entry.runtime_data.speech:
         return None

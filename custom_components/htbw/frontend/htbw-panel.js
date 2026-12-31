@@ -478,6 +478,11 @@ section.vocabulary { max-width: 720px; }
 .activity-older summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--primary-color); }
 .overview .setup-card { max-width: none; }
 /* What is set up, on every Overview (DL-276): four columns, stacked on a narrow panel. */
+.reach-table { width: 100%; border-collapse: collapse; }
+.reach-table th, .reach-table td { padding: 8px; text-align: start; vertical-align: top; border-bottom: 1px solid var(--divider-color); overflow-wrap: anywhere; }
+.reach-table tbody th { overflow-wrap: normal; }
+.reach-table ul { margin: 0; padding-inline-start: 18px; }
+.reach-table li + li { margin-top: 4px; }
 .vocabulary-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .vocabulary-table th, .vocabulary-table td {
   padding: 10px 16px 10px 0; text-align: start; vertical-align: top; font-weight: 400; overflow-wrap: anywhere;
@@ -2200,13 +2205,14 @@ class HtbwPanel extends HTMLElement {
       this._loadOverview();
     }
     let entries = null;
+    let reach = null;
     try {
-      ({ entries } = await getOperationalTrust(this._hass, subject));
+      ({ entries, reach = null } = await getOperationalTrust(this._hass, subject));
     } catch (_err) {
       // Said on the page: what can't be read is never shown as nothing to confirm.
     }
     if (this._data.key === key) {
-      this._trust = { key, entries };
+      this._trust = { key, entries, reach };
       this._renderKeepingFocus();
     }
   }
@@ -2263,7 +2269,7 @@ class HtbwPanel extends HTMLElement {
     if (this._data.key === key) {
       this._levels = result;
       if (view) {
-        this._trust = { key, entries: view.entries };
+        this._trust = { key, entries: view.entries, reach: view.reach ?? null };
         if (key !== "settings") {
           this._loadOverview();
         }
@@ -2363,6 +2369,9 @@ class HtbwPanel extends HTMLElement {
       this._tracker = { personId, ...result };
       this._render();
       this._focusQuietly(result.saved ? "[data-tracker-saved]" : "[data-tracker-error]", "#tracker-evidence-title");
+      if (result.saved) {
+        this._loadTrust(); // What a voice request can reach depends on them (DL-295).
+      }
     }
     return Boolean(result.saved);
   }

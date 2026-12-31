@@ -17,15 +17,21 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import timedelta
+from itertools import combinations
+from typing import Any
 
+from homeassistant.auth.models import User
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
+from .assist_setup import voices_compared
+from .consent import ConsentState
 from .identity_fusion import (
     IDENTITY_BANDS,
     AssertionState,
     Condition,
     FusionPolicy,
+    Observation,
     Purpose,
     PurposeRule,
     Source,
@@ -34,9 +40,18 @@ from .identity_fusion import (
 )
 from .models import HTBWConfigEntry
 from .policy_evaluation import CurrentIdentity, IdentityState
-from .room_presence import REMEMBERED, device_observations, recognized_in
+from .room_presence import (
+    REMEMBERED,
+    Reading,
+    best_readings,
+    device_observations,
+    devices_reach,
+    recognized_in,
+)
 from .security_levels import BAND_HIGH, BAND_LOW, BAND_MODERATE, BAND_VERY_HIGH
+from .tracker_evidence import device_names, may_see_trackers
 from .voice_comparison import VoiceComparison
+from .voice_enrollment import voice_identity_consent
 
 NO_MATCH = "no_match"
 # The most each match can give, whatever else agrees. A lower match tells nobody apart.
@@ -140,3 +155,103 @@ def recognize_speaker(
             if f.observation.person_id == answer.person_id
         ),
     )
+
+
+def _way(readings: tuple[Reading, ...], match: str | None, person_id: str) -> str | None:
+    """How sure those devices in the Room, and a voice that matched this well, would make it."""
+    at = dt_util.utcnow()
+    if match is None:
+        return devices_reach(list(readings), at)
+    seen = [
+        Observation(
+            Source.VOICE,
+            at,
+            person_id=person_id,
+            condition=Condition.OBSERVED,
+            match=match,
+            correlation="voice",
+        ),
+        *(
+            Observation(
+                Source.DEVICE,
+                at,
+                person_id=person_id,
+                condition=Condition.OBSERVED,
+                correlation=reading.group,
+                reliability=reading.reliability,
+            )
+            for reading in readings
+        ),
+    ]
+    band = fuse(
+        Purpose.SPEAKER_ATTRIBUTION,
+        seen,
+        policy=SPEAKER_POLICY,
+        people=frozenset({person_id}),
+        at=at,
+    ).band
+    return min(band, _MOST[match], key=IDENTITY_BANDS.index) if band is not None else None
+
+
+def voice_reach(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
+) -> dict[str, Any] | None:
+    """What it takes for a voice request to be this Person's, level by level (DL-295).
+
+    Every combination of up to two of their allowed devices and a voice match is tried against
+    the rules a real request goes through, and the least that is enough is kept. ``level`` is
+    the most they can reach with what is set up now. For them and their caretaker; None for
+    anybody else, because it tells what they allowed.
+    """
+    if not may_see_trackers(hass, entry, user, person_id):
+        return None
+    evidence = entry.runtime_data.voice_evidence
+    enrolled = (
+        evidence is not None
+        and person_id in evidence.current_voiceprints()
+        and voice_identity_consent(entry, person_id) is ConsentState.GRANTED
+    )
+    compared = voices_compared(hass, entry)
+    readings = best_readings(hass, entry, person_id)
+    voices: tuple[str | None, ...] = (None, *_MOST)
+    reached = [
+        (IDENTITY_BANDS.index(band), voices.index(match), devices)
+        for count in range(3)
+        for devices in combinations(readings, count)
+        for match in voices
+        if (band := _way(devices, match, person_id)) is not None
+    ]
+    names = device_names(hass, entry, person_id)
+    levels = []
+    now = None
+    for rank, level in enumerate(IDENTITY_BANDS):
+        enough = [(voice, devices) for band, voice, devices in reached if band >= rank]
+        least = [
+            (voice, devices)
+            for voice, devices in enough
+            if not any(
+                (other, fewer) != (voice, devices) and other <= voice and set(fewer) <= set(devices)
+                for other, fewer in enough
+            )
+        ]
+        if any(voice == 0 or (enrolled and compared) for voice, _ in least):
+            now = level
+        levels.append(
+            {
+                "level": level,
+                "ways": [
+                    {
+                        "voice": voices[voice],
+                        "devices": [names.get(d.entity_id, d.entity_id) for d in devices],
+                    }
+                    for voice, devices in least
+                ],
+            }
+        )
+    return {
+        "level": now,
+        "enrolled": enrolled,
+        "compared": compared,
+        "devices": bool(readings),
+        "levels": levels,
+    }

@@ -246,6 +246,21 @@ def may_see_trackers(
     return _own_access(hass, entry, user, person_id)[0]
 
 
+def device_names(hass: HomeAssistant, entry: HTBWConfigEntry, person_id: str) -> dict[str, str]:
+    """What this Person calls each of their trackers, else Home Assistant's name for it."""
+    try:
+        called = assist_records(trust_content(entry.runtime_data.stores) or {})
+    except ValueError:
+        called = {}
+    own = called.get(person_id, AssistRecord()).names
+    return {
+        entity_id: own.get(tracker.id) or state.name
+        for entity_id in _native_trackers(person_state(hass, person_id)) or ()
+        if (tracker := er.async_get(hass).async_get(entity_id)) is not None
+        and (state := hass.states.get(entity_id)) is not None
+    }
+
+
 def tracker_view(
     hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
 ) -> dict[str, Any]:

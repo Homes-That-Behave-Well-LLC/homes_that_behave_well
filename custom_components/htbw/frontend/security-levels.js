@@ -73,7 +73,66 @@ function lessStrict(level, suggested) {
   return SURE.indexOf(now.sure) < SURE.indexOf(start.sure) || (start.approval && !now.approval);
 }
 
-function levelField(entry, index, operation, draft, { editable, busy }) {
+// The most a voice request can reach for the Person of this page (DL-295): said once, and beside
+// each level above it. ``reach`` is absent where it isn't a Person's or isn't this user's to know.
+const reachIndex = (reach) => (reach.level ? SURE.indexOf(reach.level) : 0);
+
+export function outOfReach(level, reach) {
+  return Boolean(reach) && SURE.indexOf(splitLevel(level).sure) > reachIndex(reach);
+}
+
+function reachWhy({ enrolled, compared, devices }) {
+  if (enrolled && compared) {
+    return devices ? "both" : "voice";
+  }
+  if (enrolled) {
+    return devices ? "off" : "voiceOff";
+  }
+  return devices ? "devices" : "nothing";
+}
+
+function reachNote(reach) {
+  if (!reach) {
+    return "";
+  }
+  const why = reachWhy(reach);
+  return html`${whereTable(reach)}<p class="notice" data-voice-reach="${reach.level ?? ""}" data-voice-reach-why="${why}">${L.reach.title(reach.level ? L.levels[reach.level] : null)} ${L.reach.why[why]}</p>${waysTable(reach)}`;
+}
+
+// Every way of asking, so that it is plain the levels are about voice only: a login or a PIN is
+// always enough (DL-248, DL-287).
+function whereTable(reach) {
+  const R = L.reach;
+  const rows = [
+    ["app", R.app, R.login, R.every],
+    ["kiosk", R.kiosk, R.pin, R.every],
+    ["voice", R.voice, R.evidence, R.upTo(reach.level ? L.levels[reach.level] : null)],
+  ].map(([id, where, by, levels]) => html`<tr data-ask-where="${id}"><th scope="row">${where}</th><td>${by}</td><td>${levels}</td></tr>`);
+  return html`<h4 class="care-heading">${R.where}</h4><table class="reach-table"><thead><tr><th scope="col">${R.whereColumn}</th><th scope="col">${R.knowsColumn}</th><th scope="col">${R.levelsColumn}</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+// Each level with every least combination that is enough, in this Person's own device names. Low
+// is left out when the same things give Moderate.
+function waysTable({ levels = [], enrolled, compared }) {
+  const R = L.reach;
+  const same = (a, b) => JSON.stringify(a.ways) === JSON.stringify(b.ways);
+  const shown = levels.filter((row, index) => index > 0 || !levels[1] || !same(row, levels[1]));
+  if (!shown.length) {
+    return "";
+  }
+  const way = ({ voice, devices }) => {
+    const parts = [devices.length ? R.inRoom(devices) : "", voice ? R.voiceMatch(L.levels[voice]) : ""].filter(Boolean);
+    const found = parts.join(R.and);
+    return html`<li>${found.charAt(0).toUpperCase()}${found.slice(1)}${voice && !(enrolled && compared) ? R.notYet : ""}</li>`;
+  };
+  const rows = shown.map(
+    ({ level, ways }) =>
+      html`<tr data-reach-level="${level}"><th scope="row">${L.levels[level]}</th><td>${ways.length ? html`<ul>${ways.map(way)}</ul>` : R.another}</td></tr>`,
+  );
+  return html`<h4 class="care-heading">${R.heading}</h4><table class="reach-table" data-voice-ways><thead><tr><th scope="col">${R.sureColumn}</th><th scope="col">${R.needsColumn}</th></tr></thead><tbody>${rows}</tbody></table><p class="subject-meta">${R.elsewhere} ${R.signedIn}</p>`;
+}
+
+function levelField(entry, index, operation, draft, { editable, busy, reach }) {
   const held = entry.levels[operation];
   const level = shownLevel(entry, operation, draft);
   if (!editable) {
@@ -81,13 +140,15 @@ function levelField(entry, index, operation, draft, { editable, busy }) {
   }
   const { sure, approval } = splitLevel(level);
   const id = `security-level-${index}-${operation}`;
-  const about = html`data-entry-key="${entry.key}" data-operation="${operation}"${level === held.suggested ? "" : html` aria-describedby="${id}-note"`}${busy ? html` disabled` : ""}`;
+  const over = outOfReach(level, reach);
+  const described = [level === held.suggested ? "" : `${id}-note`, over ? `${id}-reach` : ""].filter(Boolean).join(" ");
+  const about = html`data-entry-key="${entry.key}" data-operation="${operation}"${described ? html` aria-describedby="${described}"` : ""}${busy ? html` disabled` : ""}`;
   const options = SURE.map((s) => html`<option value="${s}"${s === sure ? html` selected` : ""}>${L.levels[s]}</option>`);
   const note =
     level === held.suggested
       ? ""
       : html`<p class="${lessStrict(level, held.suggested) ? "notice" : "subject-meta"}" id="${id}-note" data-level-note>${lessStrict(level, held.suggested) ? L.lower(levelText(held.suggested)) : L.suggested(levelText(held.suggested))}</p>`;
-  return html`<div class="settings-operation" data-operation="${operation}"><p class="settings-operation-name banner light">${L[operation]}</p><div class="field-row"><label for="${id}">${L.sure}</label><select id="${id}" class="care-select" data-security-level aria-label="${L.levelFor(L[operation], entryName(entry))}" ${about}>${options}</select></div><label class="care-permission" for="${id}-approval"><input type="checkbox" id="${id}-approval" data-security-approval aria-label="${L.approvalFor(L[operation], entryName(entry))}" ${about}${approval ? html` checked` : ""}> ${L.approval}</label>${note}</div>`;
+  return html`<div class="settings-operation" data-operation="${operation}"><p class="settings-operation-name banner light">${L[operation]}</p><div class="field-row"><label for="${id}">${L.sure}</label><select id="${id}" class="care-select" data-security-level aria-label="${L.levelFor(L[operation], entryName(entry))}" ${about}>${options}</select></div><label class="care-permission" for="${id}-approval"><input type="checkbox" id="${id}-approval" data-security-approval aria-label="${L.approvalFor(L[operation], entryName(entry))}" ${about}${approval ? html` checked` : ""}> ${L.approval}</label>${note}${over ? html`<p class="notice" id="${id}-reach" data-level-over>${L.reach.over}</p>` : ""}</div>`;
 }
 
 // ``trust``: { entries } as read for this page, null entries when they can't be read. ``state``:
@@ -105,7 +166,7 @@ export function securityLevelsCard(trust, state, { editable, link = "" }) {
   const { draft = {}, pending = false, error = null, saved = false } = state ?? {};
   const rows = entries.map(
     (entry, index) =>
-      html`<li class="settings-capability"><h4 class="care-heading banner"><span>${entryName(entry)}</span>${entry.name ? html`<span class="banner-meta">${capabilityLabel(entry.capability, trust)}</span>` : ""}</h4><div class="settings-operations">${OPERATIONS.filter((op) => entry.levels[op]).map((op) => levelField(entry, index, op, draft, { editable, busy: pending }))}</div></li>`,
+      html`<li class="settings-capability"><h4 class="care-heading banner"><span>${entryName(entry)}</span>${entry.name ? html`<span class="banner-meta">${capabilityLabel(entry.capability, trust)}</span>` : ""}</h4><div class="settings-operations">${OPERATIONS.filter((op) => entry.levels[op]).map((op) => levelField(entry, index, op, draft, { editable, busy: pending, reach: trust.reach }))}</div></li>`,
   );
   const list = html`<ul class="security-levels" data-security-levels>${rows}</ul><p class="notice">${L.later}</p>`;
   if (!editable) {
@@ -121,6 +182,6 @@ export function securityLevelsCard(trust, state, { editable, link = "" }) {
     title,
     L.title,
     L.intro,
-    html`<p class="subject-meta">${L.help}</p><p class="subject-meta">${L.levelsHelp}</p>${list}${outcome}${pending ? html`<p role="status" class="subject-meta">${L.working}</p>` : ""}<p class="care-actions"><button type="button" class="${idle ? "button outlined" : "button accent"}" data-action="security-levels-save"${idle ? html` disabled` : ""}>${L.save}</button> <button type="button" class="button outlined" data-action="security-levels-cancel" aria-label="${L.cancelLabel}"${idle ? html` disabled` : ""}>${L.cancel}</button></p>`,
+    html`<p class="subject-meta">${L.help}</p><p class="subject-meta">${L.levelsHelp}</p>${reachNote(trust.reach)}${list}${outcome}${pending ? html`<p role="status" class="subject-meta">${L.working}</p>` : ""}<p class="care-actions"><button type="button" class="${idle ? "button outlined" : "button accent"}" data-action="security-levels-save"${idle ? html` disabled` : ""}>${L.save}</button> <button type="button" class="button outlined" data-action="security-levels-cancel" aria-label="${L.cancelLabel}"${idle ? html` disabled` : ""}>${L.cancel}</button></p>`,
   );
 }

@@ -287,6 +287,17 @@ needs its own approval (DL-175).
   an administrator sees what is left to do.
 - **Deviations: none** (DL-294).
 
+### What each level takes (DL-295)
+
+- **People > Setup > Operational Trust > Confirm who is asking** first lists where a person can ask: signed in (*Every
+  level*), with a PIN on a shared tablet or kiosk (*Every level*), and on a voice assistant (*Up to* the most that is
+  possible with what is set up now, and why).
+- Below it, *On a voice assistant: what each level takes* lists, for each level, the least that is enough, in the person's
+  own device names. Any one bullet is enough.
+- A level above what voice can reach says so beside its list, tied to it with `aria-describedby`. It never changes or
+  blocks the choice.
+- Shown only to that person and their caretaker. **Deviations: none**; plain tables and theme colors.
+
 ### Capability list, permissions and Room Posture (DL-276)
 
 > *Added 2026-12-30 (Core 0.24.0). Not Owner accepted.*

@@ -348,12 +348,19 @@ viewing and controlling: **None**, **Low**, **Moderate**, **High** or **Very Hig
 approval**. The choice appears under **Operational Trust** on the Setup page where you set the thing up.
 
 - **None** means anyone whose role allows it can see or hear it.
-- Someone signed in to Home Assistant as themselves is already known. The levels are meant for voice
-  requests.
-- **A voice request** is judged by the devices people allowed under **Device Trackers**, and counts as **Moderate at
-  most**. See [Who is asking](#ask-behaveswell-in-assist). Anything set to High, Very High or a 2nd approval can't be asked
-  by voice yet. When nobody is recognized, the request counts as Guest, who is never given something that confirms who
+- **Signed in to the app, or with a PIN on a shared tablet or kiosk,** it is certain who is asking. That is enough for
+  every level.
+- **On a voice assistant** BehavesWell goes by the devices people allowed under **Device Trackers** and by their
+  [voice](#recognize-voices). Devices alone, or a voice alone, reach **Moderate** at most. **High** takes both: a device in
+  the room and a High voice match. **Very High** takes two devices in the room and a Very High match. Something with a 2nd
+  approval can't be asked by voice yet. When nobody is recognized, the request counts as Guest, who is never given something that confirms who
   is asking.
+
+On your own page in **People**, or that of someone you are the caretaker of, **Setup** shows this for you: the most a voice
+assistant can reach with what you have set up now, what would raise it, and what each level takes, with your own devices by
+name. A choice that is higher than your voice requests can reach says so. You can still choose it: it then opens only when
+you are signed in or use your PIN. Administrators don't see this on other people's pages, because it shows which devices
+they allowed.
 
 ### Activity & Evidence
 

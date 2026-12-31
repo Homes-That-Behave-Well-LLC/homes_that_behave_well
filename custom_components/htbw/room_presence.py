@@ -79,6 +79,7 @@ from .tracker_evidence import (
     device_group,
     may_see_trackers,
     person_state,
+    reports_room,
     room_sensor_ids,
     room_source,
     usable_tracker,
@@ -89,6 +90,8 @@ from .tracker_records import tracker_permissions
 VOICE_LIMIT = BAND_MODERATE
 
 REMEMBERED = timedelta(minutes=2)
+# Any Room, for what evidence could show at best.
+_SOMEWHERE = "somewhere"
 TRAIL_KEPT = timedelta(minutes=5)
 # Going back to the Room it just left this often within ``TRAIL_KEPT`` is switching.
 SWITCHING_RETURNS = 2
@@ -385,6 +388,29 @@ def _place(entry: HTBWConfigEntry, area_id: str) -> frozenset[str]:
     """The Area, with every other one of its Merged Place."""
     merged = merged_by_area(entry).get(area_id)
     return frozenset({area_id, *(merged.area_ids if merged is not None else ())})
+
+
+def best_readings(hass: HomeAssistant, entry: HTBWConfigEntry, person_id: str) -> list[Reading]:
+    """This Person's allowed devices that can tell a Room, as if all were seen in one just now."""
+    trust = trust_content(entry.runtime_data.stores)
+    try:
+        allowed = _allowed(hass, trust or {})
+    except ValueError:
+        return []
+    return [
+        Reading(person, tracker.entity_id, _SOMEWHERE, None, False, reliability, group, None)
+        for person, tracker, reliability in allowed
+        if person == person_id and reports_room(hass, tracker)
+        for group in (device_group(hass, tracker),)
+    ]
+
+
+def devices_reach(readings: list[Reading], at: datetime) -> str | None:
+    """The most those devices alone can make of a voice request."""
+    if not readings:
+        return None
+    _, band = probable_rooms(readings[0].person_id, readings, {_SOMEWHERE: None}, at)
+    return min(band, VOICE_LIMIT, key=_BANDS.index) if band is not None else None
 
 
 def device_observations(

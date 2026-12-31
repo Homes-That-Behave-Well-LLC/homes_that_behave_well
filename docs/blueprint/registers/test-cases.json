@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1743,
-  "cited": 271,
-  "file_level_only": 1472
+  "cases": 1747,
+  "cited": 273,
+  "file_level_only": 1474
  },
  "entries": [
   {
@@ -18273,6 +18273,65 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
+   "id": "tests/components/htbw/test_speaker.py::test_the_most_a_voice_request_can_reach",
+   "file": "tests/components/htbw/test_speaker.py",
+   "runner": "pytest",
+   "behaviour": "DL-295: by the same rules as a request, with what this Person has now.",
+   "cites": [
+    "DL-295"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_speaker.py::test_a_seldom_carried_device_reaches_less",
+   "file": "tests/components/htbw/test_speaker.py",
+   "runner": "pytest",
+   "behaviour": "test_a_seldom_carried_device_reaches_less",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_speaker.py::test_it_comes_with_what_is_asked_of_them",
+   "file": "tests/components/htbw/test_speaker.py",
+   "runner": "pytest",
+   "behaviour": "test_it_comes_with_what_is_asked_of_them",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
    "id": "tests/components/htbw/test_speech.py::test_only_the_same_words_lead_to_the_voice",
    "file": "tests/components/htbw/test_speech.py",
    "runner": "pytest",
@@ -30853,6 +30912,27 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/people-panel.test.mjs::DL-295: a level a voice request can't reach says so, and why",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "DL-295: a level a voice request can't reach says so, and why",
+   "cites": [
+    "DL-295"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/people-panel.test.mjs::BW-REQ-2421: an administrator chooses how sure to be, and a 2nd approval, in a Person's Operational Trust",
    "file": "tests/frontend/people-panel.test.mjs",
    "runner": "node:test",
@@ -38288,7 +38368,7 @@
  ],
  "requirement_counts": {
   "REQUIREMENT": 430,
-  "UNRESOLVED": 675,
+  "UNRESOLVED": 679,
   "FEATURE-LEVEL ONLY": 638
  }
 }

@@ -1398,7 +1398,7 @@ const TRUST = [
   { key: "mail|Inbox", name: "Inbox", capability: "mail", levels: { view: { level: "moderate", suggested: "moderate" } } },
   { key: "ai_conversation|", name: "", capability: "ai_conversation", levels: { control: { level: "moderate", suggested: "moderate" } } },
 ];
-async function withTrust(path, { isAdmin = true, fail = null, entries = TRUST } = {}) {
+async function withTrust(path, { isAdmin = true, fail = null, entries = TRUST, reach = null } = {}) {
   const opened = await openAt(path, { isAdmin });
   const { ha, panel } = opened;
   const held = structuredClone(entries);
@@ -1419,7 +1419,7 @@ async function withTrust(path, { isAdmin = true, fail = null, entries = TRUST } 
         }
       }
     }
-    return { entries: structuredClone(held) };
+    return { entries: structuredClone(held), ...(reach ? { reach } : {}) };
   };
   await panel._loadData();
   await settle();
@@ -1429,12 +1429,51 @@ const trustSaves = (ha) => ha.calls.filter((c) => c.type === "htbw/operational_t
 const chooseSure = (panel, key, operation, value) => change(panel, { tag: "select", "data-security-level": "", "data-entry-key": key, "data-operation": operation, value });
 const chooseApproval = (panel, key, operation, checked) => change(panel, { tag: "input", "data-security-approval": "", "data-entry-key": key, "data-operation": operation, checked });
 
+test("DL-295: a level a voice request can't reach says so, and why", async () => {
+  const cases = [
+    [{ level: "moderate", enrolled: false, compared: false, devices: true }, "devices", /the most this can reach now is Moderate\. Devices show who is in the room, not who is speaking\. To reach High, use Voice Enrollment\./],
+    [{ level: "moderate", enrolled: true, compared: false, devices: true }, "off", /an administrator turns on voice recognition/],
+    [{ level: "moderate", enrolled: true, compared: true, devices: false }, "voice", /A voice alone could be a recording/],
+    [{ level: "high", enrolled: true, compared: true, devices: true }, "both", /is High\. It takes a close voice match/],
+    [{ level: null, enrolled: true, compared: false, devices: false }, "voiceOff", /can&#39;t tell who this is yet\. The voice is enrolled/],
+    [{ level: null, enrolled: false, compared: false, devices: false }, "nothing", /turn on a device under Device Trackers or use Voice Enrollment/],
+  ];
+  for (const [reach, why, words] of cases) {
+    const { html } = await withTrust("/people/alex/setup", { reach });
+    assert.ok(html().includes(`data-voice-reach-why="${why}"`), why);
+    assert.match(html(), words);
+  }
+  const levels = [
+    { level: "low", ways: [{ voice: null, devices: ["Watch"] }] },
+    { level: "moderate", ways: [{ voice: null, devices: ["Watch"] }] },
+    { level: "high", ways: [{ voice: "high", devices: ["My <Watch>"] }] },
+    { level: "very_high", ways: [] },
+  ];
+  const table = (await withTrust("/people/alex/setup", { reach: { ...cases[0][0], levels } })).html();
+  assert.ok(!table.includes('data-reach-level="low"'), "said once when the same gives Moderate");
+  assert.match(table, /data-reach-level="moderate"><th scope="row">Moderate<\/th><td><ul[^>]*><li>Watch in the room<\/li>/);
+  assert.match(table, /My &lt;Watch&gt; in the room and a High or better voice match \(voice not set up yet\)/);
+  assert.match(table, /data-reach-level="very_high">.*?Needs another device/s);
+  assert.ok(!table.includes("My <Watch>"));
+  assert.match(table, /data-ask-where="app">.*?Their login<\/td><td>Every level<.*?data-ask-where="kiosk">.*?Their PIN<\/td><td>Every level<.*?data-ask-where="voice">.*?Up to Moderate, with what is set up now</s);
+  const { panel, html } = await withTrust("/people/alex/setup", { reach: cases[0][0] });
+  const over = () => (html().match(/data-level-over/g) ?? []).length;
+  assert.equal(over(), 1, "only the one set to High");
+  chooseSure(panel, "mail|Inbox", "view", "very_high");
+  assert.equal(over(), 2, "before it is saved");
+  assert.match(html(), /A login in the app or a PIN on a shared tablet still will\./);
+  assert.match(html(), /aria-describedby="security-level-1-view-note security-level-1-view-reach"/);
+  chooseSure(panel, "mail|Inbox", "view", "none");
+  assert.equal(over(), 1);
+});
+
 test("BW-REQ-2421: an administrator chooses how sure to be, and a 2nd approval, in a Person's Operational Trust", async () => {
   const { ha, panel, html } = await withTrust("/people/alex/setup");
   assert.match(html(), /data-framework-section="operational-trust"/);
   assert.match(html(), /Work &lt;b&gt;/);
   assert.match(html(), /<h4 class="care-heading banner"><span>AI Conversation<\/span><\/h4>/);
-  assert.match(html(), /show who is asking, up to Moderate/);
+  assert.match(html(), /allowed devices or their voice alone can reach Moderate\. Both together can reach High/);
+  assert.ok(!html().includes("data-voice-reach"), "an administrator is not told what somebody else allowed");
   assert.match(html(), /data-level-note>Suggested: Moderate\./);
   // DL-260: the established identity levels, by their own names.
   const offered = html().match(/<select[^>]*data-security-level[^>]*>(.*?)<\/select>/s)[1];

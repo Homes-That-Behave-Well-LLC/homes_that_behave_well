@@ -159,6 +159,11 @@ Owner-approved 2026-12-28.
 - When two People's voices match alike, more than one voice is heard, or the devices' only Person clearly does not match,
   nobody may be recognized (DL-293).
 - How well a voice matched may be told only as a Match Level, and only to the Person it recognized (DL-293).
+- What a voice request takes to reach each level must be shown on a Person's Setup page in that Person's own device names,
+  must be worked out by the rules a real request goes through, and must be told only to that Person and their caretaker
+  (DL-295).
+- Wherever those levels are shown for a Person, it must say that a login in the app or a PIN on a shared device reaches
+  every level (DL-295).
 - Where a tracker recently was must be kept only in memory, for five minutes, and never stored, logged or included in
   diagnostics (DL-280).
 - The voice accuracy test must record only a Person who has a Voiceprint and has agreed to take part, and must
