@@ -133,6 +133,9 @@ def change_history(content: Mapping[str, Any]) -> dict[str, list[dict[str, Any]]
 def native_label(hass: HomeAssistant) -> Label:
     """What Home Assistant calls an entity, device, Area or provider now; else its identifier."""
 
+    # Imported here: assist_setup imports the modules that save through this one.
+    from .assist_setup import assistants  # noqa: PLC0415
+
     def _label(reference: str) -> str:
         entities = er.async_get(hass)
         entity = entities.async_get(reference)
@@ -145,8 +148,9 @@ def native_label(hass: HomeAssistant) -> Label:
             return device.name_by_user or device.name or reference
         if (area := ar.async_get(hass).async_get_area(reference)) is not None:
             return area.name
-        provider = hass.config_entries.async_get_entry(reference)
-        return provider.title if provider is not None else reference
+        if (provider := hass.config_entries.async_get_entry(reference)) is not None:
+            return provider.title
+        return next((p.name for p in assistants(hass) if p.id == reference), reference)
 
     return _label
 
@@ -280,6 +284,14 @@ def _home(
                 "ai_source",
                 [label(s) for s in old.ai_source] or None,
                 [label(s) for s in new.ai_source] or None,
+            )
+        )
+    if old.assist_fallback != new.assist_fallback:
+        result.append(
+            change(
+                "assist_fallback",
+                [label(s) for s in old.assist_fallback] or None,
+                [label(s) for s in new.assist_fallback] or None,
             )
         )
     # One marked new was found, not chosen: it is listed once somebody decides.

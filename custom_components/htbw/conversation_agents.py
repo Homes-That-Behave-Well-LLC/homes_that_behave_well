@@ -8,8 +8,9 @@ code, so a household never sets one up by hand.
 - **The provider's flow, never its records.** Agents are created and changed only through
   ``hass.config_entries.subentries``. A form BehavesWell does not recognize stops the change
   and is reported (``provider_unsupported``); nothing is guessed.
-- **No Home Assistant control access.** The field is never filled in, and what the provider
-  stored is read back after every write. An agent found with control access is removed.
+- **BehavesWell's tools only** (DL-287). They work only while BehavesWell handles a request,
+  as the person asking. Home Assistant's own control access is never given: what the provider
+  stored is read back after every write, and an agent found with any other access is removed.
 - **Only BehavesWell's own agents.** Each is recorded by its stable identifier; no other
   agent is read, changed or removed.
 - **The household's changes in Home Assistant stand.** An agent edited or removed there is
@@ -42,6 +43,7 @@ from homeassistant.data_entry_flow import FlowResultType, UnknownFlow
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
 
+from .assist_api import API_ID, HOME_INSTRUCTIONS, registered
 from .change_history import SavedBy
 from .concierge_profiles import (
     DEFAULT_MINOR_INSTRUCTIONS,
@@ -136,10 +138,11 @@ def _source(content: Mapping[str, Any]) -> str | None:
     return next(iter(home_resources(content).ai_source), None)
 
 
-def _instructions(content: Mapping[str, Any], key: str) -> str:
+def _instructions(hass: HomeAssistant, content: Mapping[str, Any], key: str) -> str:
     person_id = person_of(key)
     setup = people_setup(content).get(person_id, NO_SETUP) if person_id else NO_SETUP
-    return instructions(key, profiles(content).get(key, NO_PROFILE), minor=setup.minor)
+    text = instructions(key, profiles(content).get(key, NO_PROFILE), minor=setup.minor)
+    return f"{text}\n\n{HOME_INSTRUCTIONS}" if registered(hass) else text
 
 
 def _fingerprint(subentry: ConfigSubentry) -> str:
@@ -157,11 +160,11 @@ async def _async_loaded(provider: ConfigEntry[Any]) -> None:
         raise AgentError(PROBLEM_UNAVAILABLE)
 
 
-def _answers(schema: Any, *, prompt: str, name: str | None) -> dict[str, Any]:
+def _answers(schema: Any, *, prompt: str, name: str | None, tools: bool) -> dict[str, Any]:
     """The form's answers, or refuse a form BehavesWell does not recognize.
 
-    Only the name, the instructions and the provider's own recommended settings are
-    answered. Every other required field must carry the provider's default.
+    Only the name, the instructions, BehavesWell's own tools and the provider's recommended
+    settings are answered. Every other required field must carry the provider's default.
     """
     fields = {str(marker): marker for marker in getattr(schema, "schema", {})}
     answers: dict[str, Any] = {CONF_PROMPT: prompt}
@@ -169,6 +172,8 @@ def _answers(schema: Any, *, prompt: str, name: str | None) -> dict[str, Any]:
         answers[CONF_NAME] = name
     if not set(answers) <= set(fields):
         raise AgentError(PROBLEM_UNSUPPORTED)
+    if tools and CONF_LLM_HASS_API in fields:
+        answers[CONF_LLM_HASS_API] = [API_ID]
     if CONF_RECOMMENDED in fields:
         answers[CONF_RECOMMENDED] = True
     for field, marker in fields.items():
@@ -209,7 +214,7 @@ async def _async_complete_flow(
             raise AgentError(PROBLEM_UNAVAILABLE)
         if result["type"] is not FlowResultType.FORM or flow_id is None:
             raise AgentError(PROBLEM_UNSUPPORTED)
-        answers = _answers(result["data_schema"], prompt=prompt, name=name)
+        answers = _answers(result["data_schema"], prompt=prompt, name=name, tools=registered(hass))
         result = await manager.async_configure(flow_id, answers)
         done = result["type"] in (FlowResultType.CREATE_ENTRY, FlowResultType.ABORT)
         if not done:
@@ -236,9 +241,9 @@ def _remove(hass: HomeAssistant, provider: ConfigEntry[Any] | None, subentry_id:
 
 
 def _verified(hass: HomeAssistant, provider: ConfigEntry[Any], subentry_id: str, text: str) -> str:
-    """The stored agent's fingerprint; an agent with control access, or other text, is removed."""
+    """The stored agent's fingerprint; an agent with other access or text is removed."""
     subentry = provider.subentries[subentry_id]
-    if subentry.data.get(CONF_LLM_HASS_API):
+    if subentry.data.get(CONF_LLM_HASS_API) not in (None, [], [API_ID]):
         _remove(hass, provider, subentry_id)
         raise AgentError(PROBLEM_CONTROL)
     if subentry.data.get(CONF_PROMPT) != text:
@@ -317,7 +322,7 @@ async def _async_sync_one(
     provider = hass.config_entries.async_get_entry(source)
     if provider is None:
         raise AgentError(PROBLEM_UNAVAILABLE)
-    text = _instructions(content, key)
+    text = _instructions(hass, content, key)
     existing = holder.subentries.get(held.agent) if held and holder else None
     if held is not None and held.provider == source:
         if existing is None and not apply:
@@ -433,7 +438,7 @@ def _status(hass: HomeAssistant, entry: HTBWConfigEntry, key: str) -> str:
         return STATUS_REMOVED
     if _fingerprint(existing) != held.digest:
         return STATUS_CHANGED
-    if held.instructions != digest(_instructions(content, key)):
+    if held.instructions != digest(_instructions(hass, content, key)):
         return STATUS_OUT_OF_DATE
     return STATUS_READY
 

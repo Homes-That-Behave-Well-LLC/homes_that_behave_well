@@ -36,11 +36,13 @@ function trackerRow(person, view, tracker, index, busy) {
   const locked = busy || Boolean(view.blocker);
   // Always shown, so that everybody knows it is asked; it can be set once the device is on (DL-282).
   const reliability = html`<div class="field-row"><label for="${id}-level">${question}</label><select id="${id}-level" class="care-select" data-tracker-reliability="${tracker.entity_id}" aria-label="${name}: ${question}"${locked || !tracker.allowed ? html` disabled` : ""}>${options}</select></div>${tracker.allowed || fixed ? "" : html`<p class="subject-meta">${T.reliabilityLater}</p>`}`;
+  // Saved when the field is left, like every choice here (DL-287).
+  const called = html`<div class="field-row"><label for="${id}-name">${T.called}</label><input type="text" id="${id}-name" class="care-select" data-tracker-name="${tracker.entity_id}" maxlength="100" value="${tracker.called ?? name}" aria-describedby="tracker-evidence-called"${locked ? html` disabled` : ""}></div>`;
   const confirm =
     tracker.paused && !view.blocker
       ? html`<p class="care-actions"><button type="button" class="button accent" data-action="tracker-confirm" data-entity-id="${tracker.entity_id}" aria-label="${T.confirm}: ${name}"${busy ? html` disabled` : ""}>${T.confirm}</button></p>`
       : "";
-  return html`<li><h4 class="care-heading">${name}</h4><label class="care-permission" for="${id}"><input type="checkbox" id="${id}" data-tracker-allow="${tracker.entity_id}" aria-label="${name}: ${label}" aria-describedby="${id}-notes"${tracker.allowed ? html` checked` : ""}${fixed ? html` disabled` : ""}> ${label}</label>${reliability}<div id="${id}-notes">${notes}</div>${confirm}</li>`;
+  return html`<li><h4 class="care-heading">${name}</h4>${called}<label class="care-permission" for="${id}"><input type="checkbox" id="${id}" data-tracker-allow="${tracker.entity_id}" aria-label="${name}: ${label}" aria-describedby="${id}-notes"${tracker.allowed ? html` checked` : ""}${fixed ? html` disabled` : ""}> ${label}</label>${reliability}<div id="${id}-notes">${notes}</div>${confirm}</li>`;
 }
 
 // Which devices are on the Person is Home Assistant's, changed in the Edit person dialog, which
@@ -78,6 +80,6 @@ export function trackerEvidenceCard(person, state = null, canManage = false) {
     title,
     T.title,
     T.intro,
-    html`${view.blocker ? html`<p class="notice" data-tracker-caretaker>${T.caretaker}</p>` : ""}<p class="subject-meta">${T.help}</p><ul class="security-levels" data-tracker-evidence>${rows}</ul>${manage}<p class="subject-meta">${T.reliabilityHelp}</p><p class="notice">${T.later}</p>${outcome}`,
+    html`${view.blocker ? html`<p class="notice" data-tracker-caretaker>${T.caretaker}</p>` : ""}<p class="subject-meta">${T.help}</p><p class="subject-meta" id="tracker-evidence-called">${T.calledHelp}</p><ul class="security-levels" data-tracker-evidence>${rows}</ul>${manage}<p class="subject-meta">${T.reliabilityHelp}</p><p class="notice">${T.later}</p>${outcome}`,
   );
 }

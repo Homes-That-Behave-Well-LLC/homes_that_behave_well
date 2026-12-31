@@ -127,6 +127,7 @@ def test_what_a_new_installation_confirms() -> None:
     guarded = {"lock", "alarm_control_panel", "door_access", "siren", "lawn_mower"}
     guarded |= {"valve", "water_heater", "voice_assistant"}
     told = {"mail", "assets", "household_energy", "speech_to_text", "leak", "vibration"}
+    told |= {"shared_trackers"}
     assert start == {"view": private | guarded | told, "control": private | guarded}
     everyday = ("sensor.battery", "binary_sensor.battery", "binary_sensor.motion")
     assert not any(suggested_confirm(c, "view") for c in everyday)

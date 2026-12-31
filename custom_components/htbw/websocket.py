@@ -32,6 +32,8 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
+from .assist_pin import async_name_tracker, async_save_pin
+from .assist_setup import AssistSetupError, assist_view, async_add_to_assist
 from .authorization import linked_person_id
 from .capability_catalog import async_capability_names
 from .capability_moves import async_capability_context
@@ -147,6 +149,9 @@ COMMAND_PEOPLE_LIST = "htbw/people/list"
 COMMAND_PEOPLE_GET = "htbw/people/get"
 COMMAND_VOICE_CONSENT = "htbw/people/voice_identity/consent"
 COMMAND_TRACKER_CHOOSE = "htbw/people/tracker_evidence/choose"
+COMMAND_TRACKER_NAME = "htbw/people/tracker_evidence/name"
+COMMAND_PIN_SAVE = "htbw/people/pin/save"
+COMMAND_ASSIST_ADD = "htbw/assist/add"
 COMMAND_ROOM_PRESENCE = "htbw/people/room_presence/subscribe"
 COMMAND_PLACE_PRESENCE = "htbw/places/room_presence/subscribe"
 ROOM_PRESENCE_INTERVAL = timedelta(seconds=5)
@@ -215,6 +220,9 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_people_get,
         ws_voice_consent,
         ws_tracker_choose,
+        ws_tracker_name,
+        ws_pin_save,
+        ws_assist_add,
         ws_voice_capture,
         ws_accuracy_agree,
         ws_accuracy_capture,
@@ -432,6 +440,70 @@ async def ws_tracker_choose(
             msg["reliability"],
         ),
     )
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_TRACKER_NAME,
+        probatio.Required("person_id"): str,
+        probatio.Required("entity_id"): str,
+        probatio.Required("name"): str,
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.async_response
+async def ws_tracker_name(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """What the Person calls one of their trackers (DL-287)."""
+    await _async_person_change(
+        hass,
+        connection,
+        msg,
+        lambda entry: async_name_tracker(
+            hass, entry, connection.user, msg["person_id"], msg["entity_id"], msg["name"]
+        ),
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_PIN_SAVE,
+        probatio.Required("person_id"): str,
+        probatio.Required("pin"): probatio.Any(str, None),
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.async_response
+async def ws_pin_save(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Set the Person's PIN for shared screens, or remove it with null (DL-287)."""
+    await _async_person_change(
+        hass,
+        connection,
+        msg,
+        lambda entry: async_save_pin(hass, entry, connection.user, msg["person_id"], msg["pin"]),
+    )
+
+
+@websocket_api.websocket_command({probatio.Required("type"): COMMAND_ASSIST_ADD})
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_assist_add(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Add BehavesWell Core to Home Assistant's assistants (DL-286); returns where it stands."""
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    try:
+        await async_add_to_assist(hass, entry, connection.user)
+    except AssistSetupError as err:
+        connection.send_error(msg["id"], err.code, "This change is not available")
+        return
+    connection.send_result(msg["id"], assist_view(hass, entry, connection.user))
 
 
 @websocket_api.websocket_command(
@@ -1280,6 +1352,7 @@ async def ws_settings_postures_save(
         probatio.Required("type"): COMMAND_SETTINGS_HOME_SAVE,
         probatio.Required("changes"): {
             probatio.Optional("ai_source"): [str],
+            probatio.Optional("assist_fallback"): [str],
             probatio.Optional("vocabulary"): [
                 {
                     probatio.Required("name"): str,

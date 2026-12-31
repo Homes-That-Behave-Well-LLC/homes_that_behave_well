@@ -59,6 +59,7 @@ from .vocabulary import SCOPE_HOME, SCOPE_PERSON, SCOPE_PLACE, VocabularyGroup
 
 GENERAL_KNOWLEDGE = "ai_conversation"
 _ENERGY = "household_energy"
+_TRACKERS = "shared_trackers"
 _POSTURE = "room_posture"
 _PERSON = "person:"
 _PLACE = "place:"
@@ -130,7 +131,7 @@ def subject_vocabulary(
         return [g for g in groups if placed.get(g.capability, scope) == scope]
 
     if subject == OWNER_HOME:
-        energy = [_own(_ENERGY, OWNER_HOME)] if _ENERGY in live else []
+        energy = [_own(c, OWNER_HOME) for c in (_ENERGY, _TRACKERS) if c in live]
         return OWNER_HOME, _belonging([*home_resources(household).vocabulary, *energy], SCOPE_HOME)
     if subject.startswith(_PLACE):
         try:

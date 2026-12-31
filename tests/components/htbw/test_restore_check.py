@@ -28,6 +28,7 @@ from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 from pytest_homeassistant.typing import ClientSessionGenerator, WebSocketGenerator
 
 from custom_components.htbw import backup, restore_check
+from custom_components.htbw.assist_pin import pins
 from custom_components.htbw.commissioning import CommissioningError
 from custom_components.htbw.consent import ConsentState
 from custom_components.htbw.const import (
@@ -60,6 +61,7 @@ from custom_components.htbw.websocket import (
     COMMAND_CARETAKER_REVOKE,
     COMMAND_CONNECTIONS_SAVE,
     COMMAND_OPERATIONAL_TRUST_SAVE,
+    COMMAND_PIN_SAVE,
     COMMAND_ROOMS_CREATE,
     COMMAND_SETTINGS_HOME_SAVE,
     COMMAND_SETTINGS_ROLES_SAVE,
@@ -649,6 +651,20 @@ async def test_turning_voice_identity_off_survives_a_restore(home: Home) -> None
     assert home.issues == {ISSUE_CHANGES, ISSUE_CONSENT}
     form = await home.fix(ISSUE_CHANGES)
     assert "Voice Identity: turned off" in form["description_placeholders"]["changes"]
+
+
+async def test_a_restore_removes_every_pin(home: Home) -> None:
+    """BW-REQ-2573: the backup holds an old PIN, so nobody has one until they set it again."""
+    pin = {"type": COMMAND_PIN_SAVE, "person_id": SELF}
+    assert (await _ws(home.admin, {**pin, "pin": "4826"}))["success"]
+    await home.hass.async_block_till_done()
+    copied = await home.backup()
+    assert (await _ws(home.admin, {**pin, "pin": "7391"}))["success"]
+    await _permit(home.admin, "household")
+    await home.hass.async_block_till_done()
+    assert list(pins(home.entry)) == [SELF]
+    await home.restore(copied)
+    assert pins(home.entry) == {}
 
 
 async def test_no_longer_keeping_recordings_survives_a_restore(home: Home) -> None:

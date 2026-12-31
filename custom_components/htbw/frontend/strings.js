@@ -49,6 +49,8 @@ export const STRINGS = Object.freeze({
   perspectiveNavigation: "Framework perspectives",
   breadcrumb: "Breadcrumb",
   openHomeAssistantSidebar: "Open the Home Assistant sidebar",
+  assist: "Assist",
+  openAssist: "Open Assist",
   sections: "Sections",
   // Unsaved Changes Protection (CAP-115, DL-223): the one dialog every explicit-save
   // surface uses when the household would leave input that is not saved.
@@ -343,6 +345,32 @@ export const STRINGS = Object.freeze({
     noUse: "Nothing recorded today",
     useNote: "From Home Assistant's own statistics, which it updates every hour.",
     posturesIntro: "The postures a Place can be in. Each Place's Overview shows its own.",
+    // Whether BehavesWell answers in Assist (DL-286).
+    assist: Object.freeze({
+      title: "Assist",
+      ai: "AI service",
+      fallback: "Passed to when BehavesWell doesn't know",
+      nobody: "No one",
+      core: "BehavesWell Core",
+      preferred: "Your preferred assistant",
+      added: "Added, but not your preferred assistant",
+      missing: "Not in Assist yet",
+      steps: "What's left to do",
+      add: "Add BehavesWell to Assist",
+      adding: "Adding…",
+      voiceAssistants: "Open Voice assistants",
+      makePreferred: "In Home Assistant's Voice assistants settings, open the menu beside BehavesWell Core and choose Set as preferred.",
+      localFirst: "In Home Assistant's Voice assistants settings, open BehavesWell Core and turn off \"Prefer handling commands locally\". While it's on, Home Assistant answers first, without your BehavesWell permissions.",
+      devices: (names) => `These voice devices use another assistant: ${names.join(", ")}. On each device's page in Home Assistant, set Assistant to Preferred.`,
+      window: "A browser or tablet remembers the assistant it used last. If Assist opens with another one, choose BehavesWell Core at the top of its window once.",
+      errors: Object.freeze({
+        assist_already_added: "BehavesWell Core is already in Assist. Reload this page.",
+        assist_add_by_hand:
+          "Home Assistant couldn't add it by itself. In Voice assistants, choose Add assistant, name it BehavesWell Core, and choose BehavesWell Core as its conversation agent.",
+        assist_unavailable: "Home Assistant has no assistant to copy the voice settings from. Add one in Voice assistants first.",
+        unknown: "BehavesWell Core couldn't be added. Nothing changed.",
+      }),
+    }),
   }),
   // The Place Overview (WP-19). It presents what Room Setup already holds and what Home
   // Assistant already reports; it never invents a state, a reading or an event.
@@ -430,6 +458,7 @@ export const STRINGS = Object.freeze({
       merged_name: "Merged Place name",
       merged_areas: "Merged Areas",
       ai_source: "AI source",
+      assist_fallback: "Passed to when BehavesWell doesn't know",
       belongs_to: "Belongs to",
       role: "Role",
       role_caretaker: "Can be a caretaker",
@@ -634,6 +663,7 @@ export const STRINGS = Object.freeze({
     valve: "Valve",
     water_heater: "Water heater",
     household_energy: "Energy, water and gas use",
+    shared_trackers: "Things with a tracker",
     room_posture: "Room Posture",
   }),
   functions: Object.freeze({
@@ -857,12 +887,29 @@ export const STRINGS = Object.freeze({
     }),
     aiSource: Object.freeze({
       title: "AI source",
-      intro: "The AI service that answers general questions for everyone in the home.",
+      intro:
+        "The AI service BehavesWell uses to understand requests and answer general questions. Assistants are set up " +
+        "separately, in Home Assistant's Voice assistants settings.",
       label: "AI service",
       save: "Save AI source",
       notChosen: "Not chosen",
       unavailable: (name) => `${name} (unavailable)`,
       none: "Home Assistant has no AI service that supports conversation agents yet.",
+    }),
+    // Who gets what BehavesWell doesn't recognize (DL-286).
+    fallback: Object.freeze({
+      title: "Assist",
+      intro:
+        "BehavesWell answers first and always keeps to your permissions. What it doesn't recognize can go to another of " +
+        "your assistants. A request BehavesWell refuses never does.",
+      label: "When BehavesWell doesn't know what to do, pass it to",
+      nobody: "No one",
+      suggested: (name) => `${name} (suggested)`,
+      note:
+        "That assistant follows Home Assistant's own rules, not BehavesWell's. So a request is passed on only for someone " +
+        "whose role permits everything that assistant can reach.",
+      none: "Home Assistant has no other assistant yet.",
+      save: "Save Assist",
     }),
     functionsTitle: "Capability settings and permissions",
     functionsIntro:
@@ -1021,6 +1068,7 @@ export const STRINGS = Object.freeze({
 
         household_energy: "The electricity, solar, battery, gas and water use the home's meters record. It can only be viewed.",
 
+        shared_trackers: "Finds things that have a tracker and are on no Person, such as a bag or a pet's collar: \"Where's the camera bag?\" It can only be viewed. A Person's own devices are only for them and their caretaker.",
         room_posture: "A Place's current Room Posture, such as Night, which the home can follow later.",
 
       }),
@@ -1053,7 +1101,10 @@ export const STRINGS = Object.freeze({
         place: "Places: each Place's Setup",
         person: "People: each Person's Setup",
       }),
-      whereEnergy: "Home Assistant's Energy dashboard settings. BehavesWell never changes the meters.",
+      whereNative: Object.freeze({
+        household_energy: "Home Assistant's Energy dashboard settings. BehavesWell never changes the meters.",
+        shared_trackers: "In Home Assistant, where each tracker is set up and named.",
+      }),
       wherePosture: "Places: each Place's Setup decides whether it uses Room Postures. The postures are on this page.",
       whereIgnored: "Nowhere while it's ignored. Choose another place on this card to use it.",
     }),
@@ -1585,6 +1636,33 @@ export const STRINGS = Object.freeze({
       probably: (who, level) => `It was probably ${who} (${level})`,
       oneOf: (names) => `It could have been ${names.slice(0, -1).join(", ")} or ${names.at(-1)}. The evidence can't tell which`,
     }),
+    assistPin: Object.freeze({
+      title: "PIN for shared screens",
+      intro:
+        "A tablet on the wall doesn't know who is using it. When it matters, Assist asks for a PIN there and then knows " +
+        "it's you, until its window is closed. You don't need one on your own phone or computer.",
+      pin: "PIN",
+      newPin: "New PIN",
+      again: "Enter it again",
+      help: "4 to 8 digits. Your PIN shows on the screen while you type it in Assist. Type it, never say it out loud.",
+      isSet: "A PIN is set.",
+      notSet: "No PIN is set.",
+      theirs: (person) => `Only ${person}, or the caretaker who looks after them, can set a PIN.`,
+      save: "Save PIN",
+      remove: "Remove PIN",
+      saved: "PIN saved.",
+      removed: "PIN removed.",
+      working: "Saving…",
+      unavailable: "The PIN settings can't be read right now.",
+      errors: Object.freeze({
+        pin_length: "Use 4 to 8 digits. Nothing was changed.",
+        pin_easy: "That PIN is too easy to guess. Nothing was changed.",
+        pin_taken: "Please choose a different PIN. Nothing was changed.",
+        pin_not_authorized: "You can't change this PIN. Nothing was changed.",
+        not_saved: "The PIN could not be saved. Nothing was changed.",
+        unknown: "This change is not available. Nothing was changed.",
+      }),
+    }),
     trackerEvidence: Object.freeze({
       title: "Device Trackers",
       intro:
@@ -1597,6 +1675,8 @@ export const STRINGS = Object.freeze({
       manageByAdmin: "An administrator can add or remove devices.",
       allow: "Use this to help recognize me and explain what happened",
       allowFor: (person) => `Use this to help recognize ${person} and explain what happened`,
+      called: "What do you call it?",
+      calledHelp: "The name you use when you ask Assist where it is, such as \"my watch\".",
       reliability: "How reliably does it show where you are?",
       reliabilityFor: (person) => `How reliably does it show where ${person} is?`,
       reliabilityHelp:
@@ -1625,11 +1705,14 @@ export const STRINGS = Object.freeze({
         shared: "Not available: this tracker is also on another Person in Home Assistant.",
         not_registered: "Not available: Home Assistant can't identify this tracker reliably.",
       }),
-      later: "For now it only shows who is probably where, on the Overview of a Person and a Place. Voice requests and explanations will use it in later updates.",
+      later: "For now it shows who is probably where, on the Overview of a Person and a Place, and lets Assist tell you where your device is. Knowing you by voice and explanations will use it in later updates.",
       saved: "Saved.",
       working: "Saving…",
       errors: Object.freeze({
         tracker_not_on_person: "That tracker is no longer on this Person in Home Assistant. Nothing was changed.",
+        tracker_name_taken: "Another of these devices already has that name. Nothing was changed.",
+        name_too_long: "That name is too long. Nothing was changed.",
+        pin_not_authorized: "You can't change this name. Nothing was changed.",
         tracker_not_available: "That tracker can't be used right now. Nothing was changed.",
         not_saved: "The choice could not be saved. Nothing was changed.",
         unknown: "This change is not available. Nothing was changed.",

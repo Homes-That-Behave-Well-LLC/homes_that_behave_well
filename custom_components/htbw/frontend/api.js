@@ -28,6 +28,20 @@ export function decideVoiceConsent(hass, personId, decision) {
 
 // Whether one of the Person's Home Assistant trackers may help recognize them, and how
 // reliable it is; null stops it (DL-271). Only the Person or their caretaker may.
+export function nameTracker(hass, personId, entityId, name) {
+  return hass.callWS({ type: "htbw/people/tracker_evidence/name", person_id: personId, entity_id: entityId, name });
+}
+
+// A Person's PIN for shared screens, or null to remove it (DL-287). The answer never has it.
+export function savePin(hass, personId, pin) {
+  return hass.callWS({ type: "htbw/people/pin/save", person_id: personId, pin });
+}
+
+// Adds BehavesWell Core to Home Assistant's assistants (DL-286); answers where it stands.
+export function addToAssist(hass) {
+  return hass.callWS({ type: "htbw/assist/add" });
+}
+
 export function chooseTracker(hass, personId, entityId, reliability) {
   return hass.callWS({ type: "htbw/people/tracker_evidence/choose", person_id: personId, entity_id: entityId, reliability });
 }

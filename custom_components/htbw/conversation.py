@@ -1,0 +1,338 @@
+"""BehavesWell Core as a Home Assistant assistant (WP-60; DL-285, DL-286, DL-287).
+
+Every request typed in Assist or spoken to a voice device comes here first once the household
+chooses BehavesWell Core as its assistant. In order: who is asking and where; what was meant
+(the home's own words, then its AI source); whether they may; what is true now. What
+BehavesWell doesn't recognize may go to the assistant the household chose. A refusal never does.
+
+- **Signed in** is known. **A shared screen** is asked for a PIN only when it matters.
+  **A voice** is Guest until voice evidence is connected (WP-24).
+- **A PIN is never kept or passed on**: a message of digits is masked before Home Assistant
+  sees it as conversation, and other assistants have conversations of their own.
+"""
+
+from __future__ import annotations
+
+import logging
+import re
+from dataclasses import dataclass, replace
+from typing import Literal, override
+
+from homeassistant.components import conversation
+from homeassistant.core import CoreState, HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import intent, llm
+from homeassistant.helpers.chat_session import async_get_chat_session
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.helpers.start import async_at_started
+
+from .assist_api import API_ID
+from .assist_pin import PIN_MAX, PIN_MIN, pins
+from .assist_requests import (
+    Asker,
+    Reply,
+    Result,
+    allowed,
+    async_by_words,
+    people_names,
+    room_of,
+    rooms,
+)
+from .assist_setup import ASSISTANT_NAME, fallback, not_permitted
+from .assist_tools import HANDLING, BehavesWellAPI, Handling
+from .assist_words import plain
+from .authorization import linked_person_id
+from .concierge_profiles import KEY_GUEST, agents, person_key
+from .conversation_agents import FUNCTION_AI_CONVERSATION, async_sync_agents
+from .function_permissions import OPERATION_CONTROL
+from .models import HTBWConfigEntry
+from .person_lifecycle import ACTOR_HOME_ASSISTANT
+from .person_setup import household_content
+from .security_levels import OWNER_GUEST, own_resource
+
+_LOGGER = logging.getLogger(__name__)
+
+PARALLEL_UPDATES = 0
+
+_MASK = "\u2022\u2022\u2022\u2022"
+_DONT_KNOW = "I don't know how to do that yet."
+
+
+async def async_setup_entry(
+    hass: HomeAssistant, entry: HTBWConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
+) -> None:
+    """Add the assistant, and offer BehavesWell's tools to the agents it made."""
+    entry.async_on_unload(
+        llm.async_register_api(hass, BehavesWellAPI(hass=hass, id=API_ID, name=ASSISTANT_NAME))
+    )
+    async_add_entities([BehavesWellAssistant(entry)])
+
+    async def _async_sync(_hass: HomeAssistant) -> None:
+        if entry.runtime_data.assist:
+            await async_sync_agents(hass, entry, actor=ACTOR_HOME_ASSISTANT)
+
+    if hass.state is CoreState.running:
+        entry.async_create_task(hass, _async_sync(hass), "htbw assist agents")
+    else:
+        entry.async_on_unload(async_at_started(hass, _async_sync))
+
+
+@dataclass(frozen=True, slots=True)
+class _Said:
+    text: str
+    more: bool = False  # An answer is expected.
+
+
+def _spoken(response: intent.IntentResponse) -> str:
+    return str(response.speech.get("plain", {}).get("speech") or "")
+
+
+class BehavesWellAssistant(conversation.ConversationEntity):
+    """The home's assistant."""
+
+    _attr_name = ASSISTANT_NAME
+    _attr_supported_features = conversation.ConversationEntityFeature.CONTROL
+
+    def __init__(self, entry: HTBWConfigEntry) -> None:
+        """One for the household."""
+        self.entry = entry
+        self._attr_unique_id = f"{entry.entry_id}-assist"
+
+    @property
+    @override
+    def supported_languages(self) -> list[str] | Literal["*"]:
+        """Any the AI source understands; BehavesWell's own words are English."""
+        return "*"
+
+    @override
+    async def async_process(
+        self, user_input: conversation.ConversationInput
+    ) -> conversation.ConversationResult:
+        """Answer one message."""
+        text = user_input.text
+        digits = re.sub(r"[\s.-]", "", text)
+        pin = digits if digits.isdigit() else None
+        if pin is not None:
+            user_input = replace(user_input, text=_MASK)
+        with (
+            async_get_chat_session(
+                self.hass, user_input.conversation_id, context=user_input.context
+            ) as session,
+            conversation.async_get_chat_log(self.hass, session, user_input) as chat_log,
+        ):
+            said = await self._async_answer(user_input, session.conversation_id, text, pin)
+            chat_log.async_add_assistant_content_without_tools(
+                conversation.AssistantContent(agent_id=self.entity_id, content=said.text)
+            )
+            response = intent.IntentResponse(language=user_input.language)
+            response.async_set_speech(said.text)
+            return conversation.ConversationResult(
+                response=response,
+                conversation_id=session.conversation_id,
+                continue_conversation=said.more,
+            )
+
+    async def _async_answer(
+        self,
+        user_input: conversation.ConversationInput,
+        conversation_id: str,
+        text: str,
+        pin: str | None,
+    ) -> _Said:
+        desk = self.entry.runtime_data.pin_desk
+        account = user_input.context.user_id
+        user = await self.hass.auth.async_get_user(account) if account else None
+        person_id = linked_person_id(self.hass, user) if user is not None else None
+        # A screen signed in as itself: somebody known to Home Assistant, but not a Person.
+        shared = user is not None and person_id is None
+        key = (account or "", conversation_id)
+        thanks = ""
+        if shared and user is not None:
+            if pin is not None:
+                if not pins(self.entry):
+                    return _Said("Nobody has set a PIN yet. It's set on a person's own page.")
+                found = await desk.async_identify(
+                    self.hass, self.entry, user.id, conversation_id, pin
+                )
+                if found is None:
+                    if desk.wait(user.id):
+                        return _Said("That's too many tries. Please wait a minute.")
+                    return _Said("I don't know that PIN. Please try again.", more=True)
+                name = people_names(self.hass).get(found, "").split()
+                thanks = f"Thanks, {name[0]}. " if name else "Thanks. "
+                if (held := desk.waiting.pop(key, None)) is None:
+                    return _Said(f"{thanks}What can I do for you?", more=True)
+                text = held
+            person_id = desk.person(self.entry, user.id, conversation_id)
+        elif pin is not None and PIN_MIN <= len(pin) <= PIN_MAX and pins(self.entry):
+            if user is None:
+                return _Said("Please don't say a PIN out loud. Type it on a screen instead.")
+            return _Said("You're signed in, so I don't need a PIN.")
+        asker = Asker(person_id, user, user is None, self._area(user_input))
+        # "Which room?" is answered with just the room.
+        if (asked := desk.waiting.pop(key, None)) is not None and self._is_room(text):
+            text = f"{asked} in the {plain(text).removeprefix('in ').removeprefix('the ')}"
+        reply = await self._async_reply(user_input, conversation_id, asker, text)
+        if reply.identify and shared and person_id is None and pins(self.entry):
+            desk.waiting[key] = text
+            return _Said("What's your PIN?", more=True)
+        if reply.which_room:
+            desk.waiting[key] = text
+        return _Said(f"{thanks}{reply.text}", more=reply.which_room)
+
+    def _is_room(self, text: str) -> bool:
+        said = plain(text).removeprefix("in ").removeprefix("the ")
+        return said in {plain(n) for r in rooms(self.hass, self.entry) for n in r.names}
+
+    def _area(self, user_input: conversation.ConversationInput) -> str | None:
+        """The Area of the voice device asked, if it was one."""
+        found = (
+            er.async_get(self.hass).async_get(user_input.satellite_id)
+            if user_input.satellite_id
+            else None
+        )
+        if found is not None and found.area_id:
+            return found.area_id
+        device_id = user_input.device_id or (found.device_id if found is not None else None)
+        device = dr.async_get(self.hass).async_get(device_id) if device_id else None
+        return device.area_id if device is not None else None
+
+    async def _async_reply(
+        self,
+        user_input: conversation.ConversationInput,
+        conversation_id: str,
+        asker: Asker,
+        text: str,
+    ) -> Reply:
+        """BehavesWell's own words, the AI source, then the household's fallback."""
+        reply = await async_by_words(self.hass, self.entry, asker, text)
+        if reply.result is not Result.UNKNOWN:
+            return reply
+        reply = await self._async_ask_ai(user_input, conversation_id, asker, text)
+        if reply.result is not Result.UNKNOWN:
+            return reply
+        reply = await self._async_pass_on(user_input, conversation_id, asker, text)
+        if reply.result is not Result.UNKNOWN:
+            return reply
+        return Reply(Result.ANSWERED, _DONT_KNOW, identify=asker.person_id is None)
+
+    def _agent(self, asker: Asker) -> str | None:
+        """The AI agent of this Person, or Guest's, while they may ask it."""
+        owner = asker.person_id or OWNER_GUEST
+        if not allowed(
+            self.hass,
+            self.entry,
+            asker,
+            owner=owner,
+            capability=FUNCTION_AI_CONVERSATION,
+            resource=own_resource(FUNCTION_AI_CONVERSATION, owner),
+            operation=OPERATION_CONTROL,
+        ):
+            return None
+        key = KEY_GUEST if asker.person_id is None else person_key(asker.person_id)
+        try:
+            held = agents(household_content(self.entry) or {}).get(key)
+        except ValueError:
+            return None
+        if held is None:
+            return None
+        return next(
+            (
+                e.entity_id
+                for e in er.async_get(self.hass).entities.values()
+                if e.domain == "conversation" and e.config_subentry_id == held.agent
+            ),
+            None,
+        )
+
+    async def _async_ask(
+        self,
+        user_input: conversation.ConversationInput,
+        agent: str,
+        conversation_id: str,
+        text: str,
+        prompt: str | None = None,
+    ) -> str | None:
+        """Another agent's answer; None when it failed."""
+        try:
+            result = await conversation.async_converse(
+                self.hass,
+                text,
+                conversation_id,
+                user_input.context,
+                user_input.language,
+                agent,
+                user_input.device_id,
+                user_input.satellite_id,
+                prompt,
+            )
+        except HomeAssistantError, ValueError:
+            return None
+        if result.response.response_type is intent.IntentResponseType.ERROR:
+            return None
+        return _spoken(result.response) or None
+
+    async def _async_ask_ai(
+        self,
+        user_input: conversation.ConversationInput,
+        conversation_id: str,
+        asker: Asker,
+        text: str,
+    ) -> Reply:
+        if (agent := self._agent(asker)) is None:
+            return Reply(Result.UNKNOWN)
+        room = room_of(self.hass, self.entry, asker.area_id)
+        handling = Handling(self.entry, asker)
+        token = HANDLING.set(handling)
+        try:
+            # Its own conversation for each Person: nothing one said reaches another.
+            answer = await self._async_ask(
+                user_input,
+                agent,
+                f"{conversation_id}-ai-{asker.person_id or 'guest'}",
+                text,
+                f"The request comes from the {room.names[0]}." if room is not None else None,
+            )
+        finally:
+            HANDLING.reset(token)
+        if handling.refused:
+            return Reply(
+                Result.REFUSED, answer or "You can't use that here.", identify=handling.identify
+            )
+        if handling.not_available or (answer is None and not handling.answered):
+            return Reply(Result.UNKNOWN)
+        return Reply(Result.ANSWERED, answer or "Done.")
+
+    async def _async_pass_on(
+        self,
+        user_input: conversation.ConversationInput,
+        conversation_id: str,
+        asker: Asker,
+        text: str,
+    ) -> Reply:
+        """Ask the household's fallback, if this asker may use everything it can reach."""
+        if (assistant := fallback(self.hass, self.entry)) is None:
+            return Reply(Result.UNKNOWN)
+        blocked = not_permitted(self.hass, self.entry, asker, assistant)
+        if blocked is None or blocked:
+            if blocked and asker.person_id is not None:
+                named = ", ".join(sorted(blocked)[:3])
+                return Reply(
+                    Result.REFUSED,
+                    f"{_DONT_KNOW} I can't pass it to {assistant.name}, because it can reach "
+                    f"things you aren't permitted to use: {named}.",
+                )
+            return Reply(Result.UNKNOWN)
+        _LOGGER.debug("A request was passed to the assistant %s", assistant.name)
+        answer = await self._async_ask(
+            user_input,
+            assistant.conversation_engine,
+            f"{conversation_id}-fallback-{asker.person_id or 'guest'}",
+            text,
+        )
+        if answer is None:
+            return Reply(Result.ANSWERED, f"{_DONT_KNOW} {assistant.name} couldn't help either.")
+        # Said when it can be read, so it is clear who answered.
+        return Reply(Result.ANSWERED, answer if asker.voice else f"{assistant.name}: {answer}")

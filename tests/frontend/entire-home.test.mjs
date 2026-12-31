@@ -89,6 +89,7 @@ test("every section of Entire Home's Setup has been given its place on the Overv
   const decided = {
     "settings-home-title": "home-services-overview-title",
     "settings-ai-title": "home-ai-overview-title",
+    "settings-assist-title": "home-ai-overview-title",
     "settings-energy-title": "home-energy-overview-title",
     "settings-postures-title": "home-postures-overview-title",
     // Rules with nothing current to show (DL-273): they stay in Setup.
@@ -100,6 +101,27 @@ test("every section of Entire Home's Setup has been given its place on the Overv
   for (const id of Object.values(decided).filter(Boolean)) {
     assert.ok(page.includes(`"${id}"`), id);
   }
+});
+
+test("BW-REQ-2571: whether BehavesWell answers in Assist, and what an administrator still has to do", () => {
+  const ASSIST = { available: true, added: false, preferred: false, fallback: null, can_add: true, local_first: false, other_devices: [] };
+  const card = (assist, { isAdmin = true, state = null } = {}) => {
+    const view = { items: [], home: { energy: null, ai_source: null, postures: [], assist: { ...ASSIST, ...assist } } };
+    return renderEntireHomeOverview({ isAdmin, setupPath: buildPath(HOME_SETUP), overview: { view, events: {} }, live: { hass: HASS() }, assist: state }).value;
+  };
+  const missing = card({});
+  assert.match(missing, /AI service<.*Not chosen<.*No one<.*data-assist-status="missing">Not in Assist yet</s);
+  assert.match(missing, /data-action="assist-add">Add BehavesWell to Assist</);
+  assert.match(card({}, { state: { pending: true } }), /data-action="assist-add" disabled>Adding…</);
+  assert.match(card({}, { state: { error: "assist_add_by_hand" } }), /data-assist-error>Home Assistant couldn&#39;t add it by itself/);
+  const added = card({ added: true, can_add: false, fallback: "Dev <Assistant>", local_first: true });
+  assert.match(added, /Dev &lt;Assistant&gt;.*data-assist-status="added".*Set as preferred.*Prefer handling commands locally/s);
+  assert.ok(!added.includes("assist-add"));
+  const ready = card({ added: true, preferred: true, can_add: false, other_devices: ["Den voice"] });
+  assert.match(ready, /data-assist-status="preferred">Your preferred assistant<.*use another assistant: Den voice/s);
+  const theirs = card({ added: true, can_add: false }, { isAdmin: false });
+  assert.match(theirs, /data-assist-status="added"/);
+  assert.ok(!theirs.includes("data-assist-steps") && !theirs.includes("/config/") && !theirs.includes("Not chosen"));
 });
 
 test("today's use adds Home Assistant's hourly changes since local midnight, and changes nothing", async () => {

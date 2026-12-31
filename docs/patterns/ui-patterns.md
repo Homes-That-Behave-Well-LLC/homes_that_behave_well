@@ -1453,6 +1453,27 @@ technical detail needed to commission and diagnose the system.
 
 ---
 
+## Assist in the top bar (DL-286)
+
+- One button at the end of the top bar, on wide and narrow screens, with Home Assistant's own Assist icon. It is absent
+  where Home Assistant has no Assist.
+- It opens Home Assistant's own Assist window. BehavesWell never builds one.
+- **Native-First exception, approved for this use only (DL-175).** `frontend/assist.js` fires the event Home
+  Assistant's dashboard buttons use for their documented `assist` action. The event itself is not documented for custom
+  pages. Check it at each Home Assistant release: if it stops working, only this button is affected.
+
+## PIN and Assist settings (DL-287)
+
+- **PIN for shared screens** is a card under Identity in a Person's Setup. The PIN is typed twice in masked fields, is
+  cleared when it is saved, and is never shown again. **Save PIN** is available only when both match. Whoever may not set
+  it sees who may, not the fields.
+- **What do you call it?** is a field on each of a Person's Device Trackers. It is saved when the field is left.
+- **Assist** in Entire Home's Setup is one choice with its own **Save**, below AI source. On the Overview it shows the AI
+  service, the fallback, and BehavesWell Core's place in Assist in words, not by color alone. Only an administrator sees
+  what is left to do.
+
+---
+
 # Final Principle
 
 The UI is not a control surface.

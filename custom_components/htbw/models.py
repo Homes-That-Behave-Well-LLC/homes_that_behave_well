@@ -131,6 +131,10 @@ class HTBWRuntimeData:
     accuracy_agreed: set[tuple[str, str]] = field(default_factory=set)
     # Where each allowed tracker was in the last minutes (``room_presence``, DL-280); memory only.
     room_trail: Any = None
+    # Who gave their PIN in which Assist conversation (``assist_pin.PinDesk``, DL-287); memory only.
+    pin_desk: Any = None
+    # Whether the Assist conversation entity was set up, so that it is unloaded too.
+    assist: bool = False
     # Conversation agents (DL-243): one change at a time, and why one could not be made.
     agents_lock: Lock = field(default_factory=Lock)
     agent_problems: dict[str, str] = field(default_factory=dict)

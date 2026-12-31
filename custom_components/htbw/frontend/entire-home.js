@@ -81,13 +81,44 @@ function energyCard(energy, usage, hass, link) {
   return overviewCard("home-energy-overview-title", E.title, "", html`<dl class="setup-rows">${rows}</dl><p class="subject-meta">${H.useNote}</p>`, link);
 }
 
-function sourceCard(source, link) {
-  if (!source) {
+const text = (value) => html`<span class="setup-value">${value}</span>`;
+
+function sourceName(source) {
+  const name = source.name || STRINGS.places.goneFromHomeAssistant;
+  return source.available || !source.name ? name : STRINGS.settings.aiSource.unavailable(name);
+}
+
+// Whether BehavesWell answers in Assist, and what an administrator still has to do (DL-286).
+// ``state``: { pending, error } of adding it.
+function assistCard(home, isAdmin, link, state) {
+  const { assist, ai_source: source } = home ?? {};
+  if (!assist?.available && !source) {
     return "";
   }
-  const name = source.name || STRINGS.places.goneFromHomeAssistant;
-  const value = source.available || !source.name ? name : STRINGS.settings.aiSource.unavailable(name);
-  return overviewCard("home-ai-overview-title", STRINGS.settings.aiSource.title, "", html`<dl class="setup-rows">${statusRow(STRINGS.settings.aiSource.label, html`<span class="setup-value">${value}</span>`)}</dl>`, link);
+  const A = H.assist;
+  const rows = source ? [statusRow(A.ai, text(sourceName(source)))] : isAdmin ? [statusRow(A.ai, text(STRINGS.settings.aiSource.notChosen))] : [];
+  if (!assist?.available) {
+    return overviewCard("home-ai-overview-title", A.title, "", html`<dl class="setup-rows">${rows}</dl>`, link);
+  }
+  const stands = assist.preferred ? "preferred" : assist.added ? "added" : "missing";
+  rows.push(statusRow(A.fallback, text(assist.fallback ?? A.nobody)), statusRow(A.core, html`<span class="setup-value" data-assist-status="${stands}">${A[stands]}</span>`));
+  const steps = [];
+  if (isAdmin && stands === "added") {
+    steps.push(A.makePreferred);
+  }
+  if (assist.local_first) {
+    steps.push(A.localFirst);
+  }
+  if (stands === "preferred" && assist.other_devices.length) {
+    steps.push(A.devices(assist.other_devices));
+  }
+  const error = state?.error ? html`<p class="notice warning-box" role="alert" data-assist-error>${A.errors[state.error] ?? A.errors.unknown}</p>` : "";
+  const add = assist.can_add
+    ? html`<p class="care-actions"><button type="button" class="button accent" data-action="assist-add"${state?.pending ? html` disabled` : ""}>${state?.pending ? A.adding : A.add}</button></p>`
+    : "";
+  const todo = steps.length ? html`<h4 class="care-heading">${A.steps}</h4><ul class="steps" data-assist-steps>${steps.map((step) => html`<li>${step}</li>`)}</ul>` : "";
+  const open = isAdmin ? html`<p class="subject-meta"><a href="/config/voice-assistants/assistants" data-nav>${A.voiceAssistants}</a></p>` : "";
+  return overviewCard("home-ai-overview-title", A.title, "", html`<dl class="setup-rows">${rows}</dl>${error}${add}${todo}${open}${assist.added ? html`<p class="subject-meta">${A.window}</p>` : ""}`, link);
 }
 
 function posturesCard(postures, link) {
@@ -98,7 +129,7 @@ function posturesCard(postures, link) {
 }
 
 // ``overview``: { view, events, usage } as the panel read it; ``live``: { hass }.
-export function renderEntireHomeOverview({ isAdmin = false, setupPath, overview = null, live = null, trust = null, collapsed = new Set() }) {
+export function renderEntireHomeOverview({ isAdmin = false, setupPath, overview = null, live = null, trust = null, assist = null, collapsed = new Set() }) {
   const link = (section) => setupLink(setupPath, section, isAdmin);
   const home = overview?.view?.home;
   const hass = live?.hass ?? null;
@@ -108,7 +139,7 @@ export function renderEntireHomeOverview({ isAdmin = false, setupPath, overview 
       "operational-trust": isAdmin ? securityLevelsCard(trust, null, { editable: false, link: link(STRINGS.securityLevels.title) }) : "",
       truth: energyCard(home?.energy, overview?.usage, hass, link(E.title)),
       // In Setup's order (DL-276): the two short cards first, then what the home's vocabulary holds.
-      foundation: html`${sourceCard(home?.ai_source, link(STRINGS.settings.aiSource.title))}${posturesCard(home?.postures, link(STRINGS.settings.posturesTitle))}${setupOverviewCard({
+      foundation: html`${assistCard(home, isAdmin, link(H.assist.title), assist)}${posturesCard(home?.postures, link(STRINGS.settings.posturesTitle))}${setupOverviewCard({
         id: "home-services-overview-title",
         title: STRINGS.settings.home.title,
         overview,

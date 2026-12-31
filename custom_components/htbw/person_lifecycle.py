@@ -58,6 +58,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_state_removed_domain
 from homeassistant.util import dt as dt_util
 
+from .assist_records import assist_records, forget_people
 from .authorization import (
     ATTR_PERSON_ID,
     PERSON_DOMAIN,
@@ -1072,28 +1073,30 @@ async def _async_revoke_for_removed_people(hass: HomeAssistant, entry: HTBWConfi
 async def _async_end_connections_for_removed_people(
     hass: HomeAssistant, entry: HTBWConfigEntry
 ) -> None:
-    """End a deleted Person's own connections: none stays usable without them (DL-139)."""
+    """End a deleted Person's own connections and PIN: none stays usable without them (DL-139)."""
     stores = _stores(entry)
     content = _trust_content(stores)
     if stores is None or content is None:
         return
     registry = er.async_get(hass)
     try:
-        gone = {
-            c.person_id
-            for c in connections(content)
-            if c.active and not _person_exists(hass, registry, c.person_id)
-        }
+        held = {c.person_id for c in connections(content) if c.active} | set(
+            assist_records(content)
+        )
+        gone = {p for p in held if not _person_exists(hass, registry, p)}
     except ValueError:
         _LOGGER.error("BehavesWell Core Person connections do not have the expected shape")
         return
     if not gone:
         return
     at = _now()
-    result = await stores.async_commit(
-        STORE_TRUST,
-        lambda content: end_for_people(content, gone, actor=ACTOR_HOME_ASSISTANT, at=at),
-    )
+
+    def _end(content: dict[str, Any]) -> None:
+        end_for_people(content, gone, actor=ACTOR_HOME_ASSISTANT, at=at)
+        # Their PIN, and what they called their trackers (DL-287).
+        forget_people(content, gone)
+
+    result = await stores.async_commit(STORE_TRUST, _end)
     if not result.verified:
         _LOGGER.warning("BehavesWell Core could not record a deleted Person's ended connections")
 

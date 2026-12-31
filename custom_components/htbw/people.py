@@ -31,6 +31,7 @@ from typing import Any
 from homeassistant.auth.models import User
 from homeassistant.core import HomeAssistant, State
 
+from .assist_pin import pin_view
 from .authorization import (
     ATTR_PERSON_ID,
     ATTR_USER_ID,
@@ -513,6 +514,8 @@ async def get_person(
         person["care"] = _care(hass, entry, user, person_id)
         # Which of their trackers may help recognize them (DL-271); private to others.
         person["tracker_evidence"] = tracker_view(hass, entry, user, person_id)
+        # Whether they have a PIN for shared screens (DL-287); never the PIN.
+        person["assist_pin"] = pin_view(hass, entry, user, person_id)
     if user.is_admin:
         person["account"] = await _account(hass, state)
         # Remove BehavesWell Setup, while there is something to remove (DL-228, DL-244).

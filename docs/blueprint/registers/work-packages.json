@@ -1650,7 +1650,8 @@
     "DL-263",
     "DL-264",
     "DL-265",
-    "DL-271"
+    "DL-271",
+    "DL-287"
    ],
    "scope": "#225",
    "tests": "Consent lifecycle tests",
@@ -3120,7 +3121,9 @@
    "decisions": [
     "DL-236",
     "DL-246",
-    "DL-285"
+    "DL-285",
+    "DL-286",
+    "DL-287"
    ],
    "scope": "DL-69, DL-161",
    "tests": "Resolution tests",
@@ -3128,7 +3131,7 @@
    "issues": [
     "#254"
    ],
-   "status": "APPROVED_NOT_BUILT",
+   "status": "IN_PROGRESS",
    "track": "T3",
    "objective": "Concierge command resolution and Room Capability Model.",
    "deliverables": [
@@ -3684,7 +3687,8 @@
     "DL-264",
     "DL-272",
     "DL-273",
-    "DL-276"
+    "DL-276",
+    "DL-287"
    ],
    "scope": "#223",
    "tests": "Authorization tests",

@@ -57,6 +57,7 @@ from .vocabulary import (
 SECTION_HOME_RESOURCES = "home_resources"
 KEY_VOCABULARY = "vocabulary"
 KIND_AI_SOURCE = "ai_source"
+KEY_FALLBACK = "assist_fallback"
 SUBENTRY_CONVERSATION = "conversation"
 _CATEGORY_AI = "ai"
 
@@ -98,6 +99,8 @@ class HomeResources:
 
     vocabulary: tuple[NamedResources, ...] = ()
     ai_source: tuple[str, ...] = ()
+    # The assistant that gets what BehavesWell doesn't recognize (DL-286); none until chosen.
+    assist_fallback: tuple[str, ...] = ()
 
     @property
     def resources(self) -> frozenset[str]:
@@ -118,7 +121,12 @@ def home_resources(content: Mapping[str, Any]) -> HomeResources:
     raw = content.get(SECTION_HOME_RESOURCES)
     if raw is None:
         return HomeResources()
-    if not isinstance(raw, dict) or not set(raw) <= {KEY_VOCABULARY, KIND_AI_SOURCE, "changed"}:
+    if not isinstance(raw, dict) or not set(raw) <= {
+        KEY_VOCABULARY,
+        KIND_AI_SOURCE,
+        KEY_FALLBACK,
+        "changed",
+    }:
         raise ValueError("Malformed Home resources")
     changed = raw.get("changed")
     if (
@@ -129,7 +137,10 @@ def home_resources(content: Mapping[str, Any]) -> HomeResources:
         raise ValueError("Malformed Home resources evidence")
     source = raw.get(KIND_AI_SOURCE, [])
     groups = raw.get(KEY_VOCABULARY, [])
-    if not _identifiers(source) or len(source) > 1 or not isinstance(groups, list):
+    fallback = raw.get(KEY_FALLBACK, [])
+    if not all(_identifiers(one) and len(one) <= 1 for one in (source, fallback)) or not isinstance(
+        groups, list
+    ):
         raise ValueError("Malformed Home resource")
     held: list[NamedResources] = []
     names: set[str] = set()
@@ -145,7 +156,7 @@ def home_resources(content: Mapping[str, Any]) -> HomeResources:
             raise ValueError("Malformed Home vocabulary")
         names.add(group["name"].casefold())
         held.append(NamedResources(group["name"], group["capability"], tuple(group["resources"])))
-    return HomeResources(tuple(held), tuple(source))
+    return HomeResources(tuple(held), tuple(source), tuple(fallback))
 
 
 def ai_providers(hass: HomeAssistant) -> list[ConfigEntry[Any]]:
@@ -285,16 +296,17 @@ def apply_home_resources(
     changes: Mapping[str, Any],
     allowed: Mapping[str, Set[str]],
     providers: Set[str],
+    assistants: Set[str] = frozenset(),
     actor: str,
     at: str,
 ) -> None:
-    """Replace the vocabulary, the AI source, or both; what is not named is left as it was.
+    """Replace the vocabulary, AI source or fallback assistant; what is not named is left.
 
     Raises ``HomeResourceError``, having changed nothing; ``ValueError`` if what is stored is
     malformed.
     """
     held = home_resources(content)
-    if not changes or not set(changes) <= {KEY_VOCABULARY, KIND_AI_SOURCE}:
+    if not changes or not set(changes) <= {KEY_VOCABULARY, KIND_AI_SOURCE, KEY_FALLBACK}:
         raise HomeResourceError(ERR_INVALID)
     section = dict(content.get(SECTION_HOME_RESOURCES) or {})
     if KEY_VOCABULARY in changes:
@@ -308,6 +320,13 @@ def apply_home_resources(
         if not set(source) <= providers | set(held.ai_source):
             raise HomeResourceError(ERR_NOT_OFFERED)
         section[KIND_AI_SOURCE] = list(source)
+    if KEY_FALLBACK in changes:
+        chosen = changes[KEY_FALLBACK]
+        if not _identifiers(chosen) or len(chosen) > 1:
+            raise HomeResourceError(ERR_INVALID)
+        if not set(chosen) <= assistants | set(held.assist_fallback):
+            raise HomeResourceError(ERR_NOT_OFFERED)
+        section[KEY_FALLBACK] = list(chosen)
     content[SECTION_HOME_RESOURCES] = {**section, "changed": {"at": at, "actor": actor}}
 
 
@@ -325,6 +344,7 @@ async def async_save_home_resources(
     ``move_agents``, the household's confirmation (DL-243 clause 7).
     """
     # Imported here: storage validates this module's section, and the commit path loads it.
+    from .assist_setup import fallback_choices  # noqa: PLC0415
     from .change_history import SavedBy  # noqa: PLC0415
     from .concierge_profiles import agents  # noqa: PLC0415
     from .conversation_agents import async_sync_agents  # noqa: PLC0415
@@ -345,6 +365,7 @@ async def async_save_home_resources(
         if moves:
             raise HomeResourceError(ERR_AGENTS_MOVE)
     providers = {provider.entry_id for provider in ai_providers(hass)}
+    others = set(fallback_choices(hass, entry))
     at = datetime.now(UTC).isoformat()
 
     def _change(content: dict[str, Any]) -> None:
@@ -359,7 +380,13 @@ async def async_save_home_resources(
                 offers = owner_offers(hass, placements(content))
                 allowed = {capability: ids - private for capability, ids in offers.items()}
         apply_home_resources(
-            content, changes=changes, allowed=allowed, providers=providers, actor=user.id, at=at
+            content,
+            changes=changes,
+            allowed=allowed,
+            providers=providers,
+            assistants=others,
+            actor=user.id,
+            at=at,
         )
 
     try:

@@ -33,6 +33,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
 from .activity import async_activity_view
+from .assist_setup import assist_view
 from .authorization import linked_person_id
 from .capability_catalog import async_capability_names
 from .function_permissions import (
@@ -152,6 +153,7 @@ def _home(
     return {
         "energy": energy,
         "ai_source": {k: chosen[0][k] for k in ("name", "available")} if chosen else None,
+        "assist": assist_view(hass, entry, user),
         "postures": [
             {
                 "posture_id": p.posture_id,

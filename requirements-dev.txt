@@ -7,5 +7,9 @@ habluetooth==7.2.1
 # Core 2026.12.4's own test pins (requirements_test.txt).
 coverage==7.17.3
 pytest-cov==7.1.0
+# What Core 2026.12.4's own conversation integration needs, so that its tests run the real one.
+hassil==3.13.1
+home-assistant-intents==2026.12.1
+gazetteer-matcher==1.1.0
 ruff
 mypy

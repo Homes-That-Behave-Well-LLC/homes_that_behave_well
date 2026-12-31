@@ -377,6 +377,10 @@ CATALOG: dict[str, Capability] = {
     "household_energy": Capability(
         (), category=_INFO, scope=SCOPE_HOME, room_vocabulary=False, behaveswell=True
     ),
+    # Finding things that have a tracker and are on no Person (DL-287): only ever viewed.
+    "shared_trackers": Capability(
+        (), category=_INFO, scope=SCOPE_HOME, room_vocabulary=False, behaveswell=True
+    ),
     # BehavesWell's own (DL-236): available while a Place uses Room Postures.
     "room_posture": Capability(
         (),

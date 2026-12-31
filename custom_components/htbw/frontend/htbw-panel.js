@@ -7,10 +7,14 @@
 // 2026-12-08). Logic lives in the plain modules it imports, which are tested with
 // Node's built-in test runner (tests/frontend/).
 
+import { openAssist } from "./assist.js";
 import {
   assignCaretaker,
   createMergedPlace,
+  addToAssist,
   chooseTracker,
+  nameTracker,
+  savePin,
   decideVoiceConsent,
   getConcierge,
   getConnections,
@@ -56,6 +60,7 @@ import { VOICE_ENROLLMENT_TAG, defineVoiceEnrollmentDialog } from "./voice-enrol
 import { mergeDirty, mergeEligible, mergeProblem, toggleSelection, unmergeReady } from "./merge.js";
 import { nextActive, normalize } from "./combobox.js";
 import { changedDraft, levelsDirty, levelsPayload } from "./security-levels.js";
+import { pinReady } from "./assist-pin.js";
 import { SUGGESTED_RELIABILITY } from "./tracker-evidence.js";
 import { conciergeDirty, conciergePayload, conciergeText } from "./concierge.js";
 import { REVIEW_DECLINED, withAccessReview } from "./access-review.js";
@@ -98,7 +103,7 @@ import { currentPerspective, resolvePerspective } from "./navigation.js";
 import { meterStatistics, readUsage } from "./entire-home.js";
 import { calendarEntities, hydrateLive, readEvents } from "./overview.js";
 import { GUEST_ID, careDirty, draftOperations, emptyCareDraft, personPath, setupChanges } from "./people.js";
-import { SETTINGS_CARDS, addItem, capabilityListOpen, homePlace, cardDirty, cardPayload, emptyCardDraft, emptySettingsDraft, newCapabilities, removingNames, shownEligible, withPermission } from "./settings.js";
+import { SETTINGS_CARDS, isChoice, addItem, capabilityListOpen, homePlace, cardDirty, cardPayload, emptyCardDraft, emptySettingsDraft, newCapabilities, removingNames, shownEligible, withPermission } from "./settings.js";
 import { parseRoute } from "./routes.js";
 import { STRINGS } from "./strings.js";
 import { UnsavedChangesGuard, domDialog, saveActionClass } from "./unsaved-changes.js";
@@ -147,6 +152,14 @@ a:focus-visible, button:focus-visible, summary:focus-visible, h1:focus-visible {
   outline: 2px solid var(--primary-color); outline-offset: 2px;
 }
 .icon { flex: none; }
+/* Assist (DL-286) keeps the top corner, also when the tabs take a line of their own. */
+.assist-button {
+  flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0;
+  color: inherit; background: none; border: none; border-radius: 50%; cursor: pointer;
+}
+.assist-button:hover { background: var(--secondary-background-color); }
+.app-header.with-assist { position: relative; padding-inline-end: 72px; }
+.app-header.with-assist .assist-button { position: absolute; top: 4px; inset-inline-end: 12px; }
 .app-header.narrow { flex-direction: column; align-items: stretch; padding: 0 8px; }
 .top-row { display: flex; align-items: center; gap: 4px; min-height: 56px; }
 .top-row .brand { flex: 1; }
@@ -259,6 +272,8 @@ dl.functions dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 .consent-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
 .care-actions { margin: 4px 0 0; }
 .care-heading { font-size: 1em; font-weight: 500; margin: 16px 0 4px; }
+.steps { margin: 0; padding-inline-start: 20px; }
+.steps li { padding: 4px 0; }
 .care-list { list-style: none; margin: 0; padding: 0; }
 .care-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 0; }
 .care-add { margin: 12px 0 0; }
@@ -702,6 +717,10 @@ class HtbwPanel extends HTMLElement {
     this._voice = null;
     // One tracker's choice being saved, or how it ended (DL-271).
     this._tracker = null;
+    // A PIN being typed or saved: held only while its Person's page is open (DL-287).
+    this._pin = null;
+    // Adding BehavesWell Core to Assist, or how it ended (DL-286).
+    this._assist = null;
     // A Care and responsibility change in progress, or its error (WP-21, DL-231).
     this._care = null;
     this._concierge = null;
@@ -976,6 +995,8 @@ class HtbwPanel extends HTMLElement {
       this._levels = null;
       this._overview = null;
       this._tracker = null;
+      this._pin = null;
+      this._assist = null;
       this._reset = null;
       this._form = keepForm ? this._form : null;
       this._merge = null;
@@ -1499,6 +1520,8 @@ class HtbwPanel extends HTMLElement {
       notice: this._notice,
       voice: this._voice,
       tracker: this._tracker,
+      pin: this._pin,
+      assist: this._assist,
       care: this._care,
       reset: this._reset,
       concierge: this._concierge && this._concierge.key === this._data.key ? this._concierge : null,
@@ -2284,7 +2307,86 @@ class HtbwPanel extends HTMLElement {
     this._focusQuietly(focus, `input[data-tracker-allow="${entityId}"]`);
   }
 
+  // What the Person calls a tracker (DL-287): saved when the field is left, so focus stays
+  // wherever they went.
+  async _nameTracker(entityId, name) {
+    const person = this._currentPerson();
+    if (!person) {
+      return;
+    }
+    const personId = person.person_id;
+    const key = `person:${personId}`;
+    const held = person.tracker_evidence?.trackers?.find((t) => t.entity_id === entityId);
+    // Home Assistant's own name is the same as none of their own.
+    const chosen = name.trim() === held?.name ? "" : name.trim();
+    try {
+      const saved = await nameTracker(this._hass, personId, entityId, chosen);
+      this._tracker = { personId, saved: true };
+      if (this._data.key === key) {
+        this._data = { key, state: { ...this._data.state, status: "ready", data: saved } };
+      }
+    } catch (err) {
+      this._tracker = { personId, error: (err && err.code) || "unknown" };
+    }
+    this._renderKeepingFocus();
+  }
+
+  _onPinInput(target) {
+    const personId = this._currentPerson()?.person_id;
+    if (!personId) {
+      return;
+    }
+    const draft = { ...(this._pin?.draft ?? {}), [target.dataset.assistPin]: target.value };
+    this._pin = { personId, draft };
+    const save = this.shadowRoot.querySelector('[data-action="assist-pin-save"]');
+    if (save) {
+      save.disabled = !pinReady(draft);
+      save.className = save.disabled ? "button outlined" : "button accent";
+    }
+  }
+
+  async _savePin(pin) {
+    const personId = this._currentPerson()?.person_id;
+    if (!personId || this._pin?.pending) {
+      return;
+    }
+    const key = `person:${personId}`;
+    this._pin = { personId, pending: true };
+    this._render();
+    try {
+      const person = await savePin(this._hass, personId, pin);
+      this._pin = { personId, saved: pin === null ? "removed" : "saved" };
+      if (this._data.key === key) {
+        this._data = { key, state: { ...this._data.state, status: "ready", data: person } };
+      }
+    } catch (err) {
+      this._pin = { personId, error: (err && err.code) || "unknown" };
+    }
+    this._render();
+    this._focusQuietly('[data-assist-pin="pin"]', "#assist-pin-title");
+  }
+
+  async _addToAssist() {
+    if (this._assist?.pending) {
+      return;
+    }
+    this._assist = { pending: true };
+    this._render();
+    try {
+      await addToAssist(this._hass);
+      this._assist = null;
+    } catch (err) {
+      this._assist = { error: (err && err.code) || "unknown" };
+    }
+    await this._loadOverview();
+    this._focusQuietly('[data-action="assist-add"]', "#home-ai-overview-title");
+  }
+
   _onTrackerChange(target) {
+    if (target.matches("input[data-tracker-name]")) {
+      this._nameTracker(target.dataset.trackerName, target.value);
+      return true;
+    }
     if (target.matches("input[data-tracker-allow]")) {
       const id = target.dataset.trackerAllow;
       this._chooseTracker(id, target.checked ? SUGGESTED_RELIABILITY : null, `input[data-tracker-allow="${id}"]`);
@@ -2316,6 +2418,7 @@ class HtbwPanel extends HTMLElement {
     // Every card on the page may have changed, also when the reset stopped part way.
     this._voice = null;
     this._tracker = null;
+    this._pin = null;
     this._concierge = null;
     this._connections = null;
     this._levels = null;
@@ -2403,7 +2506,7 @@ class HtbwPanel extends HTMLElement {
       );
       return;
     }
-    if (kind === "settings-add" && card !== "permissions" && card !== "ai_source") {
+    if (kind === "settings-add" && card !== "permissions" && !isChoice(card)) {
       const added = addItem(draft);
       this._setSettingsDraft(card, added.draft);
       this._render();
@@ -2431,9 +2534,9 @@ class HtbwPanel extends HTMLElement {
 
   // A permission ticked or unticked, or a name changed (on change): unsaved input.
   _onSettingsChange(target) {
-    if (target.matches("select[data-settings-ai-source]")) {
+    if (target.matches("select[data-settings-choice]")) {
       if (this._settingsView() && !(this._settings && this._settings.pending)) {
-        this._setSettingsDraft("ai_source", { source: target.value });
+        this._setSettingsDraft(target.dataset.settingsChoice, { source: target.value });
         this._renderKeepingFocus();
       }
       return true;
@@ -2497,7 +2600,7 @@ class HtbwPanel extends HTMLElement {
   // not interrupted; that card's Save follows at once.
   _settingsName(target) {
     const card = target.dataset.card;
-    if (!SETTINGS_CARDS.includes(card) || card === "permissions" || card === "ai_source") {
+    if (!SETTINGS_CARDS.includes(card) || card === "permissions" || isChoice(card)) {
       return;
     }
     const draft = this._settingsDrafts()[card];
@@ -2581,7 +2684,7 @@ class HtbwPanel extends HTMLElement {
     if (!view || !cardDirty(view, drafts, card)) {
       return true;
     }
-    if (card !== "permissions" && card !== "ai_source") {
+    if (card !== "permissions" && !isChoice(card)) {
       const removing = removingNames(view, drafts[card], card);
       const ask = card === "roles" ? STRINGS.settings.confirmRemove : STRINGS.settings.confirmRemovePosture;
       if (removing.length && !(await this._confirm.ask(ask(removing)))) {
@@ -2593,7 +2696,7 @@ class HtbwPanel extends HTMLElement {
     const payload = cardPayload(view, drafts, card);
     try {
       const saved =
-        card === "ai_source"
+        isChoice(card)
           ? await this._saveSource(payload)
           : card === "postures"
           ? await savePostureSettings(this._hass, payload)
@@ -2720,6 +2823,8 @@ class HtbwPanel extends HTMLElement {
     if (action) {
       if (action.dataset.action === "toggle-menu") {
         this._setMenuOpen(action.getAttribute("aria-expanded") !== "true");
+      } else if (action.dataset.action === "open-assist") {
+        openAssist(this);
       } else if (action.dataset.action === "toggle-section") {
         // Shows or hides one Framework section in place, without a re-render: inputs keep
         // their focus, values and unsaved state, and nothing is saved or cancelled.
@@ -2770,6 +2875,12 @@ class HtbwPanel extends HTMLElement {
         const id = action.dataset.entityId;
         const held = this._currentPerson()?.tracker_evidence?.trackers?.find((t) => t.entity_id === id);
         this._chooseTracker(id, held?.reliability ?? SUGGESTED_RELIABILITY, `input[data-tracker-allow="${id}"]`);
+      } else if (action.dataset.action === "assist-pin-save") {
+        this._savePin(this._pin?.draft?.pin ?? "");
+      } else if (action.dataset.action === "assist-pin-remove") {
+        this._savePin(null);
+      } else if (action.dataset.action === "assist-add") {
+        this._addToAssist();
       } else if (action.dataset.action === "voice-enroll") {
         this._openVoiceEnrollment(action.dataset.personId);
       } else if (action.dataset.action === "voice-test") {
@@ -3155,6 +3266,10 @@ class HtbwPanel extends HTMLElement {
     const target = event.target;
     if (target instanceof Element && target.matches("input[data-settings-rename], input[data-settings-new]")) {
       this._settingsName(target);
+      return;
+    }
+    if (target instanceof Element && target.matches("input[data-assist-pin]")) {
+      this._onPinInput(target);
       return;
     }
     if (target instanceof Element && target.matches("textarea[data-concierge-text]")) {

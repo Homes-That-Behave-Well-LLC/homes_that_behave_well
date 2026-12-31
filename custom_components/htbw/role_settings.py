@@ -42,6 +42,7 @@ from typing import Any
 from homeassistant.auth.models import User
 from homeassistant.core import HomeAssistant
 
+from .assist_setup import fallback_view
 from .capability_catalog import (
     CatalogEntry,
     RefreshResult,
@@ -197,6 +198,7 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
         home = owner_setup(hass, vocabulary, placed, private)
         home["only_elsewhere"] = _only_elsewhere(hass, entry, home, placed, trust)
         ai_source = ai_source_view(hass, household)
+        fallback = fallback_view(hass, entry, household)
     except ValueError:
         return {"available": False}
     live = live_capabilities(entry)
@@ -355,6 +357,8 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
         # The household's meters, chosen in Home Assistant and only read here (DL-252).
         "energy": energy_view(hass, entry.runtime_data.energy),
         "ai_source": ai_source,
+        # Who gets what BehavesWell doesn't recognize (DL-286).
+        "assist_fallback": fallback,
     }
 
 

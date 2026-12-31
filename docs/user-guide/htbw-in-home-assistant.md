@@ -273,6 +273,9 @@ details: its category, what you call it, the device or entity, and its current v
 change it. Both are arranged by the layers of the Framework, in the same order, and each layer opens and closes
 with its **+** or **−**.
 
+The **Assist** icon at the end of the top bar opens Home Assistant's own Assist, with the assistant you last used on that
+screen, or your preferred one. To have BehavesWell Core answer there, see [Ask BehavesWell in Assist](#ask-behaveswell-in-assist).
+
 **Who can see and change what**
 
 - If your role does not allow something, it is not available to you.
@@ -299,6 +302,8 @@ and the Room Postures. The page's title includes your home's name from Home Assi
   Home Assistant's `configuration.yaml` and restart it.
 - **AI source**: the AI service that answers general questions for everyone. BehavesWell Core creates a
   conversation agent in that service for each person whose role allows it, and for Guest.
+- **Assist**: which of your other assistants receives a request BehavesWell doesn't recognize, or no one. See
+  [Ask BehavesWell in Assist](#ask-behaveswell-in-assist).
 - **Roles**: the home starts with **Household** and **Guest**. Rename them or add your own, and tick which
   roles can be chosen as a caretaker. Anyone without another role uses the Guest role.
 - **Capability settings and permissions**: see below.
@@ -338,8 +343,8 @@ approval**. The choice appears under **Operational Trust** on the Setup page whe
 - **None** means anyone whose role allows it can see or hear it.
 - Someone signed in to Home Assistant as themselves is already known. The levels are meant for voice
   requests.
-- **Voice requests do not use these levels or the 2nd approval yet.** Today they decide what each Overview
-  shows.
+- **A voice request counts as Guest for now**, because voices are not recognized yet. Guest is never given something
+  that confirms who is asking. The 2nd approval is not used yet.
 
 ### Activity & Evidence
 
@@ -501,15 +506,71 @@ A Place's Overview shows its presence sensors and Device Detectors under **Room 
   each comes from; **Show all** lists every other one. See [Set up room tracking](room-tracking.md). For each, tick **Use this to
   help recognize me and explain what happened**, then say how reliably it shows where you are, from *Low: often
   left somewhere else* to *Very High: always worn or carried*. The box is available only for a tracker that
-  reports which room it is in, for example through Bermuda BLE Trilateration; Home or Away is not enough. Only
-  the person or their caretaker can see and choose this. For now it is used only for **Where you probably are**
-  and **Who is probably here**.
+  reports which room it is in, for example through Bermuda BLE Trilateration; Home or Away is not enough. **What do you
+  call it?** is the name you use to ask Assist where it is. Only
+  the person or their caretaker can see and choose this. The box is used only for **Where you probably are**
+  and **Who is probably here**; asking Assist where your own device is works without it.
+- **PIN for shared screens**: 4 to 8 digits that tell Assist who you are on a shared tablet. Only the person can set it,
+  or their caretaker if they have one. An administrator can remove it but never sees it. See
+  [Ask BehavesWell in Assist](#ask-behaveswell-in-assist).
 - **Voice Identity**: see [Voice Enrollment](#voice-enrollment).
 - **Remove BehavesWell Setup**: returns the person's BehavesWell setup to its starting state and deletes their
   voice data. The Home Assistant Person stays as it is. It cannot be undone.
 
 **Guest** is how the home treats someone it has not identified. It uses the Guest role and has its own
 Personal Concierge text. Guest is a setting, not a Home Assistant Person.
+
+### Ask BehavesWell in Assist
+
+BehavesWell Core can be the assistant that answers in Home Assistant's Assist and on your voice devices. It then checks who
+is asking and what their role allows before anything else happens.
+
+**Set it up (administrators)**
+
+1. In **Entire Home** > **Overview**, find the **Assist** card and select **Add BehavesWell to Assist**. It copies the
+   speech settings of your preferred assistant and changes no other assistant.
+2. In Home Assistant, open **Settings** > **Voice assistants**. Open the menu beside **BehavesWell Core** and choose **Set as
+   preferred**.
+3. Leave **Prefer handling commands locally** off for BehavesWell Core. While it is on, Home Assistant answers first,
+   without your BehavesWell permissions.
+4. On each voice device's page, set **Assistant** to **Preferred**.
+5. A browser or tablet remembers the assistant it used last. If Assist opens with another one, choose **BehavesWell Core**
+   at the top of its window once.
+6. Optional: in **Entire Home** > **Setup** > **Assist**, choose which assistant receives what BehavesWell doesn't recognize.
+
+The **Assist** card then shows *Your preferred assistant*, or what is left to do. To go back, set another assistant as
+preferred.
+
+**What you can ask**
+
+| Ask | For example |
+|---|---|
+| Where something with a tracker is | "Where is my watch?" "Where is the camera bag?" |
+| What a Place's devices say now | "What's the temperature in the den?" "How is the den?" |
+| A Place's Room Posture | "What posture is the den in?" "Set the den to Night" |
+| General questions, when your role allows AI | "Why is the sky blue?" |
+
+- It uses the names in your vocabulary. With an AI source, you can also say it in your own words.
+- **Finding things.** It answers with the room now. If it can't tell, it says so, and then where and when it was last seen.
+  Your own devices are found only for you and your caretaker. Something that is on no person, such as a bag or a pet's
+  collar, uses the capability **Things with a tracker** in Entire Home. It never says where a person is.
+- **Lights, speakers and other controls** arrive in a later update. Until then such requests go to the fallback, if you chose
+  one.
+
+**Who is asking**
+
+- **On your own phone or computer** you are signed in, so nothing is asked.
+- **On a shared tablet** signed in with its own account, you are treated as Guest. If you ask for something Guest may not do,
+  and somebody has a PIN, Assist asks for it. Your PIN alone says who you are. It counts until you close the Assist window, or
+  for five minutes without a request. It never opens Setup. After five wrong tries there is a one-minute wait.
+- **Type the PIN; don't say it.** Its digits show while you type, because the window is Home Assistant's own. Afterwards the
+  conversation keeps only dots, and no AI service or other assistant receives it.
+- **On a voice device** everyone is Guest until voices are recognized.
+
+**The fallback.** A request BehavesWell refuses is never passed on. One it doesn't recognize is passed on only if the person
+asking may use everything that assistant can reach, because BehavesWell can't check what it does. If not, BehavesWell says
+what stands in the way. You choose what assistants can reach in **Settings** > **Voice assistants** > **Expose**. Answers from
+the fallback start with its name on a screen.
 
 ### Voice Enrollment
 
@@ -547,6 +608,7 @@ accuracy has been tested with real voices.
 - **The BehavesWell Core pages** described above.
 - **Conversation agents** in the AI service you choose, one for each person whose role allows general
   questions, and one for Guest. BehavesWell Core creates, updates and removes only its own.
+- **One assistant**, `conversation.behaveswell_core`, that you can choose in Assist.
 - **Repairs** for problems you can fix (see [Troubleshooting](#troubleshooting)).
 - **Diagnostics** you can download from the BehavesWell Core entry. Room, entry, reference, and person
   identifiers are redacted; secrets and biometric material are never included.
@@ -555,7 +617,7 @@ accuracy has been tested with real voices.
   reached it.
 - **External Storage health**, when a location is chosen: whether it is reachable and writable.
 
-BehavesWell Core creates **no sensors or other entities of its own, and no devices, actions, triggers or
+Apart from that assistant, BehavesWell Core creates **no entities of its own, and no devices, actions, triggers or
 conditions**, so there is nothing of its own to put on a dashboard or into an automation yet.
 
 ## How data is updated
@@ -599,10 +661,13 @@ The App supports **amd64** and **aarch64** systems only.
 
 ## Known limitations
 
-- BehavesWell Core does not act on its own yet: it answers no voice requests and runs no automations. What you
-  set up is used by its Overviews, by the conversation agents it creates, and by later updates.
-- Voices are not recognized yet, and voice requests do not use **Confirm who is asking**, **2nd approval**,
-  **Device Trackers** or **Preferred voice** yet. **Where you probably are** is only shown.
+- BehavesWell Core does not act on its own yet: it runs no automations. In Assist it does what is listed in
+  [Ask BehavesWell in Assist](#ask-behaveswell-in-assist), and does not control lights, speakers or other devices yet.
+- Voices are not recognized yet, so a voice request counts as Guest. **2nd approval**, **Device Trackers** and **Preferred
+  voice** are not used for voice requests. **Where you probably are** is only shown.
+- BehavesWell Core reads requests by itself in English only. In other languages it needs the AI source.
+- Another assistant chosen in Assist, and voice services outside Home Assistant such as Alexa or Google Home, do not go
+  through BehavesWell Core and do not follow its permissions.
 - **Activity & Evidence** shows changes made in BehavesWell, not yet what devices did or why. Changes made before
   Core 0.26.0 to a Room's vocabulary, a Personal Concierge, or where a capability belongs were not recorded, and some
   other older entries can't say what the value was before. Changes made in Home Assistant itself, including the voice
@@ -671,6 +736,7 @@ since. When BehavesWell Core notices a restore, **Repairs** tells you what needs
   which to turn on again.
 - **Consent and trackers:** these can be confirmed only by the person, or their caretaker, signed in as
   themselves. Until then they are not used.
+- **PINs:** every PIN is removed, so that an old one can't be used. Each person sets theirs again.
 
 When you report a bug, attach the BehavesWell Core diagnostics file after reviewing it. Never attach recordings,
 secrets, or unredacted household identifiers.
@@ -678,11 +744,13 @@ secrets, or unredacted household identifiers.
 ## Privacy and security
 
 - The Integration sends nothing to a cloud service itself. If you choose a cloud AI service as the AI source,
-  questions and Personal Concierge text go to that service. If you enroll with a voice assistant, the phrases
+  questions and Personal Concierge text go to that service. So do the answers BehavesWell gives it about your home, such
+  as a temperature, when it is asked in your own words. If you enroll with a voice assistant, the phrases
   also go to its speech-to-text service. The App runs locally. It downloads only its pinned,
   SHA-256-verified model file and uploads nothing.
 - The App's API is reachable only on Home Assistant's internal network and requires a secret that the
   App generates and hands to BehavesWell Core through discovery.
+- A PIN is stored only in the scrambled form Home Assistant uses for sign-in passwords. Nobody can read it back.
 - The Integration stores no Voiceprints, embeddings, or recordings. The App stores them only in the
   Voice Identity folder of your External Storage, never in its own data folder, so Home Assistant App
   backups do not contain them; your own backups of that storage do. The App's backups also leave out

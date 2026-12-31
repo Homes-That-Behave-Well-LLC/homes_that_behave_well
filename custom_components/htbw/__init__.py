@@ -24,7 +24,8 @@ refused at migration and never read, so it can never repopulate htbw.household.
 
 The Voice Evidence App is an optional external dependency (DL-41, DL-50): its
 absence, unreachability, or incompatibility is a named outcome and never fails
-the household entry or any Room. This integration creates no entities.
+the household entry or any Room. The only entity is the assistant that Home Assistant lists
+as BehavesWell Core (``conversation``, DL-287).
 """
 
 from __future__ import annotations
@@ -37,6 +38,7 @@ from homeassistant.config_entries import (
     ConfigEntry,
     ConfigEntryChange,
 )
+from homeassistant.const import Platform
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryError
 from homeassistant.helpers import area_registry as ar
@@ -47,6 +49,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.typing import ConfigType
 
+from .assist_pin import PinDesk
 from .capability_catalog import async_track_capabilities
 from .capability_review import async_track_new_capabilities
 from .const import (
@@ -79,10 +82,6 @@ from .voice_evidence import async_setup_voice_evidence, voice_identity_enabled
 from .websocket import async_register_websocket_commands
 
 _LOGGER = logging.getLogger(__name__)
-
-# This integration manages configuration relationships only; it creates no
-# entities and therefore forwards to no platforms.
-PLATFORMS: list[str] = []
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -156,7 +155,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
     stores = StoreSet(hass, entry, recovery)
     await stores.async_setup()
 
-    runtime_data = HTBWRuntimeData(assignments=[], stores=stores)
+    runtime_data = HTBWRuntimeData(assignments=[], stores=stores, pin_desk=PinDesk())
     entry.runtime_data = runtime_data
     try:
         async_refresh_runtime(entry)
@@ -286,6 +285,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
     async_project_ai_source_issue(hass, entry, household_content(entry))
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
 
+    # BehavesWell Core as an assistant (DL-287), where this Home Assistant has assistants.
+    if "conversation" in hass.config.components:
+        runtime_data.assist = True
+        await hass.config_entries.async_forward_entry_setups(entry, [Platform.CONVERSATION])
+
     await async_register_panel(hass)
 
     @callback
@@ -304,10 +308,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
 async def async_unload_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool:
     """Unload a config entry.
 
-    No platforms were forwarded (PLATFORMS is empty) and every listener and the
-    Voice Evidence background synchronization were registered through
-    entry.async_on_unload, so there is nothing further to tear down here.
+    The assistant is the only platform. Every listener and the Voice Evidence background
+    synchronization were registered through entry.async_on_unload.
     """
+    if entry.runtime_data.assist:
+        return await hass.config_entries.async_unload_platforms(entry, [Platform.CONVERSATION])
     return True
 
 

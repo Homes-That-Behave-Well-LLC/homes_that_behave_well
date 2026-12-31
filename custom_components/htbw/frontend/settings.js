@@ -25,18 +25,21 @@ const OPERATIONS = Object.freeze(["view", "control"]);
 const NEW_KEY = "new:";
 // Material Design Icons "information-outline": an i in a circle.
 const INFO_PATH = "M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z";
-export const SETTINGS_CARDS = Object.freeze(["ai_source", "roles", "permissions", "postures"]);
+export const SETTINGS_CARDS = Object.freeze(["ai_source", "assist", "roles", "permissions", "postures"]);
+// Cards with one choice from a list: how it is held in the settings, and sent.
+const CHOICES = Object.freeze({ ai_source: "ai_source", assist: "assist_fallback" });
+export const isChoice = (card) => card in CHOICES;
 
 function emptyVocabularyDraft() {
   return { adds: [], renames: {}, retires: {}, eligibility: {}, next: 1 };
 }
 
 export function emptyCardDraft(card) {
-  return card === "permissions" || card === "ai_source" ? {} : emptyVocabularyDraft();
+  return card === "permissions" || isChoice(card) ? {} : emptyVocabularyDraft();
 }
 
 export function emptySettingsDraft() {
-  return { ai_source: emptyCardDraft("ai_source"), roles: emptyCardDraft("roles"), permissions: emptyCardDraft("permissions"), postures: emptyCardDraft("postures") };
+  return Object.fromEntries(SETTINGS_CARDS.map((card) => [card, emptyCardDraft(card)]));
 }
 
 function trimmed(value) {
@@ -237,29 +240,30 @@ export function homePlace(view) {
   return view && view.available && view.home ? ownerPlace(view.home, { kind: "home", id: HOME_AREA_ID, words: S.home.words }) : null;
 }
 
-// The provider shown as chosen: the unsaved choice, else what is saved; "" for none.
-export function shownSource(view, draft) {
-  return draft && draft.source !== undefined ? draft.source : (view.ai_source?.chosen ?? [])[0] ?? "";
+// What a choice card shows as chosen: the unsaved choice, else what is saved; "" for none.
+export function shownSource(view, draft, card = "ai_source") {
+  return draft && draft.source !== undefined ? draft.source : [view[CHOICES[card]]?.chosen ?? []].flat()[0] ?? "";
 }
 
-function sourcePayload(view, draft) {
-  const source = view && view.ai_source ? shownSource(view, draft) : "";
-  return { changes: view && view.ai_source && source !== shownSource(view, null) ? { ai_source: source ? [source] : [] } : {} };
+function choicePayload(view, draft, card) {
+  const key = CHOICES[card];
+  const source = view && view[key] ? shownSource(view, draft, card) : "";
+  return { changes: view && view[key] && source !== shownSource(view, null, card) ? { [key]: source ? [source] : [] } : {} };
 }
 
 // --- One card's state -----------------------------------------------------------------------
 
 export function cardPayload(view, drafts, card) {
   const draft = drafts ? drafts[card] : undefined;
-  if (card === "ai_source") {
-    return sourcePayload(view, draft);
+  if (isChoice(card)) {
+    return choicePayload(view, draft, card);
   }
   return card === "permissions" ? permissionsPayload(view, draft) : vocabularyPayload(view, draft, card);
 }
 
 export function cardDirty(view, drafts, card) {
   const p = cardPayload(view, drafts, card);
-  if (card === "ai_source") {
+  if (isChoice(card)) {
     return Object.keys(p.changes).length > 0;
   }
   if (card === "permissions") {
@@ -277,7 +281,7 @@ export function settingsDirty(view, drafts) {
   return SETTINGS_CARDS.some((card) => cardDirty(view, drafts, card));
 }
 
-const CARD_TITLES = Object.freeze({ ai_source: S.aiSource.title, roles: S.rolesTitle, permissions: S.functionsTitle, postures: S.posturesTitle });
+const CARD_TITLES = Object.freeze({ ai_source: S.aiSource.title, assist: S.fallback.title, roles: S.rolesTitle, permissions: S.functionsTitle, postures: S.posturesTitle });
 
 // The card's own Save and Cancel, its error and its saved confirmation.
 function cardFooter(view, drafts, card, settings, label) {
@@ -324,7 +328,32 @@ function sourceCard(view, drafts, settings) {
     "settings-ai-title",
     A.title,
     A.intro,
-    html`<div class="field-row"><label for="settings-ai-source">${A.label}</label><select id="settings-ai-source" class="care-select" data-settings-ai-source${busy ? html` disabled` : ""}><option value=""${chosen ? "" : html` selected`}>${A.notChosen}</option>${options}</select></div>${cardFooter(view, drafts, "ai_source", settings, A.save)}`,
+    html`<div class="field-row"><label for="settings-ai-source">${A.label}</label><select id="settings-ai-source" class="care-select" data-settings-choice="ai_source"${busy ? html` disabled` : ""}><option value=""${chosen ? "" : html` selected`}>${A.notChosen}</option>${options}</select></div>${cardFooter(view, drafts, "ai_source", settings, A.save)}`,
+  );
+}
+
+// Which of Home Assistant's assistants gets what BehavesWell doesn't recognize (DL-286): no one
+// until the household chooses. One Home Assistant no longer has stays shown, unavailable.
+function fallbackCard(view, drafts, settings) {
+  const held = view.assist_fallback;
+  if (!held) {
+    return "";
+  }
+  const T = S.fallback;
+  if (!held.choices.length) {
+    return overviewCard("settings-assist-title", T.title, T.intro, html`<p class="subject-meta" data-assist-none>${T.none}</p>`);
+  }
+  const chosen = shownSource(view, drafts.assist, "assist");
+  const label = (choice) => {
+    const name = choice.name || STRINGS.places.goneFromHomeAssistant;
+    return !choice.available ? S.aiSource.unavailable(name) : choice.suggested ? T.suggested(name) : name;
+  };
+  const options = held.choices.map((choice) => html`<option value="${choice.id}"${choice.id === chosen ? html` selected` : ""}>${label(choice)}</option>`);
+  return overviewCard(
+    "settings-assist-title",
+    T.title,
+    T.intro,
+    html`<div class="field-row"><label for="settings-assist">${T.label}</label><select id="settings-assist" class="care-select" data-settings-choice="assist" aria-describedby="settings-assist-note"${settings && settings.pending ? html` disabled` : ""}><option value=""${chosen ? "" : html` selected`}>${T.nobody}</option>${options}</select></div><p class="subject-meta" id="settings-assist-note">${T.note}</p>${cardFooter(view, drafts, "assist", settings, T.save)}`,
   );
 }
 
@@ -406,7 +435,7 @@ function applies(fn, op) {
 // Who provides the capability: Home Assistant's integrations by name, or BehavesWell itself.
 function providedBy(fn) {
   const H = S.help;
-  if (fn.behaveswell && fn.function !== "household_energy") {
+  if (fn.behaveswell && !(fn.function in H.whereNative)) {
     return fn.available ? H.behavesWell : H.unavailable(H.behavesWell);
   }
   const names = (fn.providers ?? fn.sources ?? []).join(", ");
@@ -416,8 +445,8 @@ function providedBy(fn) {
 // Where the household changes it: only the pages it belongs to (DL-272).
 function whereToChange(fn) {
   const H = S.help;
-  if (fn.function === "household_energy") {
-    return [H.whereEnergy];
+  if (fn.function in H.whereNative) {
+    return [H.whereNative[fn.function]];
   }
   if (fn.behaveswell) {
     return [H.wherePosture];
@@ -669,7 +698,7 @@ export function renderSettings(state, { isAdmin, settings, form = null, trust = 
     {
       "operational-trust": html`${securityLevelsCard(trust, levels, { editable: true })}${rolesCard(view, drafts, settings)}${functionsCard(view, drafts, settings)}`,
       truth: energyCard(view),
-      foundation: html`${sourceCard(view, drafts, settings)}${posturesCard(view, drafts, settings)}${homeCard(view, form)}`,
+      foundation: html`${sourceCard(view, drafts, settings)}${fallbackCard(view, drafts, settings)}${posturesCard(view, drafts, settings)}${homeCard(view, form)}`,
     },
     collapsed,
   );

@@ -235,7 +235,8 @@ Owner-approved 2026-12-28. The Native-First deviation this relies on is approved
 
 ### BehavesWell Core in Assist (DL-285)
 
-Owner direction 2026-12-31. Not built. Where it differs from DL-243, this section prevails once built
+Owner direction 2026-12-31. The first part is built in Core 0.32.0 (DL-287): finding things, a Room's current values,
+Room Posture, general questions, the PIN and the fallback. Where it differs from DL-243, this section prevails
 (decision ledger, Part 3).
 
 - BehavesWell Core must be one conversation agent that a household chooses in Home Assistant's own Voice
@@ -261,6 +262,20 @@ Owner direction 2026-12-31. Not built. Where it differs from DL-243, this sectio
 - A tracker may have the name the household calls it, which starts as its Home Assistant name.
 - BehavesWell Core must not make itself the preferred assistant; the household is told how, and is told when another
   assistant or local command handling would bypass it.
+- BehavesWell's top bar must offer Assist wherever Home Assistant has it, and must open Home Assistant's own Assist
+  window, never one of its own (DL-286).
+- The household must choose which assistant, or no one, receives what BehavesWell Core does not recognize; it starts as
+  no one, and BehavesWell Core is never a choice (DL-286).
+- Entire Home must show whether the AI service, that choice and BehavesWell Core's place in Assist are ready, with the
+  steps still left for an administrator (DL-286).
+- A PIN must be set or changed only by its Person, or by the caretaker of someone who has one, on the Person's page; an
+  administrator may remove it and must never see or set it (DL-287).
+- After Home Assistant is restored from a backup, every PIN must be removed, so that an old one never works again
+  (DL-287).
+- Where a Person is must not be answered through Assist until the Owner decides who may know (DL-287).
+- A tracker that is on no Person must be found only by a role permitted to view *Things with a tracker* (DL-287).
+- BehavesWell's tools must work for an AI agent only while BehavesWell Core is handling a request, and must act as the
+  person who made it (DL-287).
 
 ---
 

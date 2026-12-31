@@ -201,6 +201,16 @@ def build_live(hass: HomeAssistant) -> dict[str, CatalogEntry]:
             sources=tuple(sorted(held["sources"])),
             scopes=tuple(s for s in _SCOPES if s in held["scopes"]),
         )
+    # Finding things that have a tracker (DL-287): BehavesWell's own, while there is one.
+    trackers = {
+        e.platform
+        for e in er.async_get(hass).entities.values()
+        if e.domain == "device_tracker" and e.disabled_by is None
+    }
+    if trackers:
+        live["shared_trackers"] = CatalogEntry(
+            view=True, control=False, sources=tuple(sorted(trackers)), scopes=(SCOPE_HOME,)
+        )
     return live
 
 

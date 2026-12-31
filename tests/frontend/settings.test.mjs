@@ -320,6 +320,17 @@ test("BW-REQ-2395: the AI source is one choice with its own Save, and one that i
   assert.deepEqual(cardPayload(VIEW(), DRAFT({ ai_source: { source: "p1" } }), "ai_source"), { changes: {} });
   const none = DRAFT({ ai_source: { source: "" } });
   assert.deepEqual(cardPayload(VIEW(), none, "ai_source"), { changes: { ai_source: [] } });
+  // Who gets what BehavesWell doesn't recognize (BW-REQ-2570): no one until chosen.
+  const choices = [{ id: "a1", name: "Dev <Assistant>", available: true, suggested: true }, { id: "a2", name: null, available: false, suggested: false }];
+  const asked = render(VIEW({ assist_fallback: { chosen: null, choices } }));
+  assert.match(asked, /data-settings-choice="assist"[^>]*><option value="" selected>No one<\/option><option value="a1">Dev &lt;Assistant&gt; \(suggested\)<\/option>/);
+  assert.match(asked, /aria-label="Save Assist" disabled>Save/);
+  assert.match(render(VIEW({ assist_fallback: { chosen: "a2", choices } })), /value="a2" selected>[^<]*\(unavailable\)/);
+  assert.match(render(VIEW({ assist_fallback: { chosen: null, choices: [] } })), /data-assist-none>/);
+  const other = { assist_fallback: { chosen: "a2", choices } };
+  assert.deepEqual(cardPayload(VIEW(other), DRAFT({ assist: { source: "a1" } }), "assist"), { changes: { assist_fallback: ["a1"] } });
+  assert.deepEqual(cardPayload(VIEW(other), DRAFT({ assist: { source: "" } }), "assist"), { changes: { assist_fallback: [] } });
+  assert.equal(cardDirty(VIEW(other), DRAFT({ assist: { source: "a2" } }), "assist"), false);
   assert.equal(cardDirty(VIEW(), none, "ai_source"), true);
   assert.equal(cardDirty(VIEW(), none, "roles"), false);
 });

@@ -111,7 +111,8 @@ Bermuda should then show an **Area** sensor for it with the name of a room.
 2. Tick the tracker that says **From Private BLE Device**, and save. The list starts with trackers from Private BLE Device
    and the Home Assistant app. **Show all** lists the others, such as simple tags and Bermuda's own trackers.
 3. The person, or their caretaker, ticks **Use this to help recognize me and explain what happened** for each device.
-4. Say how reliably it shows where the person is: *Very High* for a watch that is always worn, *High* for a phone that is
+4. Under **What do you call it?**, type the name you would use to ask for it, such as *my watch* or *Alex's Watch*.
+5. Say how reliably it shows where the person is: *Very High* for a watch that is always worn, *High* for a phone that is
    nearly always carried.
 
 You don't need to add Bermuda's tracker for the same device. BehavesWell Core finds the room either way, and counts both as
@@ -122,6 +123,9 @@ one device.
 - **The person's Overview** shows **Where you probably are**, with a level and the reasons.
 - **The room's Overview**, under **Room Environment**, shows the Device Detector as *Working* and who is probably there.
 - **Walk to another room** with the devices. Both should follow within a minute or two.
+
+- **Ask Assist** "Where is my watch?", if BehavesWell Core is your assistant there. See
+  [Ask BehavesWell in Assist](htbw-in-home-assistant.md#ask-behaveswell-in-assist).
 
 The levels are a likelihood, not proof. For now they are only shown; nothing is allowed or refused because of them.
 

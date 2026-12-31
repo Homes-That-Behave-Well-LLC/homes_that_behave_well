@@ -25,6 +25,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
 
+from .assist_records import forget_pins
 from .consent import ConsentState
 from .consent import records as consent_records
 from .delegated_access import grants
@@ -674,6 +675,8 @@ def settle_comparison(
         section["anchor"] = reference.entries[-1]["id"]
     if not comparison.restored:
         return
+    # A backup may hold a PIN changed or removed since: each Person sets theirs again (DL-287).
+    forget_pins(content)
     active = active_authorizations(content)
     waiting = {_key(item) for item in section["review"]}
     for state, entry in comparison.paused:

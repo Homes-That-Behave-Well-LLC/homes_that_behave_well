@@ -1,6 +1,7 @@
 // Views of the BehavesWell Core panel (Issue #226). Pure functions from state to
 // escaped markup, so they are testable without a browser.
 
+import { assistButton, hasAssist } from "./assist.js";
 import { icon, subjectIcon } from "./glyphs.js";
 import { html, raw } from "./html.js";
 import { ICONS } from "./icons.js";
@@ -63,17 +64,17 @@ function primaryLinks(route) {
   );
 }
 
-export function renderHeader(route, { narrow }) {
+export function renderHeader(route, { narrow, assist = false }) {
   const active = activeDestination(route);
   const currentLabel = active ? STRINGS.destinations[active] : STRINGS.sections;
   if (!narrow) {
-    return html`<header class="app-header">
+    return html`<header class="app-header${assist ? " with-assist" : ""}">
   <div class="brand">${wordmark()}</div>
-  <nav class="primary" aria-label="${STRINGS.primaryNavigation}"><ul>${primaryLinks(route)}</ul></nav>
+  <nav class="primary" aria-label="${STRINGS.primaryNavigation}"><ul>${primaryLinks(route)}</ul></nav>${assist ? assistButton() : ""}
 </header>`;
   }
   return html`<header class="app-header narrow">
-  <div class="top-row"><div id="ha-menu" class="ha-menu"></div><div class="brand">${wordmark()}</div></div>
+  <div class="top-row"><div id="ha-menu" class="ha-menu"></div><div class="brand">${wordmark()}</div>${assist ? assistButton() : ""}</div>
   <nav class="primary compact" aria-label="${STRINGS.primaryNavigation}">
     <button type="button" class="menu-toggle" data-action="toggle-menu" aria-expanded="false" aria-controls="primary-menu">
       <span class="menu-label">${STRINGS.sections}:</span> <span>${currentLabel}</span><span class="chevron" aria-hidden="true">▾</span>
@@ -234,7 +235,7 @@ function renderEntireHome(route, appState, context) {
   const content =
     currentPerspective(route).key === "setup"
       ? renderSettings(context.data ?? INITIAL, { isAdmin, settings: context.settings ?? null, form: context.form ?? null, trust: context.trust ?? null, levels: context.levels ?? null, collapsed })
-      : renderEntireHomeOverview({ isAdmin, setupPath: buildPath(HOME_SETUP), overview: context.overview ?? null, live: context.live ?? null, trust: context.trust ?? null, collapsed });
+      : renderEntireHomeOverview({ isAdmin, setupPath: buildPath(HOME_SETUP), overview: context.overview ?? null, live: context.live ?? null, trust: context.trust ?? null, assist: context.assist ?? null, collapsed });
   return html`<div class="title-row">${subjectIcon("entire-home", 32)}${heading(name ? STRINGS.entireHome.named(name) : STRINGS.destinations["entire-home"])}</div>
 ${renderPerspectives(route)}
 ${content}`;
@@ -312,11 +313,11 @@ function renderPeople(route, appState, context) {
     action: personEditAction(data, isAdmin),
     subjectIcon: personHeaderIcon(data),
     content: setup
-      ? renderPersonSetup(data, { isAdmin, notice, voice, tracker: context.tracker ?? null, care, concierge, connections, trust: context.trust ?? null, levels: context.levels ?? null, form: context.form ?? null, reset, collapsed })
+      ? renderPersonSetup(data, { isAdmin, notice, voice, tracker: context.tracker ?? null, pin: context.pin ?? null, care, concierge, connections, trust: context.trust ?? null, levels: context.levels ?? null, form: context.form ?? null, reset, collapsed })
       : renderPersonOverview(data, { isAdmin, notice, concierge, overview: context.overview ?? null, live: context.live ?? null, trust: context.trust ?? null, presence: context.presence ?? null, collapsed }),
   });
 }
 
 export function renderShell(route, appState, { narrow, context = {} }) {
-  return html`<div class="shell">${renderHeader(route, { narrow })}<main>${renderMain(route, appState, context)}</main></div>`;
+  return html`<div class="shell">${renderHeader(route, { narrow, assist: hasAssist(context.live?.hass) })}<main>${renderMain(route, appState, context)}</main></div>`;
 }

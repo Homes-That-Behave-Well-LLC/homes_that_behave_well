@@ -11,6 +11,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { assistPinCard, pinReady } from "../../custom_components/htbw/frontend/assist-pin.js";
+
 class FakeRoot {
   constructor() {
     this.html = "";
@@ -1080,7 +1082,7 @@ test("DL-262: the Personal Concierge is offered to whoever the backend lets chan
 });
 
 test("BW-REQ-2403: a new AI source moves the agents only after the household confirms", async () => {
-  const pick = (panel) => change(panel, { tag: "select", "data-settings-ai-source": "", value: "p1" });
+  const pick = (panel) => change(panel, { tag: "select", "data-settings-choice": "ai_source", value: "p1" });
   const kept = await withSettings({ answer: false });
   kept.ha.agentsExist = true;
   pick(kept.panel);
@@ -1458,6 +1460,77 @@ test("nothing to confirm shows no card; what can't be read is said", async () =>
   assert.ok(!none.html().includes("security-levels-title"));
   const unread = await withTrust("/people/alex/setup", { entries: null });
   assert.match(unread.html(), /data-security-levels-unavailable/);
+});
+
+test("DL-287: a PIN is typed twice, saved once and never kept; an administrator only removes it", async () => {
+  const { ha, panel, html } = await openAt("/people/alex/setup");
+  const base = ha.hass.callWS;
+  let view = { available: true, set: false, can_set: true, can_remove: false };
+  let fail = null;
+  const saves = [];
+  const evidence = { access: "open", blocker: null, trackers: [{ entity_id: "device_tracker.watch", name: "Watch", called: null, allowed: false, paused: false, restored_off: false, reliability: null, reason: null, room: null }] };
+  ha.hass.callWS = async (msg) => {
+    if (msg.type === "htbw/people/pin/save" || msg.type === "htbw/people/tracker_evidence/name") {
+      saves.push(msg);
+      if (fail) {
+        throw { code: fail };
+      }
+      if ("pin" in msg) {
+        view = { ...view, set: msg.pin !== null, can_remove: msg.pin !== null };
+      } else {
+        evidence.trackers[0].called = msg.name || null;
+      }
+    } else if (msg.type !== "htbw/people/get") {
+      return base(msg);
+    }
+    const person = await base({ type: "htbw/people/get", person_id: "alex" });
+    return { ...person, assist_pin: view, tracker_evidence: structuredClone(evidence) };
+  };
+  await panel._loadData();
+  const type = (key, value) => panel._onPinInput({ dataset: { assistPin: key }, value });
+  assert.match(html(), /data-assist-pin-set="no".*data-action="assist-pin-save" disabled/s);
+  type("pin", "4826");
+  assert.equal(pinReady(panel._pin.draft), false, "not until it is typed twice");
+  type("again", "4826");
+  assert.equal(pinReady(panel._pin.draft), true);
+  click(panel, { tag: "button", "data-action": "assist-pin-save" });
+  await settle();
+  assert.deepEqual(saves.map((m) => m.pin), ["4826"]);
+  assert.match(html(), /data-assist-pin-saved>PIN saved\./);
+  assert.ok(!html().includes("4826") && !JSON.stringify(panel._pin).includes("4826"));
+  fail = "pin_taken";
+  type("pin", "7391");
+  type("again", "7391");
+  click(panel, { tag: "button", "data-action": "assist-pin-save" });
+  await settle();
+  assert.match(html(), /data-assist-pin-error>Please choose a different PIN/);
+  fail = null;
+  click(panel, { tag: "button", "data-action": "assist-pin-remove" });
+  await settle();
+  assert.equal(saves.at(-1).pin, null);
+  assert.match(html(), /data-assist-pin-set="no".*PIN removed\./s);
+  // What a tracker is called: Home Assistant's own name is none of their own.
+  const name = (value) => change(panel, { tag: "input", "data-tracker-name": "device_tracker.watch", value });
+  name(" Running watch ");
+  await settle();
+  assert.deepEqual([saves.at(-1).name, saves.at(-1).entity_id], ["Running watch", "device_tracker.watch"]);
+  assert.match(html(), /data-tracker-name="device_tracker\.watch"[^>]* value="Running watch"/);
+  name("Watch");
+  await settle();
+  assert.equal(saves.at(-1).name, "");
+  fail = "tracker_name_taken";
+  name("Phone");
+  await settle();
+  assert.match(html(), /data-tracker-error>Another of these devices already has that name/);
+});
+
+test("DL-287: who may not set a PIN is told who may", () => {
+  const card = (assist_pin) => assistPinCard({ name: "Sam <3", assist_pin }).value ?? "";
+  const theirs = card({ available: true, set: true, can_set: false, can_remove: true });
+  assert.match(theirs, /data-assist-pin-theirs>Only Sam &lt;3, or the caretaker/);
+  assert.ok(!theirs.includes("<input") && theirs.includes("assist-pin-remove"));
+  assert.match(card({ available: false }), /can&#39;t be read right now/);
+  assert.equal(card(undefined), "");
 });
 
 test("DL-271: a tracker's choice is saved at once, one at a time; a refusal shows what is saved", async () => {

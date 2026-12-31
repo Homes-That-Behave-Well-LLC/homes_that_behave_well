@@ -116,6 +116,17 @@ class PostureControlError(Exception):
         self.code = code
 
 
+@dataclass(frozen=True, slots=True)
+class ActingAs:
+    """Who changes a posture when it isn't the signed-in account's own Person: somebody known
+    by their PIN at a shared screen, or nobody known, as the Guest role may be permitted.
+    ``permits`` is asked again as the change is saved."""
+
+    person_id: str | None
+    account_id: str
+    permits: Callable[[], bool]
+
+
 # --- Stored current posture (htbw.truth) -----------------------------------------------
 
 
@@ -495,6 +506,13 @@ def _current_for(
     return first if all(c.posture_id == first.posture_id for c in found) else None
 
 
+def current_posture_id(entry: HTBWConfigEntry, place_id: str) -> str | None:
+    """A Place's or Merged Place's current posture; None when it has none now."""
+    merged = next((m for r, m in merged_places(entry) if r.key == place_id), None)
+    current = _current_for(entry, place_id, merged)
+    return current.posture_id if current is not None else None
+
+
 # --- Changes ----------------------------------------------------------------------------
 
 
@@ -634,7 +652,11 @@ async def _synchronize_on_enable(
 
 
 async def async_set_posture(
-    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, area_id: str, posture_id: str
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    user: User | ActingAs,
+    area_id: str,
+    posture_id: str,
 ) -> CurrentPosture:
     """Change a participating Place's current posture (Room Posture Control; DL-235, DL-238).
 
@@ -644,7 +666,15 @@ async def async_set_posture(
     meanwhile is never used. Nothing is reported changed unless the write is verified.
     Raises ``PostureControlError``.
     """
-    person_id = linked_person_id(hass, user)
+    if isinstance(user, ActingAs):
+        person_id, account_id = user.person_id, user.account_id
+    else:
+        person_id, account_id = linked_person_id(hass, user), user.id
+
+    def _permitted() -> bool:
+        if isinstance(user, ActingAs):
+            return user.permits()
+        return _decide(hass, entry, user, OPERATION_CONTROL) is FunctionOutcome.ROLE_PERMITS
 
     def _check() -> list[str]:
         record, merged = _scope(entry, area_id)
@@ -654,12 +684,12 @@ async def async_set_posture(
             raise PostureControlError(ERR_UNREADABLE) from err
         if not enabled:
             raise PostureControlError(ERR_NOT_PARTICIPATING)
-        if _decide(hass, entry, user, OPERATION_CONTROL) is not FunctionOutcome.ROLE_PERMITS:
+        if not _permitted():
             raise PostureControlError(ERR_NOT_AUTHORIZED)
         active = _active_ids(entry)
         if active is None:
             raise PostureControlError(ERR_UNREADABLE)
-        if posture_id not in active or person_id is None:
+        if posture_id not in active or (person_id is None and not isinstance(user, ActingAs)):
             raise PostureControlError(ERR_NO_POSTURE)
         return list(merged.area_ids) if merged is not None else [area_id]
 
@@ -674,7 +704,7 @@ async def async_set_posture(
             posture_id,
             at=at,
             actor=person_id,
-            user=user.id,
+            user=account_id,
             via=area_id if area_id.startswith(MERGED_ID_PREFIX) else None,
         )
 

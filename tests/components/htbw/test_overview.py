@@ -276,7 +276,9 @@ async def test_the_home_names_its_ai_source_and_its_postures_once_they_are_used(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """DL-273: only what is set up; the AI source only for whoever may ask it something."""
-    assert await _home_part(home.admin) == {"energy": None, "ai_source": None, "postures": []}
+    nothing = await _home_part(home.admin)
+    assert not nothing.pop("assist")["available"]
+    assert nothing == {"energy": None, "ai_source": None, "postures": []}
     source = MockConfigEntry(
         domain="synthetic_ai", title="Synthetic AI", state=ConfigEntryState.LOADED
     )

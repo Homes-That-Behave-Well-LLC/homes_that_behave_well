@@ -36,6 +36,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.loader import IntegrationNotLoaded, async_get_loaded_integration
 from homeassistant.util import dt as dt_util
 
+from .assist_records import AssistRecord, assist_records
 from .authorization import (
     ATTR_PERSON_ID,
     PERSON_DOMAIN,
@@ -105,6 +106,16 @@ def _native_trackers(state: State | None) -> list[str] | None:
     return [t for t in value if isinstance(t, str)]
 
 
+def own_trackers(hass: HomeAssistant, person_id: str) -> dict[str, str]:
+    """The registry identifier of each tracker on the Person in Home Assistant now."""
+    registry = er.async_get(hass)
+    return {
+        t: found.id
+        for t in _native_trackers(person_state(hass, person_id)) or []
+        if (found := registry.async_get(t)) is not None
+    }
+
+
 # --- The room -------------------------------------------------------------------------------
 
 
@@ -142,6 +153,11 @@ def _area_named(hass: HomeAssistant, state: State) -> str | None:
     if area is None or state.attributes.get(ATTR_AREA_ID, area.id) != area.id:
         return None
     return area.id
+
+
+def room_named(hass: HomeAssistant, state: State) -> str | None:
+    """The Area a room sensor's state, now or in history, names."""
+    return _area_named(hass, state)
 
 
 def current_room(hass: HomeAssistant, tracker: er.RegistryEntry) -> str | None:
@@ -243,6 +259,7 @@ def tracker_view(
         return {"access": "unavailable"}
     try:
         held = {p.tracker: p for p in tracker_permissions(trust) if p.person_id == person_id}
+        names = assist_records(trust).get(person_id, AssistRecord()).names
     except ValueError:
         _LOGGER.error("BehavesWell Core tracker permissions do not have the expected shape")
         return {"access": "unavailable"}
@@ -250,7 +267,7 @@ def tracker_view(
     return {
         "access": "open",
         "blocker": blocker,
-        "trackers": [_tracker(hass, person_id, t, held, waiting) for t in trackers],
+        "trackers": [_tracker(hass, person_id, t, held, waiting, names) for t in trackers],
     }
 
 
@@ -260,6 +277,7 @@ def _tracker(
     entity_id: str,
     held: Mapping[str, TrackerPermission],
     waiting: set[str],
+    called: Mapping[str, str],
 ) -> dict[str, Any]:
     registered = er.async_get(hass).async_get(entity_id)
     state = hass.states.get(entity_id)
@@ -270,6 +288,7 @@ def _tracker(
     return {
         "entity_id": entity_id,
         "name": state.name if state is not None else None,
+        "called": called.get(registered.id) if registered is not None else None,
         "allowed": on,
         "paused": permission is not None and on and permission.key in waiting,
         "restored_off": permission is not None and permission.basis == BASIS_RESTORE_CHECK,
