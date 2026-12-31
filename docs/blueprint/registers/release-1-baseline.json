@@ -25,14 +25,14 @@
   {
    "n": 1,
    "metric": "Total active requirements",
-   "value": 2551,
+   "value": 2565,
    "source": "requirements.json",
    "rule": "status ACTIVE"
   },
   {
    "n": 2,
    "metric": "Release 1.0 requirements",
-   "value": 2514,
+   "value": 2528,
    "source": "requirements.json",
    "rule": "release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY)"
   },
@@ -53,7 +53,7 @@
   {
    "n": 5,
    "metric": "Requirements not yet implemented",
-   "value": 1052,
+   "value": 1066,
    "source": "this register",
    "rule": "delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency)"
   },
@@ -1700,8 +1700,8 @@
     "CAP-080"
    ],
    "release": "R1-COMMITTED",
-   "requirements": 96,
-   "requirement_ids": "BW-REQ-0922 to BW-REQ-0985, BW-REQ-1002 to BW-REQ-1033",
+   "requirements": 110,
+   "requirement_ids": "BW-REQ-0922 to BW-REQ-0985, BW-REQ-1002 to BW-REQ-1033, BW-REQ-2555 to BW-REQ-2568",
    "contracts": [
     "docs/contracts/concierge-contract.md"
    ],
@@ -2432,7 +2432,7 @@
    "work_packages": [
     "WP-60"
    ],
-   "requirements": 96
+   "requirements": 110
   },
   {
    "id": "CAP-081",
@@ -59116,6 +59116,300 @@
    "implementation": "PARTIAL",
    "verification": [
     "WP-21"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2555",
+   "feature": "CAP-080",
+   "component": "CMP-CON",
+   "contract": "docs/contracts/concierge-contract.md",
+   "work_packages": [
+    "WP-60"
+   ],
+   "issues": [
+    "#254"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-60"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2556",
+   "feature": "CAP-080",
+   "component": "CMP-CON",
+   "contract": "docs/contracts/concierge-contract.md",
+   "work_packages": [
+    "WP-60"
+   ],
+   "issues": [
+    "#254"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-60"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2557",
+   "feature": "CAP-080",
+   "component": "CMP-CON",
+   "contract": "docs/contracts/concierge-contract.md",
+   "work_packages": [
+    "WP-60"
+   ],
+   "issues": [
+    "#254"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-60"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2558",
+   "feature": "CAP-080",
+   "component": "CMP-CON",
+   "contract": "docs/contracts/concierge-contract.md",
+   "work_packages": [
+    "WP-60"
+   ],
+   "issues": [
+    "#254"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-60"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2559",
+   "feature": "CAP-080",
+   "component": "CMP-CON",
+   "contract": "docs/contracts/concierge-contract.md",
+   "work_packages": [
+    "WP-60"
+   ],
+   "issues": [
+    "#254"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-60"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2560",
+   "feature": "CAP-080",
+   "component": "CMP-CON",
+   "contract": "docs/contracts/concierge-contract.md",
+   "work_packages": [
+    "WP-60"
+   ],
+   "issues": [
+    "#254"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-60"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2561",
+   "feature": "CAP-080",
+   "component": "CMP-CON",
+   "contract": "docs/contracts/concierge-contract.md",
+   "work_packages": [
+    "WP-60"
+   ],
+   "issues": [
+    "#254"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-60"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2562",
+   "feature": "CAP-080",
+   "component": "CMP-CON",
+   "contract": "docs/contracts/concierge-contract.md",
+   "work_packages": [
+    "WP-60"
+   ],
+   "issues": [
+    "#254"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-60"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2563",
+   "feature": "CAP-080",
+   "component": "CMP-CON",
+   "contract": "docs/contracts/concierge-contract.md",
+   "work_packages": [
+    "WP-60"
+   ],
+   "issues": [
+    "#254"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-60"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2564",
+   "feature": "CAP-080",
+   "component": "CMP-CON",
+   "contract": "docs/contracts/concierge-contract.md",
+   "work_packages": [
+    "WP-60"
+   ],
+   "issues": [
+    "#254"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-60"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2565",
+   "feature": "CAP-080",
+   "component": "CMP-CON",
+   "contract": "docs/contracts/concierge-contract.md",
+   "work_packages": [
+    "WP-60"
+   ],
+   "issues": [
+    "#254"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-60"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2566",
+   "feature": "CAP-080",
+   "component": "CMP-CON",
+   "contract": "docs/contracts/concierge-contract.md",
+   "work_packages": [
+    "WP-60"
+   ],
+   "issues": [
+    "#254"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-60"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2567",
+   "feature": "CAP-080",
+   "component": "CMP-CON",
+   "contract": "docs/contracts/concierge-contract.md",
+   "work_packages": [
+    "WP-60"
+   ],
+   "issues": [
+    "#254"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-60"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2568",
+   "feature": "CAP-080",
+   "component": "CMP-CON",
+   "contract": "docs/contracts/concierge-contract.md",
+   "work_packages": [
+    "WP-60"
+   ],
+   "issues": [
+    "#254"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-60"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   }

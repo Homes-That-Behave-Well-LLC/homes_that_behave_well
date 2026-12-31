@@ -233,6 +233,35 @@ Owner-approved 2026-12-28. The Native-First deviation this relies on is approved
 - Where the Persona is edited, the household is told that the Persona and any Minor instructions are
   sent to the AI provider with each question and are visible to Home Assistant administrators.
 
+### BehavesWell Core in Assist (DL-285)
+
+Owner direction 2026-12-31. Not built. Where it differs from DL-243, this section prevails once built
+(decision ledger, Part 3).
+
+- BehavesWell Core must be one conversation agent that a household chooses in Home Assistant's own Voice
+  assistants settings, for typed Assist and for voice assistants alike.
+- Every request must pass, in order: who asks and where; what is meant, by household vocabulary first and by the
+  Home's AI source only when that is not enough; whether it is allowed; the action or answer; the record.
+- Every operational feature must be defined once, and BehavesWell's pages and Assist must both use that definition.
+  Setup is not offered through Assist.
+- The Home's AI source, when used, may be given BehavesWell's own tools only, and each tool must make the same
+  permission check as any other request.
+- A request BehavesWell Core refuses must never be passed to another assistant.
+- A request BehavesWell Core does not recognize may be passed to the assistant the household chose for that, and only
+  when the person asking is allowed to use everything that assistant can reach.
+- A person signed in to Home Assistant as themselves is known, and only their role's permission applies.
+- A PIN entered at a kiosk must count as being signed in, for that Assist conversation only; it ends when the window
+  closes or the conversation expires, and it never opens setup.
+- A kiosk must ask for a PIN only for what Guest may not do.
+- A PIN must be checked by BehavesWell itself, stored only as Home Assistant stores sign-in passwords, unique in the
+  household, and removed from the conversation before anything reaches an AI provider or another assistant.
+- A request spoken to a voice assistant is judged by the evidence of who is speaking.
+- When something can't be found, the answer must say so first, and may then say where and when it was last seen, never as
+  where it is now. A Person's own devices are answered only for that Person and their caretaker.
+- A tracker may have the name the household calls it, which starts as its Home Assistant name.
+- BehavesWell Core must not make itself the preferred assistant; the household is told how, and is told when another
+  assistant or local command handling would bypass it.
+
 ---
 
 ## 7. Permitted outcomes
