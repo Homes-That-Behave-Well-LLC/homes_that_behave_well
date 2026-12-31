@@ -13,6 +13,7 @@ answers from what is true now, so it can never say or do more here than it would
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import StrEnum
@@ -34,7 +35,17 @@ from homeassistant.helpers.translation import async_translate_state
 from homeassistant.util import dt as dt_util
 
 from .assist_records import assist_records
-from .assist_words import Kind, plain, possessive, read, sentence, short_names, the, words_of
+from .assist_words import (
+    Kind,
+    plain,
+    possessive,
+    read,
+    sentence,
+    short_names,
+    stems,
+    the,
+    words_of,
+)
 from .authorization import ATTR_PERSON_ID, PERSON_DOMAIN
 from .commissioning import merged_by_area, merged_places, place_records
 from .environment import NATIVE_PURPOSES
@@ -165,7 +176,7 @@ def allowed(
     )
 
 
-def _readable(asker: Asker, entity_id: str) -> bool:
+def readable(asker: Asker, entity_id: str) -> bool:
     """Home Assistant's own permission for the account, where there is one."""
     return asker.user is None or asker.user.permissions.check_entity(entity_id, POLICY_READ)
 
@@ -207,7 +218,7 @@ def room_of(hass: HomeAssistant, entry: HTBWConfigEntry, area_id: str | None) ->
 # --- A Room's current values ----------------------------------------------------------------
 
 
-def _value(hass: HomeAssistant, state: State) -> str:
+def value_in_words(hass: HomeAssistant, state: State) -> str:
     """A state in words: rounded, translated, and with its unit."""
     if state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
         return "not available"
@@ -256,7 +267,7 @@ def room_groups(hass: HomeAssistant, entry: HTBWConfigEntry, room: Room) -> list
 
 
 def _called(hass: HomeAssistant, groups: list[NamedResources], what: str) -> list[NamedResources]:
-    """What was asked for: by the household's name or its capability, then by part of a name.
+    """What was asked for: by a name the household gave it or its capability, then by part of one.
 
     One or several make no difference: "shades" is what the household called "Shade". Last
     comes a single device by its own name, such as "piano shade".
@@ -264,10 +275,13 @@ def _called(hass: HomeAssistant, groups: list[NamedResources], what: str) -> lis
     wanted = words_of(what)
     if not wanted:
         return []
-    names = [(g, words_of(g.name), words_of(capability_label(g.capability))) for g in groups]
-    if exact := [g for g, name, kind in names if wanted in (name, kind)]:
+    names = [
+        (g, [words_of(n) for n in (g.name, *g.also_called, capability_label(g.capability))])
+        for g in groups
+    ]
+    if exact := [g for g, known in names if wanted in known]:
         return exact
-    if part := [g for g, name, kind in names if wanted <= name or wanted <= kind]:
+    if part := [g for g, known in names if any(wanted <= name for name in known)]:
         return part
     registry = er.async_get(hass)
     result: list[NamedResources] = []
@@ -326,14 +340,14 @@ def room_values(
                     resource=resource,
                     operation=OPERATION_VIEW,
                 )
-                and _readable(asker, state.entity_id)
+                and readable(asker, state.entity_id)
             ):
                 withheld = True
                 continue
             name = group.name or capability_label(group.capability).capitalize()
             if len(group.resources) > 1:
                 name = f"{name} ({state.attributes.get(ATTR_FRIENDLY_NAME, state.entity_id)})"
-            value = _value(hass, state)
+            value = value_in_words(hass, state)
             said.append(f"{name}: {value}")
             each[resource] = f"{state.attributes.get(ATTR_FRIENDLY_NAME, name)}: {value}"
     place = the(room.names[0])
@@ -502,13 +516,19 @@ def shared_trackers(hass: HomeAssistant) -> list[er.RegistryEntry]:
     return list(result.values())
 
 
+def clock(at: datetime) -> str:
+    """A local time in words: "9:05 AM"."""
+    local = dt_util.as_local(at)
+    return f"{local.hour % 12 or 12}:{local.minute:02d} {'AM' if local.hour < 12 else 'PM'}"
+
+
 def _when(at: datetime, now: datetime) -> str:
     local, today = dt_util.as_local(at), dt_util.as_local(now).date()
-    clock = f"{local.hour % 12 or 12}:{local.minute:02d} {'AM' if local.hour < 12 else 'PM'}"
     days = (today - local.date()).days
     if days == 0:
-        return f"at {clock}"
-    return f"{'yesterday' if days == 1 else local.strftime('%A, %B ') + str(local.day)} at {clock}"
+        return f"at {clock(at)}"
+    day = "yesterday" if days == 1 else f"{local:%A, %B} {local.day}"
+    return f"{day} at {clock(at)}"
 
 
 async def _async_last_seen(
@@ -562,6 +582,11 @@ async def _async_where(hass: HomeAssistant, thing: _Thing) -> str:
     return f"I can't find {thing.label[0].lower() + thing.label[1:]} right now.{history}"
 
 
+def _is_called(wanted: str, names: Iterable[str]) -> bool:
+    """Whether one of these is its name, for one or several of them alike."""
+    return stems(wanted) in {stems(n) for n in names}
+
+
 async def async_find(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, what: str) -> Reply:
     """Where something with a tracker is.
 
@@ -577,14 +602,14 @@ async def async_find(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, 
         things = _persons_things(hass, entry, asker)
     except ValueError:
         return Reply(Result.REFUSED, "BehavesWell can't read its settings right now.")
-    hits = [t for t in things if (t.own or not mine) and wanted in {plain(n) for n in t.names}]
+    hits = [t for t in things if (t.own or not mine) and _is_called(wanted, t.names)]
     if not hits and mine:
         # "My watch" is "Tom's Watch BLE" while nothing else of theirs is a watch.
-        words = set(wanted.split())
+        words = words_of(wanted)
         near = {
             device_group(hass, t.tracker) or t.tracker.id: t
             for t in things
-            if t.own and any(words <= set(plain(n).split()) for n in t.names)
+            if t.own and any(words <= words_of(n) for n in t.names)
         }
         if len(near) > 1:
             named = " or ".join(sorted(t.label[0].lower() + t.label[1:] for t in near.values()))
@@ -602,9 +627,7 @@ async def async_find(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, 
             if not any(plain(_native_name(hass, t)) == wanted for t in shared_trackers(hass)):
                 return refused("A person's own devices are only for them to find.", asker)
     shared = [
-        t
-        for t in shared_trackers(hass)
-        if wanted in {plain(n) for n in short_names(_native_name(hass, t))}
+        t for t in shared_trackers(hass) if _is_called(wanted, short_names(_native_name(hass, t)))
     ]
     if shared:
         if not allowed(
@@ -620,7 +643,7 @@ async def async_find(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, 
         found = [
             _Thing(_native_name(hass, t), frozenset(), t)
             for t in shared
-            if _readable(asker, t.entity_id)
+            if readable(asker, t.entity_id)
         ]
         if found:
             return Reply(Result.ANSWERED, " ".join([await _async_where(hass, t) for t in found]))

@@ -85,6 +85,9 @@ from homeassistant.helpers import entity_registry as er
 from .const import CONF_FUNCTION_NAMES, CONF_VOCABULARY, InteractionFunction
 
 NAME_MAX_LENGTH = 100
+# Other names for the same devices or services (DL-288), and how many one entry may have.
+CONF_ALSO_CALLED = "also_called"
+ALSO_CALLED_MAX = 10
 
 SCOPE_PLACE = "place"
 SCOPE_PERSON = "person"
@@ -410,19 +413,59 @@ class VocabularyError(ValueError):
         self.code = code
 
 
+def also_called_field(names: Iterable[str]) -> dict[str, list[str]]:
+    """Other names as they are stored and sent: left out when there are none."""
+    return {CONF_ALSO_CALLED: list(names)} if names else {}
+
+
+def stored_also_called(raw: Mapping[str, Any]) -> tuple[str, ...]:
+    """The other names of one stored group; ``TypeError`` if malformed."""
+    names = raw.get(CONF_ALSO_CALLED, [])
+    if not isinstance(names, list) or not all(isinstance(n, str) and n for n in names):
+        raise TypeError("Other names must be a list of text")
+    return tuple(names)
+
+
+def checked_also_called(raw: Any, name: str, taken: set[str]) -> tuple[str, ...]:
+    """The other names submitted for ``name``; adds them to ``taken`` (case-insensitive).
+
+    One name means one thing to an owner, so a name or other name used there already is
+    refused; repeating one, or the name itself, is only tidied away. ``VocabularyError``.
+    """
+    if raw is None:
+        return ()
+    if not isinstance(raw, list) or not all(isinstance(n, str) for n in raw):
+        raise VocabularyError("invalid")
+    names: dict[str, str] = {}
+    for value in raw:
+        other = normalize_name(value)
+        if len(other) > NAME_MAX_LENGTH:
+            raise VocabularyError("name_too_long", other[:20])
+        if other and other.casefold() != name.casefold():
+            names.setdefault(other.casefold(), other)
+    if len(names) > ALSO_CALLED_MAX:
+        raise VocabularyError("too_many_names", name)
+    if taken & set(names):
+        raise VocabularyError("duplicate_name", name)
+    taken |= set(names)
+    return tuple(names.values())
+
+
 @dataclass(frozen=True, slots=True)
 class VocabularyGroup:
     """One saved group: household name, capability, explicit native resources.
 
     ``device_ids`` holds a device family's members (DL-169). An entity group keeps its
     exact existing shape (``entity_ids`` only); a device group stores ``device_ids``
-    only.
+    only. ``also_called`` holds other names for the same devices (DL-288); a group without
+    any keeps its exact earlier shape.
     """
 
     name: str
     capability: str
     entity_ids: tuple[str, ...]
     device_ids: tuple[str, ...] = ()
+    also_called: tuple[str, ...] = ()
 
     @property
     def key(self) -> tuple[str, str]:
@@ -441,7 +484,7 @@ class VocabularyGroup:
             data["entity_ids"] = list(self.entity_ids)
         if self.device_ids:
             data["device_ids"] = list(self.device_ids)
-        return data
+        return data | also_called_field(self.also_called)
 
     @classmethod
     def from_dict(cls, raw: Mapping[str, Any]) -> VocabularyGroup:
@@ -460,6 +503,7 @@ class VocabularyGroup:
             capability=capability,
             entity_ids=tuple(entity_ids),
             device_ids=tuple(device_ids),
+            also_called=stored_also_called(raw),
         )
 
 
@@ -799,6 +843,7 @@ def validate_groups(
                 capability=capability,
                 entity_ids=tuple(entity_ids),
                 device_ids=tuple(device_ids),
+                also_called=checked_also_called(raw.get(CONF_ALSO_CALLED), name, names),
             )
         )
     return groups

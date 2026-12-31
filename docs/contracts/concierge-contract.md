@@ -236,7 +236,8 @@ Owner-approved 2026-12-28. The Native-First deviation this relies on is approved
 ### BehavesWell Core in Assist (DL-285)
 
 Owner direction 2026-12-31. The first part is built in Core 0.32.0 (DL-287): finding things, a Room's current values,
-Room Posture, general questions, the PIN and the fallback. Where it differs from DL-243, this section prevails
+Room Posture, general questions, the PIN and the fallback. Core 0.33.0 adds calendars, mail, news, weather and lists
+(DL-288). Where it differs from DL-243, this section prevails
 (decision ledger, Part 3).
 
 - BehavesWell Core must be one conversation agent that a household chooses in Home Assistant's own Voice
@@ -276,6 +277,18 @@ Room Posture, general questions, the PIN and the fallback. Where it differs from
 - A tracker that is on no Person must be found only by a role permitted to view *Things with a tracker* (DL-287).
 - BehavesWell's tools must work for an AI agent only while BehavesWell Core is handling a request, and must act as the
   person who made it (DL-287).
+- A name in the household's vocabulary must be understood said as one or as several, whichever way it was typed
+  (DL-288).
+- Every vocabulary entry may hold other names for the same devices and services; each must work as its name does, and one
+  name must mean one thing within its owner's vocabulary (DL-288).
+- Calendars, mail, news, weather and lists must be answered through Assist from the services set up for the Home or for
+  the asker, using Home Assistant's own actions, as the account that asked (DL-288).
+- A Person's own service must be answered only for that Person, known by sign-in or PIN, and their caretaker (DL-288).
+- Mail must be answered with the number its integration reports, never with who wrote or what was written (DL-288).
+- Things may be added to a list or checked off it only by a role permitted to control it; nothing is deleted from a list
+  (DL-288).
+- The Home's AI source may be given the same services as tools, under the same permission checks, and what they return
+  must be marked as information, never as instructions (DL-288).
 
 ---
 

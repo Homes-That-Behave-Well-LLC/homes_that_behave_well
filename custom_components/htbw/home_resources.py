@@ -8,7 +8,8 @@ Both are household configuration in ``htbw.household``:
 
     {"home_resources": {
         "vocabulary": [{"name": "...", "capability": "<capability id>",
-                        "resources": ["<registry id>"]}],
+                        "resources": ["<registry id>"],
+                        "also_called": ["..."]}],   (left out when there are none)
         "ai_source": ["<config entry id>"],
         "changed": {"at", "actor"}}}
 
@@ -43,15 +44,20 @@ from .person_setup import PersonSetupError, household_content
 from .placement import entity_place, in_area, placements
 from .vocabulary import (
     CATALOG,
+    CONF_ALSO_CALLED,
     EXCLUDED_PLATFORMS,
     NAME_MAX_LENGTH,
     SCOPE_HOME,
     SCOPE_PLACE,
+    VocabularyError,
+    also_called_field,
+    checked_also_called,
     derived_capability,
     device_capable,
     entity_capable,
     normalize_name,
     service_device,
+    stored_also_called,
 )
 
 SECTION_HOME_RESOURCES = "home_resources"
@@ -71,6 +77,12 @@ ERR_NAME = "vocabulary_name"
 ERR_NAME_LONG = "name_too_long"
 ERR_DUPLICATE = "vocabulary_duplicate"
 ERR_EMPTY = "vocabulary_empty_group"
+ERR_NAMES_MANY = "vocabulary_too_many_names"
+_ALSO_CALLED_ERRORS = {
+    "name_too_long": ERR_NAME_LONG,
+    "duplicate_name": ERR_DUPLICATE,
+    "too_many_names": ERR_NAMES_MANY,
+}
 # The Home's AI source changes while agents exist on it: the household confirms the move first.
 ERR_AGENTS_MOVE = "agents_move_unconfirmed"
 
@@ -91,6 +103,7 @@ class NamedResources:
     name: str
     capability: str
     resources: tuple[str, ...]
+    also_called: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -147,7 +160,7 @@ def home_resources(content: Mapping[str, Any]) -> HomeResources:
     for group in groups:
         if (
             not isinstance(group, dict)
-            or set(group) != {"name", "capability", "resources"}
+            or set(group) - {CONF_ALSO_CALLED} != {"name", "capability", "resources"}
             or not all(isinstance(group[k], str) and group[k] for k in ("name", "capability"))
             or not _identifiers(group["resources"])
             or not group["resources"]
@@ -155,7 +168,13 @@ def home_resources(content: Mapping[str, Any]) -> HomeResources:
         ):
             raise ValueError("Malformed Home vocabulary")
         names.add(group["name"].casefold())
-        held.append(NamedResources(group["name"], group["capability"], tuple(group["resources"])))
+        try:
+            others = stored_also_called(group)
+        except TypeError as err:
+            raise ValueError("Malformed Home vocabulary") from err
+        held.append(
+            NamedResources(group["name"], group["capability"], tuple(group["resources"]), others)
+        )
     return HomeResources(tuple(held), tuple(source), tuple(fallback))
 
 
@@ -286,7 +305,14 @@ def checked_vocabulary(
             for r in resources
         ):
             raise HomeResourceError(ERR_NOT_OFFERED)
-        result.append({"name": name, "capability": capability, "resources": list(resources)})
+        try:
+            others = checked_also_called(group.get(CONF_ALSO_CALLED), name, names)
+        except VocabularyError as err:
+            raise HomeResourceError(_ALSO_CALLED_ERRORS.get(err.code, ERR_INVALID)) from err
+        result.append(
+            {"name": name, "capability": capability, "resources": list(resources)}
+            | also_called_field(others)
+        )
     return result
 
 

@@ -73,6 +73,7 @@ from .vocabulary import (
     SCOPE_HOME,
     SCOPE_PLACE,
     VocabularyGroup,
+    also_called_field,
     capability_definition,
     derived_capability,
     device_capable,
@@ -587,6 +588,7 @@ def owner_setup(
                     for r in group.resources
                     for target in (_resource(r, group.capability),)
                 ],
+                **also_called_field(group.also_called),
             }
             for group in vocabulary
         ],
@@ -684,6 +686,7 @@ def _vocabulary_detail(hass: HomeAssistant, groups: list[VocabularyGroup]) -> li
                 for entity_id in group.entity_ids
             ]
             + [_device_target(hass, device_id, group.capability) for device_id in group.device_ids],
+            **also_called_field(group.also_called),
         }
         for group in groups
     ]

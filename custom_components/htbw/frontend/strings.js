@@ -274,6 +274,10 @@ export const STRINGS = Object.freeze({
     capability: "Capability",
     chooseCapability: "Choose…",
     whatCalledThis: "What do you call this?",
+    whatCalledHelp: "Use the name you'd say out loud. One or several both work: shade or shades.",
+    alsoCalled: "Also called",
+    alsoCalledHelp: "Optional. Other names for the same thing, with a comma between them: blinds, curtains.",
+    alsoCalledNames: (names) => `Also called ${names.join(", ")}`,
     noCapabilities: "No configured Home Assistant integration offers a capability yet.",
     labelFilter: "Filter by Labels",
     labelFilterHint:
@@ -449,6 +453,7 @@ export const STRINGS = Object.freeze({
     fields: Object.freeze({
       vocabulary: "Devices and services",
       vocabulary_name: "What you call it",
+      vocabulary_also: "Also called",
       function_name: "What you call it",
       interaction: "Devices used",
       interaction_default: "Default device",
@@ -2088,6 +2093,9 @@ export const STRINGS = Object.freeze({
       "Lower the office shades when the sun comes in.",
       "What's the temperature outside, and will it rain tonight?",
     ]),
+    noOneYet:
+      "No one else is enrolled yet, so this test can't show a result: there is no one to tell this voice apart from. " +
+      "Have someone else finish Voice Enrollment first.",
     never: "The commands are only for this test. None of them is carried out.",
     speechToText:
       "Home Assistant also sends each command to that voice assistant's speech-to-text service, " +
@@ -2288,6 +2296,7 @@ export const STRINGS = Object.freeze({
       "Each vocabulary entry needs at least one device or entity. Nothing was changed.",
     vocabulary_capability: "Each vocabulary entry needs a capability. Nothing was changed.",
     vocabulary_duplicate: "Two vocabulary entries have the same name. Nothing was changed.",
+    vocabulary_too_many_names: "That's too many other names. Use 10 or fewer. Nothing was changed.",
     vocabulary_ineligible:
       "A chosen device or entity doesn't have that capability. Nothing was changed.",
     connection_not_authorized: "Only the Person, their caretakers or an administrator can change these. Nothing was changed.",

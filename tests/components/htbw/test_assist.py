@@ -912,7 +912,7 @@ async def test_a_room_says_what_is_and_is_not_there(
 
 async def test_a_value_is_rounded_and_put_in_words(house: House) -> None:
     """As Home Assistant shows it: its own rounding, and a word instead of a code."""
-    value = assist_requests._value
+    value = assist_requests.value_in_words
     assert value(house.hass, State("sensor.wet", "45", {"unit_of_measurement": "%"})) == "45%"
     assert value(house.hass, State("binary_sensor.door", "on", {"device_class": "door"})) == "on"
     house.hass.config.components.add("sensor")

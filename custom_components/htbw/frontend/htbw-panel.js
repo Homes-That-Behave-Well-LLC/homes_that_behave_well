@@ -89,6 +89,7 @@ import {
   savedKey,
   setGroupCapability,
   toggleGroupLabel,
+  setGroupAlso,
   setGroupName,
   setGroupTarget,
   startGroups,
@@ -1117,6 +1118,9 @@ class HtbwPanel extends HTMLElement {
       for (const input of groupInputs) {
         groups = setGroupName(groups, input.dataset.groupName, input.value);
       }
+      for (const input of form.querySelectorAll("input[data-group-also]")) {
+        groups = setGroupAlso(groups, input.dataset.groupAlso, input.value);
+      }
     }
     const merged = form.querySelector("input[data-merged-name]");
     this._form = { ...this._form, groups, ...(merged ? { name: merged.value } : {}) };
@@ -1359,8 +1363,9 @@ class HtbwPanel extends HTMLElement {
     if (!this._form || !place) {
       return;
     }
-    const index = input.dataset.groupName;
-    const groups = setGroupName(this._form.groups ?? startGroups(place), index, input.value);
+    const also = input.dataset.groupAlso !== undefined;
+    const index = also ? input.dataset.groupAlso : input.dataset.groupName;
+    const groups = (also ? setGroupAlso : setGroupName)(this._form.groups ?? startGroups(place), index, input.value);
     // The draft follows the typing, so leaving at once still knows about it (DL-223).
     this._form = { ...this._form, groups };
     this._guard.sync();
@@ -3167,6 +3172,8 @@ class HtbwPanel extends HTMLElement {
       this._form = { ...this._form, name: target.value };
     } else if (target.matches("input[data-group-name]")) {
       this._editForm((form) => ({ groups: setGroupName(form.groups, target.dataset.groupName, target.value) }));
+    } else if (target.matches("input[data-group-also]")) {
+      this._editForm((form) => ({ groups: setGroupAlso(form.groups, target.dataset.groupAlso, target.value) }));
     } else if (target.matches("select[data-group-capability]")) {
       const index = target.dataset.groupCapability;
       this._editForm((form) => ({ groups: setGroupCapability(form.groups, index, target.value) }));
@@ -3316,7 +3323,7 @@ class HtbwPanel extends HTMLElement {
       this._onConciergeInput(target);
       return;
     }
-    if (target instanceof Element && target.matches("input[data-group-name]")) {
+    if (target instanceof Element && target.matches("input[data-group-name], input[data-group-also]")) {
       this._syncGroupSave(target);
       return;
     }

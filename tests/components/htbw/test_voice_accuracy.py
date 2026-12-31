@@ -132,6 +132,7 @@ async def test_nothing_listens_until_the_person_agrees(
     assert (await _voice(ws))["accuracy"] == {
         "available": True,
         "blocker": None,
+        "alone": True,
         "assistants": [
             {"entity_id": SATELLITE, "name": "Kitchen assistant", "area": "Synthetic Kitchen"}
         ],
@@ -206,6 +207,12 @@ async def test_why_it_cannot_be_started(
     offer = (await _voice(ws))["accuracy"]
     assert (offer["available"], offer["blocker"]) == (False, "no_assistant")
     assistant.state()
+
+    # Somebody else is enrolled: there is a voice to tell this one apart from.
+    voice_app.people.append(OTHER)
+    await evidence.async_refresh()
+    assert (await _voice(ws))["accuracy"]["alone"] is False
+    voice_app.people.remove(OTHER)
 
     voice_app.capabilities = ["enrollment"]
     assert _code(await _agree(ws)) == "app_update_needed"

@@ -49,6 +49,7 @@ from .household_roles import role_registry
 from .person_setup import NO_SETUP, people_setup
 from .placement import PLACE_NEW, placements
 from .room_postures import CONF_ROOM_POSTURES, posture_registry
+from .vocabulary import CONF_ALSO_CALLED
 
 SECTION_HISTORY = "change_history"
 HISTORY_LIMIT = 200
@@ -156,39 +157,47 @@ def native_label(hass: HomeAssistant) -> Label:
 
 
 # Comparing ------------------------------------------------------------------------------------
-type _Groups = dict[tuple[str, str], tuple[str, list[str]]]
+type _Groups = dict[tuple[str, str], tuple[str, list[str], list[str]]]
 
 
 def _vocabulary(before: _Groups, after: _Groups) -> list[dict[str, Any]]:
     """Names added, removed, renamed, or whose devices and services changed."""
     result: list[dict[str, Any]] = []
     gone = {key: before[key] for key in before if key not in after}
-    for key, (name, members) in after.items():
+    for key, (name, members, others) in after.items():
         item = key[1]
+
+        def _also(old: list[str], name: str = name, new: list[str] = others) -> None:
+            if old != new:
+                result.append(change("vocabulary_also", old or None, new or None, name=name))
+
         if key in before:
-            old_name, old_members = before[key]
+            old_name, old_members, old_others = before[key]
             if old_name != name:
                 result.append(change("vocabulary_name", old_name, name, name=name, item=item))
             if sorted(old_members) != sorted(members):
                 result.append(change("vocabulary", old_members, members, name=name, item=item))
+            _also(old_others)
             continue
         # The same devices or services under another name: renamed, not removed and added.
         renamed = next(
             (
                 old
-                for old, (_, held) in gone.items()
+                for old, (_, held, _) in gone.items()
                 if old[1] == item and sorted(held) == sorted(members)
             ),
             None,
         )
         if renamed is not None:
-            old_name, _ = gone.pop(renamed)
+            old_name, _, old_others = gone.pop(renamed)
             result.append(change("vocabulary_name", old_name, name, name=name, item=item))
+            _also(old_others)
         else:
             result.append(change("vocabulary", None, members, name=name, item=item))
+            _also([])
     result += [
         change("vocabulary", members, None, name=name, item=key[1])
-        for key, (name, members) in gone.items()
+        for key, (name, members, _) in gone.items()
     ]
     return result
 
@@ -198,6 +207,7 @@ def _place_groups(data: Mapping[str, Any], label: Label) -> _Groups:
         (g["name"].casefold(), g["capability"]): (
             g["name"],
             [label(r) for r in [*g.get("entity_ids", []), *g.get("device_ids", [])]],
+            list(g.get(CONF_ALSO_CALLED, [])),
         )
         for g in data.get(CONF_VOCABULARY, [])
     }
@@ -272,7 +282,11 @@ def _home(
     old, new = home_resources(before), home_resources(after)
     groups: list[_Groups] = [
         {
-            (g.name.casefold(), g.capability): (g.name, [label(r) for r in g.resources])
+            (g.name.casefold(), g.capability): (
+                g.name,
+                [label(r) for r in g.resources],
+                list(g.also_called),
+            )
             for g in held.vocabulary
         }
         for held in (old, new)

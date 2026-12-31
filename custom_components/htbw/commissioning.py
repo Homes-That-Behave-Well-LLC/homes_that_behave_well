@@ -327,6 +327,18 @@ def union_current(holders: list[Holder]) -> dict[str, list[str]]:
     return union
 
 
+def _names_apart(groups: Iterable[VocabularyGroup]) -> list[VocabularyGroup]:
+    """The groups, each other name kept only where it means nothing else (DL-288)."""
+    held = list(groups)
+    taken = {group.name.casefold() for group in held}
+    result = []
+    for group in held:
+        others = {n.casefold(): n for n in reversed(group.also_called) if n.casefold() not in taken}
+        taken |= set(others)
+        result.append(replace(group, also_called=tuple(reversed(others.values()))))
+    return result
+
+
 def union_groups(holders: list[Holder]) -> list[VocabularyGroup]:
     """Groups across the holders, joined by name and capability (DL-159 inheritance)."""
     joined: dict[tuple[str, str], VocabularyGroup] = {}
@@ -342,8 +354,9 @@ def union_groups(holders: list[Holder]) -> list[VocabularyGroup]:
                     existing,
                     entity_ids=existing.entity_ids + extra,
                     device_ids=existing.device_ids + devices,
+                    also_called=existing.also_called + group.also_called,
                 )
-    return list(joined.values())
+    return _names_apart(joined.values())
 
 
 def union_function_names(holders: list[Holder]) -> dict[str, str]:
@@ -672,6 +685,7 @@ def plan_unmerge(
                 raise CommissioningError("invalid", item.key)
             wanted = (item.group_name.casefold(), item.capability)
             is_device = item.reference_type is ReferenceType.DEVICE_ID
+            others = next((g.also_called for g in overlay.groups if g.key == wanted), ())
             for index, group in enumerate(holder.groups):
                 if group.key == wanted:
                     if item.reference_id not in group.targets:
@@ -685,15 +699,21 @@ def plan_unmerge(
                     raise CommissioningError("vocabulary_conflict", item.group_name)
             else:
                 holder.groups.append(
-                    VocabularyGroup(item.group_name, item.capability, (), (item.reference_id,))
-                    if is_device
-                    else VocabularyGroup(item.group_name, item.capability, (item.reference_id,))
+                    VocabularyGroup(
+                        item.group_name,
+                        item.capability,
+                        () if is_device else (item.reference_id,),
+                        (item.reference_id,) if is_device else (),
+                        others,
+                    )
                 )
     for function, name in overlay.function_names.items():
         for key in eligible_keys:
             holder = result[key]
             if function not in holder.function_names:
                 holder.function_names = {**holder.function_names, function: name}
+    for key in eligible_keys:
+        result[key].groups = _names_apart(result[key].groups)
     return [result[m.key] for m in members]
 
 

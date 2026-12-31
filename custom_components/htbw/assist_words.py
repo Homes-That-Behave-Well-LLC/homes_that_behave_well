@@ -51,6 +51,15 @@ _MEANS = {
 }
 
 
+# English words the endings below don't cover.
+_IRREGULAR = {
+    **{f"{w}ves": f"{w}f" for w in ("shel", "lea", "hal", "loa", "cal", "sel")},
+    **{"knives": "knife", "wives": "wife", "lives": "life"},
+    **{"children": "child", "people": "person", "feet": "foot", "teeth": "tooth", "mice": "mouse"},
+    **{"movies": "movie", "cookies": "cookie", "buses": "bus", "gases": "gas"},
+}
+
+
 class Kind(StrEnum):
     """What was asked."""
 
@@ -83,15 +92,22 @@ def plain(text: str) -> str:
 
 def _one(word: str) -> str:
     """A word as it is for one of them: "shades" is "shade", "batteries" is "battery"."""
+    if word in _IRREGULAR:
+        return _IRREGULAR[word]
     for end, one in (("ies", "y"), ("ches", "ch"), ("shes", "sh"), ("xes", "x"), ("sses", "ss")):
         if word.endswith(end) and len(word) > len(end) + 1:
             return word.removesuffix(end) + one
     return word[:-1] if len(word) > 3 and word.endswith("s") and word[-2] != "s" else word
 
 
+def stems(text: str) -> tuple[str, ...]:
+    """The words of a name in their order, each as it is for one of them."""
+    return tuple(_one(w) for w in plain(text).split())
+
+
 def words_of(text: str) -> frozenset[str]:
     """The words of a name, for one or for several of them alike."""
-    return frozenset(_one(w) for w in plain(text).split())
+    return frozenset(stems(text))
 
 
 def possessive(person: str, thing: str) -> str:

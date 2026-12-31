@@ -72,7 +72,7 @@ from .models import HTBWConfigEntry
 from .person_setup import household_content
 from .placement import placements
 from .security_levels import drop_unheld
-from .vocabulary import SCOPE_PERSON
+from .vocabulary import CONF_ALSO_CALLED, SCOPE_PERSON, also_called_field, stored_also_called
 
 SECTION_CONNECTIONS = "connections"
 CONNECTION_ID_PREFIX = "connection~"
@@ -135,6 +135,7 @@ class PersonConnection:
     resource: str
     active: bool
     version: str
+    also_called: tuple[str, ...] = ()
 
 
 def _event(raw: Any, fields: set[str]) -> bool:
@@ -159,7 +160,7 @@ def connections(content: Mapping[str, Any]) -> list[PersonConnection]:
             not isinstance(key, str)
             or not key.startswith(CONNECTION_ID_PREFIX)
             or not isinstance(raw, dict)
-            or set(raw) != _FIELDS
+            or set(raw) - {CONF_ALSO_CALLED} != _FIELDS
             or raw["type"] != TYPE_EXTERNAL_RESOURCE
             or raw["status"] not in (STATUS_ACTIVE, STATUS_ENDED)
             or not all(
@@ -169,6 +170,10 @@ def connections(content: Mapping[str, Any]) -> list[PersonConnection]:
             or not _event(raw["connected"], {"at", "actor"})
         ):
             raise ValueError("Malformed connection")
+        try:
+            others = stored_also_called(raw)
+        except TypeError as err:
+            raise ValueError("Malformed connection") from err
         active = raw["status"] == STATUS_ACTIVE
         if active:
             # One owner for each resource, one capability for each of a Person's names, and
@@ -198,6 +203,7 @@ def connections(content: Mapping[str, Any]) -> list[PersonConnection]:
                 raw["resource"],
                 active,
                 raw["version"],
+                others,
             )
         )
     return result
@@ -211,13 +217,14 @@ def connected_resources(content: Mapping[str, Any]) -> frozenset[str]:
 def held_vocabulary(content: Mapping[str, Any], person_id: str) -> list[NamedResources]:
     """What the Person has connected, as named groups in the order of their names."""
     groups: dict[tuple[str, str], list[str]] = {}
+    others: dict[tuple[str, str], tuple[str, ...]] = {}
     for connection in connections(content):
         if connection.active and connection.person_id == person_id:
-            groups.setdefault((connection.name, connection.capability), []).append(
-                connection.resource
-            )
+            key = (connection.name, connection.capability)
+            groups.setdefault(key, []).append(connection.resource)
+            others[key] = connection.also_called or others.get(key, ())
     return [
-        NamedResources(name, capability, tuple(resources))
+        NamedResources(name, capability, tuple(resources), others[name, capability])
         for (name, capability), resources in sorted(
             groups.items(), key=lambda item: item[0][0].casefold()
         )
@@ -289,6 +296,15 @@ def apply_connections(
             "connected": {"at": at, "actor": actor},
             "ended": None,
         }
+    # Every record of a name carries its other names, so whichever is kept still has them.
+    called = {(g["capability"], g["name"]): g.get(CONF_ALSO_CALLED, []) for g in groups}
+    for raw in section.values():
+        if raw["status"] == STATUS_ACTIVE and raw["person"] == person_id:
+            names = called[raw["capability"], raw["name"]]
+            if names != raw.get(CONF_ALSO_CALLED, []):
+                raw["version"] = uuid.uuid4().hex
+            raw.pop(CONF_ALSO_CALLED, None)
+            raw.update(also_called_field(names))
     _drop_levels(content)
 
 

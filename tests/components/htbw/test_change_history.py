@@ -103,6 +103,27 @@ def test_a_rooms_vocabulary_says_only_what_is_different() -> None:
     assert compare(after, copy.deepcopy(after), _label) == {}
 
 
+def test_other_names_are_a_change_of_their_own() -> None:
+    """BW-REQ-2578: added, changed and removed with the entry's name; also after a rename."""
+    plain = _den(vocabulary=[_lamp("Shade", "a")])
+    named = _den(vocabulary=[_lamp("Shade", "a") | {"also_called": ["Blind"]}])
+    moved = _den(vocabulary=[_lamp("Cover", "a") | {"also_called": ["Blind", "Curtain"]}])
+    assert _diff(plain, named, "place:den") == [
+        _change("vocabulary_also", None, ["Blind"], "Shade")
+    ]
+    assert _diff(named, plain, "place:den") == [
+        _change("vocabulary_also", ["Blind"], None, "Shade")
+    ]
+    assert _diff(named, moved, "place:den") == [
+        _change("vocabulary_name", "Shade", "Cover", "Cover", "lighting"),
+        _change("vocabulary_also", ["Blind"], ["Blind", "Curtain"], "Cover"),
+    ]
+    assert _diff(_den(vocabulary=[]), named, "place:den") == [
+        _change("vocabulary", None, ["the a"], "Shade", "lighting"),
+        _change("vocabulary_also", None, ["Blind"], "Shade"),
+    ]
+
+
 def test_the_rest_of_a_rooms_setup() -> None:
     """BW-REQ-2534: interaction, sources, names and postures; dates alone are no change."""
     before = _den(assignments=[_used("listen", "m", updated_at="1")])

@@ -79,7 +79,9 @@ def shared_resources(hass: HomeAssistant, groups: list[VocabularyGroup]) -> list
         return found.id if found is not None else entity_id
 
     return [
-        NamedResources(g.name, g.capability, (*map(_key, g.entity_ids), *g.device_ids))
+        NamedResources(
+            g.name, g.capability, (*map(_key, g.entity_ids), *g.device_ids), g.also_called
+        )
         for g in groups
     ]
 

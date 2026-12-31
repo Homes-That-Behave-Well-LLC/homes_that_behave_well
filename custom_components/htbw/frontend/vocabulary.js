@@ -16,12 +16,36 @@ export function savedKey(group) {
   return `${group.capability}|${group.name.toLocaleLowerCase()}`;
 }
 
+// Other names for the same devices (DL-288), typed in one field with commas between them. A
+// draft has the field only once there is something in it.
+function alsoCalled(names) {
+  return names?.length ? { also: names.join(", ") } : {};
+}
+
+export function otherNames(group) {
+  const names = new Map();
+  for (const value of (group.also ?? "").split(",")) {
+    const name = value.trim().replace(/\s+/g, " ");
+    const key = name.toLocaleLowerCase();
+    if (name && key !== group.name.trim().toLocaleLowerCase() && !names.has(key)) {
+      names.set(key, name);
+    }
+  }
+  return [...names.values()];
+}
+
+// Every name of an entry, to compare: one name means one thing here.
+const allNames = (group) => [group.name.trim(), ...otherNames(group)].map((name) => name.toLocaleLowerCase());
+
+const othersPayload = (group) => (otherNames(group).length ? { also_called: otherNames(group) } : {});
+
 export function startGroups(place) {
   return (place.vocabulary ?? []).map((group) => ({
     name: group.name,
     capability: group.capability,
     targets: group.targets.map((target) => target.id),
     labels: [],
+    ...alsoCalled(group.also_called),
     saved: savedKey(group),
   }));
 }
@@ -59,6 +83,7 @@ export function groupDirty(place, group) {
   return (
     group.name.trim() !== base.name.trim() ||
     group.capability !== base.capability ||
+    otherNames(group).join() !== otherNames(base).join() ||
     !sameTargets(group.targets, base.targets)
   );
 }
@@ -79,9 +104,8 @@ export function cardProblem(place, groups, index) {
   if (!group.targets.length) {
     return "targets";
   }
-  const key = group.name.trim().toLocaleLowerCase();
-  const taken = startGroups(place).some((saved) => saved.saved !== group.saved && saved.name.trim().toLocaleLowerCase() === key);
-  return taken ? "duplicate" : null;
+  const taken = new Set(startGroups(place).filter((saved) => saved.saved !== group.saved).flatMap(allNames));
+  return allNames(group).some((name) => taken.has(name)) ? "duplicate" : null;
 }
 
 // Save is offered (blue) only for a valid, unsaved change.
@@ -134,6 +158,10 @@ function update(groups, index, change) {
 
 export function setGroupName(groups, index, name) {
   return groups[Number(index)]?.name === name ? groups : update(groups, index, () => ({ name }));
+}
+
+export function setGroupAlso(groups, index, also) {
+  return (groups[Number(index)]?.also ?? "") === also ? groups : update(groups, index, () => ({ also }));
 }
 
 // A new capability clears the group's devices and Label filter: both were for the old one.
@@ -201,11 +229,11 @@ export function groupProblem(groups) {
     if (!group.targets.length) {
       return { kind: "targets", n };
     }
-    const key = name.toLocaleLowerCase();
-    if (seen.has(key)) {
+    const names = allNames(group);
+    if (names.some((one) => seen.has(one))) {
       return { kind: "duplicate", n };
     }
-    seen.add(key);
+    names.forEach((one) => seen.add(one));
   }
   return null;
 }
@@ -218,6 +246,7 @@ export function vocabularyPayload(groups, kinds = {}) {
     ...(kinds[group.capability] === "device"
       ? { device_ids: [...group.targets] }
       : { entity_ids: [...group.targets] }),
+    ...othersPayload(group),
   }));
 }
 
@@ -448,7 +477,7 @@ export function ownerPlace(setup, { kind, id, words: own }) {
 
 // What saving an owner's vocabulary sends: all of it, each resource by its stable identifier.
 export function resourcesPayload(groups) {
-  return groups.map((group) => ({ name: group.name.trim(), capability: group.capability, resources: [...group.targets] }));
+  return groups.map((group) => ({ name: group.name.trim(), capability: group.capability, resources: [...group.targets], ...othersPayload(group) }));
 }
 
 function capabilityField(place, group, index, disabled) {
@@ -531,7 +560,10 @@ function groupEditor(place, groups, index, form, disabled) {
       : "";
   return html`<form class="group" data-form="group" data-group="${index}" novalidate aria-labelledby="group-title-${index}"><h4 class="group-title banner" id="group-title-${index}"><span>${title}</span>${group.capability ? html`<span class="banner-meta">${capabilityLabel(group.capability, place)}</span>` : ""}</h4>
 ${capabilityField(place, group, index, disabled)}
-<div class="field-row"><label for="group-name-${index}">${words(place).whatCalledThis}</label><input id="group-name-${index}" type="text" autocomplete="off" data-group-name="${index}" value="${group.name}" ${disabled}></div>
+<div class="field-row"><label for="group-name-${index}">${words(place).whatCalledThis}</label><input id="group-name-${index}" type="text" autocomplete="off" data-group-name="${index}" value="${group.name}" aria-describedby="group-name-help-${index}" ${disabled}></div>
+<p class="subject-meta field-help" id="group-name-help-${index}">${words(place).whatCalledHelp}</p>
+<div class="field-row"><label for="group-also-${index}">${words(place).alsoCalled}</label><input id="group-also-${index}" type="text" autocomplete="off" data-group-also="${index}" value="${group.also ?? ""}" aria-describedby="group-also-help-${index}" ${disabled}></div>
+<p class="subject-meta field-help" id="group-also-help-${index}">${words(place).alsoCalledHelp}</p>
 ${labelFilter(place, group, index, disabled)}
 <p class="field-kind">${words(place).assigned}</p>
 ${rows}${adder}${mixed}
@@ -609,7 +641,7 @@ export function renderVocabularyView(place, isAdmin) {
   }
   return html`<section class="vocabulary" aria-labelledby="vocabulary-title">${header}<dl class="functions">${shown.map(
     (group) =>
-      html`<div><dt>${group.name} <span class="subject-meta">${capabilityLabel(group.capability, place)}</span></dt><dd><ul class="references">${group.targets.map(
+      html`<div><dt>${group.name} <span class="subject-meta">${capabilityLabel(group.capability, place)}</span>${group.also_called?.length ? html` <span class="subject-meta">${words(place).alsoCalledNames(group.also_called)}</span>` : ""}</dt><dd><ul class="references">${group.targets.map(
         (target) => html`<li>${targetText(target)}</li>`,
       )}</ul></dd></div>`,
   )}</dl></section>`;

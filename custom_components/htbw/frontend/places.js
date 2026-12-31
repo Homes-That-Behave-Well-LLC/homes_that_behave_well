@@ -122,6 +122,7 @@ const WRITE_ERRORS = Object.freeze({
   vocabulary_empty_group: "vocabulary_empty_group",
   vocabulary_unknown_capability: "vocabulary_capability",
   vocabulary_duplicate_name: "vocabulary_duplicate",
+  vocabulary_too_many_names: "vocabulary_too_many_names",
   vocabulary_ineligible: "vocabulary_ineligible",
   vocabulary_invalid: "invalid",
   // The Home's own vocabulary (DL-247).

@@ -1332,6 +1332,7 @@ async def ws_settings_postures_save(
                     probatio.Required("name"): str,
                     probatio.Required("capability"): str,
                     probatio.Required("resources"): [str],
+                    probatio.Optional("also_called"): [str],
                 }
             ],
         },
@@ -1450,6 +1451,7 @@ async def ws_connections_get(
                 probatio.Required("name"): str,
                 probatio.Required("capability"): str,
                 probatio.Required("resources"): [str],
+                probatio.Optional("also_called"): [str],
             }
         ],
     }

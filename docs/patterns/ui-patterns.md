@@ -1463,6 +1463,13 @@ technical detail needed to commission and diagnose the system.
   Assistant's dashboard buttons use for their documented `assist` action. The event itself is not documented for custom
   pages. Check it at each Home Assistant release: if it stops working, only this button is affected.
 
+## Other names in vocabulary (DL-288)
+
+- **Also called** is one optional text field below the name on every vocabulary card: Place, Person and Entire Home. Names
+  are parted by commas. It waits for the card's **Save**, like the name.
+- The name's help says that one or several both work. A name already used in the same vocabulary, in either field, keeps
+  **Save** gray and says so.
+
 ## PIN and Assist settings (DL-287)
 
 - **PIN for shared screens** is a card under Identity in a Person's Setup. The PIN is typed twice in masked fields, is

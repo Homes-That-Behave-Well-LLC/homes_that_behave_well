@@ -46,6 +46,7 @@ function newState() {
     name: "",
     delegated: false,
     assistants: [],
+    alone: false,
     source: "",
     queue: [],
     at: 0,
@@ -97,7 +98,7 @@ function introStep(state) {
   const T = words(state);
   return frame(
     A.title,
-    html`<p>${T.what(state.name)}</p><p>${A.never}</p><p data-test-disclosure>${A.speechToText}</p><p>${T.kept(state.name)}</p>${sourceChoice(state)}<p><strong>${T.agree(state.name)}</strong></p>${alertBox(state.error)}`,
+    html`${state.alone ? html`<p class="alert" role="note" data-test-alone>${A.noOneYet}</p>` : ""}<p>${T.what(state.name)}</p><p>${A.never}</p><p data-test-disclosure>${A.speechToText}</p><p>${T.kept(state.name)}</p>${sourceChoice(state)}<p><strong>${T.agree(state.name)}</strong></p>${alertBox(state.error)}`,
     [button("close", A.cancel, "plain", state.pending), button("agree", A.start, "accent", state.pending || !state.source)],
   );
 }
@@ -191,6 +192,7 @@ export class HtbwVoiceAccuracyDialog extends HTMLElement {
       name: person.name,
       delegated: Boolean(consent?.delegated),
       assistants,
+      alone: accuracy.alone === true,
       source: assistants.length === 1 ? assistants[0].entity_id : "",
     };
     this._mount();

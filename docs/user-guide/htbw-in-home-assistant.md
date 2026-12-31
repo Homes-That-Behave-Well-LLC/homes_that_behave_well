@@ -397,7 +397,9 @@ name would tell where you were.
   card has a complete change, and saving one card keeps your unsaved edits in the others. **Delete**
   (in red, beside Save) removes the whole entry at once. Each assigned item shows its Device and Area;
   its gray **X** clears it from the card and its drop-down arrow replaces it, and neither is kept until
-  you select **Save**. The capability list, in alphabetical order, shows the capabilities that belong to
+  you select **Save**. **One or several:** type the name either way; *shade* and *shades* both work. **Also
+  called** (optional) holds other names for the same thing, up to ten with commas between them, such as *blinds, curtains*.
+  One name can mean only one thing in a Place. The capability list, in alphabetical order, shows the capabilities that belong to
   Place in Entire Home > Setup; each item list starts with this Place's items, and its **Show all** adds the rest.
   Only items that Home Assistant reports with that capability are offered, never items matched by name.
   Lighting offers Home Assistant lights only. Device settings, such as a speaker's Loudness or a voice
@@ -549,6 +551,11 @@ preferred.
 | Where something with a tracker is | "Where is my watch?" "Where is the camera bag?" |
 | What a Place's devices say now | "What's the temperature in the den?" "How is the den?" "How many shades are in the den?" |
 | A Place's Room Posture | "What posture is the den in?" "Set the den to Night" |
+| A calendar | "What's on my calendar?" "Do we have anything on Friday?" "When is my next appointment?" |
+| Mail | "How many emails do I have?" |
+| News | "What's the latest news?" |
+| The weather | "What's the weather tomorrow?" "Will it rain this weekend?" |
+| A shopping or to-do list | "What's on the shopping list?" "Add milk, eggs to the shopping list" "Check milk off the shopping list" |
 | General questions, when your role allows AI | "Why is the sky blue?" |
 
 - It uses the names in your vocabulary. With an AI source, you can also say it in your own words.
@@ -556,6 +563,14 @@ preferred.
   "My watch" finds *Tom's Watch BLE* as long as only one of your devices fits; otherwise it asks which one.
   Your own devices are found only for you and your caretaker. Something that is on no person, such as a bag or a pet's
   collar, uses the capability **Things with a tracker** in Entire Home. It never says where a person is.
+- **Calendars, mail, news, weather and lists** are the ones set up in **Entire Home** and in your own **Devices and
+  services**. "My" means yours if you have one, otherwise the home's. Yours are answered only for you, once you are signed
+  in or have typed your PIN, and for your caretaker.
+  - *Calendar:* with no day named, it says what is left today and what comes next. It can't add or change events yet.
+  - *Mail:* only the number your mail integration reports. It never reads who wrote or what they wrote.
+  - *News:* the latest headline of each source.
+  - *Lists:* only commas separate things, so "macaroni and cheese" is one. Checking off marks a thing as done; nothing is
+    deleted. Changing a list needs **Can Control**.
 - **Lights, speakers and other controls** arrive in a later update. Until then such requests go to the fallback, if you chose
   one.
 
@@ -600,7 +615,8 @@ the App, Connected Storage and Voice Identity to be on (see [Voice Identity](#vo
   To enroll again, start over.
 - **Test voice recognition** checks how well enrolled voices are told apart, using everyday commands read near
   a voice assistant and from across the room. The commands are never carried out, and only results are kept.
-  It is most useful once two or more people are enrolled.
+  It needs two or more enrolled people to show a result, because it counts how often the right one is picked. It adds
+  nothing to a Voiceprint.
 
 **The home does not recognize voices yet.** Enrolling prepares for it. Recognition is turned on only after
 accuracy has been tested with real voices.
@@ -747,7 +763,7 @@ secrets, or unredacted household identifiers.
 
 - The Integration sends nothing to a cloud service itself. If you choose a cloud AI service as the AI source,
   questions and Personal Concierge text go to that service. So do the answers BehavesWell gives it about your home, such
-  as a temperature, when it is asked in your own words. If you enroll with a voice assistant, the phrases
+  as a temperature, a calendar entry, a headline or what is on a list, when it is asked in your own words. If you enroll with a voice assistant, the phrases
   also go to its speech-to-text service. The App runs locally. It downloads only its pinned,
   SHA-256-verified model file and uploads nothing.
 - The App's API is reachable only on Home Assistant's internal network and requires a secret that the

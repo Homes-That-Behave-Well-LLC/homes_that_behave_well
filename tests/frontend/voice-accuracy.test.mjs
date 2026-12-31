@@ -31,7 +31,7 @@ const GROUPS = [
 ];
 const all = (distance) => COMMANDS.map((_, command) => ({ command, distance }));
 
-function start({ read = [], refuse = {}, assistants = [KITCHEN], delegated = false, name = "Alex", capture = null } = {}) {
+function start({ read = [], refuse = {}, assistants = [KITCHEN], delegated = false, name = "Alex", capture = null, alone = false } = {}) {
   const sent = [];
   const hass = {
     callWS: async ({ type, ...msg }) => {
@@ -48,7 +48,7 @@ function start({ read = [], refuse = {}, assistants = [KITCHEN], delegated = fal
     },
   };
   const dialog = new HtbwVoiceAccuracyDialog();
-  dialog.open({ hass, person: { person_id: "alex", name, voice_identity: { accuracy: { available: true, assistants }, consent: { delegated } } } });
+  dialog.open({ hass, person: { person_id: "alex", name, voice_identity: { accuracy: { available: true, assistants, alone }, consent: { delegated } } } });
   return { dialog, sent, refuse, html: () => dialog.markup(), steps: () => sent.map((s) => s.step) };
 }
 
@@ -69,6 +69,11 @@ test("BW-REQ-2490: what it involves comes first, and nothing listens before Agre
   assert.deepEqual(steps(), ["agree"]);
   assert.match(html(), /Command 1 of 40/);
   assert.match(html(), /data-test-distance="near"/);
+});
+
+test("with nobody else enrolled, that is said before anything is read", () => {
+  assert.match(start({ alone: true }).html(), /data-test-alone>No one else is enrolled yet/);
+  assert.doesNotMatch(start().html(), /data-test-alone/);
 });
 
 test("a caretaker agrees for the Person, in the Person's name", () => {

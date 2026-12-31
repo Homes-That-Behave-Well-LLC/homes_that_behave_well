@@ -88,6 +88,12 @@ def accuracy_offer(
     return {
         "available": blocker is None,
         "blocker": blocker,
+        # Nobody else is enrolled: the test could compare this voice with no one.
+        "alone": not any(
+            evidence.voiceprint_exists(other)
+            for other in evidence.reported_person_ids() or ()
+            if other != person_id
+        ),
         "assistants": [{"entity_id": a.entity_id, "name": a.name, "area": a.area} for a in found],
     }
 

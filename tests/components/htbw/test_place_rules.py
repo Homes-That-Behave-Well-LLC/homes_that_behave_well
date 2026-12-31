@@ -303,3 +303,18 @@ def test_unmerging_places_everything_where_the_household_said() -> None:
         assert len(holder.assignments) == 1
         assert [g.targets for g in holder.groups] == [(LIGHT, "light.b"), ("d1", "d2")]
     assert den.groups == [], "the plan changes nothing until it is saved"
+
+
+def test_other_names_go_with_what_is_unmerged() -> None:
+    """BW-REQ-2578: kept, unless the Place already calls something else that."""
+    named = VocabularyGroup("Lamp", "lighting", (LIGHT,), (), ("Light", "Glow"))
+    overlay = Holder("merged~x", "merged~x", None, groups=[named])
+    den = Holder("den", "den", None, groups=[VocabularyGroup("Glow", "media", ("media_player.x",))])
+    everywhere = {item.key: places.DESTINATION_ALL for item in places.unmerge_items(overlay)}
+    planned = places.plan_unmerge(
+        [den, Holder("study", "study", None)], overlay, everywhere, lambda _area: True
+    )
+    assert [[(g.name, g.also_called) for g in holder.groups] for holder in planned] == [
+        [("Glow", ()), ("Lamp", ("Light",))],
+        [("Lamp", ("Light", "Glow"))],
+    ]

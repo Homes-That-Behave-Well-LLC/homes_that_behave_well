@@ -40,6 +40,7 @@ from .assist_requests import (
     room_of,
     rooms,
 )
+from .assist_services import async_service_by_words
 from .assist_setup import ASSISTANT_NAME, fallback, not_permitted
 from .assist_tools import HANDLING, BehavesWellAPI, Handling
 from .assist_words import plain, the
@@ -207,9 +208,10 @@ class BehavesWellAssistant(conversation.ConversationEntity):
         text: str,
     ) -> Reply:
         """BehavesWell's own words, the AI source, then the household's fallback."""
-        reply = await async_by_words(self.hass, self.entry, asker, text)
-        if reply.result is not Result.UNKNOWN:
-            return reply
+        for by_words in (async_service_by_words, async_by_words):
+            reply = await by_words(self.hass, self.entry, asker, text)
+            if reply.result is not Result.UNKNOWN:
+                return reply
         reply = await self._async_ask_ai(user_input, conversation_id, asker, text)
         if reply.result is not Result.UNKNOWN:
             return reply
