@@ -14,6 +14,7 @@ answers from what is true now, and a refusal that is never passed on.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 from typing import Any
@@ -59,6 +60,7 @@ from .assist_words import plain, possessive, sentence, short_names, stems, the
 from .function_permissions import OPERATION_CONTROL, OPERATION_VIEW
 from .home_resources import NamedResources
 from .models import HTBWConfigEntry
+from .news_feed import Headline, headlines
 from .operational_trust_setup import subject_vocabulary
 from .person_connections import connections
 from .person_lifecycle import acts_as_caretaker, trust_content
@@ -66,6 +68,7 @@ from .security_levels import OWNER_HOME
 
 MAX_EVENTS = 6
 MAX_ITEMS = 20
+HEADLINES, HEADLINES_EACH = 5, 3
 NEXT_DAYS = 30
 _WEEK = 7
 _FORECASTS = ((1, "daily"), (4, "twice_daily"))
@@ -407,12 +410,43 @@ def _mail(hass: HomeAssistant, state: State, label: str, asked: ServiceAsked) ->
     return said
 
 
-def _news(state: State, label: str) -> str:
-    title = " ".join(str(state.attributes.get("title") or "").split())
-    if state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN) or not title:
+def _linked(story: Headline) -> str:
+    """The title as the Assist window shows a link; the title alone without one."""
+    title = re.sub(r"([\\\[\]*_`<>])", r"\\\1", story.title)
+    return f"[{title}]({story.link})" if story.link else title
+
+
+def _news(
+    hass: HomeAssistant, asker: Asker, state: State, label: str, *, details: bool, several: bool
+) -> str:
+    """The latest headlines: read out for a voice, links where they can be clicked.
+
+    ``details`` is for the AI: every headline kept, with the feed's own summary and link.
+    """
+    found = [] if state.state == STATE_UNAVAILABLE else headlines(hass, state)
+    if not found:
         return f"There's nothing new from {label} yet."
     name = state.attributes.get(ATTR_FRIENDLY_NAME, label)
-    return f"The latest from {name}: {title.rstrip('.')}."
+    if details:
+        lines = []
+        for number, story in enumerate(found, 1):
+            at = dt_util.as_local(story.at) if story.at else None
+            when = f" ({at:%A, %B} {at.day}, {clock(at)})" if at else ""
+            link = f" Link: {story.link}" if story.link else ""
+            summary = f" Summary: {story.summary}" if story.summary else " No summary."
+            lines.append(f"{number}. {story.title}{when}.{summary}{link}")
+        return f"The latest from {name}, newest first:\n" + "\n".join(lines)
+    said = found[: HEADLINES_EACH if several else HEADLINES]
+    if asker.voice:
+        return f"The latest from {name}: {' '.join(_stop(h.title) for h in said)}"
+    if len(said) == 1:
+        text = _linked(said[0])
+        return f"The latest from {name}: {text if said[0].link else _stop(text)}"
+    return f"The latest from {name}:\n" + "\n".join(f"- {_linked(h)}" for h in said) + "\n"
+
+
+def _stop(title: str) -> str:
+    return title if title.endswith((".", "?", "!")) else f"{title}."
 
 
 # --- Lists ----------------------------------------------------------------------------------
@@ -544,11 +578,14 @@ async def async_answer(
         elif asked.capability == MAIL:
             said.append(_mail(hass, state, label, asked))
         elif asked.capability == NEWS:
-            said.append(_news(state, label))
+            said.append(_news(hass, asker, state, label, details=details, several=len(named) > 1))
         else:
             said.append(await _async_list(hass, asker, state.entity_id, label, asked))
     return Reply(
-        Result.ANSWERED, " ".join(said), sources=_sources(hass, [state for state, _ in named])
+        Result.ANSWERED,
+        ("\n" if asked.capability == NEWS and not asker.voice else " ").join(said).strip(),
+        sources=_sources(hass, [state for state, _ in named]),
+        service=asked.capability,
     )
 
 

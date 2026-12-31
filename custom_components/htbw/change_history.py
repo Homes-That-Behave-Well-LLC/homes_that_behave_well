@@ -35,7 +35,7 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
-from .concierge_profiles import KEY_GUEST, NO_PROFILE, person_key, profiles
+from .concierge_profiles import KEY_GUEST, NO_PROFILE, person_key, person_of, profiles
 from .const import (
     CONF_AREA_IDS,
     CONF_ASSIGNMENTS,
@@ -308,6 +308,8 @@ def _home(
                 [label(s) for s in new.assist_fallback] or None,
             )
         )
+    if old.web_search != new.web_search:
+        result.append(change("web_search", old.web_search, new.web_search))
     # One marked new was found, not chosen: it is listed once somebody decides.
     result += [
         c
@@ -366,6 +368,20 @@ def _concierge(
                     name=name,
                 )
             )
+    person_id = person_of(key)
+    searched = [
+        profile.may_search(
+            key,
+            minor=person_id is not None and people_setup(c).get(person_id, NO_SETUP).minor,
+        )
+        for profile, c in ((old, before), (new, after))
+    ]
+    if searched[0] != searched[1] and home_resources(after).web_search:
+        result.append(change("web_search", *searched, name=name))
+    if old.by_name != new.by_name:
+        result.append(change("by_name", old.by_name, new.by_name))
+    if old.preferred_name != new.preferred_name:
+        result.append(change("preferred_name", old.preferred_name, new.preferred_name))
     if old.voice != new.voice:
         result.append(
             change(

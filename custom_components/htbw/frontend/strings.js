@@ -353,6 +353,9 @@ export const STRINGS = Object.freeze({
     assist: Object.freeze({
       title: "Assist",
       ai: "AI service",
+      web: "Searches the web",
+      on: "On",
+      off: "Off",
       fallback: "Passed to when BehavesWell doesn't know",
       nobody: "No one",
       core: "BehavesWell Core",
@@ -463,6 +466,9 @@ export const STRINGS = Object.freeze({
       merged_name: "Merged Place name",
       merged_areas: "Merged Areas",
       ai_source: "AI source",
+      web_search: "Searches the web",
+      by_name: "Called by name",
+      preferred_name: "Preferred name",
       assist_fallback: "Passed to when BehavesWell doesn't know",
       belongs_to: "Belongs to",
       role: "Role",
@@ -497,6 +503,7 @@ export const STRINGS = Object.freeze({
     switches: Object.freeze({
       room_postures: ["On", "Off"],
       place_setup: ["Set up", "Not set up"],
+      web_search: ["On", "Off"],
       other: ["Yes", "No"],
     }),
     // A Persona's own words are never shown here (DL-279).
@@ -900,6 +907,11 @@ export const STRINGS = Object.freeze({
       notChosen: "Not chosen",
       unavailable: (name) => `${name} (unavailable)`,
       none: "Home Assistant has no AI service that supports conversation agents yet.",
+      web: "Let it search the web",
+      webHelp:
+        "For questions about current events and more about a news story. The AI service searches the web itself, and may " +
+        "charge extra for it. Each person can turn it off for themselves. It starts off for minors and for Guest.",
+      noWeb: "This AI service can't search the web for BehavesWell.",
     }),
     // Who gets what BehavesWell doesn't recognize (DL-286).
     fallback: Object.freeze({
@@ -1290,6 +1302,10 @@ export const STRINGS = Object.freeze({
       minorInstructions: "Instructions for a minor",
       isSet: "Set up",
       voice: "Preferred voice",
+      calledBy: "Called",
+      webSearch: "Searches the web",
+      on: "On",
+      off: "Off",
     }),
     setup: Object.freeze({
       nativeTitle: "Home Assistant Person",
@@ -1454,6 +1470,17 @@ export const STRINGS = Object.freeze({
           locked: "Added after the Persona because you're set up as a minor. An administrator or a caretaker changes it.",
         }),
       }),
+      name: Object.freeze({
+        label: "Refer to me by name",
+        help: "The home uses the name now and then when it's sure enough who is asking. The name is sent to your AI provider with each question.",
+        preferred: "My preferred name",
+      }),
+      web: Object.freeze({
+        label: "Search the web for my questions",
+        help: "For current events and more about a news story. The answer says when it came from the web.",
+        guestHelp: "For anyone the home hasn't identified. The answer says when it came from the web.",
+        locked: "An administrator or a caretaker changes this, because you're set up as a minor.",
+      }),
       voice: Object.freeze({
         label: "Preferred voice",
         help: "The voice the home answers in. Not used yet.",
@@ -1498,6 +1525,7 @@ export const STRINGS = Object.freeze({
         control_access_refused:
           "The AI source gave the conversation agent control of Home Assistant, so BehavesWell removed it.",
         agent_not_recorded: "The conversation agent couldn't be recorded.",
+        web_search_refused: "The AI source didn't accept web search, so the conversation agent wasn't updated. Turn web search off to use it without.",
       }),
       errors: Object.freeze({
         not_authorized: "You can't change these settings. Nothing changed.",
@@ -1505,6 +1533,7 @@ export const STRINGS = Object.freeze({
         no_such_person: "This Person is no longer in Home Assistant.",
         invalid_concierge: "The text can't be empty or longer than 4,000 characters. Nothing changed.",
         persona_template: "The text can't contain {{, {% or {#. Nothing changed.",
+        preferred_name_invalid: "A name can have letters, spaces, hyphens and apostrophes, up to 40 characters. Nothing changed.",
         voice_not_offered: "That voice is no longer available in Home Assistant. Choose another. Nothing changed.",
         concierge_not_saved: "The change couldn't be saved. Nothing changed.",
         unknown: "The change couldn't be saved. Try again.",

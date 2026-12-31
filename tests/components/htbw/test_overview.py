@@ -292,7 +292,8 @@ async def test_the_home_names_its_ai_source_and_its_postures_once_they_are_used(
         home.admin,
         {"type": COMMAND_SETTINGS_HOME_SAVE, "changes": {"ai_source": [source.entry_id]}},
     )
-    named = {"name": "Synthetic AI", "available": True}
+    # A provider whose web search BehavesWell can't turn on says nothing about it (DL-291).
+    named = {"name": "Synthetic AI", "available": True, "web_search": None}
     assert (await _home_part(home.admin))["ai_source"] == named
     assert (await _home_part(home.alex))["ai_source"] in (named, None)
     den = ar.async_get(hass).async_create("Synthetic Den")

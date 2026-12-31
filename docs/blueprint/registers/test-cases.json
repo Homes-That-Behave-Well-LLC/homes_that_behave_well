@@ -4,8 +4,8 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1698,
-  "cited": 259,
+  "cases": 1710,
+  "cited": 271,
   "file_level_only": 1439
  },
  "entries": [
@@ -564,6 +564,27 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
+   "id": "tests/components/htbw/test_assist.py::test_the_ai_hears_a_name_only_from_whoever_chose_it",
+   "file": "tests/components/htbw/test_assist.py",
+   "runner": "pytest",
+   "behaviour": "DL-291: their own agent, once they ask to be called by name; never at a shared screen.",
+   "cites": [
+    "DL-291"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
    "id": "tests/components/htbw/test_assist.py::test_what_the_ai_cannot_do_is_never_said_in_its_own_code",
    "file": "tests/components/htbw/test_assist.py",
    "runner": "pytest",
@@ -898,6 +919,69 @@
    "requirements": [
     "BW-REQ-2570"
    ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_assist_services.py::test_a_headline_is_what_the_feed_says_as_plain_text",
+   "file": "tests/components/htbw/test_assist_services.py",
+   "runner": "pytest",
+   "behaviour": "DL-291: no markup, a safe link, and the caption or story beside the description.",
+   "cites": [
+    "DL-291"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_assist_services.py::test_the_last_headlines_are_kept_and_the_ai_can_say_more",
+   "file": "tests/components/htbw/test_assist_services.py",
+   "runner": "pytest",
+   "behaviour": "DL-291: ten of each feed, newest first; links in writing, titles aloud, summaries for AI.",
+   "cites": [
+    "DL-291"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_assist_services.py::test_that_story_means_the_news_they_were_just_told",
+   "file": "tests/components/htbw/test_assist_services.py",
+   "runner": "pytest",
+   "behaviour": "DL-291: the AI didn't hear BehavesWell's own answer, so it is told there was one.",
+   "cites": [
+    "DL-291"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -4593,6 +4677,90 @@
    "requirements": [
     "BW-REQ-2402"
    ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_conversation_agents.py::test_web_search_is_the_homes_choice_and_then_each_persons",
+   "file": "tests/components/htbw/test_conversation_agents.py",
+   "runner": "pytest",
+   "behaviour": "DL-291: off until the Home allows it; then on for an adult, off for Guest and a Minor.",
+   "cites": [
+    "DL-291"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_conversation_agents.py::test_web_search_the_provider_does_not_take_is_reported",
+   "file": "tests/components/htbw/test_conversation_agents.py",
+   "runner": "pytest",
+   "behaviour": "DL-291: the agent stays as it was, and an unsupported AI source never tries.",
+   "cites": [
+    "DL-291"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_conversation_agents.py::test_a_preferred_name_is_the_persons_own_choice",
+   "file": "tests/components/htbw/test_conversation_agents.py",
+   "runner": "pytest",
+   "behaviour": "DL-291: off until chosen, the first word of the name until changed, never a sentence.",
+   "cites": [
+    "DL-291"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_conversation_agents.py::test_stored_choices_fail_closed",
+   "file": "tests/components/htbw/test_conversation_agents.py",
+   "runner": "pytest",
+   "behaviour": "DL-291: a malformed choice is never read as something else.",
+   "cites": [
+    "DL-291"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -17846,6 +18014,27 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
+   "id": "tests/components/htbw/test_settings_refusals.py::test_a_model_that_does_not_offer_web_search_makes_no_agent",
+   "file": "tests/components/htbw/test_settings_refusals.py",
+   "runner": "pytest",
+   "behaviour": "DL-291: asked for web search and not offered it, the flow is closed and says so.",
+   "cites": [
+    "DL-291"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
    "id": "tests/components/htbw/test_settings_refusals.py::test_an_agent_that_is_not_what_was_asked_for_is_not_kept",
    "file": "tests/components/htbw/test_settings_refusals.py",
    "runner": "pytest",
@@ -27212,6 +27401,27 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/entire-home.test.mjs::DL-291: the Overview says whether the AI service searches the web, where it can",
+   "file": "tests/frontend/entire-home.test.mjs",
+   "runner": "node:test",
+   "behaviour": "DL-291: the Overview says whether the AI service searches the web, where it can",
+   "cites": [
+    "DL-291"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/entire-home.test.mjs::Entire Home has an Overview, which opens, and a Setup; earlier Settings links open Setup",
    "file": "tests/frontend/entire-home.test.mjs",
    "runner": "node:test",
@@ -29722,6 +29932,48 @@
    "behaviour": "DL-262: the Personal Concierge is offered to whoever the backend lets change the page",
    "cites": [
     "DL-262"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people-panel.test.mjs::DL-291: a name and web search are ticked, then saved with the card",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "DL-291: a name and web search are ticked, then saved with the card",
+   "cites": [
+    "DL-291"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people-panel.test.mjs::DL-291: the web search box of the home is unsaved until Save",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "DL-291: the web search box of the home is unsaved until Save",
+   "cites": [
+    "DL-291"
    ],
    "components": [],
    "capabilities": [],
@@ -37405,7 +37657,7 @@
  ],
  "requirement_counts": {
   "REQUIREMENT": 428,
-  "UNRESOLVED": 632,
+  "UNRESOLVED": 644,
   "FEATURE-LEVEL ONLY": 638
  }
 }

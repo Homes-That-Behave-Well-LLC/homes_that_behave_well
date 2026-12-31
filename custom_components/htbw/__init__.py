@@ -63,6 +63,7 @@ from .external_storage import async_setup_external_storage
 from .household import async_adopt_installation_settings, async_refresh_runtime
 from .household_energy import async_energy_manager
 from .models import HTBWConfigEntry, HTBWRuntimeData
+from .news_feed import async_listen
 from .panel import async_register_panel, async_register_static_frontend, async_remove_panel
 from .person_lifecycle import (
     async_end_consent_to_nothing,
@@ -284,6 +285,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
     )
     async_project_ai_source_issue(hass, entry, household_content(entry))
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
+
+    entry.async_on_unload(async_listen(hass))
 
     # BehavesWell Core as an assistant (DL-287), where this Home Assistant has assistants.
     if "conversation" in hass.config.components:

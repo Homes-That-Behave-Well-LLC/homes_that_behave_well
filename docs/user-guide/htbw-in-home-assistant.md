@@ -302,6 +302,11 @@ and the Room Postures. The page's title includes your home's name from Home Assi
   Home Assistant's `configuration.yaml` and restart it.
 - **AI source**: the AI service that answers general questions for everyone. BehavesWell Core creates a
   conversation agent in that service for each person whose role allows it, and for Guest.
+  - **Let it search the web** is for current events and more about a news story. It starts off, and is offered only for
+    OpenAI and Anthropic. The AI service does the searching and may charge extra for it. Each person has a box of their own,
+    which starts on for adults and off for minors and Guest.
+  - While web search is on for someone, their agent uses the AI model that was recommended when it was last saved. To move
+    to a newer one after a Home Assistant update, turn web search off, save, and turn it on again.
 - **Assist**: which of your other assistants receives a request BehavesWell doesn't recognize, or no one. See
   [Ask BehavesWell in Assist](#ask-behaveswell-in-assist).
 - **Roles**: the home starts with **Household** and **Guest**. Rename them or add your own, and tick which
@@ -504,6 +509,11 @@ A Place's Overview shows its presence sensors and Device Detectors under **Room 
 - **Personal Concierge**: how the home's AI talks with this person. The text is sent to your AI provider with
   each question, and Home Assistant administrators can read it. **Preferred voice** can be chosen but is not
   used yet.
+  - **Refer to me by name** starts off. Tick it and check **My preferred name**, which starts as the first word of the
+    person's name. The home's AI then uses it now and then, when BehavesWell is sure enough who is asking. The name is sent
+    to your AI provider with each question. Guest is never called by a name.
+  - **Search the web for my questions** appears once the home allows web search. A minor on their own can't change it; an
+    administrator or a caretaker can.
 - **Device Trackers**: the watches and phones that show where the person is. An administrator can select
   **Add or remove devices** to change which ones are on the Home Assistant Person. That list starts with
   trackers for personal devices, from Private BLE Device and the Home Assistant app, and says which integration
@@ -571,7 +581,11 @@ preferred.
   in or have typed your PIN, and for your caretaker.
   - *Calendar:* with no day named, it says what is left today and what comes next. It can't add or change events yet.
   - *Mail:* only the number your mail integration reports. It never reads who wrote or what they wrote.
-  - *News:* the latest headline of each source.
+  - *News:* the latest headlines of each source: five, or three each when you have several. In the Assist window, select a
+    headline to open the story. A voice assistant reads only the titles. BehavesWell keeps the last ten of each feed from
+    Home Assistant's Feedreader. After a restart there is only the newest, and the rest build up again.
+  - *More about a story:* ask, for example, "Tell me more about the second story". With an AI source, it answers from the
+    summary the feed gives. With web search on, it can also look the story up, and says when it did.
   - *Lists:* only commas separate things, so "macaroni and cheese" is one. Checking off marks a thing as done; nothing is
     deleted. Changing a list needs **Can Control**.
 - **"Where did that come from?"** With an AI source, it can name the integration that a calendar, mail count, headline,
@@ -579,6 +593,11 @@ preferred.
 - **"Who am I?"** says who it takes you for and why: signed in, your PIN, or your devices in the room. It never says who
   else is there. It is a quick way to check what a voice assistant recognizes. BehavesWell answers it itself, so your name
   isn't sent to an AI service for it.
+- **Choose BehavesWell Core, not a "BehavesWell Concierge".** In Home Assistant's list of conversation agents you also see
+  *BehavesWell Concierge* with each person's name. BehavesWell uses those itself, for whoever is asking. Don't choose one
+  for an assistant. The name at the top of the Assist window is the assistant that answers; select it to change it.
+- **Talking to the Assist window** on a phone or computer: Home Assistant reads the written answer aloud, web addresses
+  included. For news, reading or a voice assistant works better.
 - **An automation that listens for a sentence always goes first.** Home Assistant runs it before any assistant, so
   BehavesWell never hears that sentence. If a question is answered only with "Done", look for such an automation.
 - **Lights, speakers and other controls** arrive in a later update. Until then such requests go to the fallback, if you chose
@@ -780,7 +799,9 @@ secrets, or unredacted household identifiers.
 
 - The Integration sends nothing to a cloud service itself. If you choose a cloud AI service as the AI source,
   questions and Personal Concierge text go to that service. So do the answers BehavesWell gives it about your home, such
-  as a temperature, a calendar entry, a headline or what is on a list, when it is asked in your own words. If you enroll with a voice assistant, the phrases
+  as a temperature, a calendar entry, a headline or what is on a list, when it is asked in your own words. So does your preferred name, if you
+  asked to be called by it. With web search on, the AI service also searches the web; BehavesWell tells it never to put
+  anything about your home or its people in a search, but can't check that it doesn't. If you enroll with a voice assistant, the phrases
   also go to its speech-to-text service. The App runs locally. It downloads only its pinned,
   SHA-256-verified model file and uploads nothing.
 - The App's API is reachable only on Home Assistant's internal network and requires a secret that the

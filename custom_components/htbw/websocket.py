@@ -1327,6 +1327,7 @@ async def ws_settings_postures_save(
         probatio.Required("changes"): {
             probatio.Optional("ai_source"): [str],
             probatio.Optional("assist_fallback"): [str],
+            probatio.Optional("web_search"): bool,
             probatio.Optional("vocabulary"): [
                 {
                     probatio.Required("name"): str,
@@ -1390,7 +1391,10 @@ def ws_concierge_get(
         probatio.Required("type"): COMMAND_CONCIERGE_SAVE,
         probatio.Required("person_id"): probatio.Any(str, None),
         probatio.Optional("changes", default=dict): {
-            probatio.In(("persona", "minor_instructions", "voice")): probatio.Any(str, None)
+            probatio.In(("persona", "minor_instructions", "voice", "preferred_name")): probatio.Any(
+                str, None
+            ),
+            probatio.In(("web_search", "by_name")): bool,
         },
         probatio.Optional("apply", default=False): bool,
     }

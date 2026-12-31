@@ -11,6 +11,7 @@ Both are household configuration in ``htbw.household``:
                         "resources": ["<registry id>"],
                         "also_called": ["..."]}],   (left out when there are none)
         "ai_source": ["<config entry id>"],
+        "web_search": true | false,             (left out until chosen: off)
         "changed": {"at", "actor"}}}
 
 - Each resource is Home Assistant's own stable identifier: an entity's registry id, which a
@@ -64,6 +65,10 @@ SECTION_HOME_RESOURCES = "home_resources"
 KEY_VOCABULARY = "vocabulary"
 KIND_AI_SOURCE = "ai_source"
 KEY_FALLBACK = "assist_fallback"
+KEY_WEB_SEARCH = "web_search"
+# The AI services whose own web search BehavesWell can turn on for a conversation agent, together
+# with its tools (DL-291). Google's can't be used with any tools.
+WEB_SEARCH_PROVIDERS = frozenset({"anthropic", "openai_conversation"})
 SUBENTRY_CONVERSATION = "conversation"
 _CATEGORY_AI = "ai"
 
@@ -114,6 +119,8 @@ class HomeResources:
     ai_source: tuple[str, ...] = ()
     # The assistant that gets what BehavesWell doesn't recognize (DL-286); none until chosen.
     assist_fallback: tuple[str, ...] = ()
+    # Whether the AI source may look things up on the web (DL-291); off until chosen.
+    web_search: bool = False
 
     @property
     def resources(self) -> frozenset[str]:
@@ -138,6 +145,7 @@ def home_resources(content: Mapping[str, Any]) -> HomeResources:
         KEY_VOCABULARY,
         KIND_AI_SOURCE,
         KEY_FALLBACK,
+        KEY_WEB_SEARCH,
         "changed",
     }:
         raise ValueError("Malformed Home resources")
@@ -155,6 +163,9 @@ def home_resources(content: Mapping[str, Any]) -> HomeResources:
         groups, list
     ):
         raise ValueError("Malformed Home resource")
+    web = raw.get(KEY_WEB_SEARCH, False)
+    if not isinstance(web, bool):
+        raise ValueError("Malformed Home web search")
     held: list[NamedResources] = []
     names: set[str] = set()
     for group in groups:
@@ -175,7 +186,7 @@ def home_resources(content: Mapping[str, Any]) -> HomeResources:
         held.append(
             NamedResources(group["name"], group["capability"], tuple(group["resources"]), others)
         )
-    return HomeResources(tuple(held), tuple(source), tuple(fallback))
+    return HomeResources(tuple(held), tuple(source), tuple(fallback), web)
 
 
 def ai_providers(hass: HomeAssistant) -> list[ConfigEntry[Any]]:
@@ -245,23 +256,35 @@ def owner_offers(
     return result
 
 
+def web_search_on(hass: HomeAssistant, content: Mapping[str, Any]) -> bool:
+    """Whether the Home allows web search and its AI source offers it (DL-291)."""
+    held = home_resources(content)
+    source = hass.config_entries.async_get_entry(held.ai_source[0]) if held.ai_source else None
+    return held.web_search and source is not None and source.domain in WEB_SEARCH_PROVIDERS
+
+
 def ai_source_view(hass: HomeAssistant, content: Mapping[str, Any]) -> dict[str, Any]:
     """The Home's AI source for Entire Home > Setup: the providers and the one chosen.
 
     A chosen provider Home Assistant no longer has stays listed, unavailable.
     """
-    held = home_resources(content).ai_source
+    resources = home_resources(content)
+    held = resources.ai_source
     choices: dict[str, dict[str, Any]] = {
         provider.entry_id: {
             "name": provider.title,
             "source": provider.domain,
             "available": provider.state is ConfigEntryState.LOADED,
+            "web_search": provider.domain in WEB_SEARCH_PROVIDERS,
         }
         for provider in ai_providers(hass)
     }
     for identifier in held:
-        choices.setdefault(identifier, {"name": None, "source": None, "available": False})
+        choices.setdefault(
+            identifier, {"name": None, "source": None, "available": False, "web_search": False}
+        )
     return {
+        "web_search": resources.web_search,
         "chosen": list(held),
         "choices": sorted(
             ({"id": identifier, **choice} for identifier, choice in choices.items()),
@@ -332,7 +355,12 @@ def apply_home_resources(
     malformed.
     """
     held = home_resources(content)
-    if not changes or not set(changes) <= {KEY_VOCABULARY, KIND_AI_SOURCE, KEY_FALLBACK}:
+    if not changes or not set(changes) <= {
+        KEY_VOCABULARY,
+        KIND_AI_SOURCE,
+        KEY_FALLBACK,
+        KEY_WEB_SEARCH,
+    }:
         raise HomeResourceError(ERR_INVALID)
     section = dict(content.get(SECTION_HOME_RESOURCES) or {})
     if KEY_VOCABULARY in changes:
@@ -353,6 +381,10 @@ def apply_home_resources(
         if not set(chosen) <= assistants | set(held.assist_fallback):
             raise HomeResourceError(ERR_NOT_OFFERED)
         section[KEY_FALLBACK] = list(chosen)
+    if KEY_WEB_SEARCH in changes:
+        if not isinstance(changes[KEY_WEB_SEARCH], bool):
+            raise HomeResourceError(ERR_INVALID)
+        section[KEY_WEB_SEARCH] = changes[KEY_WEB_SEARCH]
     content[SECTION_HOME_RESOURCES] = {**section, "changed": {"at": at, "actor": actor}}
 
 
@@ -419,6 +451,6 @@ async def async_save_home_resources(
         await async_commit_household(hass, entry, _change, by=SavedBy(user.id, at))
     except (PersonSetupError, ValueError) as err:
         raise HomeResourceError(ERR_NOT_SAVED) from err
-    if KIND_AI_SOURCE in changes:
+    if KIND_AI_SOURCE in changes or KEY_WEB_SEARCH in changes:
         async_project_ai_source_issue(hass, entry, household_content(entry))
         await async_sync_agents(hass, entry, actor=user.id)

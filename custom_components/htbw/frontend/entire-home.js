@@ -97,6 +97,9 @@ function assistCard(home, isAdmin, link, state) {
   }
   const A = H.assist;
   const rows = source ? [statusRow(A.ai, text(sourceName(source)))] : isAdmin ? [statusRow(A.ai, text(STRINGS.settings.aiSource.notChosen))] : [];
+  if (typeof source?.web_search === "boolean") {
+    rows.push(statusRow(A.web, text(source.web_search ? A.on : A.off)));
+  }
   if (!assist?.available) {
     return overviewCard("home-ai-overview-title", A.title, "", html`<dl class="setup-rows">${rows}</dl>`, link);
   }

@@ -326,9 +326,26 @@ async def test_a_provider_flow_that_ends_unexpectedly_makes_no_agent(
         patch.object(hass.config_entries, "subentries", manager),
         pytest.raises(agents_module.AgentError) as err,
     ):
-        await agents_module._async_complete_flow(hass, provider, prompt="Be kind.")
+        await agents_module._async_complete_flow(hass, provider, prompt="Be kind.", web=False)
     assert err.value.code == problem
     assert manager.aborted == aborted
+
+
+@pytest.mark.parametrize("offered", [{}, {"errors": {"base": "x"}}, {"data_schema": None}])
+async def test_a_model_that_does_not_offer_web_search_makes_no_agent(
+    hass: HomeAssistant, offered: dict[str, Any]
+) -> None:
+    """DL-291: asked for web search and not offered it, the flow is closed and says so."""
+    provider = MockConfigEntry(domain="synthetic_ai", state=ConfigEntryState.LOADED)
+    provider.add_to_hass(hass)
+    manager = _Manager(FORM, {**FORM, **offered})
+    with (
+        patch.object(hass.config_entries, "subentries", manager),
+        pytest.raises(agents_module.AgentError) as err,
+    ):
+        await agents_module._async_complete_flow(hass, provider, prompt="Be kind.", web=True)
+    assert err.value.code == agents_module.PROBLEM_WEB_SEARCH
+    assert manager.aborted == ["f1"]
 
 
 async def test_an_agent_that_is_not_what_was_asked_for_is_not_kept(
@@ -339,13 +356,13 @@ async def test_an_agent_that_is_not_what_was_asked_for_is_not_kept(
     """DL-243: other instructions remove it; an agent nobody can point to is not claimed."""
     subentry_id = next(iter(ai.subentries))
     with pytest.raises(agents_module.AgentError, match="provider_failed"):
-        agents_module._verified(hass, ai, subentry_id, "Other instructions.")
+        agents_module._verified(hass, ai, subentry_id, "Other instructions.", web=False)
     assert subentry_id not in ai.subentries
     with (
         patch.object(agents_module, "_async_complete_flow", AsyncMock()),
         pytest.raises(agents_module.AgentError, match="provider_failed"),
     ):
-        await agents_module._async_create(hass, ai, "Synthetic", "Be kind.")
+        await agents_module._async_create(hass, ai, "Synthetic", "Be kind.", web=False)
 
 
 async def test_agents_stay_as_they_are_while_the_settings_cannot_be_read(
@@ -416,7 +433,8 @@ async def test_a_change_that_lost_the_agent_forgets_it(
 ) -> None:
     """DL-243: an agent removed for what the provider gave it is no longer recorded."""
 
-    async def lose(_hass: Any, provider: Any, agent: str, _text: str) -> Any:
+    async def lose(_hass: Any, provider: Any, agent: str, _text: str, *, web: bool) -> Any:
+        assert web is False
         agents_module._remove(hass, provider, agent)
         raise agents_module.AgentError(agents_module.PROBLEM_CONTROL)
 

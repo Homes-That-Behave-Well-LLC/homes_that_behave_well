@@ -14,8 +14,10 @@ from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import llm
+from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.htbw import assist_services
+from custom_components.htbw import assist_services, news_feed
+from custom_components.htbw import conversation as assistant
 from custom_components.htbw.assist_requests import Asker, Result, source_of
 from custom_components.htbw.assist_service_words import Ask, ServiceAsked, read_service
 from custom_components.htbw.assist_tools import HANDLING, BehavesWellAPI, Handling
@@ -44,6 +46,102 @@ NAMES = {
     stems("Work Calendar"): "calendar",
     stems("Groceries"): "todo",
 }
+
+
+def test_a_headline_is_what_the_feed_says_as_plain_text() -> None:
+    """DL-291: no markup, a safe link, and the caption or story beside the description."""
+    made = news_feed.headline(
+        {
+            "title": "Ninety &amp; <b>nine</b>",
+            "description": "<p>A measure of distance.</p>",
+            "content": [{"value": "A caption."}],
+            "link": "https://example.com/a_(b)",
+            "published_parsed": (2026, 12, 30, 9, 0, 0, 2, 364, 0),
+        }
+    )
+    assert made is not None and made.at is not None
+    assert (made.title, made.summary) == ("Ninety & nine", "A measure of distance. A caption.")
+    assert made.link == "https://example.com/a_%28b%29" and made.at.hour == 9
+    whole = news_feed.headline({"title": "T", "summary": "Short", "content": "Short and long"})
+    assert whole is not None and whole.summary == "Short and long"
+    long = news_feed.headline({"title": "T", "summary": "word " * 400, "published_parsed": "bad"})
+    assert long is not None and long.summary.endswith("word\u2026") and long.at is None
+    for link in ("javascript:alert(1)", "https://a b", None):
+        one = news_feed.headline({"title": "T", "link": link})
+        assert one is not None and one.link is None
+    assert news_feed.headline({"title": None}) is None
+
+
+async def test_the_last_headlines_are_kept_and_the_ai_can_say_more(
+    served: tuple[House, Actions],
+) -> None:
+    """DL-291: ten of each feed, newest first; links in writing, titles aloud, summaries for AI."""
+    house, _actions = served
+    hass = house.hass
+    feed = MockConfigEntry(domain="feedreader", data={"url": "https://example.com/feed"})
+    feed.add_to_hass(hass)
+    er.async_get(hass).async_update_entity("event.feed", config_entry_id=feed.entry_id)
+    for hour in (*range(3, 15), 14):
+        hass.bus.async_fire(
+            "feedreader",
+            {
+                "feed_url": "https://example.com/feed",
+                "title": f"Story [{hour}]",
+                "description": f"Summary {hour}",
+                "link": f"https://example.com/{hour}",
+                "published_parsed": (2026, 12, 30, hour, 0, 0, 2, 364, 0),
+            },
+        )
+    hass.bus.async_fire("feedreader", {"feed_url": "https://example.com/feed"})
+    hass.states.async_set("event.feed", NOW, {"title": "Story [14]", "friendly_name": "feed"})
+    asked = await house.say("What's the news?")
+    assert asked.text.splitlines()[:2] == [
+        "The latest from feed:",
+        "- [Story \\[14\\]](https://example.com/14)",
+    ]
+    assert len(asked.text.splitlines()) == 6
+    state = hass.states.get("event.feed")
+    assert state is not None
+    kept = news_feed.headlines(hass, state)
+    assert [h.title for h in kept] == [f"Story [{h}]" for h in range(14, 4, -1)]
+    aloud = assist_services._news(
+        hass, Asker(voice=True), state, "news", details=False, several=True
+    )
+    assert aloud == "The latest from feed: Story [14]. Story [13]. Story [12]."
+    told = assist_services._news(hass, Asker(SAM), state, "news", details=True, several=False)
+    assert "1. Story [14] (Wednesday, December 30, 2:00 PM). Summary: Summary 14 Link: " in told
+    assert "10. Story [5]" in told
+
+
+async def test_that_story_means_the_news_they_were_just_told(
+    served: tuple[House, Actions], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """DL-291: the AI didn't hear BehavesWell's own answer, so it is told there was one."""
+    house, _actions = served
+    monkeypatch.setattr(
+        assistant.BehavesWellAssistant,
+        "_agent",
+        lambda _s, asker: f"conversation.{asker.person_id}",
+    )
+    monkeypatch.setattr(assistant, "_HEARD_KEPT", 1)
+    await house.say("Tell me more about that story")
+    assert house.told is None
+    first = await house.say("What's the news?")
+    await house.say("Tell me more about that story", "sam", first.window)
+    assert house.told is not None and "just told" in house.told
+    # Two people at one shared screen, one after the other, in the same window.
+    assert (await _pin(house.sam, SAM, PIN))["success"]
+    assert (await _pin(house.alex, ALEX, "5937"))["success"]
+    shared = await house.say("What's the news?", "tablet")
+    assert "Synthetic headline" in (await house.say(PIN, "tablet", shared.window)).text
+    await house.say("Tell me more about that story", "tablet", shared.window)
+    assert house.told is not None and "just told" in house.told
+    await house.say("5937", "tablet", shared.window)
+    await house.say("Tell me more about that story", "tablet", shared.window)
+    assert house.told is None, "somebody else didn't hear it"
+    await house.say("What's the news?")
+    await house.say("Tell me more about that story", "sam", first.window)
+    assert house.told is None, "only the latest conversations are remembered"
 
 
 # The words (pure) ---------------------------------------------------------------------------
@@ -446,6 +544,8 @@ async def test_the_weather_and_news(served: tuple[House, Actions]) -> None:
     assert (await house.say("What's the news?")).text == (
         "The latest from feed: Synthetic headline."
     )
+    house.hass.states.async_set("event.feed", "unavailable")
+    assert "nothing new" in (await house.say("What's the news?")).text
     house.hass.states.async_set("event.feed", "unknown")
     assert "nothing new" in (await house.say("What's the news?")).text
 

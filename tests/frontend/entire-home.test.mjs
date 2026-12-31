@@ -21,12 +21,19 @@ const VIEW = {
   items: [{ key: "weather|Outside", name: "Outside", capability: "weather", details: "shown", resources: [{ entity_id: "weather.home", name: "Outside", missing: false }] }],
   home: {
     energy: { details: "shown", meters: METERS },
-    ai_source: { name: "Synthetic AI", available: true },
+    ai_source: { name: "Synthetic AI", available: true, web_search: true },
     postures: [{ posture_id: "night", name: null, default_name: "Night" }, { posture_id: "posture~1", name: "Movie", default_name: null }],
   },
 };
 const overview = (view = VIEW, { usage, isAdmin = false, hass = HASS() } = {}) =>
   renderEntireHomeOverview({ isAdmin, setupPath: buildPath(HOME_SETUP), overview: { view, events: {}, usage }, live: { hass } }).value;
+
+test("DL-291: the Overview says whether the AI service searches the web, where it can", () => {
+  const row = (web_search) => overview({ ...VIEW, home: { ...VIEW.home, ai_source: { ...VIEW.home.ai_source, web_search } } });
+  assert.match(row(true), /Searches the web[\s\S]{0,80}>On</);
+  assert.match(row(false), /Searches the web[\s\S]{0,80}>Off</);
+  assert.doesNotMatch(row(null), /Searches the web/);
+});
 
 test("Entire Home has an Overview, which opens, and a Setup; earlier Settings links open Setup", () => {
   const page = (path, isAdmin = true) => renderMain(parseRoute(path), APP(isAdmin), { live: { hass: HASS() } }).value;

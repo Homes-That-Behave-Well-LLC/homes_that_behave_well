@@ -108,6 +108,7 @@ class Reply:
     """What to say. ``identify``: knowing who asks could change the answer.
 
     ``sources`` names what the answer was read from, for whoever asks where it came from.
+    ``service`` is the kind of service that answered.
     """
 
     result: Result
@@ -115,6 +116,7 @@ class Reply:
     identify: bool = False
     which_room: bool = False
     sources: tuple[str, ...] = ()
+    service: str = ""
 
 
 UNKNOWN = Reply(Result.UNKNOWN)
@@ -714,20 +716,24 @@ async def async_find(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, 
 # --- BehavesWell's own reading ---------------------------------------------------------------
 
 
-def who_is_asking(hass: HomeAssistant, asker: Asker) -> Reply:
+def who_is_asking(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker) -> Reply:
     """Who BehavesWell takes the asker for, and why (DL-290). Never anybody else in the Room."""
-    name = people_names(hass).get(asker.person_id or "", "").split()
-    if not name:
+    from .conversation_agents import called  # noqa: PLC0415
+
+    name = (asker.person_id and called(hass, entry, asker.person_id)) or next(
+        iter(people_names(hass).get(asker.person_id or "", "").split()), None
+    )
+    if name is None:
         text = "I can't tell who's asking."
         if asker.user is not None:
             text = "This screen isn't signed in as a person, so I can't tell who's asking."
         return refused(text, asker)
     if asker.band is not None:
-        text = f"You're probably {name[0]}, going by your devices in this room."
+        text = f"You're probably {name}, going by your devices in this room."
     elif asker.user is not None and linked_person_id(hass, asker.user) == asker.person_id:
-        text = f"You're {name[0]}. You're signed in."
+        text = f"You're {name}. You're signed in."
     else:
-        text = f"You're {name[0]}. You gave your PIN."
+        text = f"You're {name}. You gave your PIN."
     return Reply(Result.ANSWERED, text)
 
 
@@ -744,7 +750,7 @@ async def async_by_words(
     if asked is None:
         return UNKNOWN
     if asked.kind is Kind.WHO:
-        return who_is_asking(hass, asker)
+        return who_is_asking(hass, entry, asker)
     if asked.kind is Kind.FIND:
         return await async_find(hass, entry, asker, asked.what)
     room = next((r for r in known if r.place_id == asked.room), None)

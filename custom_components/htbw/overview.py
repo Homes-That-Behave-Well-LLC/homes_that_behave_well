@@ -152,7 +152,12 @@ def _home(
     postures = active_postures(household) if participating_places(entry) else []
     return {
         "energy": energy,
-        "ai_source": {k: chosen[0][k] for k in ("name", "available")} if chosen else None,
+        "ai_source": (
+            {k: chosen[0][k] for k in ("name", "available")}
+            | {"web_search": source["web_search"] if chosen[0]["web_search"] else None}
+            if chosen
+            else None
+        ),
         "assist": assist_view(hass, entry, user),
         "postures": [
             {

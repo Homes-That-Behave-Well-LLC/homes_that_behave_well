@@ -161,6 +161,7 @@ def test_the_vocabulary_and_the_ai_source_are_saved_apart_with_who_changed_them(
     [
         ({}, "invalid_settings"),
         ({"garage": ["a"]}, "invalid_settings"),
+        ({"web_search": "yes"}, "invalid_settings"),
         ({"ai_source": ["p", "q"]}, "invalid_settings"),
         ({"ai_source": ["q"]}, "home_resource_not_offered"),
         ({"vocabulary": [_group(" ", "calendar", "a")]}, "vocabulary_name"),
@@ -194,6 +195,7 @@ CHANGED = {"at": AT, "actor": ACTOR}
         {"vocabulary": []},
         {"garage": [], "changed": CHANGED},
         {"ai_source": "p", "changed": CHANGED},
+        {"web_search": "yes", "changed": CHANGED},
         {"ai_source": ["p", "q"], "changed": CHANGED},
         {"vocabulary": {}, "changed": CHANGED},
         {"vocabulary": [_group("Family", "calendar")], "changed": CHANGED},
@@ -368,6 +370,7 @@ async def test_the_ai_source_is_a_provider_that_can_add_conversation_agents(
             "name": "Synthetic AI",
             "source": "synthetic_ai",
             "available": True,
+            "web_search": False,
         }
     ]
     chosen = {"type": COMMAND_SETTINGS_HOME_SAVE, "changes": {"ai_source": [capable.entry_id]}}

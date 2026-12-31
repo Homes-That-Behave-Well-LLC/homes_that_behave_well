@@ -2572,7 +2572,15 @@ class HtbwPanel extends HTMLElement {
   _onSettingsChange(target) {
     if (target.matches("select[data-settings-choice]")) {
       if (this._settingsView() && !(this._settings && this._settings.pending)) {
-        this._setSettingsDraft(target.dataset.settingsChoice, { source: target.value });
+        const card = target.dataset.settingsChoice;
+        this._setSettingsDraft(card, { ...this._settingsDrafts()[card], source: target.value });
+        this._renderKeepingFocus();
+      }
+      return true;
+    }
+    if (target.matches("input[data-settings-web]")) {
+      if (this._settingsView() && !(this._settings && this._settings.pending)) {
+        this._setSettingsDraft("ai_source", { ...this._settingsDrafts().ai_source, web: target.checked });
         this._renderKeepingFocus();
       }
       return true;
@@ -3094,6 +3102,14 @@ class HtbwPanel extends HTMLElement {
       }
       return;
     }
+    if (target.matches("input[data-concierge-tick]")) {
+      if (this._concierge && !this._concierge.pending) {
+        this._concierge = { ...this._concierge, draft: { ...this._concierge.draft, [target.dataset.conciergeTick]: target.checked }, saved: false };
+        this._renderKeepingFocus();
+        this._guard.sync();
+      }
+      return;
+    }
     if (this._onTrackerChange(target)) {
       return;
     }
@@ -3319,7 +3335,7 @@ class HtbwPanel extends HTMLElement {
       this._onTrackerInput(target);
       return;
     }
-    if (target instanceof Element && target.matches("textarea[data-concierge-text]")) {
+    if (target instanceof Element && target.matches("textarea[data-concierge-text], input[data-concierge-text]")) {
       this._onConciergeInput(target);
       return;
     }

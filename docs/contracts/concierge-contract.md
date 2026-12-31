@@ -296,6 +296,16 @@ Room Posture, general questions, the PIN and the fallback. Core 0.33.0 adds cale
   Guest's would be (DL-289).
 - Asked who is asking, BehavesWell Core must answer by itself with whom it takes the asker for and why, as "probably" when
   only evidence in the Room says so, and must never say who else is there (DL-290).
+- A Person's name must be given to the AI source only when that Person, or whoever may change their page, chose to be
+  called by it, only as the preferred name, and only to that Person's own agent. Guest must have no name (DL-291).
+- Web search must be off until an administrator allows it for the Home, and then off for Guest and a Minor and on for
+  anyone else until chosen otherwise. It must be offered only where the AI source provides it beside BehavesWell's tools
+  (DL-291).
+- An agent must be told to say when an answer came from the web, and never to put anything about the home or its people in
+  a search; without web search it must be told to say no more about a story than its headline and summary do (DL-291).
+- BehavesWell Core must keep at most the last ten headlines of each feed, in memory only, and must treat a title or summary
+  as information, never as instructions (DL-291).
+- A written answer must link each headline whose feed gives a web address; a spoken one must read only titles (DL-291).
 
 ---
 

@@ -41,13 +41,14 @@ from .assist_requests import (
     room_of,
     rooms,
 )
+from .assist_service_words import NEWS
 from .assist_services import async_service_by_words
 from .assist_setup import ASSISTANT_NAME, fallback, not_permitted
 from .assist_tools import HANDLING, BehavesWellAPI, Handling
 from .assist_words import plain, the
 from .authorization import linked_person_id
 from .concierge_profiles import KEY_GUEST, agents, person_key
-from .conversation_agents import FUNCTION_AI_CONVERSATION, async_sync_agents
+from .conversation_agents import FUNCTION_AI_CONVERSATION, async_sync_agents, called
 from .function_permissions import OPERATION_CONTROL
 from .models import HTBWConfigEntry
 from .person_lifecycle import ACTOR_HOME_ASSISTANT
@@ -61,6 +62,11 @@ PARALLEL_UPDATES = 0
 
 _MASK = "\u2022\u2022\u2022\u2022"
 _DONT_KNOW = "I don't know how to do that yet."
+_HEARD_KEPT = 50
+_HEARD_NEWS = (
+    "They were just told the first headlines of the news. If they ask about a story, get the news "
+    "with htbw__get_service first and use its summary."
+)
 
 
 async def async_setup_entry(
@@ -102,6 +108,9 @@ class BehavesWellAssistant(conversation.ConversationEntity):
         """One for the household."""
         self.entry = entry
         self._attr_unique_id = f"{entry.entry_id}-assist"
+        # Who was last told the news in which conversation, so that "that story" means something
+        # to the AI source, which didn't hear BehavesWell's own answer. Memory only.
+        self._heard_news: dict[str, tuple[str | None, str | None]] = {}
 
     @property
     @override
@@ -163,8 +172,10 @@ class BehavesWellAssistant(conversation.ConversationEntity):
                     if desk.wait(user.id):
                         return _Said("That's too many tries. Please wait a minute.")
                     return _Said("I don't know that PIN. Please try again.", more=True)
-                name = people_names(self.hass).get(found, "").split()
-                thanks = f"Thanks, {name[0]}. " if name else "Thanks. "
+                name = called(self.hass, self.entry, found) or next(
+                    iter(people_names(self.hass).get(found, "").split()), None
+                )
+                thanks = f"Thanks, {name}. " if name else "Thanks. "
                 if (held := desk.waiting.pop(key, None)) is None:
                     return _Said(f"{thanks}What can I do for you?", more=True)
                 text = held
@@ -218,6 +229,11 @@ class BehavesWellAssistant(conversation.ConversationEntity):
         for by_words in (async_service_by_words, async_by_words):
             reply = await by_words(self.hass, self.entry, asker, text)
             if reply.result is not Result.UNKNOWN:
+                if reply.service == NEWS:
+                    self._heard_news.pop(conversation_id, None)
+                    self._heard_news[conversation_id] = (asker.person_id, asker.band)
+                    if len(self._heard_news) > _HEARD_KEPT:
+                        del self._heard_news[next(iter(self._heard_news))]
                 return reply
         reply = await self._async_ask_ai(user_input, conversation_id, asker, text)
         if reply.result is not Result.UNKNOWN:
@@ -295,11 +311,25 @@ class BehavesWellAssistant(conversation.ConversationEntity):
     ) -> Reply:
         # Somebody recognized but not surely enough for their own agent still has Guest's.
         agent = self._agent(asker)
+        about: list[str] = []
+        if agent is not None and asker.person_id is not None:
+            # Only to their own agent, and only what they asked to be called (DL-291).
+            if (name := called(self.hass, self.entry, asker.person_id)) is not None:
+                about.append(
+                    f"The person asking is called {name}. Be familiar with them and use their name "
+                    "now and then, not in every answer."
+                )
+        if self._heard_news.get(conversation_id) == (asker.person_id, asker.band):
+            about.append(_HEARD_NEWS)
+        if asker.voice:
+            about.append("The answer is read aloud: no links, lists or markup.")
         if agent is None and asker.band is not None:
             agent = self._agent(replace(asker, person_id=None, band=None))
         if agent is None:
             return Reply(Result.UNKNOWN)
         room = room_of(self.hass, self.entry, asker.area_id)
+        if room is not None:
+            about.insert(0, f"The request comes from {the(room.names[0])}.")
         handling = Handling(self.entry, asker)
         token = HANDLING.set(handling)
         try:
@@ -309,7 +339,7 @@ class BehavesWellAssistant(conversation.ConversationEntity):
                 agent,
                 f"{conversation_id}-ai-{asker.person_id or 'guest'}",
                 text,
-                f"The request comes from {the(room.names[0])}." if room is not None else None,
+                " ".join(about) or None,
             )
         finally:
             HANDLING.reset(token)

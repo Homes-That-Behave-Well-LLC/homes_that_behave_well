@@ -38,6 +38,7 @@ from custom_components.htbw.home_resources import NamedResources
 from custom_components.htbw.posture_control import PostureControlError
 from custom_components.htbw.websocket import (
     COMMAND_ASSIST_ADD,
+    COMMAND_CONCIERGE_SAVE,
     COMMAND_OVERVIEW_GET,
     COMMAND_PEOPLE_GET,
     COMMAND_PIN_SAVE,
@@ -162,6 +163,8 @@ class House:
     asked: list[tuple[str, str, str]] = field(default_factory=list)
     act: Callable[[str, str], Any] | None = None
     room: str | None = None
+    # What the last AI agent was told beside the words.
+    told: str | None = None
 
     async def say(self, text: str, who: str | None = "sam", window: str | None = None) -> Any:
         """Say it to BehavesWell Core; the answer and its conversation."""
@@ -288,6 +291,7 @@ async def house(
         if agent == AGENT:
             return await real(h, text, conv, context, *rest, **kw)
         made.asked.append((agent, text, conv))
+        made.told = rest[4] if len(rest) > 4 else None
         said = made.act(agent, text) if made.act else "Synthetic answer"
         if hasattr(said, "__await__"):
             said = await said
@@ -625,6 +629,23 @@ async def test_the_ai_uses_behaveswells_tools_as_the_person_asking(ai: House) ->
     # Each Person has an AI conversation of their own, and no PIN is in any.
     assert ai.asked[-1][0] == f"conversation.ai_{ALEX}" and ai.asked[-1][2].endswith(ALEX)
     assert PIN not in str(ai.asked)
+
+
+async def test_the_ai_hears_a_name_only_from_whoever_chose_it(ai: House) -> None:
+    """DL-291: their own agent, once they ask to be called by name; never at a shared screen."""
+    await ai.say("Tell me a joke")
+    assert ai.told is None
+    changes = {"by_name": True, "preferred_name": "Sammy"}
+    await _ok(ai.sam, {"type": COMMAND_CONCIERGE_SAVE, "person_id": SAM, "changes": changes})
+    await ai.say("Tell me a joke")
+    assert ai.told is not None and "is called Sammy" in ai.told
+    assert (await ai.say("Who am I?")).text == "You're Sammy. You're signed in."
+    for other in ("alex", "tablet"):
+        await ai.say("Tell me a joke", other)
+        assert "Sammy" not in (ai.told or "")
+    assert (await _pin(ai.sam, SAM, PIN))["success"]
+    asked = await ai.say("Who am I?", "tablet")
+    assert (await ai.say(PIN, "tablet", asked.window)).text.startswith("Thanks, Sammy.")
 
 
 async def test_what_the_ai_cannot_do_is_never_said_in_its_own_code(ai: House) -> None:

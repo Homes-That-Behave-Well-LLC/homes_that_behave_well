@@ -216,6 +216,17 @@ def test_a_personas_words_are_never_copied() -> None:
     assert words not in str(found)
     apply_setup(contents[0], person_id="alex", changes={"minor": True}, **WHO)
     assert _diff({}, contents[0], "person:alex") == [_change("minor", False, True)]
+    named = copy.deepcopy(contents[0])
+    named["home_resources"] = {"web_search": True, "changed": {"at": "x", "actor": "y"}}
+    before = copy.deepcopy(named)
+    chosen = {"by_name": True, "preferred_name": "Al", "web_search": True}
+    apply_profile(named, key=key, changes=chosen, **WHO)
+    assert _diff(before, named, "person:alex") == [
+        _change("web_search", False, True),
+        _change("by_name", False, True),
+        _change("preferred_name", None, "Al"),
+    ]
+    assert _change("web_search", False, True) in _diff(contents[0], before, "home")
     guest: dict[str, Any] = {}
     apply_profile(guest, key="guest", changes={"persona": words}, **WHO)
     assert _diff({}, guest, "home") == [_change("persona", "suggested", "own", "Guest")]

@@ -318,6 +318,13 @@ test("BW-REQ-2395: the AI source is one choice with its own Save, and one that i
   assert.match(view, /data-action="settings-save" data-card="ai_source" aria-label="Save AI source" disabled>Save/);
   assert.match(render(VIEW({ ai_source: { chosen: [], choices: [] } })), /data-ai-none>Home Assistant has no AI service that supports conversation agents yet\./);
   assert.deepEqual(cardPayload(VIEW(), DRAFT({ ai_source: { source: "p1" } }), "ai_source"), { changes: {} });
+  // DL-291: web search is offered only for an AI service that has it, and is saved with it.
+  assert.match(view, /data-no-web/);
+  const web = (on) => VIEW({ ai_source: { chosen: ["p1"], web_search: on, choices: [{ id: "p1", name: "A", available: true, web_search: true }, { id: "p2", name: "B", available: true, web_search: false }] } });
+  assert.match(render(web(false)), /id="settings-web-search" data-settings-web aria-describedby="settings-web-search-help">/);
+  assert.match(render(web(true)), /data-settings-web aria-describedby="settings-web-search-help" checked>/);
+  assert.deepEqual(cardPayload(web(false), DRAFT({ ai_source: { web: true } }), "ai_source"), { changes: { web_search: true } });
+  assert.deepEqual(cardPayload(web(false), DRAFT({ ai_source: { source: "p2", web: true } }), "ai_source"), { changes: { ai_source: ["p2"] } });
   const none = DRAFT({ ai_source: { source: "" } });
   assert.deepEqual(cardPayload(VIEW(), none, "ai_source"), { changes: { ai_source: [] } });
   // Who gets what BehavesWell doesn't recognize (BW-REQ-2570): no one until chosen.

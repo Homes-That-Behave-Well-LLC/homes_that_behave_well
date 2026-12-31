@@ -68,7 +68,7 @@ from .function_permissions import (
     FunctionOutcome,
     evaluate_function,
 )
-from .home_resources import SUBENTRY_CONVERSATION, home_resources
+from .home_resources import SUBENTRY_CONVERSATION, home_resources, web_search_on
 from .models import HTBWConfigEntry
 from .people import person_names
 from .person_lifecycle import async_commit_household, person_exists, trust_content
@@ -79,6 +79,18 @@ _LOGGER = logging.getLogger(__name__)
 
 FUNCTION_AI_CONVERSATION = "ai_conversation"
 CONF_RECOMMENDED = "recommended"
+CONF_WEB_SEARCH = "web_search"
+
+# What an agent is told about the web (DL-291). It also tells an agent with it from one without.
+_WEB = (
+    "You may search the web for general and current questions, and to say more about a news "
+    "headline. Say that it came from the web and name the site. Never put anything about this "
+    "home or the people in it in a search."
+)
+_NO_WEB = (
+    "You can't search the web. About a news story, say only what its headline and summary say, "
+    "and that you have no more than that."
+)
 
 ERR_NOT_ADMIN = "not_authorized"
 ERR_NO_PERSON = "no_such_person"
@@ -90,6 +102,7 @@ PROBLEM_UNSUPPORTED = "provider_unsupported"
 PROBLEM_FAILED = "provider_failed"
 PROBLEM_CONTROL = "control_access_refused"
 PROBLEM_NOT_RECORDED = "agent_not_recorded"
+PROBLEM_WEB_SEARCH = "web_search_refused"
 
 STATUS_READY = "ready"
 STATUS_NOT_PERMITTED = "not_permitted"
@@ -138,11 +151,44 @@ def _source(content: Mapping[str, Any]) -> str | None:
     return next(iter(home_resources(content).ai_source), None)
 
 
-def _instructions(hass: HomeAssistant, content: Mapping[str, Any], key: str) -> str:
+def _is_minor(content: Mapping[str, Any], key: str) -> bool:
     person_id = person_of(key)
-    setup = people_setup(content).get(person_id, NO_SETUP) if person_id else NO_SETUP
-    text = instructions(key, profiles(content).get(key, NO_PROFILE), minor=setup.minor)
-    return f"{text}\n\n{HOME_INSTRUCTIONS}" if registered(hass) else text
+    return person_id is not None and people_setup(content).get(person_id, NO_SETUP).minor
+
+
+def _searches(hass: HomeAssistant, content: Mapping[str, Any], key: str) -> bool:
+    """Whether this agent may search the web: the Home first, then its own profile."""
+    return web_search_on(hass, content) and profiles(content).get(key, NO_PROFILE).may_search(
+        key, minor=_is_minor(content, key)
+    )
+
+
+def _instructions(hass: HomeAssistant, content: Mapping[str, Any], key: str) -> str:
+    profile = profiles(content).get(key, NO_PROFILE)
+    parts = [instructions(key, profile, minor=_is_minor(content, key))]
+    if registered(hass):
+        parts.append(HOME_INSTRUCTIONS)
+    if _searches(hass, content, key):
+        parts.append(_WEB)
+    elif registered(hass):
+        parts.append(_NO_WEB)
+    return "\n\n".join(parts)
+
+
+def called(hass: HomeAssistant, entry: HTBWConfigEntry, person_id: str) -> str | None:
+    """What the Person asked to be called; None unless they did (DL-291)."""
+    try:
+        profile = profiles(household_content(entry) or {}).get(person_key(person_id), NO_PROFILE)
+    except ValueError:
+        return None
+    if not profile.by_name:
+        return None
+    return profile.preferred_name or first_name(person_names(hass).get(person_id))
+
+
+def first_name(name: str | None) -> str | None:
+    """The first word of a Person's name, which Home Assistant keeps as one."""
+    return next(iter((name or "").split()), None)
 
 
 def _fingerprint(subentry: ConfigSubentry) -> str:
@@ -160,13 +206,31 @@ async def _async_loaded(provider: ConfigEntry[Any]) -> None:
         raise AgentError(PROBLEM_UNAVAILABLE)
 
 
-def _answers(schema: Any, *, prompt: str, name: str | None, tools: bool) -> dict[str, Any]:
+def _complete(fields: Mapping[str, Any], answers: Mapping[str, Any]) -> None:
+    """Every other required field must carry the provider's default."""
+    for field, marker in fields.items():
+        if (
+            field not in answers
+            and isinstance(marker, probatio.Required)
+            and isinstance(marker.default, probatio.Undefined)
+        ):
+            raise AgentError(PROBLEM_UNSUPPORTED)
+
+
+def _fields(schema: Any) -> dict[str, Any]:
+    return {str(marker): marker for marker in getattr(schema, "schema", {})}
+
+
+def _answers(
+    schema: Any, *, prompt: str, name: str | None, tools: bool, web: bool
+) -> dict[str, Any]:
     """The form's answers, or refuse a form BehavesWell does not recognize.
 
     Only the name, the instructions, BehavesWell's own tools and the provider's recommended
-    settings are answered. Every other required field must carry the provider's default.
+    settings are answered. Web search isn't among the recommended settings, so with it the
+    provider's own defaults are used one by one instead.
     """
-    fields = {str(marker): marker for marker in getattr(schema, "schema", {})}
+    fields = _fields(schema)
     answers: dict[str, Any] = {CONF_PROMPT: prompt}
     if name is not None:
         answers[CONF_NAME] = name
@@ -175,14 +239,10 @@ def _answers(schema: Any, *, prompt: str, name: str | None, tools: bool) -> dict
     if tools and CONF_LLM_HASS_API in fields:
         answers[CONF_LLM_HASS_API] = [API_ID]
     if CONF_RECOMMENDED in fields:
-        answers[CONF_RECOMMENDED] = True
-    for field, marker in fields.items():
-        if (
-            field not in answers
-            and isinstance(marker, probatio.Required)
-            and isinstance(marker.default, probatio.Undefined)
-        ):
-            raise AgentError(PROBLEM_UNSUPPORTED)
+        answers[CONF_RECOMMENDED] = not web
+    if web and CONF_WEB_SEARCH in fields:
+        answers[CONF_WEB_SEARCH] = True
+    _complete(fields, answers)
     return answers
 
 
@@ -191,6 +251,7 @@ async def _async_complete_flow(
     provider: ConfigEntry[Any],
     *,
     prompt: str,
+    web: bool,
     name: str | None = None,
     subentry_id: str | None = None,
 ) -> None:
@@ -214,8 +275,18 @@ async def _async_complete_flow(
             raise AgentError(PROBLEM_UNAVAILABLE)
         if result["type"] is not FlowResultType.FORM or flow_id is None:
             raise AgentError(PROBLEM_UNSUPPORTED)
-        answers = _answers(result["data_schema"], prompt=prompt, name=name, tools=registered(hass))
+        answers = _answers(
+            result["data_schema"], prompt=prompt, name=name, tools=registered(hass), web=web
+        )
         result = await manager.async_configure(flow_id, answers)
+        if web and CONF_WEB_SEARCH not in answers and result["type"] is FlowResultType.FORM:
+            # The model's own settings follow, web search among them where the model has it.
+            fields = _fields(result["data_schema"])
+            if result.get("errors") or CONF_WEB_SEARCH not in fields:
+                raise AgentError(PROBLEM_WEB_SEARCH)
+            answers = {CONF_WEB_SEARCH: True}
+            _complete(fields, answers)
+            result = await manager.async_configure(flow_id, answers)
         done = result["type"] in (FlowResultType.CREATE_ENTRY, FlowResultType.ABORT)
         if not done:
             # Another step, or the provider refused an answer: not a form we can complete.
@@ -240,12 +311,17 @@ def _remove(hass: HomeAssistant, provider: ConfigEntry[Any] | None, subentry_id:
         hass.config_entries.async_remove_subentry(provider, subentry_id)
 
 
-def _verified(hass: HomeAssistant, provider: ConfigEntry[Any], subentry_id: str, text: str) -> str:
-    """The stored agent's fingerprint; an agent with other access or text is removed."""
+def _verified(
+    hass: HomeAssistant, provider: ConfigEntry[Any], subentry_id: str, text: str, *, web: bool
+) -> str:
+    """The stored agent's fingerprint; an agent with other access, web or text is removed."""
     subentry = provider.subentries[subentry_id]
     if subentry.data.get(CONF_LLM_HASS_API) not in (None, [], [API_ID]):
         _remove(hass, provider, subentry_id)
         raise AgentError(PROBLEM_CONTROL)
+    if bool(subentry.data.get(CONF_WEB_SEARCH, False)) is not web:
+        _remove(hass, provider, subentry_id)
+        raise AgentError(PROBLEM_WEB_SEARCH)
     if subentry.data.get(CONF_PROMPT) != text:
         _remove(hass, provider, subentry_id)
         raise AgentError(PROBLEM_FAILED)
@@ -253,10 +329,10 @@ def _verified(hass: HomeAssistant, provider: ConfigEntry[Any], subentry_id: str,
 
 
 async def _async_create(
-    hass: HomeAssistant, provider: ConfigEntry[Any], name: str, text: str
+    hass: HomeAssistant, provider: ConfigEntry[Any], name: str, text: str, *, web: bool
 ) -> AgentRecord:
     before = set(provider.subentries)
-    await _async_complete_flow(hass, provider, prompt=text, name=name)
+    await _async_complete_flow(hass, provider, prompt=text, web=web, name=name)
     created = [
         s
         for s in provider.subentries.values()
@@ -268,16 +344,16 @@ async def _async_create(
         raise AgentError(PROBLEM_FAILED)
     agent = created[0].subentry_id
     return AgentRecord(
-        provider.entry_id, agent, _verified(hass, provider, agent, text), digest(text)
+        provider.entry_id, agent, _verified(hass, provider, agent, text, web=web), digest(text)
     )
 
 
 async def _async_change(
-    hass: HomeAssistant, provider: ConfigEntry[Any], agent: str, text: str
+    hass: HomeAssistant, provider: ConfigEntry[Any], agent: str, text: str, *, web: bool
 ) -> AgentRecord:
-    await _async_complete_flow(hass, provider, prompt=text, subentry_id=agent)
+    await _async_complete_flow(hass, provider, prompt=text, web=web, subentry_id=agent)
     return AgentRecord(
-        provider.entry_id, agent, _verified(hass, provider, agent, text), digest(text)
+        provider.entry_id, agent, _verified(hass, provider, agent, text, web=web), digest(text)
     )
 
 
@@ -322,7 +398,7 @@ async def _async_sync_one(
     provider = hass.config_entries.async_get_entry(source)
     if provider is None:
         raise AgentError(PROBLEM_UNAVAILABLE)
-    text = _instructions(hass, content, key)
+    text, web = _instructions(hass, content, key), _searches(hass, content, key)
     existing = holder.subentries.get(held.agent) if held and holder else None
     if held is not None and held.provider == source:
         if existing is None and not apply:
@@ -332,7 +408,7 @@ async def _async_sync_one(
             if (edited and not apply) or (not edited and held.instructions == digest(text)):
                 return
             try:
-                record = await _async_change(hass, provider, held.agent, text)
+                record = await _async_change(hass, provider, held.agent, text, web=web)
             except AgentError:
                 if held.agent not in provider.subentries:
                     await _async_record(hass, entry, key, None, actor)
@@ -341,7 +417,7 @@ async def _async_sync_one(
             return
     # None yet, removed and asked for again, or the Home's AI source changed. The new agent
     # is created and recorded before the old one goes.
-    record = await _async_create(hass, provider, name, text)
+    record = await _async_create(hass, provider, name, text, web=web)
     try:
         await _async_record(hass, entry, key, record, actor)
     except PersonSetupError:
@@ -472,7 +548,8 @@ def concierge_view(
         if content is None:
             return {"available": False}
         profile = profiles(content).get(key, NO_PROFILE)
-        minor = person_id is not None and people_setup(content).get(person_id, NO_SETUP).minor
+        minor = _is_minor(content, key)
+        web = web_search_on(hass, content)
         source = _source(content)
         status = _status(hass, entry, key)
     except ValueError:
@@ -488,6 +565,13 @@ def concierge_view(
         "minor_instructions": profile.minor_instructions or DEFAULT_MINOR_INSTRUCTIONS,
         "default_minor_instructions": DEFAULT_MINOR_INSTRUCTIONS,
         "voice": _voice_view(hass, profile.voice, source),
+        # None while the Home doesn't allow it, or its AI source can't.
+        "web_search": profile.may_search(key, minor=minor) if web else None,
+        # None for Guest, who is nobody in particular.
+        "by_name": profile.by_name if person_id is not None else None,
+        "preferred_name": profile.preferred_name
+        or first_name(person_names(hass).get(person_id or ""))
+        or "",
         "agent": {
             "status": status,
             "source": provider.title if provider else None,
@@ -514,7 +598,7 @@ async def async_save_concierge(
     user: User,
     person_id: str | None,
     *,
-    changes: Mapping[str, str | None],
+    changes: Mapping[str, str | bool | None],
     apply: bool = False,
 ) -> None:
     """Save one Persona, for whoever may change it, then bring its agent in step.
@@ -526,7 +610,7 @@ async def async_save_concierge(
 
     def _require_allowed() -> None:
         if not may_change_concierge(hass, entry, user, person_id) or (
-            "minor_instructions" in changes
+            not {"minor_instructions", "web_search"}.isdisjoint(changes)
             and person_id is not None
             and minor_acting_alone(hass, entry, user, person_id)
         ):
@@ -538,7 +622,11 @@ async def async_save_concierge(
     key = KEY_GUEST if person_id is None else person_key(person_id)
     if changes or not apply:
         stored: dict[str, Any] = dict(changes)
-        if (chosen := changes.get("voice")) is not None:
+        if "preferred_name" in stored and stored["preferred_name"] == first_name(
+            person_names(hass).get(person_id or "")
+        ):
+            stored["preferred_name"] = None  # Follows the Person's name in Home Assistant.
+        if isinstance(chosen := changes.get("voice"), str):
             try:
                 source = _source(household_content(entry) or {})
             except ValueError as err:
@@ -550,7 +638,11 @@ async def async_save_concierge(
 
         def _change(content: dict[str, Any]) -> None:
             _require_allowed()
-            apply_profile(content, key=key, changes=stored, actor=user.id, at=at)
+            asked = dict(stored)
+            # Left unchosen where it is what they'd have anyway, so becoming a Minor turns it off.
+            if asked.get("web_search") is NO_PROFILE.may_search(key, minor=_is_minor(content, key)):
+                asked["web_search"] = None
+            apply_profile(content, key=key, changes=asked, actor=user.id, at=at)
 
         try:
             await async_commit_household(hass, entry, _change, by=SavedBy(user.id, at))

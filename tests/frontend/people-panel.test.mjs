@@ -924,7 +924,7 @@ async function withConcierge(path, { fail = null, isAdmin = true, view = {} } = 
           ha.concierge.voice = { ...ha.concierge.voice, chosen: text };
           continue;
         }
-        ha.concierge[field] = text ?? ha.concierge[`default_${field}`];
+        ha.concierge[field] = text ?? ha.concierge[`default_${field}`] ?? "Alex";
       }
       if (msg.apply) {
         ha.concierge.agent = { status: "ready", source: "OpenAI", problem: null };
@@ -1079,6 +1079,37 @@ test("DL-262: the Personal Concierge is offered to whoever the backend lets chan
   assert.equal(conciergeSaves(opened.ha).length, 1);
   const guest = await withConcierge("/people/~guest/setup", { isAdmin: false });
   assert.ok(!guest.ha.calls.some((c) => c.type.startsWith("htbw/concierge/")), "Guest's is an administrator's");
+});
+
+test("DL-291: a name and web search are ticked, then saved with the card", async () => {
+  const none = await withConcierge("/people/alex/setup");
+  assert.ok(!none.html().includes("data-concierge-tick"), "nothing that doesn't apply");
+  const { ha, panel, html } = await withConcierge("/people/alex/setup", { view: { minor: false, by_name: false, preferred_name: "Alex", web_search: true } });
+  const tick = (field, checked) => panel._onChange({ target: Object.assign(new Element({ tag: "input", "data-concierge-tick": field }), { checked }) });
+  assert.match(html(), /sent to your AI provider with each question/);
+  assert.ok(!html().includes("concierge-preferred_name"));
+  tick("by_name", true);
+  assert.match(html(), /<label for="concierge-preferred_name">My preferred name<\/label><input type="text"[^>]*value="Alex"/);
+  panel._onInput({ target: Object.assign(new Element({ tag: "input", "data-concierge-text": "preferred_name" }), { value: " Al " }) });
+  tick("web_search", false);
+  press(panel, "save");
+  await settle();
+  assert.deepEqual(conciergeSaves(ha)[0].changes, { web_search: false, by_name: true, preferred_name: "Al" });
+  assert.equal(panel._conciergeSource.isDirty(), false);
+  const minor = await withConcierge("/people/alex/setup", { view: { minor_locked: true, by_name: null, web_search: false } });
+  assert.match(minor.html(), /data-concierge-tick="web_search"[^>]* disabled>/);
+});
+
+test("DL-291: the web search box of the home is unsaved until Save", async () => {
+  const { ha, panel, html } = await withSettings();
+  ha.settings.ai_source = { chosen: ["p1"], web_search: false, choices: [{ id: "p1", name: "Synthetic AI", source: "x", available: true, web_search: true }] };
+  await panel._loadData();
+  await settle();
+  panel._onChange({ target: Object.assign(new Element({ tag: "input", "data-settings-web": "" }), { checked: true }) });
+  assert.match(html(), /data-settings-web[^>]* checked>/);
+  click(panel, CARD_SAVE("ai_source"));
+  await settle();
+  assert.deepEqual(settingsSaves(ha).map((c) => c.changes), [{ web_search: true }]);
 });
 
 test("BW-REQ-2403: a new AI source moves the agents only after the household confirms", async () => {

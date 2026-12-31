@@ -245,10 +245,27 @@ export function shownSource(view, draft, card = "ai_source") {
   return draft && draft.source !== undefined ? draft.source : [view[CHOICES[card]]?.chosen ?? []].flat()[0] ?? "";
 }
 
+// Whether the AI service shown can search the web, and whether the home lets it (DL-291).
+function offersWeb(view, draft) {
+  const chosen = shownSource(view, draft);
+  return Boolean(view.ai_source?.choices.find((c) => c.id === chosen)?.web_search);
+}
+
+function shownWeb(view, draft) {
+  return draft?.web ?? view.ai_source?.web_search ?? false;
+}
+
 function choicePayload(view, draft, card) {
   const key = CHOICES[card];
-  const source = view && view[key] ? shownSource(view, draft, card) : "";
-  return { changes: view && view[key] && source !== shownSource(view, null, card) ? { [key]: source ? [source] : [] } : {} };
+  if (!view || !view[key]) {
+    return { changes: {} };
+  }
+  const source = shownSource(view, draft, card);
+  const changes = source !== shownSource(view, null, card) ? { [key]: source ? [source] : [] } : {};
+  if (card === "ai_source" && offersWeb(view, draft) && shownWeb(view, draft) !== shownWeb(view, null)) {
+    changes.web_search = shownWeb(view, draft);
+  }
+  return { changes };
 }
 
 // --- One card's state -----------------------------------------------------------------------
@@ -324,11 +341,16 @@ function sourceCard(view, drafts, settings) {
     return choice.available ? name : A.unavailable(name);
   };
   const options = source.choices.map((choice) => html`<option value="${choice.id}"${choice.id === chosen ? html` selected` : ""}>${label(choice)}</option>`);
+  const web = offersWeb(view, drafts.ai_source)
+    ? html`<div><label class="care-permission" for="settings-web-search"><input type="checkbox" id="settings-web-search" data-settings-web aria-describedby="settings-web-search-help"${shownWeb(view, drafts.ai_source) ? html` checked` : ""}${busy ? html` disabled` : ""}> <span class="setup-value">${A.web}</span></label><p class="subject-meta" id="settings-web-search-help">${A.webHelp}</p></div>`
+    : chosen
+      ? html`<p class="subject-meta" data-no-web>${A.noWeb}</p>`
+      : "";
   return overviewCard(
     "settings-ai-title",
     A.title,
     A.intro,
-    html`<div class="field-row"><label for="settings-ai-source">${A.label}</label><select id="settings-ai-source" class="care-select" data-settings-choice="ai_source"${busy ? html` disabled` : ""}><option value=""${chosen ? "" : html` selected`}>${A.notChosen}</option>${options}</select></div>${cardFooter(view, drafts, "ai_source", settings, A.save)}`,
+    html`<div class="field-row"><label for="settings-ai-source">${A.label}</label><select id="settings-ai-source" class="care-select" data-settings-choice="ai_source"${busy ? html` disabled` : ""}><option value=""${chosen ? "" : html` selected`}>${A.notChosen}</option>${options}</select></div>${web}${cardFooter(view, drafts, "ai_source", settings, A.save)}`,
   );
 }
 

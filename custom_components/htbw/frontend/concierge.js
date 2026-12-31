@@ -39,7 +39,48 @@ export function conciergePayload(view, draft) {
   if (view && view.available && view.voice && voiceChosen(view, draft) !== (view.voice.chosen ?? "")) {
     changes.voice = voiceChosen(view, draft) || null;
   }
+  if (view && view.available) {
+    for (const field of ["web_search", "by_name"]) {
+      if (typeof view[field] === "boolean" && ticked(view, draft, field) !== view[field] && !(field === "web_search" && view.minor_locked)) {
+        changes[field] = ticked(view, draft, field);
+      }
+    }
+    const name = conciergeText(view, draft, "preferred_name") ?? "";
+    if (typeof view.by_name === "boolean" && name.trim() !== view.preferred_name) {
+      changes.preferred_name = name.trim() || null;
+    }
+  }
   return changes;
+}
+
+function ticked(view, draft, field) {
+  return (draft && draft[field]) ?? view[field];
+}
+
+function tick(view, draft, field, busy, words) {
+  const id = `concierge-${field}`;
+  return html`<label class="care-permission" for="${id}"><input type="checkbox" id="${id}" data-concierge-tick="${field}" aria-describedby="${id}-help"${ticked(view, draft, field) ? html` checked` : ""}${busy ? html` disabled` : ""}> <span class="setup-value">${words.label}</span></label><p class="subject-meta" id="${id}-help">${words.help}</p>`;
+}
+
+// What the Person is called, once they ask to be (DL-291). Guest is nobody in particular.
+function nameField(view, draft, busy) {
+  if (typeof view.by_name !== "boolean") {
+    return "";
+  }
+  const N = C.name;
+  const box = ticked(view, draft, "by_name")
+    ? html`<div class="field-row"><label for="concierge-preferred_name">${N.preferred}</label><input type="text" id="concierge-preferred_name" maxlength="40" autocomplete="off" data-concierge-text="preferred_name" value="${conciergeText(view, draft, "preferred_name") ?? ""}"${busy ? html` disabled` : ""}></div>`
+    : "";
+  return html`<div class="concierge-field">${tick(view, draft, "by_name", busy, N)}${box}</div>`;
+}
+
+// Only while the home allows web search and its AI service offers it (DL-291).
+function webField(view, draft, busy, guest) {
+  if (typeof view.web_search !== "boolean") {
+    return "";
+  }
+  const W = C.web;
+  return html`<div class="concierge-field">${tick(view, draft, "web_search", busy || view.minor_locked, { label: W.label, help: view.minor_locked ? W.locked : guest ? W.guestHelp : W.help })}</div>`;
 }
 
 function voiceChosen(view, draft) {
@@ -106,6 +147,12 @@ export function conciergeOverview(state, link = "") {
   if (view.minor && (view.minor_instructions ?? "").trim()) {
     rows.push(statusRow(O.minorInstructions, html`<span class="setup-value">${O.isSet}</span>`));
   }
+  if (view.by_name) {
+    rows.push(statusRow(O.calledBy, html`<span class="setup-value">${view.preferred_name}</span>`));
+  }
+  if (typeof view.web_search === "boolean") {
+    rows.push(statusRow(O.webSearch, html`<span class="setup-value">${view.web_search ? O.on : O.off}</span>`));
+  }
   const voice = view.voice?.choices?.find((c) => c.id === view.voice.chosen);
   if (voice) {
     rows.push(statusRow(O.voice, html`<span class="setup-value">${voice.available ? (voice.name ?? C.voice.only) : C.voice.missing(voice.name)}</span>`));
@@ -137,6 +184,6 @@ export function conciergeCard(state, { guest = false } = {}) {
     title,
     C.title,
     intro,
-    html`${fields}${voiceField(view, draft, busy)}<p class="notice" id="concierge-disclosure">${C.disclosure}</p>${error}${saved}${busy ? html`<p role="status" class="subject-meta">${C.working}</p>` : ""}<p class="care-actions"><button type="button" class="button accent" data-action="concierge-save"${idle ? html` disabled` : ""}>${C.save}</button> <button type="button" class="button plain" data-action="concierge-cancel"${idle ? html` disabled` : ""}>${C.cancel}</button></p>${agentStatus(view, busy)}`,
+    html`${nameField(view, draft, busy)}${fields}${webField(view, draft, busy, guest)}${voiceField(view, draft, busy)}<p class="notice" id="concierge-disclosure">${C.disclosure}</p>${error}${saved}${busy ? html`<p role="status" class="subject-meta">${C.working}</p>` : ""}<p class="care-actions"><button type="button" class="button accent" data-action="concierge-save"${idle ? html` disabled` : ""}>${C.save}</button> <button type="button" class="button plain" data-action="concierge-cancel"${idle ? html` disabled` : ""}>${C.cancel}</button></p>${agentStatus(view, busy)}`,
   );
 }
