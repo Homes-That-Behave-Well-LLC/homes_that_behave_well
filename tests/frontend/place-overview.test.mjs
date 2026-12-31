@@ -244,7 +244,7 @@ test("I and J: with no activity recorded there is no Activity & Evidence column,
   }
 });
 
-test("K: one column of cards; the vocabulary table stacks on a narrow panel, each value named", () => {
+test("K: one column of cards, two beside Activity & Evidence where there is room; the vocabulary table stacks on a narrow panel, each value named", () => {
   const overview = view("/places/study", ADMIN, STUDY);
   // Framework order (DL-239): Room Status (Concierge), Room Environment (Truth), then Room
   // Interaction and Vocabulary (Foundation).
@@ -254,8 +254,9 @@ test("K: one column of cards; the vocabulary table stacks on a narrow panel, eac
   const css = readFileSync(new URL("../../custom_components/htbw/frontend/htbw-panel.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
   assert.match(css, /\.overview \{ container-type: inline-size; max-width: 1280px; \}/);
   assert.match(css, /\.overview-layout \{ display: grid; grid-template-columns: minmax\(0, 1fr\); gap: 16px; align-items: start; \}/);
-  assert.ok(!css.includes("overview-side"));
-  assert.match(css, /\.overview-main \{ min-width: 0; \}/, "long names wrap instead of overflowing");
+  assert.ok(!overview.includes("overview-side"), "no column without activity");
+  assert.match(css, /@container \(min-width: 880px\) \{\n {2}\.overview-layout:has\(> \.overview-side\) \{/);
+  assert.match(css, /\.overview-main, \.overview-side \{ min-width: 0; \}/, "long names wrap instead of overflowing");
   assert.match(css, /@container \(max-width: 600px\) \{\n {2}\.vocabulary-table,[^}]*\{ display: block; \}/);
   assert.match(css, /\.vocabulary-table \[data-label\]::before \{ content: attr\(data-label\) ": ";/);
   // One line where there is room; the words wrap below the list where there isn't.

@@ -2584,7 +2584,8 @@
     "DEC-24",
     "DL-239",
     "DL-240",
-    "DL-273"
+    "DL-273",
+    "DL-278"
    ],
    "scope": "Mode A, outbox and minimum durable evidence requirements of CAP-090 and CAP-092 (DL-194)",
    "tests": "See deliverables",

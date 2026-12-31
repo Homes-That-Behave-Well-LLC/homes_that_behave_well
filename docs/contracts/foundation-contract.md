@@ -803,6 +803,21 @@ Whenever extended history is unavailable the household is told.
   Explainability Records, and records an owning responsibility must keep stay in that owner's Store.
 - Reconstruction never satisfies a durable-evidence requirement.
 
+### Activity & Evidence from Core's records (DL-278)
+
+The first part of Core Explainability: each Overview's Activity & Evidence column, read from the dated
+evidence Core's governed records already keep. The visibility rules are the strictest reading of DL-273 and
+stand until the Owner decides who else may see whose activity.
+
+- Activity & Evidence must be read from the records that own each change, with no new Store and nothing added to
+  Home Assistant's logbook, and each item must say what was changed, when and by whom (DL-278).
+- A Person's activity must be shown only to that Person, signed in as themselves, and to the caretaker looking
+  after their page (DL-278).
+- The Home's activity, and changes to a Place's settings, must be shown only to administrators (DL-278).
+- A Place's Room Posture changes must be shown only to those who may view its Room Posture, and must name who made
+  one only to that person (DL-278).
+- Activity that can't be read must be said to be unreadable, never shown as less activity or none (DL-278).
+
 ### Change-audit contract and retention-bound baseline
 
 - Extended Explainability records what changed, one record per originating operation, never a snapshot

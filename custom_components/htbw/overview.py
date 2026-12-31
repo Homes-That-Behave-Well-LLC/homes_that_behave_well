@@ -32,6 +32,7 @@ from homeassistant.core import HomeAssistant, valid_entity_id
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
+from .activity import async_activity_view
 from .authorization import linked_person_id
 from .capability_catalog import async_capability_names
 from .function_permissions import (
@@ -243,10 +244,12 @@ def overview_view(
 async def async_overview_view(
     hass: HomeAssistant, entry: HTBWConfigEntry, user: User, subject: str
 ) -> dict[str, Any]:
-    """``overview_view`` with Home Assistant's own name for each derived capability."""
+    """``overview_view`` with its activity, and Home Assistant's names for derived capabilities."""
     view = overview_view(hass, entry, user, subject)
-    if view["items"]:
-        view["capability_names"] = await async_capability_names(
-            hass, sorted({item["capability"] for item in view["items"]})
-        )
+    view["activity"] = await async_activity_view(hass, entry, user, subject)
+    named = {item["capability"] for item in view["items"] or []}
+    for item in (view["activity"] or {}).get("items") or []:
+        named.update(item["capabilities"])
+    if named:
+        view["capability_names"] = await async_capability_names(hass, sorted(named))
     return view

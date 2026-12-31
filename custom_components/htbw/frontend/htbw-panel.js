@@ -446,7 +446,14 @@ section.vocabulary { max-width: 720px; }
    Room view is the visual reference; nothing of its code or styles is copied. */
 .overview { container-type: inline-size; max-width: 1280px; }
 .overview-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
-.overview-main { min-width: 0; }
+.overview-main, .overview-side { min-width: 0; }
+@container (min-width: 880px) {
+  .overview-layout:has(> .overview-side) { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); }
+}
+.activity-list { list-style: none; margin: 0; padding: 0; }
+.activity-item { padding: 10px 0; border-top: 1px solid var(--divider-color); overflow-wrap: anywhere; }
+.activity-item > span:last-child { display: block; margin-top: 2px; }
+.activity-older summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--primary-color); }
 .overview .setup-card { max-width: none; }
 /* What is set up, on every Overview (DL-276): four columns, stacked on a narrow panel. */
 .vocabulary-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
@@ -470,7 +477,6 @@ section.vocabulary { max-width: 720px; }
 }
 .setup-link:hover { background: var(--secondary-background-color); }
 .vocabulary-terms .status { margin: 0; }
-.activity-empty { margin: 8px 0 4px; font-weight: 500; }
 .framework-tag { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; }
 .mdi { flex: none; color: var(--state-icon-color, var(--secondary-text-color)); }
 .assigned { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 4px; }

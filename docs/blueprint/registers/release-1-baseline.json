@@ -25,14 +25,14 @@
   {
    "n": 1,
    "metric": "Total active requirements",
-   "value": 2524,
+   "value": 2529,
    "source": "requirements.json",
    "rule": "status ACTIVE"
   },
   {
    "n": 2,
    "metric": "Release 1.0 requirements",
-   "value": 2487,
+   "value": 2492,
    "source": "requirements.json",
    "rule": "release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY)"
   },
@@ -53,7 +53,7 @@
   {
    "n": 5,
    "metric": "Requirements not yet implemented",
-   "value": 1040,
+   "value": 1045,
    "source": "this register",
    "rule": "delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency)"
   },
@@ -67,7 +67,7 @@
   {
    "n": 7,
    "metric": "Cross-cutting or shared requirements",
-   "value": 708,
+   "value": 713,
    "source": "this register",
    "rule": "mapped to more than one Release 1.0 work package"
   },
@@ -1065,8 +1065,8 @@
     "CAP-090"
    ],
    "release": "R1-COMMITTED",
-   "requirements": 100,
-   "requirement_ids": "BW-REQ-0045 to BW-REQ-0048, BW-REQ-0145, BW-REQ-0320, BW-REQ-0395, BW-REQ-0478, BW-REQ-0612, BW-REQ-0921, BW-REQ-1034 to BW-REQ-1035, BW-REQ-1403, BW-REQ-1406 to BW-REQ-1409, BW-REQ-1412, BW-REQ-1586 to BW-REQ-1603, BW-REQ-1682 to BW-REQ-1688, BW-REQ-1791 to BW-REQ-1793, BW-REQ-2128 to BW-REQ-2139, BW-REQ-2145 to BW-REQ-2185, BW-REQ-2233",
+   "requirements": 105,
+   "requirement_ids": "BW-REQ-0045 to BW-REQ-0048, BW-REQ-0145, BW-REQ-0320, BW-REQ-0395, BW-REQ-0478, BW-REQ-0612, BW-REQ-0921, BW-REQ-1034 to BW-REQ-1035, BW-REQ-1403, BW-REQ-1406 to BW-REQ-1409, BW-REQ-1412, BW-REQ-1586 to BW-REQ-1603, BW-REQ-1682 to BW-REQ-1688, BW-REQ-1791 to BW-REQ-1793, BW-REQ-2128 to BW-REQ-2139, BW-REQ-2145 to BW-REQ-2185, BW-REQ-2233, BW-REQ-2528 to BW-REQ-2532",
    "contracts": [
     "docs/contracts/concierge-contract.md",
     "docs/contracts/continuity-contract.md",
@@ -1586,8 +1586,8 @@
     "CAP-091"
    ],
    "release": "R1-COMMITTED",
-   "requirements": 265,
-   "requirement_ids": "BW-REQ-0641 to BW-REQ-0817, BW-REQ-1345 to BW-REQ-1347, BW-REQ-1537 to BW-REQ-1548, BW-REQ-1586, BW-REQ-1588, BW-REQ-1596 to BW-REQ-1599, BW-REQ-1682 to BW-REQ-1688, BW-REQ-1791 to BW-REQ-1793, BW-REQ-1804 to BW-REQ-1806, BW-REQ-1991 to BW-REQ-2004, BW-REQ-2128 to BW-REQ-2139, BW-REQ-2145 to BW-REQ-2157, BW-REQ-2176 to BW-REQ-2185, BW-REQ-2473 to BW-REQ-2476, BW-REQ-2484",
+   "requirements": 270,
+   "requirement_ids": "BW-REQ-0641 to BW-REQ-0817, BW-REQ-1345 to BW-REQ-1347, BW-REQ-1537 to BW-REQ-1548, BW-REQ-1586, BW-REQ-1588, BW-REQ-1596 to BW-REQ-1599, BW-REQ-1682 to BW-REQ-1688, BW-REQ-1791 to BW-REQ-1793, BW-REQ-1804 to BW-REQ-1806, BW-REQ-1991 to BW-REQ-2004, BW-REQ-2128 to BW-REQ-2139, BW-REQ-2145 to BW-REQ-2157, BW-REQ-2176 to BW-REQ-2185, BW-REQ-2473 to BW-REQ-2476, BW-REQ-2484, BW-REQ-2528 to BW-REQ-2532",
    "contracts": [
     "docs/contracts/foundation-contract.md",
     "docs/contracts/identity-contract.md"
@@ -2482,7 +2482,7 @@
     "WP-30",
     "WP-76"
    ],
-   "requirements": 51
+   "requirements": 56
   },
   {
    "id": "CAP-092",
@@ -58513,6 +58513,126 @@
    "implementation": "PARTIAL",
    "verification": [
     "WP-24"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2528",
+   "feature": "CAP-091",
+   "component": "CMP-EXP",
+   "contract": "docs/contracts/foundation-contract.md",
+   "work_packages": [
+    "WP-30",
+    "WP-76"
+   ],
+   "issues": [
+    "#237",
+    "#252"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": true,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-30",
+    "WP-76"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2529",
+   "feature": "CAP-091",
+   "component": "CMP-EXP",
+   "contract": "docs/contracts/foundation-contract.md",
+   "work_packages": [
+    "WP-30",
+    "WP-76"
+   ],
+   "issues": [
+    "#237",
+    "#252"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": true,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-30",
+    "WP-76"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2530",
+   "feature": "CAP-091",
+   "component": "CMP-EXP",
+   "contract": "docs/contracts/foundation-contract.md",
+   "work_packages": [
+    "WP-30",
+    "WP-76"
+   ],
+   "issues": [
+    "#237",
+    "#252"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": true,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-30",
+    "WP-76"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2531",
+   "feature": "CAP-091",
+   "component": "CMP-EXP",
+   "contract": "docs/contracts/foundation-contract.md",
+   "work_packages": [
+    "WP-30",
+    "WP-76"
+   ],
+   "issues": [
+    "#237",
+    "#252"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": true,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-30",
+    "WP-76"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2532",
+   "feature": "CAP-091",
+   "component": "CMP-EXP",
+   "contract": "docs/contracts/foundation-contract.md",
+   "work_packages": [
+    "WP-30",
+    "WP-76"
+   ],
+   "issues": [
+    "#237",
+    "#252"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": true,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-30",
+    "WP-76"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   }

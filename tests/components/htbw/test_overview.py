@@ -188,7 +188,7 @@ async def test_what_cannot_be_read_or_is_nowhere_is_said(home: Home) -> None:  #
     for unreadable in (None, {"connections": []}):
         with patch("custom_components.htbw.overview.trust_content", return_value=unreadable):
             view = await _ok(home.alex, {"type": COMMAND_OVERVIEW_GET, "subject": ALEX_PAGE})
-            assert view == {"items": None}
+            assert view["items"] is None
     with patch("custom_components.htbw.websocket.household_entry", return_value=None):
         gone = await _call(home.alex, {"type": COMMAND_OVERVIEW_GET, "subject": "home"})
         assert not gone["success"]

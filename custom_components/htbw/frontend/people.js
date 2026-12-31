@@ -14,6 +14,7 @@
 // own, creates nothing in Home Assistant, and shows only what later updates will add.
 
 import { mdiIcon } from "./combobox.js";
+import { activityColumn } from "./activity.js";
 import { conciergeCard, conciergeOverview } from "./concierge.js";
 import { connectionsCard } from "./connections.js";
 import { frameworkSections } from "./framework-section.js";
@@ -646,8 +647,8 @@ function trackersOff(trackers, person, setupPath) {
 // A Person's Overview tab, the default. Left, about two-thirds, in Framework sections
 // (DL-239, standard section 14.5): Person Status under Concierge, care and responsibility
 // under Stewardship, Identity & Evidence under Identity, and the Person's Home Assistant
-// device trackers under Foundation. Right: Activity & Evidence, outside every section,
-// which says there is nothing yet rather than inventing any. Voice Identity detail is the
+// device trackers under Foundation. Right: Activity & Evidence, outside every section, for the
+// Person and their caretaker only (DL-278). Voice Identity detail is the
 // Person's own: no one else, an administrator included, sees another Person's steps (L-6).
 //
 // It is the Person's dashboard (DL-273): everything set up in Setup is here too, with its
@@ -716,7 +717,7 @@ export function renderPersonOverview(state, { isAdmin = false, notice = null, co
     },
     collapsed,
   );
-  return html`${noticeFor(person, notice)}<section class="room overview" aria-label="${STRINGS.tabs.overview}"><div class="overview-layout"><div class="overview-main">${main}</div></div></section>`;
+  return html`${noticeFor(person, notice)}<section class="room overview" aria-label="${STRINGS.tabs.overview}"><div class="overview-layout"><div class="overview-main">${main}</div>${activityColumn(overview, live)}</div></section>`;
 }
 
 function signInText(account) {

@@ -6,6 +6,7 @@
 // long-term statistics, the ones its Energy dashboard shows, as the signed-in user. Nothing is
 // stored and no meter is ever changed (DL-252).
 
+import { activityColumn } from "./activity.js";
 import { frameworkSections } from "./framework-section.js";
 import { html } from "./html.js";
 import { setupOverviewCard } from "./overview.js";
@@ -118,5 +119,5 @@ export function renderEntireHomeOverview({ isAdmin = false, setupPath, overview 
     },
     collapsed,
   );
-  return html`<section class="room overview" aria-label="${STRINGS.tabs.overview}"><div class="overview-layout"><div class="overview-main">${main}</div></div></section>`;
+  return html`<section class="room overview" aria-label="${STRINGS.tabs.overview}"><div class="overview-layout"><div class="overview-main">${main}</div>${activityColumn(overview, live)}</div></section>`;
 }

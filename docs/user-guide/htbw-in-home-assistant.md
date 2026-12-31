@@ -341,6 +341,21 @@ approval**. The choice appears under **Operational Trust** on the Setup page whe
 - **Voice requests do not use these levels or the 2nd approval yet.** Today they decide what each Overview
   shows.
 
+### Activity & Evidence
+
+Each Overview has an **Activity & Evidence** column when there is something for you to see: what was changed, when
+and by whom, newest first. It comes from BehavesWell's own records, so changes made before this column existed are
+there too. Nothing is added to Home Assistant's Activity page, which everybody can read.
+
+| Page | What it lists | Who sees it |
+|---|---|---|
+| A person | Voice consent, connected services, trackers, caretakers, how sure to be who is asking, Role and Minor | That person and their caretaker |
+| Entire Home | Permissions, Confirm who is asking, roles, Room Postures, the home's vocabulary and AI source | Administrators |
+| A Place | Room Posture changes; how sure to be who is asking for its devices (administrators) | Anyone who may view its Room Posture |
+
+In a Place, only you see your own name on a Room Posture change. Others see that somebody else made it, because a
+name would tell where you were.
+
 ### Places
 
 - **Places** shows every Home Assistant Area as a card, grouped by its Home Assistant Floor in the order
@@ -549,7 +564,9 @@ The App supports **amd64** and **aarch64** systems only.
   set up is used by its Overviews, by the conversation agents it creates, and by later updates.
 - Voices are not recognized yet, and voice requests do not use **Confirm who is asking**, **2nd approval**,
   **Device Trackers** or **Preferred voice** yet.
-- BehavesWell Core does not record activity yet. **Activity & Evidence** appears on each Overview when it does.
+- **Activity & Evidence** shows changes made in BehavesWell, not yet what devices did or why. Changes to a Room's
+  vocabulary, a Personal Concierge, and where a capability belongs are not listed yet. A person's Role and Minor,
+  the home's vocabulary and AI source, and renamed roles and postures show only their latest change.
 - **Assets** and **Review & Readiness** arrive in later updates.
 - Learned behavior, such as remembering a volume or light level you keep, is not available yet.
 - The App is built on your device; prebuilt images are not published yet.

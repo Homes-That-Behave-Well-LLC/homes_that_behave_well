@@ -31,9 +31,9 @@ function attribute(hass, state, name) {
 }
 
 // When an event starts, in the user's own language, clock and time zone; an all-day event has
-// no time. ``start`` is Home Assistant's: { dateTime } or { date }.
-function eventTime(hass, start) {
-  const day = { weekday: "short", month: "short", day: "numeric" };
+// no time. ``start`` is Home Assistant's: { dateTime } or { date }. ``year`` adds the year.
+export function eventTime(hass, start, { year = false } = {}) {
+  const day = { weekday: "short", month: "short", day: "numeric", ...(year ? { year: "numeric" } : {}) };
   const language = hass.locale?.language ?? hass.language;
   if (!start.dateTime) {
     const [year, month, date] = start.date.split("-").map(Number);

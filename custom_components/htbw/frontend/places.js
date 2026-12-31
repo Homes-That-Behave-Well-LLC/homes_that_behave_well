@@ -6,6 +6,7 @@
 // DL-159 overlay over member Areas (DL-162). Foundation (Layer 0) owns Room Interaction Function
 // Assignments and Room vocabulary, so both are shown under the Foundation perspective.
 
+import { activityColumn } from "./activity.js";
 import { nativeIcon } from "./area-icon.js";
 import { combobox, iconName, mdiIcon } from "./combobox.js";
 import { entityIcon } from "./entity-icon.js";
@@ -1273,7 +1274,7 @@ function vocabularyOverview(overview, live, setupPath, canChange) {
 
 // The Overview tab of a selected Place: the default (DL-214), in Framework sections (DL-239):
 // Room Status under Concierge, Room Environment under Truth, Room Interaction and Vocabulary
-// under Foundation. Activity & Evidence joins it when Core records activity (WP-30B, DL-276).
+// under Foundation. Activity & Evidence is beside them (DL-278).
 export function renderPlaceOverview(
   state,
   { isAdmin, setupPath, dirty = false, postureChange = null, overview = null, live = null, trust = null, collapsed = new Set() },
@@ -1317,5 +1318,5 @@ export function renderPlaceOverview(
           ],
         };
   const main = frameworkSections("place-overview", parts, collapsed);
-  return html`<section class="room overview" aria-label="${STRINGS.tabs.overview}">${intro}${refreshFailed}${unsaved}<div class="overview-layout"><div class="overview-main">${main}</div></div></section>`;
+  return html`<section class="room overview" aria-label="${STRINGS.tabs.overview}">${intro}${refreshFailed}${unsaved}<div class="overview-layout"><div class="overview-main">${main}</div>${activityColumn(overview, live)}</div></section>`;
 }
