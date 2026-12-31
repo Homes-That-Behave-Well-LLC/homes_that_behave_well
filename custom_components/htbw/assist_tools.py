@@ -17,6 +17,7 @@ import probatio
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import llm
 
+from .assist_api import NOT_AVAILABLE
 from .assist_requests import (
     Asker,
     Reply,
@@ -152,7 +153,7 @@ class NotAvailableTool(_Tool):
     @override
     async def _async_reply(self, hass: HomeAssistant, args: dict[str, Any]) -> Reply:
         self.handling.not_available = True
-        return Reply(Result.UNKNOWN, "BehavesWell will take it from here.")
+        return Reply(Result.UNKNOWN, NOT_AVAILABLE)
 
 
 class BehavesWellAPI(llm.API):

@@ -572,6 +572,22 @@ async def test_the_ai_uses_behaveswells_tools_as_the_person_asking(ai: House) ->
     assert PIN not in str(ai.asked)
 
 
+async def test_what_the_ai_cannot_do_is_never_said_in_its_own_code(ai: House) -> None:
+    """The agent calls the tool once, then only repeats what it said: both are "not known"."""
+
+    async def _act(_agent: str, text: str) -> str:
+        if "cosy" in text:
+            await _tool(ai, "set_room_posture", room="Den", posture="Night")
+        if "news" in text:
+            return (await _tool(ai, "not_available"))["say"]
+        return "NOT_AVAILABLE."
+
+    ai.act = _act
+    for asked in ("Any news?", "Read me the home calendar"):
+        assert (await ai.say(asked)).text == "I don't know how to do that yet."
+    assert (await ai.say("Make it cosy", "tablet")).text == "You can't use that here."
+
+
 async def test_the_tools_exist_only_while_behaveswell_handles_a_request(house: House) -> None:
     """BW-REQ-2576: the same AI agent used another way can do nothing with them."""
     assert HANDLING.get() is None

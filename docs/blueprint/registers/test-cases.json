@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1656,
+  "cases": 1657,
   "cited": 258,
-  "file_level_only": 1398
+  "file_level_only": 1399
  },
  "entries": [
   {
@@ -487,6 +487,25 @@
    "cites": [
     "DL-285"
    ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_assist.py::test_what_the_ai_cannot_do_is_never_said_in_its_own_code",
+   "file": "tests/components/htbw/test_assist.py",
+   "runner": "pytest",
+   "behaviour": "The agent calls the tool once, then only repeats what it said: both are \"not known\".",
+   "cites": [],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -36568,7 +36587,7 @@
  ],
  "requirement_counts": {
   "REQUIREMENT": 410,
-  "UNRESOLVED": 608,
+  "UNRESOLVED": 609,
   "FEATURE-LEVEL ONLY": 638
  }
 }

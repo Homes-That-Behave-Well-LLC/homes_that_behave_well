@@ -28,7 +28,7 @@ from homeassistant.helpers.chat_session import async_get_chat_session
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.start import async_at_started
 
-from .assist_api import API_ID
+from .assist_api import API_ID, NOT_AVAILABLE
 from .assist_pin import PIN_MAX, PIN_MIN, pins
 from .assist_requests import (
     Asker,
@@ -297,11 +297,14 @@ class BehavesWellAssistant(conversation.ConversationEntity):
             )
         finally:
             HANDLING.reset(token)
+        unavailable = handling.not_available
+        if answer is not None and NOT_AVAILABLE in answer:
+            answer, unavailable = None, True
         if handling.refused:
             return Reply(
                 Result.REFUSED, answer or "You can't use that here.", identify=handling.identify
             )
-        if handling.not_available or (answer is None and not handling.answered):
+        if unavailable or (answer is None and not handling.answered):
             return Reply(Result.UNKNOWN)
         return Reply(Result.ANSWERED, answer or "Done.")
 
