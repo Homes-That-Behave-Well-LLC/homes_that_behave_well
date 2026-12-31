@@ -136,6 +136,9 @@ Owner-approved 2026-12-28.
   (DL-280).
 - One tracker alone must never make a probable Room more than Moderate, and trackers alone never more than High
   (DL-280).
+- When a Person's devices are in different Rooms at the same level, the Room of the device they called more reliable must
+  be the probable one, at the lowered level. When none is more reliable, no Room may be picked (DL-284).
+- A device in a Place whose Person is probably elsewhere must be shown as the device, never as that Person being there (DL-284).
 - A source a home does not have, or that says nothing, must never lower a probable Room (DL-280).
 - When more than one Person may be in the Room, who did something there must be left open, never given to the
   likelier one (DL-280).

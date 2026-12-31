@@ -4,8 +4,8 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1618,
-  "cited": 249,
+  "cases": 1619,
+  "cited": 250,
   "file_level_only": 1369
  },
  "entries": [
@@ -15847,16 +15847,18 @@
    "id": "tests/components/htbw/test_room_presence.py::test_two_devices_that_disagree_leave_the_room_unclear",
    "file": "tests/components/htbw/test_room_presence.py",
    "runner": "pytest",
-   "behaviour": "Neither Room is picked when each has one device.",
+   "behaviour": "BW-REQ-2553: no Room is picked between equals; the more reliable device decides.",
    "cites": [],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
-   "requirement_link": "UNRESOLVED",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-2553"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -30141,12 +30143,13 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/place-overview.test.mjs::Room Environment shows the Place's presence sensors and Bluetooth proxies (DL-281)",
+   "id": "tests/frontend/place-overview.test.mjs::Room Environment shows the Place's presence sensors and Device Detectors (DL-281, DL-284)",
    "file": "tests/frontend/place-overview.test.mjs",
    "runner": "node:test",
-   "behaviour": "Room Environment shows the Place's presence sensors and Bluetooth proxies (DL-281)",
+   "behaviour": "Room Environment shows the Place's presence sensors and Device Detectors (DL-281, DL-284)",
    "cites": [
-    "DL-281"
+    "DL-281",
+    "DL-284"
    ],
    "components": [],
    "capabilities": [],
@@ -32385,6 +32388,27 @@
    "behaviour": "a Place shows who is probably there, each device's room and who reported it (DL-281)",
    "cites": [
     "DL-281"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/room-presence.test.mjs::a device left here names no one here; two equal rooms say so (DL-284)",
+   "file": "tests/frontend/room-presence.test.mjs",
+   "runner": "node:test",
+   "behaviour": "a device left here names no one here; two equal rooms say so (DL-284)",
+   "cites": [
+    "DL-284"
    ],
    "components": [],
    "capabilities": [],
@@ -35796,7 +35820,7 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 396,
+  "REQUIREMENT": 397,
   "UNRESOLVED": 584,
   "FEATURE-LEVEL ONLY": 638
  }

@@ -167,7 +167,7 @@ test("D: Room Environment shows what each reading is called and its value, never
   assert.ok(view("/places/study/setup", ADMIN, STUDY).includes("ha-state-icon"), "Room Setup keeps its approved native icons");
 });
 
-test("Room Environment shows the Place's presence sensors and Bluetooth proxies (DL-281)", () => {
+test("Room Environment shows the Place's presence sensors and Device Detectors (DL-281, DL-284)", () => {
   const item = (name, capability, details, ...ids) => ({ key: name, name, capability, details, resources: ids.map((id) => ({ entity_id: id, name: "Model X", missing: false })) });
   const hass = { states: { "binary_sensor.a": { state: "on", attributes: {} } }, formatEntityState: () => "Detected" };
   const items = [item("Anyone <b>", "occupancy", "shown", "binary_sensor.a"), item("Movement", "binary_sensor.motion", "not_permitted", "binary_sensor.m"), item("Lamp", "lights", "shown", "light.x")];
@@ -176,9 +176,9 @@ test("Room Environment shows the Place's presence sensors and Bluetooth proxies 
   assert.match(shown, /<span>Anyone &lt;b&gt;<\/span><\/dt><dd><div><span class="setup-value" data-live-entity="binary_sensor\.a" data-live-capability="occupancy">Detected</);
   assert.ok(!shown.includes("Model X") && !shown.includes("Lamp"), "called by its vocabulary name; only presence and motion");
   assert.ok(shown.includes("<span>Movement</span>") && !shown.includes("binary_sensor.m\""), "what may not be viewed has no value");
-  assert.match(shown, /Study &lt;i&gt;: <span class="setup-value">Listening<\/span>/);
+  assert.match(shown, /Study &lt;i&gt;: <span class="setup-value">Working<\/span>/);
   assert.match(shown, /Desk: <span class="subject-meta">Turned off in Home Assistant<\/span>/);
-  assert.ok(shown.includes("never who") && shown.includes("only shows them here"));
+  assert.ok(shown.includes("never who") && shown.includes("not sound. Home Assistant calls them Bluetooth proxies"));
   assert.match(card([], []), /None in this Place/);
   const none = card(undefined, []);
   assert.ok(!none.includes("Bluetooth") && !none.includes("data-presence-row"), "a home without them sees nothing about them");

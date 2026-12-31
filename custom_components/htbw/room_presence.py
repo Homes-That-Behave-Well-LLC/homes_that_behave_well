@@ -13,7 +13,8 @@ no integration is named here. A home with none gets "not known".
   Very High.
 - A device that lost its Room is remembered there for two minutes, counting for less after
   half a minute. One that keeps going back and forth counts for less.
-- A device in another Room counts against this one.
+- A device in another Room counts against this one. When that leaves two Rooms level, the device
+  the Person called more reliable decides; when neither is, no Room is picked (DL-284).
 - Occupancy says somebody is there and never who. When every occupancy sensor of the Room
   detects nobody, the device may have been left there, so it counts for less. A motion sensor
   that is off says nothing: people sit still.
@@ -91,7 +92,7 @@ SWITCHING_RETURNS = 2
 # Engineering starting values, not the household's and not measured (DL-280; OD-16). They only
 # order what is shown. A new version is a new decision.
 ROOM_PRESENCE_POLICY = FusionPolicy(
-    version="room-presence-1",
+    version="room-presence-2",
     bands={BAND_LOW: 1, BAND_MODERATE: 2, BAND_HIGH: 3, BAND_VERY_HIGH: 4},
     purposes={
         Purpose.ROOM_PRESENCE: PurposeRule(
@@ -348,6 +349,33 @@ def assess_room(
     )
 
 
+_BANDS = (None, BAND_LOW, BAND_MODERATE, BAND_HIGH, BAND_VERY_HIGH)
+
+
+def probable_rooms(
+    person_id: str, own: list[Reading], detected: Mapping[str, str | None], at: datetime
+) -> tuple[list[str], str | None]:
+    """Where this Person probably is, and the level: one Room, or several nothing tells apart.
+
+    ``detected`` has every Room their devices report. Between Rooms at the same level, the one
+    whose device the Person called more reliable is it (DL-284). The level stays lowered.
+    """
+    found = {
+        room: answer.band
+        for room, seen in detected.items()
+        if (answer := assess_room(room, own, seen, people=frozenset({person_id}), at=at)).state
+        is AssertionState.KNOWN
+    }
+    best = max(found.values(), key=_BANDS.index, default=None)
+    rooms = [room for room, band in found.items() if band == best]
+    if len(rooms) > 1:
+        trust = {
+            room: max(_BANDS.index(r.reliability) for r in own if r.room == room) for room in rooms
+        }
+        rooms = [room for room in rooms if trust[room] == max(trust.values())]
+    return rooms, best
+
+
 def room_presence_view(
     hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
 ) -> dict[str, Any]:
@@ -371,15 +399,7 @@ def room_presence_view(
         room: _detected(hass, entry, user, trust, room)
         for room in sorted({r.room for r in own if r.room is not None})
     }
-    found = {
-        room: answer.band
-        for room, seen in detected.items()
-        if (answer := assess_room(room, own, seen, people=frozenset({person_id}), at=at)).state
-        is AssertionState.KNOWN
-    }
-    order = [None, BAND_LOW, BAND_MODERATE, BAND_HIGH, BAND_VERY_HIGH]
-    best = max(found.values(), key=order.index, default=None)
-    rooms = [room for room, band in found.items() if band == best]
+    rooms, best = probable_rooms(person_id, own, detected, at)
 
     areas = ar.async_get(hass)
 
@@ -452,7 +472,8 @@ def place_presence_view(
 
     A Person is named only to whoever may see their trackers (DL-280). Anybody else is only
     somebody, and only to an account whose role may view whether somebody is there. ``access``
-    is ``none`` when there is nothing this account could ever be told.
+    is ``none`` when there is nothing this account could ever be told. A named Person with a
+    device here who is probably elsewhere has no ``band``; ``elsewhere`` has the other Rooms.
     """
     trust = trust_content(entry.runtime_data.stores)
     at = dt_util.utcnow()
@@ -471,25 +492,23 @@ def place_presence_view(
     here = _areas_of(entry, place_id)
     detected = {
         room: _detected(hass, entry, user, trust, room)
-        for room in {r.room for r in readings if r.room is not None} & here
+        for room in sorted({r.room for r in readings if r.room is not None})
     }
-    order = [None, BAND_LOW, BAND_MODERATE, BAND_HIGH, BAND_VERY_HIGH]
     areas = ar.async_get(hass)
     viewer = linked_person_id(hass, user)
     people: list[dict[str, Any]] = []
     unnamed = False
     for person_id in tracked:
         own = [r for r in readings if r.person_id == person_id]
-        bands = [
-            answer.band
-            for room, seen in detected.items()
-            if (answer := assess_room(room, own, seen, people=frozenset({person_id}), at=at)).state
-            is AssertionState.KNOWN
-        ]
-        if not bands:
-            continue
+        theirs = {r.room for r in own if r.room is not None}
+        rooms, band = probable_rooms(
+            person_id, own, {room: detected[room] for room in detected if room in theirs}, at
+        )
+        probably_here = not here.isdisjoint(rooms)
         if person_id not in visible:
-            unnamed = somebody
+            unnamed = unnamed or (somebody and probably_here)
+            continue
+        if not rooms or here.isdisjoint(theirs):
             continue
         trackers = []
         for r in own:
@@ -509,11 +528,16 @@ def place_presence_view(
             {
                 "name": _person_name(hass, person_id),
                 "is_self": person_id == viewer,
-                "band": max(bands, key=order.index),
+                "band": band if probably_here else None,
+                "elsewhere": [
+                    area.name
+                    for room in rooms
+                    if room not in here and (area := areas.async_get_area(room)) is not None
+                ],
                 "trackers": trackers,
             }
         )
-    people.sort(key=lambda p: (-order.index(p["band"]), p["name"].casefold()))
+    people.sort(key=lambda p: (-_BANDS.index(p["band"]), p["name"].casefold()))
     return {"access": "open", "people": people, "unnamed": unnamed}
 
 

@@ -38,11 +38,19 @@ export function placePresenceRow(view) {
   const lines = [];
   if (view.access === "open") {
     for (const person of view.people) {
+      // A device here whose Person is probably elsewhere was likely left here (DL-284).
+      const away = person.band === null;
       const trackers = person.trackers.map((t) => {
-        const text = trackerText(t, [t.here ? t.room : ""]);
+        const text = trackerText(t, away ? [] : [t.here ? t.room : ""]);
         return html`<li>${t.name}: ${text}${t.source ? ` (${R.from(t.source)})` : ""}</li>`;
       });
-      lines.push(html`<div data-place-person="${person.band}"><strong class="setup-value">${person.is_self ? R.youHere : person.name} (${R.levels[person.band]})</strong><ul class="references plain">${trackers}</ul></div>`);
+      const names = person.trackers.filter((t) => t.here).map((t) => t.name);
+      const said = away
+        ? R.deviceOnly(names, person.is_self ? null : person.name, person.elsewhere)
+        : person.elsewhere.length
+          ? R.hereOr(person.is_self ? null : person.name, person.elsewhere, R.levels[person.band])
+          : `${person.is_self ? R.youHere : person.name} (${R.levels[person.band]})`;
+      lines.push(html`<div data-place-person="${person.band ?? "elsewhere"}"><${away ? html`span` : html`strong`} class="setup-value">${said}</${away ? html`span` : html`strong`}><ul class="references plain">${trackers}</ul></div>`);
     }
     if (view.unnamed) {
       lines.push(html`<div data-place-somebody>${R.somebodyMayBeHere}</div>`);

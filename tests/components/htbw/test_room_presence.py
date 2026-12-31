@@ -211,7 +211,7 @@ async def test_the_page_follows_the_person_and_a_dropout(
 async def test_two_devices_that_disagree_leave_the_room_unclear(
     hass: HomeAssistant, tmp_path: Path, hass_ws_client: Any, hass_admin_user: MockUser
 ) -> None:
-    """Neither Room is picked when each has one device."""
+    """BW-REQ-2553: no Room is picked between equals; the more reliable device decides."""
     await _household(hass, tmp_path, hass_admin_user)
     _tracked(hass)
     phone = er.async_get(hass).async_get(PHONE)
@@ -223,6 +223,10 @@ async def test_two_devices_that_disagree_leave_the_room_unclear(
         assert (await _choose(client, "high", tracker=tracker))["success"]
     view = await _follow(client)
     assert (view["rooms"], view["band"], view["others"]) == (["Kitchen", "Office"], "low", None)
+    # The one called more reliable decides, and the level stays lowered.
+    assert (await _choose(client, "very_high"))["success"]
+    view = await _follow(await hass_ws_client(hass))
+    assert (view["rooms"], view["band"]) == (["Office"], "low")
     hass.states.async_set("sensor.synthetic_phone_area", "Office")
     other = await hass_ws_client(hass)
     view = await _follow(other)
@@ -423,7 +427,21 @@ async def test_a_device_elsewhere_is_shown_and_a_merged_place_has_its_areas(
         ("Kitchen", False),
         ("Office", True),
     ]
+    assert person["elsewhere"] == ["Kitchen"], "equals: here or there"
+
+    # The watch is called more reliable: the phone was left in the Kitchen (DL-284).
+    assert (await _choose(client, "very_high"))["success"]
+    (person,) = place_presence_view(hass, entry, hass_admin_user, office)["people"]
+    assert (person["band"], person["elsewhere"]) == ("low", [])
+    (person,) = place_presence_view(hass, entry, hass_admin_user, kitchen)["people"]
+    assert (person["band"], person["elsewhere"]) == (None, ["Office"])
     module = "custom_components.htbw.room_presence"
+    with (
+        patch(f"{module}.may_see_trackers", return_value=False),
+        patch(f"{module}._may_know_somebody_is_there", return_value=True),
+    ):
+        assert place_presence_view(hass, entry, hass_admin_user, office)["unnamed"]
+        assert not place_presence_view(hass, entry, hass_admin_user, kitchen)["unnamed"]
     merged_id = f"{MERGED_ID_PREFIX}test"
     record = merged_place_record(merged_id, "Both", [office, kitchen])
 
@@ -434,6 +452,7 @@ async def test_a_device_elsewhere_is_shown_and_a_merged_place_has_its_areas(
 
     (person,) = merged_view(record["data"])["people"]
     assert all(t["here"] for t in person["trackers"])
+    assert (person["band"], person["elsewhere"]) == ("low", [])
     assert merged_view({})["people"] == []
     with patch(f"{module}._readings", side_effect=ValueError):
         view = place_presence_view(hass, entry, hass_admin_user, office)

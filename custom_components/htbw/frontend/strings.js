@@ -524,16 +524,17 @@ export const STRINGS = Object.freeze({
     commissioned: "Commissioned",
     interactionIntro: "The devices BehavesWell uses to listen, speak and interact in this Place.",
     environmentIntro: "The readings in this Place, by what you call them.",
-    proxies: "Bluetooth proxies",
+    // What Home Assistant calls Bluetooth proxies (Owner, DL-284).
+    proxies: "Device Detectors",
     proxiesNone: "None in this Place",
     proxyStatus: Object.freeze({
-      listening: "Listening",
+      listening: "Working",
       not_connected: "Not connected",
       turned_off: "Turned off in Home Assistant",
     }),
     proxiesNote:
-      "Bluetooth proxies help Home Assistant work out which room a watch or phone is in. " +
-      "BehavesWell only shows them here.",
+      "Device Detectors notice watches and phones nearby, to help work out who is in the room. They pick up " +
+      "Bluetooth signals, not sound. Home Assistant calls them Bluetooth proxies.",
     presenceNote: "Presence and motion sensors show that somebody is here, never who.",
     vocabularyTitle: "Vocabulary",
     vocabularyIntro: "What your household calls things in this Place, and how they are now.",
@@ -1571,6 +1572,10 @@ export const STRINGS = Object.freeze({
       whoHere: "Who is probably here",
       youHere: "You",
       from: (source) => `from ${source}`,
+      // ``person`` is null for the reader.
+      deviceOnly: (devices, person, rooms) =>
+        `${devices.join(" and ")} ${devices.length > 1 ? "are" : "is"} here, but ${person ? `${person} is` : "you're"} probably in ${rooms.join(" or ")}`,
+      hereOr: (person, rooms, level) => `${person ?? "You"} may be here or in ${rooms.join(" or ")} (${level})`,
       somebodyMayBeHere: "Somebody else may be here",
       nobodyKnown: "Nobody known right now",
       placeNote:

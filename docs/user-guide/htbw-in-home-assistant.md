@@ -407,12 +407,13 @@ name would tell where you were.
   Den, stays in its own Area in Home Assistant. If an item later disappears from Home Assistant, it stays
   assigned and is marked **missing**; if it is unavailable, it is marked **unavailable**. General
   questions to AI follow the Person, so AI is not chosen here.
-- **Room Environment** on the Overview also lists the Place's presence and motion sensors, and the Bluetooth
-  proxies Home Assistant has in that Area: *Listening*, *Not connected* or *Turned off in Home Assistant*. The
-  Area is the one on the proxy's page under Home Assistant's Bluetooth integration, else the one on its own
+- **Room Environment** on the Overview also lists the Place's presence and motion sensors, and the **Device
+  Detectors** in that Area, which notice watches and phones nearby (Home Assistant calls them Bluetooth proxies): *Working*, *Not connected* or *Turned off in Home Assistant*. The
+  Area is the one on the detector's page under Home Assistant's Bluetooth integration, else the one on its own
   integration's page. Receivers that don't use Home Assistant's Bluetooth integration can't be listed.
   **Who is probably here** names you and anyone you are the caretaker of, with a level, the room each allowed
-  device reports and which integration says so. Anyone else is only "Somebody else may be here". It is a
+  device reports and which integration says so. If only a device seems to be here, it says where that person
+  probably is instead. Anyone else is only "Somebody else may be here". It is a
   likelihood, and nothing uses it to allow or refuse anything.
 - **Room Environment** chooses the temperature and humidity sources for the Place. They are saved as the
   Area's own Home Assistant settings.
@@ -473,14 +474,15 @@ caretaker see it, and it changes by itself while the page is open. It shows a ro
 |---|---|
 | One watch or phone | At most Moderate: it may have been left behind, or be placed in the next room by mistake |
 | Two devices that agree | Up to High |
-| Devices in different rooms, one that keeps switching, or a room whose presence sensor detects nobody | Lowers it |
+| Devices in different rooms | Lowers it. The device set as more reliable decides the room; if none is, no room is picked |
+| A device that keeps switching rooms, or a room whose presence sensor detects nobody | Lowers it |
 | A sensor the home doesn't have, or a device that reports no room | Changes nothing |
 
 It also says who it probably was if something happened in that room now. When more than one person may be there,
 it doesn't pick one. People without an allowed tracker can't be counted. It is a likelihood, not proof, and
 nothing uses it to allow or refuse anything. Where devices were is kept in memory for five minutes and never saved.
 Presence sensors count when they are in the Place's vocabulary.
-A Place's Overview shows its presence sensors and Bluetooth proxies under **Room Environment**.
+A Place's Overview shows its presence sensors and Device Detectors under **Room Environment**.
 
 **Setup** has these cards:
 
