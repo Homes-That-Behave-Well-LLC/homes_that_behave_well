@@ -689,7 +689,8 @@ thermostats and humidifiers.
 
 Needs Home Assistant's **Music Assistant** integration. After adding it, select **Refresh Capabilities** in **Entire Home** >
 **Setup** and accept **Music & Audio** for the Entire Home. Your speakers stay under **Media**. To play in a room, a role needs
-**Can control** for both. Each room plays on its **Spoken response output** speaker, which Music Assistant must have too.
+**Can control** for both. Each room plays on its **Spoken response output** speaker, which Music Assistant must have too. If you choose another speaker while music plays, "Stop the music" still
+stops the first one.
 
 | Ask | For example |
 |---|---|

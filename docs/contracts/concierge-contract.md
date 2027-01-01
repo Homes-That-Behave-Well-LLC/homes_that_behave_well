@@ -323,6 +323,8 @@ Room Posture, general questions, the PIN and the fallback. Core 0.33.0 adds cale
   is playing must always be said, and a written answer must always be whole (DL-302).
 - Guest must have the same choices, and they must apply to a voice request by anybody not known at Moderate or above, about
   the Place they are in (DL-303).
+- A Place's music must be found, paused and stopped on every speaker in its vocabulary that Music Assistant is playing on,
+  not only on the one chosen for answers, and new music there must end what its other speakers still play (DL-301).
 - *Play music*, with nothing paused there, must play a known Person's own playlist. For anybody else, and for a Person
   without one, it must play the house playlist where one is chosen (DL-303).
 - The house playlist must be chosen by an administrator from what the home itself may use, never from a Person's private

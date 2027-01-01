@@ -94,7 +94,7 @@ from .room_audio import (
     speakers_now,
 )
 from .room_volumes import CAPABILITY as MEDIA
-from .room_volumes import place_speakers, speaker_group
+from .room_volumes import other_speakers, place_speakers, speaker_group
 from .security_levels import BAND_MODERATE, BANDS, OWNER_HOME, OWNER_PLACE, own_resource
 from .speaker_groups import async_new_music
 
@@ -111,16 +111,14 @@ _SERVICES = {
 }
 # What is recorded (DL-307): that the music started, stopped or moved, and nothing else.
 _RECORDED = {Act.PAUSE: PAUSED, Act.STOP: STOPPED, Act.RESUME: RESUMED}
-_CHOOSING = {
+_STARTING = {
     Act.PLAY,
     Act.MY_PLAYLIST,
     Act.HOUSE_PLAYLIST,
     Act.FAVORITES,
     Act.MORE_LIKE_THIS,
-    Act.SHUFFLE_ON,
-    Act.SHUFFLE_OFF,
-    Act.MOVE,
 }
+_CHOOSING = {*_STARTING, Act.SHUFFLE_ON, Act.SHUFFLE_OFF, Act.MOVE}
 _ASKING = {Act.PLAYING, *PAST}
 _WHICH_ROOM = Reply(Result.ANSWERED, "Which room do you mean?", which_room=True)
 _NOT_NOW = "Music Assistant isn't answering right now. Please try again in a moment."
@@ -149,7 +147,7 @@ def _may_choose(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, opera
 def _may_use(
     hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, room: Room, operation: str
 ) -> bool:
-    """Every speaker there, since they all play."""
+    """Every speaker there, since any of them may be playing."""
     registry = er.async_get(hass)
     return all(
         allowed(
@@ -161,7 +159,10 @@ def _may_use(
             resource=found.id if (found := registry.async_get(speaker)) is not None else speaker,
             operation=operation,
         )
-        for speaker in place_speakers(hass, entry, room.place_id)
+        for speaker in [
+            *place_speakers(hass, entry, room.place_id),
+            *other_speakers(hass, entry, room.place_id),
+        ]
     )
 
 
@@ -205,10 +206,27 @@ def _state(hass: HomeAssistant, player: str) -> str | None:
     return state.state if state is not None else None
 
 
+def _others(
+    hass: HomeAssistant, entry: HTBWConfigEntry, room: Room, wanted: str
+) -> list[tuple[str, str]]:
+    """Other speakers in the Room's vocabulary with Music Assistant's music.
+
+    Where the household chose another speaker, or none, while one played, it still plays. Only
+    Music Assistant's music counts, so a television there is never taken for it.
+    """
+    return [
+        (twin, speaker)
+        for speaker in other_speakers(hass, entry, room.place_id)
+        if (twin := player_for(hass, speaker)) is not None
+        and _state(hass, twin) == wanted
+        and has_queue(hass, twin)
+    ]
+
+
 def _active(hass: HomeAssistant, entry: HTBWConfigEntry, room: Room) -> tuple[str, str] | None:
     """The player with music there, playing before paused: as Music Assistant's where it can be.
 
-    The second is the speaker itself.
+    The speakers it uses go before its others. The second is the speaker itself.
     """
     speakers = list(place_speakers(hass, entry, room.place_id))
     if len(speakers) > 1 and (group := speaker_group(hass, entry, room.place_id)) is not None:
@@ -220,6 +238,8 @@ def _active(hass: HomeAssistant, entry: HTBWConfigEntry, room: Room) -> tuple[st
                 return twin, speaker
             if _state(hass, speaker) == wanted:
                 return speaker, speaker
+        if others := _others(hass, entry, room, wanted):
+            return others[0]
     return None
 
 
@@ -436,7 +456,12 @@ async def _async_start(
         return f"Playing{named}{there}."
 
     told = enqueue is None and await _async_tell_first(hass, entry, asker, talk, _words)
-    if not _is_playing(hass, entry, room):
+    if enqueue is None and (others := _others(hass, entry, room, STATE_PLAYING)):
+        # One Room has one music: what its other speakers still play ends.
+        data = {ATTR_ENTITY_ID: [player for player, _ in others]}
+        await async_act(hass, context, MEDIA_PLAYER_DOMAIN, "media_stop", data)
+        await async_start_at_resume(hass, entry, room.place_id)
+    elif not _is_playing(hass, entry, room):
         await async_start_at_resume(hass, entry, room.place_id)
     if not await async_play(
         hass, context, target, uris, shuffle=shuffle, enqueue=enqueue, similar=similar
@@ -663,6 +688,11 @@ async def _async_control(
         action, said = "shuffle_set", f"Shuffle is {'on' if on else 'off'}"
     else:
         action, said = _SERVICES[asked.act]
+    if asked.act in (Act.PAUSE, Act.STOP):
+        # All of it: another speaker there may be playing too.
+        more = [player for player, _ in _others(hass, entry, room, STATE_PLAYING)]
+        if extra := [player for player in more if player != active[0]]:
+            data[ATTR_ENTITY_ID] = [active[0], *extra]
 
     def _words(_music: bool, where: bool) -> str:
         return f"{said}{f' in {place}' if where else ''}."
@@ -773,7 +803,11 @@ async def async_music(
     for place in places:
         # What was played is known without the speaker being there now.
         there = place_speakers if asked.act in PAST else speakers_now
-        if not there(hass, entry, place.place_id):
+        # What already plays there can be asked about, stopped or moved with none chosen.
+        going_on = (
+            place is room and asked.act not in _STARTING and _active(hass, entry, room) is not None
+        )
+        if not there(hass, entry, place.place_id) and not going_on:
             return Reply(
                 Result.ANSWERED,
                 f"There's no speaker to use in {the(place.names[0])}. It's chosen in its Setup, "
@@ -786,13 +820,7 @@ async def async_music(
         return await _async_last_played(hass, entry, room, only_before=only)
     if target is not None:
         return await _async_move(hass, entry, asker, room, target)
-    if asked.act in (
-        Act.PLAY,
-        Act.MY_PLAYLIST,
-        Act.HOUSE_PLAYLIST,
-        Act.FAVORITES,
-        Act.MORE_LIKE_THIS,
-    ):
+    if asked.act in _STARTING:
         return await _async_play(hass, entry, asker, asked, room)
     return await _async_control(hass, entry, asker, asked, room)
 

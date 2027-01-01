@@ -278,9 +278,10 @@ def _speaker(hass: HomeAssistant, holders: list[Holder]) -> str | None:
         union_groups(holders),
         [a for holder in holders for a in holder.assignments],
     )
-    if selected is None:
-        return None
-    name, reference = selected
+    return _entity(hass, *selected) if selected is not None else None
+
+
+def _entity(hass: HomeAssistant, name: str, reference: str) -> str | None:
     if FIELD_REFERENCES[name][1] is not ReferenceType.DEVICE_ID:
         return reference
     players = [
@@ -310,6 +311,22 @@ def place_speakers(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -
     if not found and (speaker := _speaker(hass, holders)) is not None:
         found[speaker] = place_id
     return found
+
+
+def other_speakers(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> list[str]:
+    """The speakers in a Place's vocabulary that aren't the ones it uses for answers and music."""
+    used = place_speakers(hass, entry, place_id)
+    try:
+        holders = _holders(hass, entry, place_id)
+        if placements(household_content(entry) or {}).get(CAPABILITY, SCOPE_PLACE) != SCOPE_PLACE:
+            return []
+        found, _ = project_role(
+            hass, InteractionFunction.SPOKEN_RESPONSE_OUTPUT, union_groups(holders), []
+        )
+    except KeyError, TypeError, ValueError:
+        return []
+    speakers = [s for name, reference in found if (s := _entity(hass, name, reference))]
+    return [s for s in dict.fromkeys(speakers) if s not in used]
 
 
 def speaker_group(

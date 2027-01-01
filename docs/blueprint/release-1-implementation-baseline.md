@@ -122,11 +122,11 @@ R2-DEPENDENCY interface, DL-181), not every active requirement.
 <!-- generated:metrics -->
 | # | Metric | Value | Source | Counting rule |
 |---|---|---|---|---|
-| 1 | Total active requirements | 2646 | requirements.json | status ACTIVE |
-| 2 | Release 1.0 requirements | 2609 | requirements.json | release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY) |
+| 1 | Total active requirements | 2647 | requirements.json | status ACTIVE |
+| 2 | Release 1.0 requirements | 2610 | requirements.json | release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY) |
 | 3 | Release 1.0 requirements already implemented (in whole or part) | 1331 | requirements.json implementation.status | implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table) |
 | 4 | Requirements needing refactoring | 276 | this register | implemented, and a module of its feature is REFACTOR or REPLACE in code-map.json while a work package making that change is not COMPLETED (DL-221) |
-| 5 | Requirements not yet implemented | 1116 | this register | delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency) |
+| 5 | Requirements not yet implemented | 1117 | this register | delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency) |
 | 6 | Requirements blocked by open decisions or definition | 121 | this register | a definition gap or a decision condition on the requirement itself |
 | 7 | Cross-cutting or shared requirements | 736 | this register | mapped to more than one Release 1.0 work package |
 | 8 | Requirements without work-package coverage | 0 | this register | no Release 1.0 work package |
@@ -155,12 +155,12 @@ column below shows how (planning correction recorded in DL-199):
 | IMPLEMENTED - REFACTOR REQUIRED | 276 | 276 |
 | IMPLEMENTED - RETAIN (RE-VERIFY) | 407 | 407 |
 | PARTIALLY IMPLEMENTED - COMPLETION REQUIRED | 483 | 483 |
-| NOT YET IMPLEMENTED | 1116 | 0 |
+| NOT YET IMPLEMENTED | 1117 | 0 |
 | BLOCKED BY DECISION OR DEFINITION | 121 | 6 |
 | VERIFICATION ONLY | 63 | 61 |
 | RELEASE 2.0 DEPENDENCY (BUILT IN 1.0) | 45 | 0 |
 | OWNER ACCEPTED (REQUIREMENT LEVEL) | 98 | 98 |
-| **Total (metric 2)** | 2609 | 1331 |
+| **Total (metric 2)** | 2610 | 1331 |
 
 Delivery statuses are mutually exclusive and add up to metric 2. Metric 3 counts implementation evidence, not a delivery status, so it overlaps them as the last column shows; adding metric 3 to metrics 4 to 6 counts those requirements twice.
 <!-- /generated:delivery -->
@@ -266,7 +266,7 @@ Also RETAIN, re-verified in their work packages: 37 panel and Voice Evidence App
 | CAP-064 | Stewardship obligations | no | no | NOT YET IMPLEMENTED | WP-53 | 74 |
 | CAP-065 | Asset Intelligence adoption (one-time, authoritative, terminating) | no | no | NOT YET IMPLEMENTED | WP-51 | 12 |
 | CAP-070 | Experience restoration and Follow-Me | no | no | NOT YET IMPLEMENTED | WP-62 | 67 |
-| CAP-080 | Concierge request routing and command resolution (Room Capability Model) | no | no | NOT YET IMPLEMENTED | WP-60 | 151 |
+| CAP-080 | Concierge request routing and command resolution (Room Capability Model) | no | no | NOT YET IMPLEMENTED | WP-60 | 152 |
 | CAP-081 | Communication and delivery lifecycle (the directive's 'messaging') | no | no | NOT YET IMPLEMENTED | WP-61 | 85 |
 | CAP-082 | Delivery Surface capability declarations (voice assistants, Sonos, kiosks, phones, remotes) | no | no | NOT YET IMPLEMENTED | WP-61 | 10 |
 | CAP-090 | Decision Trace capture (write-time assembly, correlation, Room normalization) | no | no | NOT YET IMPLEMENTED | WP-30, WP-31 | 49 |
@@ -346,7 +346,7 @@ T3 complete remaining Release 1.0 capabilities; G governance, verification and r
 | 41 | WP-76 | Specialized App Standard conformance for Voice Evidence and Explainability (GAP-37) | T1 | CAP-032, CAP-091 | #252 | 283 | WP-22, WP-30C | — | WAITING | — |
 | 42 | WP-91 | Runtime voice matching and speaker plurality (DL-144, DL-147) | T3 | CAP-033 | #164, #165, #166, #167 | 17 | WP-22 | — | IN PROGRESS | — |
 | 43 | WP-32 | Explanation through Assist and governed retrieval | T3 | CAP-092 | #253 | 42 | WP-31, WP-24 | — | WAITING | — |
-| 44 | WP-60 | Concierge command resolution and Room Capability Model | T3 | CAP-080 | #254 | 151 | WP-24, WP-31, WP-40 | — | WAITING | G-D |
+| 44 | WP-60 | Concierge command resolution and Room Capability Model | T3 | CAP-080 | #254 | 152 | WP-24, WP-31, WP-40 | — | WAITING | G-D |
 | 45 | WP-83 | General Reasoning authorization model (DL-93; OD-100) | T3 | CAP-042 | #261, #223 | 27 | WP-24 | — | WAITING (critical chain) | G-E |
 | 46 | WP-33 | Evidence Packages (DL-135) | T3 | CAP-093 | #255 | 14 | WP-32 | — | WAITING | — |
 | 47 | WP-61 | Communication and delivery across surfaces | T3 | CAP-081, CAP-082 | #256 | 95 | WP-60 | — | WAITING | — |
@@ -993,7 +993,7 @@ are not double-counted. Contracts are those of the requirements mapped to the pa
 | WP-76 | foundation-contract.md, identity-contract.md | BW-REQ-0641 to BW-REQ-0817, BW-REQ-1345 to BW-REQ-1347, BW-REQ-1537 to BW-REQ-1548, BW-REQ-1586, BW-REQ-1588, BW-REQ-1596 to BW-REQ-1599, BW-REQ-1682 to BW-REQ-1688, BW-REQ-1791 to BW-REQ-1793, BW-REQ-1804 to BW-REQ-1806, BW-REQ-1991 to BW-REQ-2004, BW-REQ-2128 to BW-REQ-2139, BW-REQ-2145 to BW-REQ-2157, BW-REQ-2176 to BW-REQ-2185, BW-REQ-2473 to BW-REQ-2476, BW-REQ-2484, BW-REQ-2528 to BW-REQ-2539, BW-REQ-2597 to BW-REQ-2598, BW-REQ-2649 to BW-REQ-2652 | 20 | apps/htbw_voice_evidence/htbw_voice_evidence/storage.py |
 | WP-91 | — | BW-REQ-1723, BW-REQ-1725, BW-REQ-1728, BW-REQ-1730, BW-REQ-1751 to BW-REQ-1763 | 0 | — |
 | WP-32 | foundation-contract.md | BW-REQ-1604 to BW-REQ-1613, BW-REQ-1616 to BW-REQ-1624, BW-REQ-1639 to BW-REQ-1648, BW-REQ-1707 to BW-REQ-1709, BW-REQ-2140 to BW-REQ-2144, BW-REQ-2354 to BW-REQ-2358 | 0 | — |
-| WP-60 | concierge-contract.md | BW-REQ-0922 to BW-REQ-0985, BW-REQ-1002 to BW-REQ-1033, BW-REQ-2555 to BW-REQ-2583, BW-REQ-2586 to BW-REQ-2593, BW-REQ-2629 to BW-REQ-2641, BW-REQ-2643 to BW-REQ-2646, BW-REQ-2648 | 0 | — |
+| WP-60 | concierge-contract.md | BW-REQ-0922 to BW-REQ-0985, BW-REQ-1002 to BW-REQ-1033, BW-REQ-2555 to BW-REQ-2583, BW-REQ-2586 to BW-REQ-2593, BW-REQ-2629 to BW-REQ-2641, BW-REQ-2643 to BW-REQ-2646, BW-REQ-2648, BW-REQ-2653 | 0 | — |
 | WP-83 | concierge-contract.md | BW-REQ-1362 to BW-REQ-1365, BW-REQ-1367 to BW-REQ-1372, BW-REQ-2364 to BW-REQ-2370, BW-REQ-2396 to BW-REQ-2405 | 0 | — |
 | WP-33 | — | BW-REQ-1416, BW-REQ-1649 to BW-REQ-1661 | 0 | — |
 | WP-61 | concierge-contract.md | BW-REQ-0986 to BW-REQ-0992, BW-REQ-1134 to BW-REQ-1135, BW-REQ-1197 to BW-REQ-1210, BW-REQ-1264 to BW-REQ-1277, BW-REQ-1313 to BW-REQ-1322, BW-REQ-1373 to BW-REQ-1388, BW-REQ-1397 to BW-REQ-1402, BW-REQ-1689 to BW-REQ-1702, BW-REQ-1710 to BW-REQ-1721 | 0 | — |

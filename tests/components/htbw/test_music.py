@@ -544,6 +544,52 @@ async def test_stopped_music_goes_on_when_asked(music: Music) -> None:
     assert "Nothing is paused" in (await music.den("Play some music")).text
 
 
+async def test_another_speaker_in_the_room_is_stopped_too(music: Music) -> None:
+    """DL-301: the household chose another speaker while this one played; it is still heard."""
+    house = music.sound.house  # noqa: F811
+    other = twin = "media_player.synthetic_amp"
+    _add(music.hass, other, house.den, "music_assistant")
+    music.players["synthetic_amp"] = "Synthetic Amp"
+    music.state(other, "idle")
+    speakers = [{"name": "Speakers", "capability": "media", "entity_ids": [SPEAKER, other]}]
+    await _ok(
+        house.sam, {"type": "htbw/rooms/update", "area_id": house.den, "vocabulary": speakers}
+    )
+    # Two speakers and none chosen: the one with music is found.
+    music.queue(DEN, media_title="Hello")
+    music.queue(twin, "idle")
+    assert (await music.den("What's playing?")).text == "Hello is playing in the Den."
+    assert (await music.den("Stop the music")).text == "Stopped in the Den."
+    assert music.last("media_stop")["entity_id"] in (DEN, [DEN])
+    # Both play: both are stopped.
+    music.queue(twin)
+    await music.den("Stop the music")
+    assert set(music.last("media_stop")["entity_id"]) == {DEN, twin}
+    # A television there has no music of Music Assistant's, so it isn't touched.
+    music.state(DEN, "idle")
+    music.state(twin, "playing", active_queue=None)
+    music.did.clear()
+    assert "no speaker to use in the Den" in (await music.den("Pause the music")).text
+    assert music.did == []
+    # With one of them chosen, new music there ends what the other still played.
+    chosen = {"field": "spoken_response_output", "id": other}
+    await _ok(
+        house.sam,
+        {
+            "type": "htbw/rooms/update",
+            "area_id": house.den,
+            "selections": {"spoken_response_output": [SPEAKER, other]},
+            "defaults": {"spoken_response_output": chosen},
+        },
+    )
+    music.genres = ["Jazz"]
+    music.queue(DEN)
+    music.state(twin, "idle")
+    assert (await music.den("Play jazz")).text == "Playing Jazz in the Den."
+    assert music.last("media_stop")["entity_id"] in (DEN, [DEN])
+    assert music.last("play_media")["entity_id"] in (twin, [twin])
+
+
 async def test_louder_and_quieter_are_kept_and_learned(music: Music) -> None:
     """DL-301: from what it was before it was lowered, and learned once it has held."""
     sound = music.sound  # noqa: F811
