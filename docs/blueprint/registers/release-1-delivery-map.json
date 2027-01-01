@@ -37839,7 +37839,7 @@
    "carried_reason": null,
    "state": "VERIFIED",
    "implementation": "AUTOMATED VERIFIED",
-   "tests": 6,
+   "tests": 8,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
     "WP-13",

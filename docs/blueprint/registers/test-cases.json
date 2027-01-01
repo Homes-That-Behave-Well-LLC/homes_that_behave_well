@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1865,
+  "cases": 1867,
   "cited": 316,
-  "file_level_only": 1549
+  "file_level_only": 1551
  },
  "entries": [
   {
@@ -19010,6 +19010,48 @@
    "file": "tests/components/htbw/test_room_volumes.py",
    "runner": "pytest",
    "behaviour": "BW-REQ-2618: some speakers report back only once all of it has been said.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2618"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_volumes.py::test_music_comes_back_as_soon_as_the_answer_is_over",
+   "file": "tests/components/htbw/test_room_volumes.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2618: a speaker that reports back once it has said it isn't waited for again.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2618"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_volumes.py::test_time_already_spent_saying_it_counts",
+   "file": "tests/components/htbw/test_room_volumes.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2618: another speaker may report back at once, or only afterwards.",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -40803,7 +40845,7 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 463,
+  "REQUIREMENT": 465,
   "UNRESOLVED": 758,
   "FEATURE-LEVEL ONLY": 644
  }

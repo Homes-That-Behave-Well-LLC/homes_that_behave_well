@@ -76,6 +76,8 @@ LISTEN_LIMIT = 12
 PROCESS_LIMIT = 45
 RESPOND_LIMIT = 120
 PLAY_LIMIT = 15
+# How long a speaker has to report the volume it had, once it has said an answer.
+SAID = 0.5
 # A change a speaker reports late is still BehavesWell's own, so it isn't learned.
 SETTLE = 5
 _NEAR = 0.015
@@ -344,23 +346,41 @@ async def async_answer_in_place(
     text: str,
 ) -> bool:
     """Play an answer on the Place's speaker; False when the voice assistant must say it."""
+    left = await _async_answer(hass, entry, area_id=area_id, satellite_id=satellite_id, text=text)
+    return left is not None
+
+
+async def _async_answer(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    *,
+    area_id: str | None,
+    satellite_id: str | None,
+    text: str,
+) -> float | None:
+    """Play it, and plan the music's return; the seconds left until it's over, None if not said.
+
+    Music Assistant's players report back once it has been said, so the music returns then.
+    Others may report back at once: what it takes to say is estimated, less the time spent.
+    """
     if area_id is None or satellite_id is None or not text.strip():
-        return False
+        return None
     place_id = active_place(entry, area_id)
     speakers = _can_say(hass, entry, place_id)
     volumes = _volumes(entry, place_id)
     assistant = _assistant(hass, entry, satellite_id)
     if not speakers or volumes is None or assistant is None or assistant.tts_engine is None:
-        return False
+        return None
     audio = _audio(entry, place_id)
     audio.answering = True
+    began = monotonic()
     # Music Assistant's players report back only once all of it has been said.
     limit = PLAY_LIMIT + _seconds(text)
     _end_after(hass, entry, place_id, audio, limit)
     try:
         media = _speech(hass, assistant, text)
     except HomeAssistantError, ValueError:
-        said = [False]
+        said = [False] * len(speakers)
     else:
         said = await asyncio.gather(
             *(_async_say(hass, entry, audio, s, media, volumes.announce, limit) for s in speakers)
@@ -369,9 +389,17 @@ async def async_answer_in_place(
         audio.answering = False
         # The voice assistant says it now, and its own states end this.
         _end_after(hass, entry, place_id, audio, PROCESS_LIMIT)
-        return False
-    _end_after(hass, entry, place_id, audio, _seconds(text))
-    return True
+        return None
+    heard = [s for s, ok in zip(speakers, said, strict=True) if ok]
+    over = all(_platform(hass, s) == "music_assistant" for s in heard)
+    left = SAID if over else max(SAID, _seconds(text) - (monotonic() - began))
+    _end_after(hass, entry, place_id, audio, left)
+    return left
+
+
+def _platform(hass: HomeAssistant, speaker: str) -> str:
+    found = er.async_get(hass).async_get(speaker)
+    return found.platform if found is not None else ""
 
 
 def _can_say(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> list[str]:
@@ -403,12 +431,11 @@ async def _async_say(
     announce: int,
     limit: float,
 ) -> bool:
-    found = er.async_get(hass).async_get(speaker)
     # Where an announcement has a volume of its own, the music keeps its lowered one.
     extra: dict[str, Any] | None = {
         "sonos": {"volume": announce},
         "music_assistant": {"announce_volume": announce, "use_pre_announce": False},
-    }.get(found.platform if found is not None else "")
+    }.get(_platform(hass, speaker))
     try:
         if extra is None:
             async with audio.lock:
@@ -446,15 +473,12 @@ async def async_say_first(
 ) -> bool:
     """Say something on the Place's speaker and wait until it's over, before music starts there.
 
-    Some speakers report back once it has been said and others at once, so the time already
-    spent counts. False when it couldn't be said there.
+    False when it couldn't be said there.
     """
-    began = monotonic()
-    if not await async_answer_in_place(
-        hass, entry, area_id=area_id, satellite_id=satellite_id, text=text
-    ):
+    left = await _async_answer(hass, entry, area_id=area_id, satellite_id=satellite_id, text=text)
+    if left is None:
         return False
-    await _async_wait(max(0.0, _seconds(text) - (monotonic() - began)))
+    await _async_wait(left)
     if area_id is not None:
         await async_restore(hass, entry, active_place(entry, area_id))
     return True

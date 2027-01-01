@@ -686,3 +686,45 @@ async def test_a_long_answer_is_not_said_twice(
     # A speaker that never reports back: the voice assistant says it after all.
     monkeypatch.setattr(room_audio, "_seconds", lambda _text: 0.0)
     assert _said(await sound.ask()) != ""
+
+
+async def test_music_comes_back_as_soon_as_the_answer_is_over(
+    sound: Sound, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """BW-REQ-2618: a speaker that reports back once it has said it isn't waited for again."""
+    er.async_get(sound.hass).async_remove(SPEAKER)
+    sound.hass.states.async_remove(SPEAKER)
+    _add(sound.hass, SPEAKER, sound.house.den, "music_assistant")
+    monkeypatch.setattr(room_audio, "_seconds", lambda _text: 20.0)
+    sound.set("playing", 0.4)
+    await sound.satellite("listening")
+    assert _said(await sound.ask()) == ""
+    await sound.satellite("idle")
+    assert sound.level() == 0.2
+    await sound.later(1)
+    assert sound.level() == 0.4
+
+
+async def test_time_already_spent_saying_it_counts(
+    sound: Sound, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """BW-REQ-2618: another speaker may report back at once, or only afterwards."""
+    monkeypatch.setattr(room_audio, "_seconds", lambda _text: 20.0)
+    clock = [100.0]
+    monkeypatch.setattr(room_audio, "monotonic", lambda: clock[0])
+    sound.set("playing", 0.4)
+    await sound.ask()
+    sound.did.clear()
+    await sound.later(10)
+    assert sound.did == []  # Still being said.
+    await sound.later(21)
+    assert sound.did == [("volume", SPEAKER, 0.4)]
+
+    async def _slow(_call: ServiceCall) -> None:
+        clock[0] += 19
+
+    sound.hass.services.async_register("media_player", "play_media", _slow)
+    await sound.ask()
+    sound.did.clear()
+    await sound.later(2)
+    assert sound.did == [("volume", SPEAKER, 0.4)]
