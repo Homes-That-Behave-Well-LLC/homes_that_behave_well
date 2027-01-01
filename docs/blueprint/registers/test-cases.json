@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1869,
-  "cited": 317,
-  "file_level_only": 1552
+  "cases": 1877,
+  "cited": 320,
+  "file_level_only": 1557
  },
  "entries": [
   {
@@ -15913,6 +15913,110 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
+   "id": "tests/components/htbw/test_request_history.py::test_only_what_starts_stops_or_moves_music_is_kept",
+   "file": "tests/components/htbw/test_request_history.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2649: not a question, a volume, the next song, or what couldn't be done.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2649"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_request_history.py::test_who_asked_is_shown_where_it_may_be",
+   "file": "tests/components/htbw/test_request_history.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2650, BW-REQ-2652: in the Room with the name, on their page, Guest's with why.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2650",
+    "BW-REQ-2652"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_request_history.py::test_a_guest_sees_what_happened_without_the_name",
+   "file": "tests/components/htbw/test_request_history.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2650: and so does a screen nobody in the household is signed in to.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2650"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_request_history.py::test_ten_days_are_kept",
+   "file": "tests/components/htbw/test_request_history.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2651: older ones are not shown, and are removed at the next start.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2651"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_request_history.py::test_what_cannot_be_read_is_said_and_left_alone",
+   "file": "tests/components/htbw/test_request_history.py",
+   "runner": "pytest",
+   "behaviour": "The music still plays, and nothing is overwritten.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
    "id": "tests/components/htbw/test_resilience_paths.py::test_invalid_stored_connection_is_not_provisioned",
    "file": "tests/components/htbw/test_resilience_paths.py",
    "runner": "pytest",
@@ -20115,6 +20219,27 @@
    "runner": "pytest",
    "behaviour": "test_it_comes_with_what_is_asked_of_them",
    "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_speaker.py::test_why_nobody_is_known_is_told",
+   "file": "tests/components/htbw/test_speaker.py",
+   "runner": "pytest",
+   "behaviour": "DL-307: what was missing, and never who it might have been.",
+   "cites": [
+    "DL-307"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -29312,6 +29437,48 @@
    "runner": "node:test",
    "behaviour": "it stands beside the sections, never inside one",
    "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/activity.test.mjs::music asked for says what, where, and how the home knew who it was (DL-307; BW-REQ-2649)",
+   "file": "tests/frontend/activity.test.mjs",
+   "runner": "node:test",
+   "behaviour": "music asked for says what, where, and how the home knew who it was (DL-307; BW-REQ-2649)",
+   "cites": [
+    "DL-307"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/activity.test.mjs::requests and changes can be shown apart, and Guest's are counted (DL-307; BW-REQ-2652)",
+   "file": "tests/frontend/activity.test.mjs",
+   "runner": "node:test",
+   "behaviour": "requests and changes can be shown apart, and Guest's are counted (DL-307; BW-REQ-2652)",
+   "cites": [
+    "DL-307"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -40887,8 +41054,8 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 466,
-  "UNRESOLVED": 759,
+  "REQUIREMENT": 470,
+  "UNRESOLVED": 763,
   "FEATURE-LEVEL ONLY": 644
  }
 }

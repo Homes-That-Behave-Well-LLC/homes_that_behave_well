@@ -372,15 +372,21 @@ there too. Nothing is added to Home Assistant's Activity page, which everybody c
 somebody chooses **Save** is one entry, with only what changed. The latest 200 are kept for each person, each Place and
 Entire Home.
 
+**Music you ask for** is listed too: who started, stopped, paused, resumed or moved it, and in which room. Questions,
+volumes and the next song aren't. The details say how the home knew who asked. These entries are kept for 10 days. Where a
+page has both, **Requests** and **Setup and settings** show one kind at a time.
+
 - **Who:** somebody signed in as themselves is named, on any phone, tablet or computer. A shared account, such as a
   kiosk's, isn't linked to a person in Home Assistant, so the entry says "someone using" that account.
 - **Where:** whether it was a web browser or the Home Assistant app, when Home Assistant knows. No addresses are kept.
 
 | Page | What it lists | Who sees it |
 |---|---|---|
-| A person | Voice consent, connected services, trackers, caretakers, how sure to be who is asking, Role and Minor, and Personal Concierge (that a Persona changed, never its words) | That person and their caretaker |
+| A person | Voice consent, connected services, trackers, caretakers, music they asked for, how sure to be who is asking, Role and Minor, and Personal Concierge (that a Persona changed, never its words) | That person and their caretaker |
 | Entire Home | Permissions, Confirm who is asking, where a capability belongs, roles, Room Postures, the home's vocabulary and AI source | Administrators |
 | A Place | Room Posture changes; for administrators also its vocabulary, interaction devices, environment readings, merging, and how sure to be who is asking | Anyone who may view its Room Posture |
+| A Place's music | What was started, stopped or moved there by asking BehavesWell | Anyone who may see its music. Guests and shared screens don't see who asked |
+| Guest | Requests from a guest or anybody the home didn't identify, with why it didn't know, and how many there were; what was chosen for Guest | Administrators |
 
 In a Place, only you see your own name on a Room Posture change. Others see that somebody else made it, because a
 name would tell where you were.
@@ -407,14 +413,14 @@ name would tell where you were.
   is already assigned. Home Assistant reports no capability for interface hardware, so every device is
   offered for **Interface**. Existing assignments are always kept, including ones from another Area.
   Saving an unchanged form changes nothing.
-- **Volumes** are on the **Overview**, beside **Spoken response output**, once a speaker is chosen. Anyone whose role can control
+- **Volume**, as **Resume**, **Duck** and **Announce**, is on the **Overview**, under **Spoken response output**, once a speaker is chosen. Anyone whose role can control
   that speaker can change them, and each change applies at once. All are from 0 to 100.
-  - **Resume volume**: the volume music starts at when you [ask for it](#music) in this room. Set it, or let BehavesWell
+  - **Resume**: the volume music starts at when you [ask for it](#music) in this room. Set it, or let BehavesWell
     learn it: a volume somebody sets while music plays is remembered once it has stayed for the learning time. Until there
     is one, the speaker keeps the volume it has. Music started any other way, such as from a phone, isn't changed.
   - **Duck**: how far music drops while you speak to a voice assistant here. It starts at 50, so music at 40 drops to 20, and
     returns afterwards.
-  - **Announce volume**: how loud spoken answers are on the speaker. It starts at 40.
+  - **Announce**: how loud spoken answers are on the speaker. It starts at 40.
 - **Light levels** are on the **Overview** too, for each light in the vocabulary that can dim: the **Resume level**, and for a
   colored light the **Resume color**, that it comes back to when you ask BehavesWell to turn it on. Anyone whose role can control
   **Lighting** can change them, and they save at once. BehavesWell can also [learn them](#lights-shades-and-other-devices).
@@ -891,7 +897,7 @@ The App supports **amd64** and **aarch64** systems only.
 - BehavesWell Core reads requests by itself in English only. In other languages it needs the AI source.
 - Another assistant chosen in Assist, and voice services outside Home Assistant such as Alexa or Google Home, do not go
   through BehavesWell Core and do not follow its permissions.
-- **Activity & Evidence** shows changes made in BehavesWell, not yet what devices did or why. Changes made before
+- **Activity & Evidence** shows changes made in BehavesWell and music it was asked for, not yet what other devices did or why, or music started in another app. Changes made before
   Core 0.26.0 to a Room's vocabulary, a Personal Concierge, or where a capability belongs were not recorded, and some
   other older entries can't say what the value was before. Changes made in Home Assistant itself, including the voice
   settings on the integration's page, are not listed.

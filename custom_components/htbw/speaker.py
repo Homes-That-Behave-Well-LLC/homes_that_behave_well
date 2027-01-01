@@ -35,10 +35,20 @@ from .room_presence import (
 )
 from .security_levels import BAND_LOW, BAND_MODERATE
 from .tracker_evidence import device_names, may_see_trackers
-from .voice_comparison import VoiceComparison
+from .voice_comparison import OUTCOME_NOTHING_USABLE, REASON_NOBODY_ENROLLED, VoiceComparison
 from .voice_enrollment import voice_identity_consent
 
 _WEAK = frozenset({BAND_LOW, BAND_MODERATE})
+WHY_NO_COMPARISON = "no_comparison"
+WHY_NOBODY_ENROLLED = "nobody_enrolled"
+WHY_TOO_LITTLE = "too_little_speech"
+WHY_NO_MATCH = "no_match"
+WHY_TWO_VOICES = "two_voices"
+WHY_TWO_PEOPLE = "two_people"
+_WHY = {
+    REASON_NOBODY_ENROLLED: WHY_NOBODY_ENROLLED,
+    OUTCOME_NOTHING_USABLE: WHY_TOO_LITTLE,
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,12 +57,14 @@ class Speaker:
 
     ``clear``: High or better by a close voice and their own device, with nobody else's device
     there, so the request may teach their voiceprint (DL-297).
+    ``why`` says what was missing while nobody is known (DL-307).
     """
 
     identity: CurrentIdentity
     match: str | None = None
     devices: bool = False
     clear: bool = False
+    why: str | None = None
 
 
 def recognize_speaker(
@@ -65,10 +77,14 @@ def recognize_speaker(
     devices = devices_seen(hass, entry, area_id)
     by_devices = told_by_devices(devices)
     if voice is None or voice.reason is not None:
-        return Speaker(by_devices, devices=by_devices.person_id is not None)
+        known = by_devices.person_id is not None
+        why = _WHY.get((voice.reason or "") if voice is not None else "", WHY_NO_COMPARISON)
+        if by_devices.state is IdentityState.AMBIGUOUS:
+            why = WHY_TWO_PEOPLE
+        return Speaker(by_devices, devices=known, why=None if known else why)
     if len(voice.speech) != 1:
         # Two voices in one request: whose it is can't be told.
-        return Speaker(CurrentIdentity(IdentityState.AMBIGUOUS))
+        return Speaker(CurrentIdentity(IdentityState.AMBIGUOUS), why=WHY_TWO_VOICES)
     matches = {
         seen.person_id: (seen.match, points(seen.match, fewer=int(seen.degraded)))
         for seen in voice.speech[0]
@@ -81,7 +97,7 @@ def recognize_speaker(
             found[person_id] = band
     if not found:
         if by_devices.person_id is None or by_devices.person_id in matches:
-            return Speaker(CurrentIdentity())
+            return Speaker(CurrentIdentity(), why=WHY_NO_MATCH)
         return Speaker(by_devices, devices=True)
     best = max(found.values(), key=IDENTITY_BANDS.index)
     surest = [person_id for person_id, band in found.items() if band == best]
@@ -90,7 +106,7 @@ def recognize_speaker(
         match == BAND_LOW and by_devices.state is IdentityState.AMBIGUOUS
     )
     if len(surest) > 1 or (match in _WEAK and others):
-        return Speaker(CurrentIdentity(IdentityState.AMBIGUOUS))
+        return Speaker(CurrentIdentity(IdentityState.AMBIGUOUS), why=WHY_TWO_PEOPLE)
     present = {person_id for person_id, theirs in devices.items() if theirs.here}
     return Speaker(
         CurrentIdentity(IdentityState.KNOWN, surest[0], best),

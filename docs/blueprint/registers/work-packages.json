@@ -2645,7 +2645,8 @@
     "DL-240",
     "DL-273",
     "DL-278",
-    "DL-279"
+    "DL-279",
+    "DL-307"
    ],
    "scope": "Mode A, outbox and minimum durable evidence requirements of CAP-090 and CAP-092 (DL-194)",
    "tests": "See deliverables",
@@ -3190,7 +3191,8 @@
     "DL-303",
     "DL-304",
     "DL-305",
-    "DL-306"
+    "DL-306",
+    "DL-307"
    ],
    "scope": "DL-69, DL-161",
    "tests": "Resolution tests",

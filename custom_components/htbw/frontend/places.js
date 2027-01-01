@@ -1226,11 +1226,12 @@ function volumesField(volumes, change) {
   const fields = VOLUMES.map((key) => {
     const value = volumes[key];
     const id = `volume-${key}`;
-    const hint = html`<span class="subject-meta" id="${id}-hint">${V.hints[key]}</span>`;
+    const name = html`${V.headings[key]}<span class="visually-hidden">${V.headingRest}</span>`;
+    const hint = html`<span class="subject-meta speaker-hint" id="${id}-hint"><span class="speaker-hint-name" aria-hidden="true">${V.headings[key]}: </span>${V.hints[key]}</span>`;
     if (!volumes.can_control) {
-      return html`<div class="volume" data-volume-value="${key}"><span class="volume-name">${V.names[key]}</span><span class="setup-value">${value === null ? V.notSet : V.percent(value)}</span>${hint}</div>`;
+      return html`<div class="speaker-volume" data-volume-value="${key}"><span class="volume-name">${name}</span><span class="setup-value">${value === null ? V.notSet : V.percent(value)}</span>${hint}</div>`;
     }
-    return html`<div class="volume"><label class="volume-name" for="${id}">${V.names[key]}</label><span class="volume-input"><input type="number" id="${id}" min="0" max="100" step="1" inputmode="numeric" data-volume="${key}" value="${value ?? ""}" placeholder="${V.notSet}" aria-describedby="${id}-hint"${change?.pending ? html` disabled` : ""}> %</span>${hint}</div>`;
+    return html`<div class="speaker-volume"><label class="volume-name" for="${id}">${name}</label><span class="speaker-box"><input type="number" id="${id}" min="0" max="100" step="1" inputmode="numeric" data-volume="${key}" value="${value ?? ""}" placeholder="${V.notSet}" aria-describedby="${id}-hint"${change?.pending ? html` disabled` : ""}><span class="speaker-percent" aria-hidden="true">%</span></span>${hint}</div>`;
   });
   let status = "";
   if (change?.pending) {
@@ -1240,7 +1241,7 @@ function volumesField(volumes, change) {
   } else if (change?.done) {
     status = html`<p role="status" class="success" id="volume-feedback">${V.saved(V.names[change.volume], volumes[change.volume])}</p>`;
   }
-  return html`<div class="volumes" role="group" aria-label="${V.title}">${fields}</div>${status}`;
+  return html`<div class="speaker-volumes" role="group" aria-label="${V.title}"><span class="speaker-row" aria-hidden="true">${V.row}</span>${fields}</div>${status}`;
 }
 
 // What each light comes back to (DL-305), for whoever may see it.

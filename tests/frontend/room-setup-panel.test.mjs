@@ -1108,7 +1108,7 @@ test("DL-300: a Room's volumes are changed in place on its Overview, one at a ti
   panel.route = { prefix: "/htbw", path: "/places/den/overview" };
   await open({ available: true, can_control: true, resume: null, duck: 50, announce: 40 });
   assert.match(html(), /<input type="number" id="volume-resume" min="0" max="100"[^>]*value="" placeholder="Not set"/);
-  assert.match(html(), /<label class="volume-name" for="volume-duck">Duck<\/label>[^]*?value="50"/);
+  assert.match(html(), /<label class="volume-name" for="volume-duck">Duck<span class="visually-hidden"> volume<\/span><\/label>[^]*?value="50"/);
   await type("duck", "60");
   assert.deepEqual(sent(), [{ type: "htbw/places/volumes/set", area_id: "den", volume: "duck", value: 60 }]);
   assert.match(html(), /role="status" class="success" id="volume-feedback">Duck is now 60%\./);
@@ -1159,12 +1159,12 @@ test("DL-300: who may only view sees the volumes as text, and no volumes say not
   };
   await open({ available: true, can_control: false, resume: 35, duck: 50, announce: null });
   assert.ok(!html().includes("data-volume="), "no control");
-  assert.match(html(), /data-volume-value="resume"><span class="volume-name">Resume volume<\/span><span class="setup-value">35%<\/span>/);
+  assert.match(html(), /data-volume-value="resume"><span class="volume-name">Resume<span class="visually-hidden"> volume<\/span><\/span><span class="setup-value">35%<\/span>/);
   assert.match(html(), /data-volume-value="announce">[^]*?<span class="setup-value">Not set<\/span>/);
   await open({ available: false });
   assert.match(html(), /data-volumes-unavailable>The volumes can&#39;t be read right now/);
   await open(null);
-  assert.ok(!/class="volume"|data-volumes-unavailable/.test(html()));
+  assert.ok(!/class="speaker-volume"|data-volumes-unavailable/.test(html()));
 });
 
 const LAMP = { id: "lamp1", name: "Lamp", group: "Lamps", colors: false, level: 40, color: null };

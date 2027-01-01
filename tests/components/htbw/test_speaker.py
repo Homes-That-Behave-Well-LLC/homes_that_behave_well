@@ -321,3 +321,21 @@ async def test_it_comes_with_what_is_asked_of_them(heard: House) -> None:
     seen = await _ok(heard.sam, ask)
     assert ("reach" in seen) == bool(seen["entries"])
     assert "reach" not in await _ok(heard.alex, ask)
+
+
+@pytest.mark.parametrize(
+    ("stretches", "reason", "why"),
+    [
+        ((), "nobody_enrolled", "nobody_enrolled"),
+        ((), "no_usable_observation", "too_little_speech"),
+        ((), "not_available", "no_comparison"),
+        (({},), None, "no_match"),
+        (({ALEX: "high"}, {SAM: "high"}), None, "two_voices"),
+    ],
+)
+async def test_why_nobody_is_known_is_told(
+    house: House, stretches: tuple[dict[str, str], ...], reason: str | None, why: str
+) -> None:
+    """DL-307: what was missing, and never who it might have been."""
+    found = recognize_speaker(house.hass, house.entry, house.den, _voice(*stretches, reason=reason))
+    assert (found.identity.person_id, found.why) == (None, why)

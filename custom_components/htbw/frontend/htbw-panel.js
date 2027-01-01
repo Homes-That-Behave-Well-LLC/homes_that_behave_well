@@ -396,6 +396,33 @@ ${ENTITY_ICON_STYLE}
 .field-row.posture-control select { flex: 0 1 220px; }
 .volumes { display: flex; flex-wrap: wrap; gap: 8px 16px; flex: 1 1 100%; margin: 8px 0 0; }
 .volume { display: flex; flex-direction: column; flex: 1 1 130px; min-width: 0; gap: 2px; }
+/* A speaker's three volumes: one row of boxes, each under its heading, after the word Volume. */
+.speaker-volumes { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: 2px 12px; align-items: center; flex: 1 1 100%; margin: 8px 0 0; }
+.speaker-volume { display: contents; }
+.speaker-row { grid-row: 2; grid-column: 1; text-align: end; font-size: 14px; font-weight: 500; }
+.speaker-volume > * { text-align: center; }
+.speaker-volume > :nth-child(1) { grid-row: 1; }
+.speaker-volume > :nth-child(2) { grid-row: 2; justify-self: center; }
+.speaker-volume > :nth-child(3) { grid-row: 3; align-self: start; }
+.speaker-volume:nth-child(2) > * { grid-column: 2; }
+.speaker-volume:nth-child(3) > * { grid-column: 3; }
+.speaker-volume:nth-child(4) > * { grid-column: 4; }
+.speaker-box { position: relative; display: inline-block; }
+.speaker-box input {
+  width: 60px; min-height: 44px; box-sizing: border-box; font: inherit; padding: 6px 4px; border-radius: 4px; text-align: center;
+  color: var(--primary-text-color); background: var(--card-background-color, transparent); border: 1px solid var(--divider-color);
+  appearance: textfield; -moz-appearance: textfield;
+}
+.speaker-box input::-webkit-inner-spin-button, .speaker-box input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.speaker-percent { position: absolute; inset-inline-start: 100%; top: 50%; transform: translateY(-50%); margin-inline-start: 3px; }
+.speaker-hint-name { display: none; }
+@media (max-width: 600px) {
+  .speaker-volumes { padding-inline-end: 14px; }
+  .speaker-volume > .speaker-hint { grid-column: 1 / -1; text-align: start; }
+  .speaker-volume:nth-child(3) > .speaker-hint { grid-row: 4; }
+  .speaker-volume:nth-child(4) > .speaker-hint { grid-row: 5; }
+  .speaker-hint-name { display: inline; font-weight: 500; }
+}
 .volume-name { font-size: 14px; font-weight: 500; }
 .volume-input { display: flex; align-items: center; gap: 4px; }
 .volume input {
@@ -2377,7 +2404,7 @@ class HtbwPanel extends HTMLElement {
       return;
     }
     const shown = this._overview?.key === key ? this._overview : null;
-    const overview = { key, view, events: { ...shown?.events }, usage: shown?.usage };
+    const overview = { key, view, events: { ...shown?.events }, usage: shown?.usage, filter: shown?.filter };
     this._overview = overview;
     this._renderKeepingFocus();
     const meters = meterStatistics(view);
@@ -2792,6 +2819,14 @@ class HtbwPanel extends HTMLElement {
       this._settingsListOpen = true;
       this._render();
       this._focus(`.settings-filter [data-filter="${this._settingsFilter}"]`);
+      return;
+    }
+    if (kind === "activity-filter") {
+      if (this._overview) {
+        this._overview.filter = action.dataset.filter;
+        this._render();
+        this._focus(`.activity-filter [data-filter="${this._overview.filter}"]`);
+      }
       return;
     }
     if (kind === "settings-accept") {

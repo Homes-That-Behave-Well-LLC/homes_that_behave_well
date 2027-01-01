@@ -144,6 +144,8 @@ class Asker:
     match: str | None = None
     devices: bool = False
     satellite_id: str | None = None
+    # Why nobody is known, for a voice request: a code ``speaker`` gives.
+    why: str | None = None
 
     @property
     def identity(self) -> CurrentIdentity:

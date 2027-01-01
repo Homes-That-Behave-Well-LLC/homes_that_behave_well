@@ -153,3 +153,45 @@ test("it stands beside the sections, never inside one", () => {
   const text = String(renderEntireHomeOverview({ isAdmin: true, setupPath: "/s", overview: { view: { items: [], activity: { items: [item("home_setup")], more: false } }, events: {} }, live }));
   assert.match(text, /<\/div><aside class="overview-side"[^]*<\/aside><\/div><\/section>$/);
 });
+
+const asked = (kind, more = {}, request = {}) =>
+  item(kind, { changes: [], ...more, request: { place: "Den", voice: true, asked_in: "Den", known: null, ...request } });
+
+test("music asked for says what, where, and how the home knew who it was (DL-307; BW-REQ-2649)", () => {
+  const known = (more) => ({ known: { how: null, why: null, band: null, match: null, devices: false, ...more } });
+  const moved = details(asked("music_moved", { name: "Song", changes: [change("music_place", "Den", "Study")] }, known({ how: "evidence", band: "high", match: "very_high", devices: true })));
+  assert.equal(moved.title, "Moved the music from Den to Study");
+  assert.deepEqual(moved.parts, [
+    { title: "What started it", text: "You asked for this by voice in Den." },
+    { title: "Music", text: "Song" },
+    { title: "How it knew who asked", text: "Voice match: Very high. A device of theirs was in the room. Together that made it High." },
+  ]);
+  assert.deepEqual(moved.changes, [{ label: "Room", before: "Den", after: "Study" }]);
+  const pin = details(asked("music_started", { name: "Jazz" }, { voice: false, asked_in: null, ...known({ how: "pin" }) }));
+  assert.equal(pin.title, "Started Jazz in Den");
+  assert.deepEqual(pin.parts, [{ title: "What started it", text: "You asked for this in Assist." }, { title: "How it knew who asked", text: "A PIN was entered." }]);
+  const guest = details(asked("music_stopped", { actor: { who: "guest", name: null } }, known({ why: "not_sure", match: "low" })));
+  assert.deepEqual(guest.parts, [
+    { title: "What started it", text: "Guest, or someone who wasn't identified, asked for this by voice in Den." },
+    { title: "Why it didn't know who asked", text: "It wasn't sure enough. Voice match: Low." },
+  ]);
+  const hidden = details(asked("music_paused", { actor: { who: "someone", name: null } }, { asked_in: null }));
+  assert.deepEqual(hidden.parts, [{ title: "What started it", text: "Somebody asked for this by voice. Who is shown only to people in the household." }]);
+  assert.equal(details(asked("music_resumed", { actor: { who: "person", name: "Sam" } })).parts[0].text, "Sam asked for this by voice in Den.");
+  assert.equal(details(asked("music_new")).title, "Something was changed");
+});
+
+test("requests and changes can be shown apart, and Guest's are counted (DL-307; BW-REQ-2652)", () => {
+  const items = [asked("music_started", { name: "Jazz" }), item("person_setup")];
+  const shown = (filter, activity = { items, more: false }) => String(activityColumn({ filter, view: { items: [], activity } }, live));
+  assert.match(shown(undefined), /data-filter="all" aria-pressed="true"/);
+  assert.match(shown("requests"), /data-index="0"/);
+  assert.doesNotMatch(shown("requests"), /data-index="1"/);
+  assert.match(shown("changes"), /data-index="1"/, "an item keeps its own place in the list");
+  assert.doesNotMatch(shown("changes"), /data-index="0"/);
+  assert.doesNotMatch(shown("requests", { items: [item("person_setup")], more: false }), /data-filter/, "nothing to choose between");
+  assert.match(shown("requests", { items: [item("person_setup")], more: false }), /data-index="0"/);
+  const counted = { items: [], more: false, identified: { requests: 60, unidentified: 12 } };
+  assert.match(shown("all", counted), /data-activity-identified>12 of 60 music requests in the last 10 days weren&#39;t identified\./);
+  assert.equal(shown("all", { ...counted, identified: { requests: 0, unidentified: 0 } }), "");
+});

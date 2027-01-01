@@ -223,6 +223,7 @@ class BehavesWellAssistant(conversation.ConversationEntity):
                 match=who.match,
                 devices=who.devices,
                 satellite_id=user_input.satellite_id,
+                why=who.why,
             )
         # "Which room?" is answered with just the room.
         if (asked := desk.waiting.pop(key, None)) is not None and self._is_room(text):

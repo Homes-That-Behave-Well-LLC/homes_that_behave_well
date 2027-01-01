@@ -33,6 +33,10 @@ function itemLabel(change, view) {
   return label === change.item ? plain(label) : label;
 }
 
+// Who asked for the music (DL-307): kept apart from what was changed, so neither hides the other.
+const isRequest = (item) => Boolean(item.request);
+export const ACTIVITY_FILTERS = ["all", "requests", "changes"];
+
 const fieldName = (change) => A.fields[change.field] ?? plain(change.field);
 
 function changeLabel(change, view) {
@@ -84,6 +88,10 @@ function what(item, view) {
     // By what was changed, as the household calls it; by the setting where it has no name.
     return A.saved([...new Set((item.changes ?? []).map((c) => c.name ?? itemLabel(c, view) ?? fieldName(c)))]);
   }
+  if (isRequest(item)) {
+    const words = A.requests.kinds[item.kind];
+    return words ? words(item.name, item.request.place, item.changes[0]?.after) : A.unknownKind;
+  }
   const words = A.kinds[item.kind];
   return words ? words(item.name, labels) : A.unknownKind;
 }
@@ -106,7 +114,32 @@ function how(item) {
   return !item.basis && SAVED_IN_SETUP.has(item.kind.split("_")[0]) ? A.acts.saved : A.acts.other;
 }
 
+function askedBy({ actor, request }) {
+  const R = A.requests;
+  const subject = actor.who === "person" ? actor.name : R.subjects[actor.who] ?? R.subjects.unknown;
+  const asked = !request.voice ? R.typed : request.asked_in ? R.spokenIn(request.asked_in) : R.spoken;
+  return `${subject} ${asked}${actor.who === "someone" ? ` ${R.notSaid}` : ""}`;
+}
+
+// How the home knew who asked, or why it didn't: never who it might have been.
+function knownBy({ known }) {
+  const R = A.requests;
+  if (!known) {
+    return [];
+  }
+  const match = STRINGS.securityLevels.levels[known.match];
+  const found = known.how === "evidence" || known.why === "not_sure" ? [match ? R.match(match) : "", known.devices ? R.devices : ""].filter(Boolean).join(" ") : "";
+  if (known.how) {
+    const level = STRINGS.securityLevels.levels[known.band];
+    return [{ title: R.howTitle, text: [found, known.how === "evidence" ? R.reached(level) : R.how[known.how]].filter(Boolean).join(" ") }];
+  }
+  return [{ title: R.whyTitle, text: [R.why[known.why] ?? R.why.other, found].filter(Boolean).join(" ") }];
+}
+
 function startedBy(item) {
+  if (isRequest(item)) {
+    return askedBy(item);
+  }
   const { who: kind, name } = item.actor;
   const act = how(item);
   const used = A.with[item.with] ?? "";
@@ -135,7 +168,7 @@ export function activityDetails(item, view, hass) {
   return {
     title: what(item, view),
     when: eventTime(hass, { dateTime: item.at }, { year: true }),
-    parts: [{ title: STRINGS.details.started, text: startedBy(item) }, ...(why ? [{ title: STRINGS.details.why, text: why }] : [])],
+    parts: [{ title: STRINGS.details.started, text: startedBy(item) }, ...(why ? [{ title: STRINGS.details.why, text: why }] : []), ...(isRequest(item) ? [...(item.name && item.kind !== "music_started" ? [{ title: A.requests.music, text: item.name }] : []), ...knownBy(item.request)] : [])],
     changes: changes.map((c) => ({ label: changeLabel(c, view), before: valueText(c, c.before), after: valueText(c, c.after) })),
     note: !changes.length && LAST_ONLY.test(item.kind) ? A.notRecorded : "",
   };
@@ -147,19 +180,37 @@ function row(item, index, view, hass) {
 <span class="subject-meta"><time datetime="${item.at}">${eventTime(hass, { dateTime: item.at }, { year: true })}</time> · ${who(item.actor)}</span></li>`;
 }
 
+function filterButtons(filter) {
+  const buttons = ACTIVITY_FILTERS.map(
+    (key) => html`<button type="button" class="button ${key === filter ? "filled" : "outlined"}" data-action="activity-filter" data-filter="${key}" aria-pressed="${key === filter ? "true" : "false"}">${A.filter[key]}</button>`,
+  );
+  return html`<div class="settings-filter activity-filter" role="group" aria-label="${A.filter.label}">${buttons}</div>`;
+}
+
+// On Guest's page: how many requests nobody was identified for.
+function identified(count) {
+  return count?.requests ? html`<p data-activity-identified>${A.requests.count(count.unidentified, count.requests)}</p>` : "";
+}
+
 export function activityColumn(overview, live) {
   const activity = overview?.view?.activity;
-  if (!activity || (activity.items && !activity.items.length)) {
+  if (!activity || (activity.items && !activity.items.length && !activity.identified?.requests)) {
     return "";
   }
   let body;
   if (!activity.items) {
     body = html`<p class="notice" data-activity-unavailable>${A.cannotRead}</p>`;
   } else {
-    const rows = activity.items.map((item, index) => row(item, index, overview.view, live?.hass ?? {}));
+    const asked = activity.items.filter(isRequest).length;
+    const both = asked > 0 && asked < activity.items.length;
+    const filter = both ? overview.filter ?? "all" : "all";
+    const rows = activity.items
+      .map((item, index) => [item, index])
+      .filter(([item]) => filter === "all" || isRequest(item) === (filter === "requests"))
+      .map(([item, index]) => row(item, index, overview.view, live?.hass ?? {}));
     const older = rows.slice(SHOWN_FIRST);
-    body = html`<ul class="activity-list">${rows.slice(0, SHOWN_FIRST)}</ul>${older.length ? html`<details class="activity-older"><summary>${A.older(older.length)}</summary><ul class="activity-list">${older}</ul></details>` : ""}${activity.more ? html`<p class="subject-meta">${A.more(activity.items.length)}</p>` : ""}`;
+    body = html`${both ? filterButtons(filter) : ""}<ul class="activity-list">${rows.slice(0, SHOWN_FIRST)}</ul>${older.length ? html`<details class="activity-older"><summary>${A.older(older.length)}</summary><ul class="activity-list">${older}</ul></details>` : ""}${activity.more ? html`<p class="subject-meta">${A.more(activity.items.length - asked)}</p>` : ""}`;
   }
   return html`<aside class="overview-side" aria-labelledby="overview-activity-title"><section class="setup-card overview-card activity"><div class="card-head"><h3 id="overview-activity-title" class="card-title">${A.title}</h3></div>
-<p class="subject-meta">${A.intro}</p>${body}</section></aside>`;
+<p class="subject-meta">${A.intro}</p>${identified(activity.identified)}${body}</section></aside>`;
 }

@@ -648,7 +648,7 @@ async def talk(music: Music, monkeypatch: pytest.MonkeyPatch) -> Talk:
 
     def _recognize(*_: Any) -> Any:
         identity = CurrentIdentity(IdentityState.KNOWN, ALEX, made.band)
-        return SimpleNamespace(clear=False, identity=identity, match="high", devices=True)
+        return SimpleNamespace(clear=False, identity=identity, match="high", devices=True, why=None)
 
     async def _wait(seconds: float) -> None:
         # Nothing plays until it has been said.

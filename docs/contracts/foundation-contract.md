@@ -836,6 +836,13 @@ stand until the Owner decides who else may see whose activity.
   linked to a Person must name only the account and say that who used it isn't known (DL-279).
 - Whether a Save was made in a browser, Home Assistant's app or with an access token must be kept with it where Home
   Assistant knows, without any address, and must never permit or refuse anything (DL-279).
+- Music that BehavesWell started, stopped, paused, resumed or moved because it was asked to must be recorded once it
+  was done, and a question, any other control or a request that failed must not be (DL-307).
+- Such a request must be shown in each Place it concerns to whoever may view its music, naming who asked only to
+  members of the household and administrators, and on that Person's own activity (DL-307).
+- Such a request must be kept for 10 days and then removed (DL-307).
+- A request from nobody identified with at least Moderate must be Guest's, shown to administrators on Guest's page with
+  why nobody was known and how many there were, and must never say who it might have been (DL-307).
 
 The shape and rules of every explanation are in [../architecture/explainability.md](../architecture/explainability.md)
 (*The explanation standard*).

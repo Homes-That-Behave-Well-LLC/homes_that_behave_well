@@ -74,6 +74,7 @@ from .person_lifecycle import (
 from .person_setup import household_content
 from .recovery import async_get_recovery, async_remove_recovery
 from .repairs_support import async_check_assignment_health, async_project_ai_source_issue
+from .request_history import async_forget_old
 from .restore_check import RestoreCheck, async_remove_reference
 from .room_audio import async_follow_listening
 from .room_presence import RoomTrail, async_follow_rooms
@@ -228,6 +229,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
     runtime_data.lights = RuntimeLights()
     async_follow_lights(hass, entry)
     async_follow_listening(hass, entry)
+    async_forget_old(hass, entry)
     # Each Merged Place's speakers as one group (DL-301).
     async_follow_groups(hass, entry)
     # The live capability view (DL-237), kept current by Home Assistant's registries. What is

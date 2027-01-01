@@ -837,7 +837,7 @@ function guestTreatment(isAdmin) {
 
 // In Framework sections (DL-239): what Guest is, under Identity (the governed default when
 // no Person is identified), and how Guest is treated, under Operational Trust.
-export function renderGuestOverview({ isAdmin = false, concierge = null, playlist = null, trust = null, collapsed = new Set() } = {}) {
+export function renderGuestOverview({ isAdmin = false, concierge = null, playlist = null, overview = null, live = null, trust = null, collapsed = new Set() } = {}) {
   const G = P.guest;
   const rows = [
     statusRow(G.kind, html`<span class="setup-value">${G.kindValue}</span>`),
@@ -858,7 +858,7 @@ export function renderGuestOverview({ isAdmin = false, concierge = null, playlis
     },
     collapsed,
   );
-  return html`<section class="room overview guest" aria-label="${STRINGS.tabs.overview}"><div class="overview-layout"><div class="overview-main">${main}</div></div></section>`;
+  return html`<section class="room overview guest" aria-label="${STRINGS.tabs.overview}"><div class="overview-layout"><div class="overview-main">${main}</div>${activityColumn(overview, live)}</div></section>`;
 }
 
 // The Guest page's Setup: the Guest role it uses, under

@@ -14,9 +14,12 @@ own logbook is not used, because it shows an integration's events to every accou
 - **a Person's** is for that Person, signed in as themselves, and the caretaker looking after
   their page; nobody else, administrators included, is told whether there is any;
 - **the Home's** is for administrators, who are the only ones who can set it up;
+- **Guest's** is for administrators: what was chosen for Guest, and the requests of anybody the
+  home didn't identify, with why (DL-307);
 - **a Place's** Room Posture changes are for whoever may view its Room Posture. Who made one is
   said only to the one who did, because it tells where somebody was; its settings are for
-  administrators.
+  administrators. Who started, stopped or moved its music is said to household members who may
+  ask what plays there, and not to Guests or a shared sign-in (DL-307).
 
 A record from before Saves were recorded gives only its last change, without what it was
 before. A record that can't be read makes
@@ -26,7 +29,7 @@ the whole list unreadable (``items`` is None), never shorter without saying so.
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from homeassistant.auth.models import User
@@ -53,10 +56,11 @@ from .function_permissions import (
     function_permissions,
 )
 from .home_resources import SECTION_HOME_RESOURCES, home_resources
-from .household_roles import SECTION_ROLES, role_registry
+from .household_roles import GUEST_ROLE, SECTION_ROLES, role_registry
 from .household_roles import SEED_NAMES as ROLE_NAMES
 from .light_levels import light_history, lights_view
 from .models import HTBWConfigEntry
+from .music_requests import may_ask_what_plays
 from .operational_trust_setup import subject_vocabulary
 from .people import person_names
 from .person_access import is_administrator
@@ -67,17 +71,19 @@ from .person_lifecycle import (
     acts_as_caretaker,
     trust_content,
 )
-from .person_setup import SECTION_PEOPLE, household_content, people_setup, relationships
+from .person_setup import NO_SETUP, SECTION_PEOPLE, household_content, people_setup, relationships
 from .posture_control import (
     SECTION_ROOM_POSTURES,
     posture_view,
     stored_postures,
 )
+from .request_history import requests_made
 from .room_postures import SECTION_POSTURES, posture_registry
 from .room_volumes import volume_history, volumes_view
 from .save_origin import saved_with
 from .security_levels import (
     OWNER_CAPABILITY,
+    OWNER_GUEST,
     OWNER_HOME,
     OWNER_PLACE,
     SECTION_SECURITY_LEVELS,
@@ -91,10 +97,13 @@ from .tracker_records import SECTION_TRACKERS, tracker_permissions
 ACTIVITY_LIMIT = HISTORY_LIMIT
 PROVENANCE_CORE_RECORD = "core_record"
 
+# Chosen for Guest, among the Home's own Saves.
+_GUEST_FIELDS = frozenset({"persona", "web_search", "voice"})
 _PERSON = "person:"
 _PLACE = "place:"
 _AUTOMATIC = {ACTOR_HOME_ASSISTANT, ACTOR_BEHAVESWELL}
 KIND_SAVED = "saved"
+KIND_MUSIC = "music"
 # Done in the Place itself: another viewer isn't told who, or with what, as it says where.
 _IN_THE_PLACE = frozenset({"posture", "volume", "light"})
 BASIS_LEARNED = "volume_held"
@@ -320,6 +329,98 @@ def _home(
                     yield _event(raw[field], f"{kind}_{field}", name=names[identifier])
 
 
+def _guest(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    household: Mapping[str, Any],
+    trust: Mapping[str, Any],
+) -> Iterable[_Event]:
+    """What was chosen for Guest: part of the Home's Saves, and how sure to be there."""
+    for event in _saves(household, HISTORY_HOME):
+        changes = tuple(
+            c
+            for c in event.changes
+            if c["field"] == "house_playlist"
+            or (
+                c["name"] == "Guest"
+                and (c["field"] in _GUEST_FIELDS or c["field"].startswith("music_"))
+            )
+        )
+        if changes:
+            yield replace(event, changes=changes)
+    _, groups = subject_vocabulary(hass, entry, trust, OWNER_GUEST)
+    yield from _level_events(trust, OWNER_GUEST, _names(groups))
+
+
+def _requests(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    user: User,
+    household: Mapping[str, Any],
+    subject: str,
+) -> tuple[list[dict[str, Any]], dict[str, int] | None]:
+    """Music started, stopped or moved by asking, newest first (DL-307), and Guest's count.
+
+    How somebody was known is for them, their caretaker and, where nobody was, administrators.
+    """
+    if subject == OWNER_HOME:
+        return [], None
+    made = requests_made(entry)
+    viewer = linked_person_id(hass, user)
+    role = people_setup(household).get(viewer or "", NO_SETUP).effective_role
+    named = is_administrator(user) or (viewer is not None and role != GUEST_ROLE)
+    called = person_names(hass)
+    count = None
+    if subject == OWNER_GUEST:
+        found = [r for r in made if r["person"] is None]
+        count = {"requests": len(made), "unidentified": len(found)}
+    elif subject.startswith(_PERSON):
+        found = [r for r in made if r["person"] == subject.removeprefix(_PERSON)]
+    else:
+        place_id = subject.removeprefix(_PLACE)
+        if not may_ask_what_plays(hass, entry, user, place_id):
+            return [], None
+        found = [r for r in made if place_id in (r["place"], r["to"])]
+    items = []
+    for made_by in reversed(found[-ACTIVITY_LIMIT:]):
+        person_id = made_by["person"]
+        if person_id is None:
+            actor: dict[str, Any] = {"who": "guest", "name": None}
+        elif person_id == viewer:
+            actor = {"who": "you", "name": None}
+        elif not named:
+            actor = {"who": "someone", "name": None}
+        elif person_id in called:
+            actor = {"who": "person", "name": called[person_id]}
+        else:
+            actor = {"who": "unknown", "name": None}
+        private = subject.startswith(_PLACE) and person_id != viewer
+        items.append(
+            {
+                "at": made_by["at"],
+                "kind": f"{KIND_MUSIC}_{made_by['act']}",
+                "name": made_by["what"],
+                "capabilities": [],
+                "basis": None,
+                "changes": [change("music_place", made_by["place_name"], made_by["to_name"])]
+                if made_by["to"] is not None
+                else [],
+                "actor": actor,
+                "with": None,
+                "provenance": PROVENANCE_CORE_RECORD,
+                "request": {
+                    "place": made_by["place_name"],
+                    "voice": made_by["voice"],
+                    "asked_in": None if private and not named else made_by["asked_in"],
+                    "known": None
+                    if private
+                    else {f: made_by[f] for f in ("how", "why", "band", "match", "devices")},
+                },
+            }
+        )
+    return items, count
+
+
 def _volumes(
     hass: HomeAssistant, entry: HTBWConfigEntry, user: User, place_id: str
 ) -> Iterable[_Event]:
@@ -511,45 +612,55 @@ async def async_activity_view(
             not is_administrator(user)
             and not posture_view(hass, entry, place_id, user).get("can_view")
             and volumes_view(hass, entry, place_id, user) is None
+            and not may_ask_what_plays(hass, entry, user, place_id)
         ):
             return None
-    elif subject != OWNER_HOME or not is_administrator(user):
+    elif subject not in (OWNER_HOME, OWNER_GUEST) or not is_administrator(user):
         return None
     if household is None or trust is None:
         return {"items": None, "more": False}
     try:
         if person_id is not None:
             found = _collected(_person(hass, entry, household, trust, person_id))
+        elif subject == OWNER_GUEST:
+            found = _collected(_guest(hass, entry, household, trust))
         elif subject == OWNER_HOME:
             found = _collected(_home(hass, entry, household, trust))
         else:
             found = _collected(_place(hass, entry, user, household, trust, place_id))
+        requests, count = _requests(hass, entry, user, household, subject)
     except ValueError:
         return {"items": None, "more": False}
     stores = entry.runtime_data.stores
     assert stores is not None
     truth = stores.stores[STORE_TRUTH].document
     kept = (household, trust, truth["content"] if truth else {})
-    return {
-        "items": [
-            {
-                "at": item.at,
-                # Several kinds in one Save are simply a Save.
-                "kind": item.kinds[0] if len(item.kinds) == 1 else KIND_SAVED,
-                "name": item.names[0] if len(item.names) == 1 else None,
-                "capabilities": item.capabilities,
-                "basis": item.basis,
-                "changes": item.changes,
-                "actor": await _async_actor(
-                    hass, user, item.actor, named=_IN_THE_PLACE.isdisjoint(item.kinds)
-                ),
-                # Where somebody else did this isn't said, so nor is what with.
-                "with": saved_with(kept, item.at, item.actor)
-                if _IN_THE_PLACE.isdisjoint(item.kinds) or item.actor == user.id
-                else None,
-                "provenance": PROVENANCE_CORE_RECORD,
-            }
-            for item in found[:ACTIVITY_LIMIT]
-        ],
+    changed = [
+        {
+            "at": item.at,
+            # Several kinds in one Save are simply a Save.
+            "kind": item.kinds[0] if len(item.kinds) == 1 else KIND_SAVED,
+            "name": item.names[0] if len(item.names) == 1 else None,
+            "capabilities": item.capabilities,
+            "basis": item.basis,
+            "changes": item.changes,
+            "actor": await _async_actor(
+                hass, user, item.actor, named=_IN_THE_PLACE.isdisjoint(item.kinds)
+            ),
+            # Where somebody else did this isn't said, so nor is what with.
+            "with": saved_with(kept, item.at, item.actor)
+            if _IN_THE_PLACE.isdisjoint(item.kinds) or item.actor == user.id
+            else None,
+            "provenance": PROVENANCE_CORE_RECORD,
+        }
+        for item in found[:ACTIVITY_LIMIT]
+    ]
+    view: dict[str, Any] = {
+        "items": sorted(
+            [*changed, *requests],
+            key=lambda i: dt_util.as_utc(dt_util.parse_datetime(i["at"], raise_on_error=True)),
+            reverse=True,
+        ),
         "more": len(found) > ACTIVITY_LIMIT,
     }
+    return view if count is None else {**view, "identified": count}

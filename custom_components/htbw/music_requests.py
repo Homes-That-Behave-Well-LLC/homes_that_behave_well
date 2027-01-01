@@ -18,6 +18,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import replace
 
+from homeassistant.auth.models import User
 from homeassistant.components.media_player import (
     ATTR_MEDIA_ARTIST,
     ATTR_MEDIA_CONTENT_ID,
@@ -44,6 +45,7 @@ from .assist_requests import (
     when_was,
 )
 from .assist_words import plain, sentence, stems, the
+from .authorization import linked_person_id
 from .concierge_profiles import (
     KEY_GUEST,
     NO_PROFILE,
@@ -84,6 +86,7 @@ from .music_words import (
 )
 from .person_setup import household_content
 from .posture_control import household_catalog
+from .request_history import MOVED, PAUSED, RESUMED, STARTED, STOPPED, async_note
 from .room_audio import (
     async_change_volume,
     async_say_first,
@@ -106,6 +109,8 @@ _SERVICES = {
     Act.NEXT: ("media_next_track", "Next one"),
     Act.PREVIOUS: ("media_previous_track", "The one before"),
 }
+# What is recorded (DL-307): that the music started, stopped or moved, and nothing else.
+_RECORDED = {Act.PAUSE: PAUSED, Act.STOP: STOPPED, Act.RESUME: RESUMED}
 _CHOOSING = {
     Act.PLAY,
     Act.MY_PLAYLIST,
@@ -181,6 +186,15 @@ def _refusal(
     if act in PAST:
         return refused("I can't tell you what was played there.", asker)
     return refused("You can't change the music there.", asker)
+
+
+def may_ask_what_plays(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, place_id: str
+) -> bool:
+    """Whether this signed-in user may be told what plays there: the question's own rule."""
+    place = [r for r in rooms(hass, entry) if r.place_id == place_id]
+    asker = Asker(linked_person_id(hass, user), user)
+    return bool(place) and _refusal(hass, entry, asker, Act.PLAYING, place) is None
 
 
 # --- What is going on there -----------------------------------------------------------------
@@ -393,6 +407,7 @@ async def _async_start(
     uris: list[str],
     said: str,
     *,
+    title: str,
     shuffle: bool = False,
     enqueue: str | None = None,
     similar: bool = False,
@@ -429,6 +444,7 @@ async def _async_start(
         return Reply(Result.ANSWERED, f"I couldn't play that in {place}.")
     if enqueue is None:
         await async_new_music(hass, entry, room.place_id)
+        async_note(hass, entry, asker, STARTED, room, what=title)
     return _done(talk, _words, told=told)
 
 
@@ -466,7 +482,15 @@ async def _async_play(
                 return Reply(Result.ANSWERED, "You have no favorite songs in Music Assistant yet.")
             uris = [i.uri for i in liked]
             return await _async_start(
-                hass, entry, asker, context, room, uris, "your favorites", shuffle=asked.shuffle
+                hass,
+                entry,
+                asker,
+                context,
+                room,
+                uris,
+                "your favorites",
+                title="Favorite songs",
+                shuffle=asked.shuffle,
             )
         try:
             mine = _chosen(entry, None if house else asker).playlist
@@ -487,6 +511,7 @@ async def _async_play(
             room,
             [mine["uri"]],
             f"{'the house' if house else 'your'} playlist, {mine['name']},",
+            title=mine["name"],
             shuffle=asked.shuffle,
         )
     context = _context(hass, asker)
@@ -497,7 +522,15 @@ async def _async_play(
         if active is None or not has_queue(hass, active[0]) or not isinstance(now, str):
             return Reply(Result.ANSWERED, f"I can't tell what's playing in {place}.")
         return await _async_start(
-            hass, entry, asker, context, room, [now], "more like this", similar=True
+            hass,
+            entry,
+            asker,
+            context,
+            room,
+            [now],
+            "more like this",
+            title=f"Music like {_title(state) or 'what was playing'}",
+            similar=True,
         )
     item, answered = await _async_choose(hass, context, asked)
     if not answered:
@@ -513,6 +546,7 @@ async def _async_play(
         room,
         [item.uri],
         _called(item),
+        title=_called(item),
         shuffle=asked.shuffle,
         enqueue=asked.enqueue,
     )
@@ -521,13 +555,19 @@ async def _async_play(
 # --- Everything else ------------------------------------------------------------------------
 
 
+def _title(state: State | None) -> str | None:
+    """What a player says it plays."""
+    if state is None or not (title := state.attributes.get(ATTR_MEDIA_TITLE)):
+        return None
+    artist = state.attributes.get(ATTR_MEDIA_ARTIST)
+    return f"{title} by {artist}" if artist else str(title)
+
+
 def _playing(state: State, place: str) -> Reply:
-    title, artist = (state.attributes.get(a) for a in (ATTR_MEDIA_TITLE, ATTR_MEDIA_ARTIST))
-    if not title:
+    if (title := _title(state)) is None:
         return Reply(Result.ANSWERED, f"Something is playing in {place}, but it doesn't say what.")
-    by = f" by {artist}" if artist else ""
     paused = " It's paused." if state.state == STATE_PAUSED else ""
-    return Reply(Result.ANSWERED, f"{title}{by} is playing in {place}.{paused}")
+    return Reply(Result.ANSWERED, f"{title} is playing in {place}.{paused}")
 
 
 def _playing_anywhere(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker) -> Reply:
@@ -632,6 +672,8 @@ async def _async_control(
         await async_start_at_resume(hass, entry, room.place_id)
     if await async_act(hass, context, MEDIA_PLAYER_DOMAIN, action, data) is None:
         return Reply(Result.ANSWERED, f"The speaker in {place} couldn't do that.")
+    if (act := _RECORDED.get(asked.act)) is not None:
+        async_note(hass, entry, asker, act, room, what=_title(state))
     return _done(talk, _words, told=told)
 
 
@@ -663,11 +705,13 @@ async def _async_move(
     def _words(_music: bool, where: bool) -> str:
         return f"The music is now {f'in {there}' if where else 'here'}."
 
+    what = _title(hass.states.get(active[0]))
     told = await _async_tell_first(hass, entry, asker, talk, _words)
     await async_start_at_resume(hass, entry, target.place_id)
     if not await async_move(hass, _context(hass, asker), active[0], player):
         return Reply(Result.ANSWERED, f"I couldn't move the music to {there}.")
     await async_new_music(hass, entry, target.place_id)
+    async_note(hass, entry, asker, MOVED, origin, what=what, to=target)
     return _done(talk, _words, told=told)
 
 
