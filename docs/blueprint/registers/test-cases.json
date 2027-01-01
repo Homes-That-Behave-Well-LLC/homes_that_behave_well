@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1770,
-  "cited": 278,
-  "file_level_only": 1492
+  "cases": 1795,
+  "cited": 282,
+  "file_level_only": 1513
  },
  "entries": [
   {
@@ -17434,6 +17434,450 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
+   "id": "tests/components/htbw/test_room_volumes.py::test_whoever_may_control_the_speaker_changes_its_volumes",
+   "file": "tests/components/htbw/test_room_volumes.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2614: three volumes per Room, changed in place, by permission alone.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2614"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_volumes.py::test_a_place_without_a_speaker_has_no_volumes",
+   "file": "tests/components/htbw/test_room_volumes.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2614: no speaker, or speakers used elsewhere: nothing is offered or changed.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2614"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_volumes.py::test_unreadable_volumes_are_said_to_be_and_never_replaced",
+   "file": "tests/components/htbw/test_room_volumes.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2614: a malformed record is neither read in part nor written over.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2614"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_volumes.py::test_activity_says_what_changed_and_not_who_else",
+   "file": "tests/components/htbw/test_room_volumes.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2531, BW-REQ-2615: each change and each learned level, with no name for others.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2531",
+    "BW-REQ-2615"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_volumes.py::test_a_volume_that_holds_while_music_plays_is_learned",
+   "file": "tests/components/htbw/test_room_volumes.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2615: two minutes at first; an earlier level, or one that changes, isn't.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2615"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_volumes.py::test_the_household_decides_whether_and_when",
+   "file": "tests/components/htbw/test_room_volumes.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2615: on or off and the time, saved by an administrator and kept in history.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2615"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_volumes.py::test_a_malformed_choice_learns_nothing_and_is_never_changed",
+   "file": "tests/components/htbw/test_room_volumes.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2615: read whole or not at all.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2615"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_volumes.py::test_a_level_that_cannot_be_saved_is_not_learned",
+   "file": "tests/components/htbw/test_room_volumes.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2615: the next change counts; nothing else is disturbed.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2615"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_volumes.py::test_a_merged_place_uses_the_volumes_of_its_speakers_room",
+   "file": "tests/components/htbw/test_room_volumes.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2616: changed and learned there, they are that Room's; the other keeps its own.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2616"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_volumes.py::test_playing_music_drops_while_somebody_speaks_and_comes_back",
+   "file": "tests/components/htbw/test_room_volumes.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2617: 40 at 50 % is 20; never lowered twice, never learned, always put back.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2617"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_volumes.py::test_a_level_chosen_just_before_is_still_learned",
+   "file": "tests/components/htbw/test_room_volumes.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2615, BW-REQ-2617: speaking to the home doesn't undo somebody's choice.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2615",
+    "BW-REQ-2617"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_volumes.py::test_music_stopped_while_somebody_speaks_teaches_nothing",
+   "file": "tests/components/htbw/test_room_volumes.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2615: a level whose music ended before its time is not learned.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2615"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_volumes.py::test_a_volume_somebody_changes_meanwhile_is_left",
+   "file": "tests/components/htbw/test_room_volumes.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2617: what somebody sets while it is lowered is theirs.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2617"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_volumes.py::test_speakers_playing_together_in_the_place_drop_together",
+   "file": "tests/components/htbw/test_room_volumes.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2617: the ones in this Place only, each from its own level.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2617"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_volumes.py::test_nothing_stays_low_when_core_is_unloaded",
+   "file": "tests/components/htbw/test_room_volumes.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2617: a reload in the middle puts the volume back.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2617"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_volumes.py::test_the_answer_is_on_the_speaker_and_the_device_is_quiet",
+   "file": "tests/components/htbw/test_room_volumes.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2618: at the Announce Volume, in the assistant's voice; then as it was.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2618"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_volumes.py::test_where_an_announcement_has_its_own_volume_the_music_stays_low",
+   "file": "tests/components/htbw/test_room_volumes.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2618: the speaker's own volume isn't touched for the answer.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2618"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_volumes.py::test_the_device_answers_when_the_speaker_cannot",
+   "file": "tests/components/htbw/test_room_volumes.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2618: off, unable to announce, failing, or no voice: nothing goes unsaid.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2618"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_volumes.py::test_typed_requests_and_questions_stay_where_they_were_asked",
+   "file": "tests/components/htbw/test_room_volumes.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2618: Assist on a screen is unchanged; a question is the device's own.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2618"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_volumes.py::test_the_voice_is_that_of_the_devices_own_assistant",
+   "file": "tests/components/htbw/test_room_volumes.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2618: the assistant the device uses, by its own choice in Home Assistant.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2618"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_volumes.py::test_home_assistant_still_stays_quiet_for_an_empty_answer",
+   "file": "tests/components/htbw/test_room_volumes.py",
+   "runner": "pytest",
+   "behaviour": "DL-175, DL-300 clause 6: a Home Assistant that changes this fails here first.",
+   "cites": [
+    "DL-175",
+    "DL-300"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
    "id": "tests/components/htbw/test_save_origin.py::test_the_client_is_read_from_the_sign_in",
    "file": "tests/components/htbw/test_save_origin.py",
    "runner": "pytest",
@@ -27573,6 +28017,25 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/activity.test.mjs::a volume says which, from what to what, and whether it was learned (BW-REQ-2614, BW-REQ-2615)",
+   "file": "tests/frontend/activity.test.mjs",
+   "runner": "node:test",
+   "behaviour": "a volume says which, from what to what, and whether it was learned (BW-REQ-2614, BW-REQ-2615)",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/activity.test.mjs::every kind and field has words",
    "file": "tests/frontend/activity.test.mjs",
    "runner": "node:test",
@@ -36427,6 +36890,58 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/room-setup-panel.test.mjs::DL-300: a Room's volumes are changed in place on its Overview, one at a time (BW-REQ-2614)",
+   "file": "tests/frontend/room-setup-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "DL-300: a Room's volumes are changed in place on its Overview, one at a time (BW-REQ-2614)",
+   "cites": [
+    "DL-300"
+   ],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-003",
+    "CAP-007"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/room-setup-panel.test.mjs::DL-300: who may only view sees the volumes as text, and no volumes say nothing (BW-REQ-2614)",
+   "file": "tests/frontend/room-setup-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "DL-300: who may only view sees the volumes as text, and no volumes say nothing (BW-REQ-2614)",
+   "cites": [
+    "DL-300"
+   ],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-003",
+    "CAP-007"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/room-setup-panel.test.mjs::DL-239: collapsing a Framework section keeps the unsaved draft and changes nothing else",
    "file": "tests/frontend/room-setup-panel.test.mjs",
    "runner": "node:test",
@@ -36967,6 +37482,27 @@
    "behaviour": "DL-247: one Belongs to dropdown per capability, beside its name, showing the suggestion until the household chooses",
    "cites": [
     "DL-247"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/settings.test.mjs::DL-300: learned behavior is a checkbox and a time, only where there is a level to learn (BW-REQ-2615)",
+   "file": "tests/frontend/settings.test.mjs",
+   "runner": "node:test",
+   "behaviour": "DL-300: learned behavior is a checkbox and a time, only where there is a level to learn (BW-REQ-2615)",
+   "cites": [
+    "DL-300"
    ],
    "components": [],
    "capabilities": [],
@@ -38814,8 +39350,8 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 430,
-  "UNRESOLVED": 702,
-  "FEATURE-LEVEL ONLY": 638
+  "REQUIREMENT": 450,
+  "UNRESOLVED": 705,
+  "FEATURE-LEVEL ONLY": 640
  }
 }

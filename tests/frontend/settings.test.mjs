@@ -240,7 +240,7 @@ test("only real changes are sent, each card's on its own: names, removals and pe
   // Roles: only the role changes, never permissions.
   assert.deepEqual(cardPayload(view, drafts, "roles"), { adds: { "new:1": "Cleaner" }, renames: { household: "Family" }, retires: ["role~a1"], eligibility: {} });
   // Permissions: only the saved roles may be named; nothing from the Roles card.
-  assert.deepEqual(cardPayload(view, drafts, "permissions"), { permissions: { lock: { control: ["household"] } }, placements: {}, confirms: {} });
+  assert.deepEqual(cardPayload(view, drafts, "permissions"), { permissions: { lock: { control: ["household"] } }, placements: {}, confirms: {}, learning: {} });
   // Room Postures: only the vocabulary.
   assert.deepEqual(cardPayload(view, drafts, "postures"), { adds: { "new:1": "Away" }, renames: { night: "Sleep" }, retires: ["posture~n1"] });
   for (const card of ["roles", "permissions", "postures"]) {
@@ -422,9 +422,28 @@ test("DL-247: one Belongs to dropdown per capability, beside its name, showing t
   assert.ok(!view.includes('data-settings-permission="camera"'), "an ignored capability has nothing to set");
 
   const drafts = DRAFT({ permissions: { lighting: { place: "home" }, calendar: { place: "" }, camera: { place: "ignore" } } });
-  assert.deepEqual(cardPayload(data, drafts, "permissions"), { permissions: {}, placements: { lighting: "home", calendar: null }, confirms: {} });
+  assert.deepEqual(cardPayload(data, drafts, "permissions"), { permissions: {}, placements: { lighting: "home", calendar: null }, confirms: {}, learning: {} });
   assert.ok(cardDirty(data, drafts, "permissions"));
   assert.ok(!cardDirty(data, DRAFT({ permissions: { lighting: { place: "" } } }), "permissions"));
+});
+
+test("DL-300: learned behavior is a checkbox and a time, only where there is a level to learn (BW-REQ-2615)", () => {
+  const fn = (name, extra = {}) => ({ function: name, scopes: ["place"], place: "place", applies: { view: true, control: true }, available: true, view: [], control: [], ...extra });
+  const data = VIEW({ functions: [fn("media", { learning: { on: true, minutes: 2 } }), fn("lock")] });
+  const html = render(data);
+  assert.match(html, /<input type="checkbox" id="settings-learning-media" data-settings-learning="media" aria-label="Learned behavior, Media" checked>/);
+  assert.match(html, /data-settings-learning-minutes="media"[^>]*>[^]*?<option value="2" selected>2 minutes<\/option>/);
+  assert.equal((html.match(/data-settings-learning="/g) ?? []).length, 1, "not for a lock");
+  const draft = (learning) => DRAFT({ permissions: { media: { learning } } });
+  // Off hides the time; only a real change is sent, whole.
+  assert.ok(!render(data, { draft: draft({ on: false }) }).includes("data-settings-learning-minutes"));
+  assert.deepEqual(cardPayload(data, draft({ on: false }), "permissions").learning, { media: { on: false, minutes: 2 } });
+  assert.deepEqual(cardPayload(data, draft({ minutes: 5 }), "permissions").learning, { media: { on: true, minutes: 5 } });
+  assert.ok(cardDirty(data, draft({ minutes: 5 }), "permissions"));
+  assert.ok(!cardDirty(data, draft({ on: true, minutes: 2 }), "permissions"));
+  // A stored time the list doesn't offer is still shown.
+  const odd = VIEW({ functions: [fn("media", { learning: { on: true, minutes: 7 } })] });
+  assert.match(render(odd), /<option value="7" selected>7 minutes<\/option>/);
 });
 
 test("BW-REQ-2421: what the Home has set up shows how sure to be who asks", () => {

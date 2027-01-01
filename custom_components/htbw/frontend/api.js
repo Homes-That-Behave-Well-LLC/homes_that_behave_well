@@ -148,8 +148,8 @@ export function getSettings(hass) {
   return hass.callWS({ type: "htbw/settings/roles/get" });
 }
 
-export function saveSettings(hass, { adds, renames, retires, permissions, eligibility, placements, confirms, accept }, confirmed = null) {
-  return hass.callWS({ type: "htbw/settings/roles/save", adds, renames, retires, permissions, eligibility: eligibility ?? {}, ...(confirms && Object.keys(confirms).length ? { confirms } : {}), ...(placements ? { placements } : {}), ...(accept?.length ? { accept } : {}), ...(confirmed ? { confirmed_review: confirmed } : {}) });
+export function saveSettings(hass, { adds, renames, retires, permissions, eligibility, placements, confirms, accept, learning }, confirmed = null) {
+  return hass.callWS({ type: "htbw/settings/roles/save", adds, renames, retires, permissions, eligibility: eligibility ?? {}, ...(confirms && Object.keys(confirms).length ? { confirms } : {}), ...(placements ? { placements } : {}), ...(accept?.length ? { accept } : {}), ...(learning && Object.keys(learning).length ? { learning } : {}), ...(confirmed ? { confirmed_review: confirmed } : {}) });
 }
 
 // Refresh Capabilities (administrators; DL-237): resolves with what changed and the settings.
@@ -237,6 +237,11 @@ export function setPostureParticipation(hass, areaId, enabled, postureId = null)
 // Person's role (Room Posture: Control); it resolves with the Place's posture again.
 export function setPlacePosture(hass, areaId, postureId) {
   return hass.callWS({ type: "htbw/places/postures/set", area_id: areaId, posture_id: postureId });
+}
+
+// One of a Place's three volumes (DL-300); resolves with them all as they are now.
+export function setPlaceVolume(hass, areaId, volume, value) {
+  return hass.callWS({ type: "htbw/places/volumes/set", area_id: areaId, volume, value });
 }
 
 // --- Native People and Users (DL-149 Tier 1, DL-227) ---------------------------------------

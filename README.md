@@ -86,7 +86,8 @@ creates a conversation agent for each permitted person in the AI service the hom
 can enroll their voice. With a room tracker a person allows, it shows them which room they are probably in, and
 knows whose request it is when they ask a voice assistant there. With the App it also compares the voice. Chosen as Home Assistant's assistant, it answers in Assist and on voice devices: where something
 is, what a room's devices say, its Room Posture, calendars, mail counts, news, weather, shopping and to-do lists, and
-general questions, each by what the person's role allows. The home can let its AI service search the web, and each person
+general questions, each by what the person's role allows. Spoken answers play on the room's chosen speaker, with the
+music lowered meanwhile. The home can let its AI service search the web, and each person
 can ask to be called by name. It does
 not control lights and other devices, or run automations yet.
 

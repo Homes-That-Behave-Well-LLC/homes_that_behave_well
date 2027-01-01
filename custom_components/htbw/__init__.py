@@ -74,7 +74,9 @@ from .person_setup import household_content
 from .recovery import async_get_recovery, async_remove_recovery
 from .repairs_support import async_check_assignment_health, async_project_ai_source_issue
 from .restore_check import RestoreCheck, async_remove_reference
+from .room_audio import async_follow_listening
 from .room_presence import RoomTrail, async_follow_rooms
+from .room_volumes import RuntimeVolumes, async_follow_volumes
 from .stores import StoreSet, async_remove_stores
 from .tracker_evidence import async_reconcile_trackers, async_track_trackers
 from .voice_assistant_capture import HeldPhrases
@@ -218,6 +220,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
     # Where each allowed tracker has just been, for a moment and in memory only (DL-280).
     runtime_data.room_trail = RoomTrail()
     async_follow_rooms(hass, entry)
+    # Each Room's Resume Volume, learned from what people set while music plays (DL-300).
+    runtime_data.volumes = RuntimeVolumes()
+    async_follow_volumes(hass, entry)
+    async_follow_listening(hass, entry)
     # The live capability view (DL-237), kept current by Home Assistant's registries. What is
     # new is recorded by itself and used only once an administrator has reviewed it (DL-272).
     await async_track_capabilities(hass, entry)

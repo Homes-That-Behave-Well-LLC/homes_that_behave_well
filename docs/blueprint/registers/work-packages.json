@@ -1849,15 +1849,25 @@
     "DL-266",
     "DL-267",
     "DL-292",
-    "DL-297"
+    "DL-297",
+    "DL-299"
    ],
    "scope": "#163",
    "tests": "App and Core tests",
-   "acceptance": "Owner enrollment",
+   "acceptance": {
+    "decision": "DL-299",
+    "disposition": "OWNER ACCEPTANCE: PASS",
+    "date": "2026-12-31",
+    "commit": "0b8d9ab36ad638291e6a31e5e73102c2cf923e2e",
+    "version": "0.39.0",
+    "checkpoint": "Voice enrollment (HA-DEV, Owner runtime testing)",
+    "issue": "#163",
+    "evidence": "Owner: \"I accept #163 and 165 as complete.\" The Owner completed the enrollment and the training on HA-DEV. Caretaker enrollment has automated evidence only; its test is followed on #164. Each phrase keeps the name of its microphone or voice assistant, not the distance, noise or room."
+   },
    "issues": [
     "#163"
    ],
-   "status": "IN_PROGRESS",
+   "status": "COMPLETED",
    "track": "T3",
    "objective": "Channel-aware voice enrollment (#163).",
    "deliverables": [
@@ -3224,7 +3234,8 @@
    "decisions": [
     "DEC-12",
     "DL-258",
-    "DL-259"
+    "DL-259",
+    "DL-300"
    ],
    "scope": "DL-28, DL-53, DL-54, DL-71, DL-97, DL-138, DL-142",
    "tests": "Delivery tests",
@@ -3232,7 +3243,7 @@
    "issues": [
     "#256"
    ],
-   "status": "APPROVED_NOT_BUILT",
+   "status": "IN_PROGRESS",
    "track": "T3",
    "objective": "Communication and delivery across surfaces.",
    "deliverables": [
@@ -3278,7 +3289,8 @@
    "decisions": [
     "DL-239",
     "DL-248",
-    "DL-251"
+    "DL-251",
+    "DL-300"
    ],
    "scope": "DL-122, DL-127, DL-128",
    "tests": "Restoration tests",
@@ -3286,7 +3298,7 @@
    "issues": [
     "#257"
    ],
-   "status": "APPROVED_NOT_BUILT",
+   "status": "IN_PROGRESS",
    "track": "T3",
    "objective": "Continuity: preferences, restoration, Follow-Me (music evidence per DL-183).",
    "deliverables": [
@@ -3328,7 +3340,7 @@
      ],
      "from": "DL-248 clauses 3 to 6 and 8; DL-251 clause 2",
      "decision": "DL-248",
-     "status": "NOT BUILT",
+     "status": "PARTIAL: built for a speaker's volume in Core 0.40.0 (DL-300); lights not built",
      "tracked_in": "#257"
     }
    ]
@@ -3936,7 +3948,8 @@
     "DL-292",
     "DL-293",
     "DL-294",
-    "DL-297"
+    "DL-297",
+    "DL-299"
    ],
    "scope": "#164-#167",
    "tests": "Validation required (#166)",
@@ -3959,7 +3972,20 @@
    "implementation": {
     "built": "Voice Evidence App 0.4.0: Contract C comparison with every current Voiceprint; no Match Level calibration, so it answers uncalibrated. App 0.5.0 and Core voice_accuracy.py with voice-accuracy-dialog.js: the household accuracy test (DL-270), not yet run with real voices; Core voice_comparison.py: HTBW's side of Contract C, called by nothing yet",
     "remaining": "running the accuracy test with real voices, Match Level calibration, continued learning (DL-269), pipeline integration (#165), advanced audio (#166) and conversation-active (#167)"
-   }
+   },
+   "interim_acceptances": [
+    {
+     "decision": "DL-299",
+     "disposition": "OWNER ACCEPTANCE: PASS (#165 only)",
+     "date": "2026-12-31",
+     "commit": "0b8d9ab36ad638291e6a31e5e73102c2cf923e2e",
+     "version": "0.39.0",
+     "checkpoint": "Comparing the voice of each voice request (HA-DEV, Owner runtime testing)",
+     "issue": "#165",
+     "evidence": "Owner: \"I accept #163 and 165 as complete.\""
+    }
+   ],
+   "remaining_acceptance": "#164: another person's voice must not open the Owner's services while the Owner's devices are in the room; caretaker enrollment of a second Person. #166 and #167 are not built."
   },
   {
    "id": "WP-92",

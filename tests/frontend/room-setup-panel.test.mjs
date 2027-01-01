@@ -203,6 +203,13 @@ function connection({ failWrite = null, failRefresh = 0, vocabulary = [] } = {})
         state.posture = { ...state.posture, current: { ...chosen, at: "2026-01-01T00:00:00+00:00" } };
         return structuredClone(state.posture);
       }
+      if (msg.type === "htbw/places/volumes/set") {
+        if (state.failVolume) {
+          throw { code: state.failVolume };
+        }
+        state.place.volumes = { ...state.place.volumes, [msg.volume]: msg.value };
+        return structuredClone(state.place.volumes);
+      }
       if (msg.type === "htbw/rooms/update" || msg.type === "config/area_registry/update") {
         if (failWrite) {
           throw failWrite;
@@ -1075,6 +1082,58 @@ test("Room Postures: the Overview changes the current posture at once, as the ba
   assert.match(html(), /role="alert" class="form-error" id="posture-feedback" tabindex="-1">Your role isn&#39;t permitted to change this Place&#39;s Room Posture\. Nothing changed\./);
   assert.ok(ha.calls.filter((c) => c.type === "htbw/places/get").length > reads, "read again");
   assert.match(html(), /data-posture-current="posture~n1"[^>]*>(?:<option[^>]*>[^<]*<\/option>)*<option value="posture~n1" selected>Nap<\/option>/, "still what is in effect");
+});
+
+test("DL-300: a Room's volumes are changed in place on its Overview, one at a time (BW-REQ-2614)", async () => {
+  const { ha, panel, html } = await openDen();
+  const open = async (volumes) => {
+    ha.place.volumes = volumes;
+    await panel._loadData();
+    await settle();
+  };
+  const type = async (volume, value) => {
+    panel._onChange({ target: Object.assign(new Element({ tag: "input", "data-volume": volume }), { value }) });
+    await settle();
+  };
+  const sent = () => ha.calls.filter((c) => c.type === "htbw/places/volumes/set");
+  panel.route = { prefix: "/htbw", path: "/places/den/overview" };
+  await open({ available: true, can_control: true, resume: null, duck: 50, announce: 40 });
+  assert.match(html(), /<input type="number" id="volume-resume" min="0" max="100"[^>]*value="" placeholder="Not set"/);
+  assert.match(html(), /<label class="volume-name" for="volume-duck">Duck<\/label>[^]*?value="50"/);
+  await type("duck", "60");
+  assert.deepEqual(sent(), [{ type: "htbw/places/volumes/set", area_id: "den", volume: "duck", value: 60 }]);
+  assert.match(html(), /role="status" class="success" id="volume-feedback">Duck is now 60%\./);
+  assert.equal(panel._guard.dirty(), false, "nothing is left unsaved");
+  // The same value, and what isn't a whole number from 0 to 100, are never sent.
+  await type("duck", "60");
+  for (const wrong of ["101", "", "-1", "4.5"]) {
+    await type("announce", wrong);
+    assert.match(html(), /role="alert" class="form-error" id="volume-feedback" tabindex="-1">Enter a whole number from 0 to 100/);
+  }
+  assert.equal(sent().length, 1);
+  // A refusal says so, and what is in effect is read again.
+  ha.failVolume = "not_authorized";
+  await type("announce", "70");
+  assert.match(html(), /role="alert"[^>]*>Your role isn&#39;t permitted to change this speaker&#39;s volumes\. Nothing changed\./);
+  assert.match(html(), /id="volume-announce"[^>]*value="40"/);
+});
+
+test("DL-300: who may only view sees the volumes as text, and no volumes say nothing (BW-REQ-2614)", async () => {
+  const { ha, panel, html } = await openDen();
+  panel.route = { prefix: "/htbw", path: "/places/den/overview" };
+  const open = async (volumes) => {
+    ha.place.volumes = volumes;
+    await panel._loadData();
+    await settle();
+  };
+  await open({ available: true, can_control: false, resume: 35, duck: 50, announce: null });
+  assert.ok(!html().includes("data-volume="), "no control");
+  assert.match(html(), /data-volume-value="resume"><span class="volume-name">Resume volume<\/span><span class="setup-value">35%<\/span>/);
+  assert.match(html(), /data-volume-value="announce">[^]*?<span class="setup-value">Not set<\/span>/);
+  await open({ available: false });
+  assert.match(html(), /data-volumes-unavailable>The volumes can&#39;t be read right now/);
+  await open(null);
+  assert.ok(!/class="volume"|data-volumes-unavailable/.test(html()));
 });
 
 // Framework sections (core-object-experience-standard section 14, DL-239): the +/- button

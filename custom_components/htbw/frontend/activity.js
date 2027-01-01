@@ -53,6 +53,9 @@ function valueText(change, value) {
   if (typeof value === "boolean") {
     return (A.switches[field] ?? A.switches.other)[value ? 0 : 1];
   }
+  if (field.startsWith("volume_")) {
+    return STRINGS.overview.volumes.percent(value);
+  }
   if (Array.isArray(value)) {
     return value.join(", ");
   }
@@ -91,6 +94,9 @@ function who({ who: kind, name }) {
 function how(item) {
   if (item.kind === "posture") {
     return A.acts.posture;
+  }
+  if (item.kind === "volume") {
+    return A.acts.volume;
   }
   return !item.basis && SAVED_IN_SETUP.has(item.kind.split("_")[0]) ? A.acts.saved : A.acts.other;
 }

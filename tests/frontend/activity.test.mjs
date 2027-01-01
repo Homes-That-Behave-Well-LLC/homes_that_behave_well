@@ -119,6 +119,15 @@ test("a person's sign-in names them; a shared account and a gap are said as such
   assert.match(details(item("role_changed", { name: "Guest" })).note, /wasn't recorded/);
 });
 
+test("a volume says which, from what to what, and whether it was learned (BW-REQ-2614, BW-REQ-2615)", () => {
+  const set = details(item("volume", { name: "duck", changes: [change("volume_duck", 50, 60)] }));
+  assert.match(set.title, /Duck/);
+  assert.deepEqual(set.changes.map((c) => [c.label, c.before, c.after]), [["Duck", "50%", "60%"]]);
+  const learned = details(item("volume", { name: "resume", basis: "volume_held", actor: { who: "automatic", name: null }, changes: [change("volume_resume", null, 35)] }));
+  assert.match(JSON.stringify(learned), /stayed at this level while something played, so it was learned/);
+  assert.deepEqual(learned.changes.map((c) => [c.before, c.after]), [["Not set", "35%"]]);
+});
+
 test("every kind and field has words", () => {
   const { fields, nothing, kinds } = STRINGS.activity;
   for (const field of Object.keys(nothing).filter((f) => f !== "other")) {

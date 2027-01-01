@@ -46,6 +46,7 @@ from .const import (
 from .home_resources import home_resources
 from .household_roles import SEED_NAMES as ROLE_NAMES
 from .household_roles import role_registry
+from .learned_behavior import learned_behavior
 from .person_setup import NO_SETUP, people_setup
 from .placement import PLACE_NEW, placements
 from .room_postures import CONF_ROOM_POSTURES, posture_registry
@@ -65,7 +66,7 @@ _CONF_AUTHORITY = "environment_authority"
 _ENTRY_FIELDS = {"at", "actor", "basis", "via", "changes"}
 _CHANGE_FIELDS = {"field", "name", "item", "before", "after"}
 
-type Value = None | bool | str | list[str]
+type Value = None | bool | int | str | list[str]
 type Label = Callable[[str], str]
 type Changes = dict[str, list[dict[str, Any]]]
 
@@ -94,7 +95,7 @@ def _text(value: Any) -> bool:
 def _value(value: Any) -> bool:
     return (
         value is None
-        or isinstance(value, (bool, str))
+        or isinstance(value, (bool, int, str))
         or (isinstance(value, list) and all(isinstance(v, str) for v in value))
     )
 
@@ -318,6 +319,13 @@ def _home(
         )
     if old.web_search != new.web_search:
         result.append(change("web_search", old.web_search, new.web_search))
+    learning = [learned_behavior(c) for c in (before, after)]
+    for capability, choice in learning[1].items():
+        held = learning[0][capability]
+        if held.on != choice.on:
+            result.append(change("learning", held.on, choice.on, item=capability))
+        if held.minutes != choice.minutes:
+            result.append(change("learning_minutes", held.minutes, choice.minutes, item=capability))
     # One marked new was found, not chosen: it is listed once somebody decides.
     result += [
         c

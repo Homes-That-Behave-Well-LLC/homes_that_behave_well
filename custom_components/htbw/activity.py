@@ -73,6 +73,7 @@ from .posture_control import (
     stored_postures,
 )
 from .room_postures import SECTION_POSTURES, posture_registry
+from .room_volumes import place_speaker, volume_history, volume_room, volumes_view
 from .save_origin import saved_with
 from .security_levels import (
     OWNER_CAPABILITY,
@@ -93,6 +94,9 @@ _PERSON = "person:"
 _PLACE = "place:"
 _AUTOMATIC = {ACTOR_HOME_ASSISTANT, ACTOR_BEHAVESWELL}
 KIND_SAVED = "saved"
+# Done in the Place itself: another viewer isn't told who, or with what, as it says where.
+_IN_THE_PLACE = frozenset({"posture", "volume"})
+BASIS_LEARNED = "volume_held"
 # What one Save can change together, and so is one item.
 _TOGETHER = frozenset({KIND_SAVED, "permissions", "confirm", "levels", "connected", "disconnected"})
 # All that is known of a Save made before they were recorded.
@@ -314,6 +318,28 @@ def _home(
                     yield _event(raw[field], f"{kind}_{field}", name=names[identifier])
 
 
+def _volumes(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, place_id: str
+) -> Iterable[_Event]:
+    """What was set or learned for its speaker, for whoever may see the volumes (DL-300)."""
+    if volumes_view(hass, entry, place_id, user) is None:
+        return
+    speaker = place_speaker(hass, entry, place_id)
+    area_id = volume_room(hass, entry, place_id, speaker) if speaker is not None else None
+    if area_id is None:
+        return
+    for raw in volume_history(entry, area_id):
+        learned = raw["learned"]
+        yield _Event(
+            raw["at"],
+            "volume",
+            ACTOR_BEHAVESWELL if learned else raw["user"],
+            name=raw["volume"],
+            basis=BASIS_LEARNED if learned else None,
+            changes=(change(f"volume_{raw['volume']}", raw["was"], raw["now"]),),
+        )
+
+
 def _place(
     hass: HomeAssistant,
     entry: HTBWConfigEntry,
@@ -326,6 +352,7 @@ def _place(
         _, groups = subject_vocabulary(hass, entry, trust, f"{_PLACE}{place_id}")
         yield from _level_events(trust, OWNER_PLACE, _names(groups))
         yield from _saves(household, f"{HISTORY_PLACE}{place_id}")
+    yield from _volumes(hass, entry, user, place_id)
     if not posture_view(hass, entry, place_id, user).get("can_view"):
         return
     if (stored := stored_postures(entry)) is None:
@@ -447,8 +474,10 @@ async def async_activity_view(
             return None
     elif subject.startswith(_PLACE):
         place_id = subject.removeprefix(_PLACE)
-        if not is_administrator(user) and not posture_view(hass, entry, place_id, user).get(
-            "can_view"
+        if (
+            not is_administrator(user)
+            and not posture_view(hass, entry, place_id, user).get("can_view")
+            and volumes_view(hass, entry, place_id, user) is None
         ):
             return None
     elif subject != OWNER_HOME or not is_administrator(user):
@@ -479,11 +508,11 @@ async def async_activity_view(
                 "basis": item.basis,
                 "changes": item.changes,
                 "actor": await _async_actor(
-                    hass, user, item.actor, named="posture" not in item.kinds
+                    hass, user, item.actor, named=_IN_THE_PLACE.isdisjoint(item.kinds)
                 ),
-                # Where somebody else changed a posture isn't said, so nor is what with.
+                # Where somebody else did this isn't said, so nor is what with.
                 "with": saved_with(kept, item.at, item.actor)
-                if "posture" not in item.kinds or item.actor == user.id
+                if _IN_THE_PLACE.isdisjoint(item.kinds) or item.actor == user.id
                 else None,
                 "provenance": PROVENANCE_CORE_RECORD,
             }

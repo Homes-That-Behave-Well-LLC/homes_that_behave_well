@@ -500,7 +500,7 @@ function candidateValue(candidate) {
 }
 
 // One Room Interaction row: the role on the left, the resource in use on the right.
-function roleRow(place, form, fn, { editable, disabled }) {
+function roleRow(place, form, fn, { editable, disabled, extra = "" }) {
   const label = STRINGS.functions[fn];
   const state = roleState(place, form?.defaults ?? {}, fn);
   const candidates = state.candidates;
@@ -537,18 +537,18 @@ function roleRow(place, form, fn, { editable, disabled }) {
       note = html`<p class="role-status warning">${STRINGS.places.roleUnavailable(state.choice.label)}</p>`;
     }
   }
-  return html`<div class="setup-row"><dt>${mdiIcon(ROLE_ICONS[fn], 20)}<span>${label}</span></dt><dd>${value}${note}</dd></div>`;
+  return html`<div class="setup-row"><dt>${mdiIcon(ROLE_ICONS[fn], 20)}<span>${label}</span></dt><dd>${value}${note}${extra}</dd></div>`;
 }
 
 // Everyone else sees whether each role is configured, never which resource (O3).
-function roleSummaryRow(place, fn) {
+function roleSummaryRow(place, fn, extra = "") {
   const summary = place.room?.functions?.[fn];
   const value = summary?.count
     ? html`${STRINGS.places.configured}${summary.missing ? tag(STRINGS.places.missing(summary.missing), true) : ""}`
     : summary?.choose
       ? html`<span class="warning">${STRINGS.places.roleChooseDefault}</span>`
       : html`<span class="subject-meta">${STRINGS.places.notConfigured}</span>`;
-  return html`<div class="setup-row"><dt>${mdiIcon(ROLE_ICONS[fn], 20)}<span>${STRINGS.functions[fn]}</span></dt><dd>${value}</dd></div>`;
+  return html`<div class="setup-row"><dt>${mdiIcon(ROLE_ICONS[fn], 20)}<span>${STRINGS.functions[fn]}</span></dt><dd>${value}${extra}</dd></div>`;
 }
 
 function cardFeedback(form, card) {
@@ -1191,13 +1191,46 @@ function statusCard(place, isAdmin = false, postureChange = null) {
   return overviewCard("overview-status-title", STRINGS.overview.statusTitle, "", html`<dl class="setup-rows">${rows}</dl>`);
 }
 
-// Room Interaction, read-only: the same rows Room Setup shows when it cannot be edited.
+// The speaker's Resume, Duck and Announce volumes (DL-300), changed in place by whoever may
+// control it, as Room Posture is. The backend sends none to a viewer who may not see them.
+const VOLUMES = ["resume", "duck", "announce"];
+
+function volumesField(volumes, change) {
+  if (!volumes) {
+    return "";
+  }
+  const V = STRINGS.overview.volumes;
+  if (!volumes.available) {
+    return html`<p class="role-status subject-meta" data-volumes-unavailable>${V.unavailable}</p>`;
+  }
+  const fields = VOLUMES.map((key) => {
+    const value = volumes[key];
+    const id = `volume-${key}`;
+    const hint = html`<span class="subject-meta" id="${id}-hint">${V.hints[key]}</span>`;
+    if (!volumes.can_control) {
+      return html`<div class="volume" data-volume-value="${key}"><span class="volume-name">${V.names[key]}</span><span class="setup-value">${value === null ? V.notSet : V.percent(value)}</span>${hint}</div>`;
+    }
+    return html`<div class="volume"><label class="volume-name" for="${id}">${V.names[key]}</label><span class="volume-input"><input type="number" id="${id}" min="0" max="100" step="1" inputmode="numeric" data-volume="${key}" value="${value ?? ""}" placeholder="${V.notSet}" aria-describedby="${id}-hint"${change?.pending ? html` disabled` : ""}> %</span>${hint}</div>`;
+  });
+  let status = "";
+  if (change?.pending) {
+    status = html`<p role="status" class="subject-meta">${V.saving}</p>`;
+  } else if (change?.error) {
+    status = html`<p role="alert" class="form-error" id="volume-feedback" tabindex="-1">${V.errors[change.error] ?? V.errors.unknown}</p>`;
+  } else if (change?.done) {
+    status = html`<p role="status" class="success" id="volume-feedback">${V.saved(V.names[change.volume], volumes[change.volume])}</p>`;
+  }
+  return html`<div class="volumes" role="group" aria-label="${V.title}">${fields}</div>${status}`;
+}
+
+// Room Interaction, read-only but for the volumes: the same rows Room Setup shows when it cannot be edited.
 // An administrator sees which device each role uses; everyone else sees whether it is
 // configured (O3). Availability is what Home Assistant reports, never inferred readiness.
-function interactionOverview(place, setupPath, canChange) {
-  const rows = ROLE_FUNCTIONS.map((fn) =>
-    place.interaction ? roleRow(place, null, fn, { editable: false, disabled: "" }) : roleSummaryRow(place, fn),
-  );
+function interactionOverview(place, setupPath, canChange, volumeChange) {
+  const rows = ROLE_FUNCTIONS.map((fn) => {
+    const extra = fn === "spoken_response_output" ? volumesField(place.volumes, volumeChange) : "";
+    return place.interaction ? roleRow(place, null, fn, { editable: false, disabled: "", extra }) : roleSummaryRow(place, fn, extra);
+  });
   return overviewCard(
     "overview-interaction-title",
     STRINGS.places.interactionTitle,
@@ -1317,7 +1350,7 @@ function vocabularyOverview(overview, live, setupPath, canChange) {
 // under Foundation. Activity & Evidence is beside them (DL-278).
 export function renderPlaceOverview(
   state,
-  { isAdmin, setupPath, dirty = false, postureChange = null, overview = null, live = null, trust = null, who = "", collapsed = new Set() },
+  { isAdmin, setupPath, dirty = false, postureChange = null, volumeChange = null, overview = null, live = null, trust = null, who = "", collapsed = new Set() },
 ) {
   if (state.status === "error" && (!state.data || (state.error && state.error.kind === "not_found"))) {
     if (state.error && state.error.kind === "not_found") {
@@ -1353,7 +1386,7 @@ export function renderPlaceOverview(
           "operational-trust": securityLevelsCard(trust, null, { editable: false, link: setupLink(setupPath, STRINGS.securityLevels.title, canChange) }),
           truth: environmentOverview(place, overview, live, setupPath, canChange, who),
           foundation: [
-            room || canChange ? interactionOverview(place, setupPath, canChange) : "",
+            room || canChange ? interactionOverview(place, setupPath, canChange, volumeChange) : "",
             room || canChange ? vocabularyOverview(overview, live, setupPath, canChange) : "",
           ],
         };

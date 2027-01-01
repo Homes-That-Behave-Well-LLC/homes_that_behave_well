@@ -111,7 +111,8 @@ retention plus **DL-46**'s provider-owned availability, requiring no separate du
 
 ## Household control of learned values
 
-Owner-approved 2026-12-29 (DL-248), within DL-124. Not built (WP-62).
+Owner-approved 2026-12-29 (DL-248), within DL-124. Built for a speaker's volume in Core 0.40.0 (DL-300), where one Resume
+Volume holds what was set by hand or learned; lights are not built (WP-62).
 
 - The household turns learned behavior on or off for each capability that has a level to learn, in
   Capability settings and permissions. Turned off, nothing new is learned and the default from Setup is used. It is

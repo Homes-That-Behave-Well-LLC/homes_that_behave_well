@@ -86,6 +86,7 @@ from .household_roles import (
     new_role_id,
     role_registry,
 )
+from .learned_behavior import Learning, apply_learning, learned_behavior
 from .models import HTBWConfigEntry
 from .people import person_names
 from .permission_impact import async_require_confirmation
@@ -124,6 +125,7 @@ ERR_UNAVAILABLE = "settings_unavailable"
 ERR_PERMISSIONS_NOT_SAVED = "permissions_not_saved"
 ERR_ROLES_NOT_SAVED = "roles_not_saved"
 ERR_PLACEMENTS_NOT_SAVED = "placements_not_saved"
+ERR_LEARNING_NOT_SAVED = "learning_not_saved"
 # Moved, but not everything it was set up as elsewhere could be removed (DL-276).
 ERR_MOVE_INCOMPLETE = "move_incomplete"
 ERR_POSTURES_NOT_SAVED = "postures_not_saved"
@@ -192,6 +194,7 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
         postures = active_postures(household)
         refreshed, recorded = stored_catalog(household)
         placed = placements(household)
+        learning = learned_behavior(household)
         trust = _trust(entry)
         private = connected_resources(trust) if trust is not None else None
         vocabulary = home_resources(household).vocabulary
@@ -323,6 +326,8 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
                 "applies": _applies(function),
                 "available": function in catalog,
                 "confirm": _confirm(function),
+                # On or off, and for how long; None for what has no level to learn (DL-300).
+                "learning": _learning(learning.get(function)),
                 # For its information popover (DL-240): what provides it now, and where the
                 # household sets it up. Read from what Home Assistant reported, never assumed.
                 "sources": _sources(function),
@@ -365,6 +370,10 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
     }
 
 
+def _learning(held: Learning | None) -> dict[str, Any] | None:
+    return None if held is None else {"on": held.on, "minutes": held.minutes}
+
+
 async def async_save_settings(
     hass: HomeAssistant,
     entry: HTBWConfigEntry,
@@ -378,6 +387,7 @@ async def async_save_settings(
     placed: Mapping[str, str | None] | None = None,
     confirms: Mapping[str, Mapping[str, bool | None]] | None = None,
     accept: list[str] | None = None,
+    learning: Mapping[str, Mapping[str, Any]] | None = None,
     confirmed: str | None = None,
 ) -> None:
     """Save role and function permission changes (administrators only).
@@ -386,6 +396,7 @@ async def async_save_settings(
     ``permissions`` and ``eligibility`` (caretaker eligibility, DL-237) may name those
     keys. ``placed`` is where capabilities belong, None going back to what is suggested
     (DL-247), and ``confirms`` whether who asks is confirmed, likewise (DL-259).
+    ``learning`` is learned behavior, by capability (DL-248).
     ``accept`` names new capabilities to take as suggested; one that is no longer new is left
     alone. Whatever new capability the save names also gets its starting permissions, except
     where the save chooses others (DL-272).
@@ -458,6 +469,7 @@ async def async_save_settings(
     except RoleError as err:
         raise SettingsError(err.code) from err
     try:
+        apply_learning(changed_household, changes=learning or {}, actor=user.id, at=at)
         apply_placements(changed_household, changes=placed, actor=user.id, at=at)
     except ValueError as err:
         raise SettingsError(ERR_INVALID) from err
@@ -519,6 +531,16 @@ async def async_save_settings(
             )
         except (PersonSetupError, RoleError) as err:
             raise SettingsError(ERR_ROLES_NOT_SAVED) from err
+    if learning:
+        try:
+            await async_commit_household(
+                hass,
+                entry,
+                lambda content: apply_learning(content, changes=learning, actor=user.id, at=at),
+                by=SavedBy(user.id, at),
+            )
+        except (PersonSetupError, ValueError) as err:
+            raise SettingsError(ERR_LEARNING_NOT_SAVED) from err
     if placed:
 
         def _place(content: dict[str, Any]) -> None:

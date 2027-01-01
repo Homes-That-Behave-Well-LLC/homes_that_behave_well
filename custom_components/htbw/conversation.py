@@ -53,6 +53,7 @@ from .function_permissions import OPERATION_CONTROL
 from .models import HTBWConfigEntry
 from .person_lifecycle import ACTOR_HOME_ASSISTANT
 from .person_setup import household_content
+from .room_audio import async_answer_in_place
 from .security_levels import OWNER_GUEST, own_resource
 from .speaker import recognize_speaker
 from .stt import async_heard_voice, claim_voice
@@ -141,7 +142,20 @@ class BehavesWellAssistant(conversation.ConversationEntity):
                 conversation.AssistantContent(agent_id=self.entity_id, content=said.text)
             )
             response = intent.IntentResponse(language=user_input.language)
-            response.async_set_speech(said.text)
+            # On the Room's own speaker where there is one, and then the device stays quiet
+            # (DL-300). A question is the device's: it listens when its own voice stops.
+            elsewhere = (
+                user_input.context.user_id is None
+                and not said.more
+                and await async_answer_in_place(
+                    self.hass,
+                    self.entry,
+                    area_id=self._area(user_input),
+                    satellite_id=user_input.satellite_id,
+                    text=said.text,
+                )
+            )
+            response.async_set_speech("" if elsewhere else said.text)
             return conversation.ConversationResult(
                 response=response,
                 conversation_id=session.conversation_id,

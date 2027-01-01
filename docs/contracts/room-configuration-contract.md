@@ -242,6 +242,21 @@ the current Posture is operational state, not configuration.
 
 ---
 
+### Room volumes and answers on the room's speaker (DL-300)
+
+- A Room has three volumes, each a whole number from 0 to 100: Resume Volume, Duck % and Announce Volume. They are shown on
+  the Place's Overview beside *Spoken response output*, and only who may control that speaker can change them.
+- A volume somebody sets while the speaker plays becomes the Resume Volume only once it has held for the household's
+  learning time. Lowering the music for a request, or playing an answer, is never learned, and nothing is learned while
+  learned behavior is off.
+- A Merged Place always uses the volumes of the Room its chosen speaker is in. A volume set or learned while merged is that
+  Room's only.
+- While a voice assistant in the Place listens and answers, playing music there must drop by Duck % of its current volume
+  and then return to it, unless somebody changed the volume meanwhile.
+- A spoken request's answer must play on the Place's chosen speaker at Announce Volume, with the voice assistant silent. If
+  that speaker is unavailable or fails, or no reply is possible without the voice assistant listening again, the voice
+  assistant must answer itself. An answer on a screen never moves to a speaker.
+
 ## The six questions Room Configuration answers
 
 1. What do you call this?

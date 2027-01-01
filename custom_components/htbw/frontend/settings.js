@@ -204,8 +204,13 @@ function confirmChanges(fn, draft) {
   return changes;
 }
 
+// Learned behavior (DL-248, DL-300): the unsaved choice, else what is saved.
+function shownLearning(fn, draft) {
+  return { ...fn.learning, ...(draft?.[fn.function]?.learning ?? {}) };
+}
+
 export function permissionsPayload(view, draft) {
-  const payload = { permissions: {}, placements: {}, confirms: {} };
+  const payload = { permissions: {}, placements: {}, confirms: {}, learning: {} };
   if (!view || !view.available || !draft) {
     return payload;
   }
@@ -218,6 +223,12 @@ export function permissionsPayload(view, draft) {
     const confirms = confirmChanges({ ...stored, function: fn }, draft);
     if (Object.keys(confirms).length) {
       payload.confirms[fn] = confirms;
+    }
+    if (stored.learning) {
+      const { on, minutes } = shownLearning({ ...stored, function: fn }, draft);
+      if (on !== stored.learning.on || minutes !== stored.learning.minutes) {
+        payload.learning[fn] = { on, minutes };
+      }
     }
     for (const op of OPERATIONS) {
       if (!ops[op]) {
@@ -284,7 +295,7 @@ export function cardDirty(view, drafts, card) {
     return Object.keys(p.changes).length > 0;
   }
   if (card === "permissions") {
-    return Object.keys(p.permissions).length > 0 || Object.keys(p.placements).length > 0 || Object.keys(p.confirms).length > 0;
+    return [p.permissions, p.placements, p.confirms, p.learning].some((changed) => Object.keys(changed).length > 0);
   }
   return (
     Object.keys(p.adds).length > 0 ||
@@ -518,6 +529,7 @@ function capabilityTitle(fn, heading) {
     [H.what, H.descriptions[fn.function] ?? name],
     [H.provided, providedBy(fn)],
     ...(fn.behaveswell ? [] : [[S.place.label, html`${H.belongsTo}<ul>${places}</ul>`]]),
+    ...(fn.learning ? [[S.learning.label, H.learning]] : []),
     ...(confirmOperations(fn).length ? [[S.confirm.label, H.confirm]] : []),
     [H.view, op("view")],
     [H.control, op("control")],
@@ -539,6 +551,26 @@ function placeField(fn, draft, busy, editable) {
   const fresh = fn.new ? html`<option value="new"${chosen === "new" ? html` selected` : ""}>${P.names.new}</option>` : "";
   const options = ["home", "person", "place", "ignore"].map((p) => html`<option value="${p}"${p === chosen ? html` selected` : ""}>${P.names[p]}</option>`);
   return html`<p class="settings-place"><label for="${id}">${P.label}</label> <select id="${id}" class="care-select" data-settings-place="${fn.function}" aria-label="${P.labelFor(functionName(fn))}"${busy || !editable ? html` disabled` : ""}>${fresh}<option value=""${chosen ? "" : html` selected`}>${P.suggested((fn.scopes ?? []).map((scope) => P.names[scope]))}</option>${options}</select></p>`;
+}
+
+// Learned behavior, below where the capability belongs (DL-248 clause 9): only where it has a
+// level that is learned. The time is asked only while it is on.
+const LEARNING_MINUTES = [1, 2, 3, 5, 10, 15, 30, 60];
+
+function learningField(fn, draft, disabled) {
+  if (!fn.learning) {
+    return "";
+  }
+  const L = S.learning;
+  const name = functionName(fn);
+  const { on, minutes } = shownLearning(fn, draft);
+  const id = `settings-learning-${domId(fn.function)}`;
+  const off = disabled ? html` disabled` : "";
+  const choices = [...new Set([...LEARNING_MINUTES, minutes])].sort((a, b) => a - b);
+  const time = on
+    ? html`<p class="settings-place"><label for="${id}-minutes">${L.after}</label> <select id="${id}-minutes" class="care-select" data-settings-learning-minutes="${fn.function}" aria-label="${L.afterFor(name)}"${off}>${choices.map((m) => html`<option value="${m}"${m === minutes ? html` selected` : ""}>${L.minutes(m)}</option>`)}</select></p>`
+    : "";
+  return html`<div class="settings-learning"><label class="care-permission" for="${id}"><input type="checkbox" id="${id}" data-settings-learning="${fn.function}" aria-label="${L.labelFor(name)}"${on ? html` checked` : ""}${off}> ${L.label}</label>${time}</div>`;
 }
 
 function domId(value) {
@@ -586,7 +618,7 @@ function operationField(fn, op, view, draft, roles, busy, editable) {
 
 // One capability's own card (DL-249), in the order DL-272 gives: its name with what it is, who
 // provides it, where it belongs, whether who asks is confirmed, then who may view and who may
-// control it. Learned behavior goes below where it belongs when it is built (DL-248). An ignored
+// control it. Learned behavior is below where it belongs (DL-248). An ignored
 // capability keeps its permissions but has nothing to set.
 function capabilityCard(fn, view, draft, roles, busy, editable) {
   const id = `settings-capability-${domId(fn.function)}`;
@@ -598,7 +630,7 @@ function capabilityCard(fn, view, draft, roles, busy, editable) {
   const body =
     place === "ignore"
       ? html`<p class="subject-meta">${S.place.ignored}</p>`
-      : html`${confirmFields(fn, draft, busy || !editable)}<div class="settings-operations">${OPERATIONS.map((op) => operationField(fn, op, view, draft, roles, busy, editable))}</div>`;
+      : html`${learningField(fn, draft, busy || !editable)}${confirmFields(fn, draft, busy || !editable)}<div class="settings-operations">${OPERATIONS.map((op) => operationField(fn, op, view, draft, roles, busy, editable))}</div>`;
   return html`<li class="settings-capability" data-function="${fn.function}" data-state="${capabilityState(fn)}" data-available="${String(Boolean(fn.available))}"${place === "ignore" ? html` data-ignored` : ""}><section aria-labelledby="${id}">${capabilityTitle(fn, heading)}${notes}${placeField(fn, draft, busy, editable)}${leftover}${body}</section></li>`;
 }
 

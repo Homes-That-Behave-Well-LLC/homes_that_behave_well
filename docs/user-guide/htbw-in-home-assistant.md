@@ -327,6 +327,7 @@ what each setting means.
 | Setting | Meaning |
 |---|---|
 | **Belongs to** | Where it can be set up: **Entire Home**, **Place** or **Person**. **Ignore** means the integration is installed but you do not want BehavesWell to use it. |
+| **Learned behavior** | Shown for **Media**. While it is on, a volume you keep becomes the room's **Resume volume** after the time you choose, from 1 to 60 minutes. It starts on, at 2 minutes. |
 | **Confirm who is asking** | Ask how sure BehavesWell must be of who is asking, for viewing, controlling or both. When it is off, the role's permission is enough. |
 | **Can view** / **Can control** | The roles allowed to do each. A role that can control can always view. A capability with no role chosen cannot be used. |
 
@@ -406,6 +407,15 @@ name would tell where you were.
   is already assigned. Home Assistant reports no capability for interface hardware, so every device is
   offered for **Interface**. Existing assignments are always kept, including ones from another Area.
   Saving an unchanged form changes nothing.
+- **Volumes** are on the **Overview**, beside **Spoken response output**, once a speaker is chosen. Anyone whose role can control
+  that speaker can change them, and each change applies at once. All are from 0 to 100.
+  - **Resume volume**: the volume remembered for music in this room. Set it, or let BehavesWell learn it: a volume somebody
+    sets while music plays is remembered once it has stayed for the learning time. For now it is remembered and shown;
+    BehavesWell does not set the speaker to it when music starts.
+  - **Duck**: how far music drops while you speak to a voice assistant here. It starts at 50, so music at 40 drops to 20, and
+    returns afterwards.
+  - **Announce volume**: how loud spoken answers are on the speaker. It starts at 40.
+  - A Merged Place uses the volumes of the room its speaker is in.
 - **Devices & Capabilities**: select **Add vocabulary**, choose a **Capability**, type **What do you
   call this?** (for example, "Lamps" or "HVAC"), then choose the devices and entities and select
   **Save** at the bottom right of that card. Each card saves on its own: **Save** stays gray until the
@@ -611,6 +621,11 @@ preferred.
   for an assistant. The name at the top of the Assist window is the assistant that answers; select it to change it.
 - **Talking to the Assist window** on a phone or computer: Home Assistant reads the written answer aloud, web addresses
   included. For news, reading or a voice assistant works better.
+- **Answers on the room's speaker.** When a Place has a speaker for **Spoken response output**, answers to a voice assistant there
+  play on that speaker, and the voice assistant stays silent. Two cases are still spoken by the voice assistant: a question
+  that needs your reply, such as "Which room?", and any answer when the speaker is off or unavailable. An older speaker that
+  can't play announcements is not used.
+  - If an automation of yours already lowers the music or repeats answers on a speaker, turn it off, or both will act.
 - **An automation that listens for a sentence always goes first.** Home Assistant runs it before any assistant, so
   BehavesWell never hears that sentence. If a question is answered only with "Done", look for such an automation.
 - **Lights, speakers and other controls** arrive in a later update. Until then such requests go to the fallback, if you chose
@@ -781,7 +796,8 @@ The App supports **amd64** and **aarch64** systems only.
 ## Known limitations
 
 - BehavesWell Core does not act on its own yet: it runs no automations. In Assist it does what is listed in
-  [Ask BehavesWell in Assist](#ask-behaveswell-in-assist), and does not control lights, speakers or other devices yet.
+  [Ask BehavesWell in Assist](#ask-behaveswell-in-assist), and does not control lights, speakers or other devices yet. The one
+  exception is a room's own speaker: it lowers the music while you talk to a voice assistant, and plays the answer.
 - A recording of someone's voice could match it. That is why a voice alone never counts as more than Moderate. **2nd approval**
   and **Preferred voice** are not used for voice requests.
 - BehavesWell Core reads requests by itself in English only. In other languages it needs the AI source.
@@ -792,7 +808,7 @@ The App supports **amd64** and **aarch64** systems only.
   other older entries can't say what the value was before. Changes made in Home Assistant itself, including the voice
   settings on the integration's page, are not listed.
 - **Assets** and **Review & Readiness** arrive in later updates.
-- Learned behavior, such as remembering a volume or light level you keep, is not available yet.
+- Learned behavior remembers a volume only. Light levels are not learned yet.
 - The App is built on your device; prebuilt images are not published yet.
 - **Create area** and **Update area** are BehavesWell's own dialog, because Home Assistant offers no
   supported way for an integration's panel to open its own. It offers about 150 common icons rather

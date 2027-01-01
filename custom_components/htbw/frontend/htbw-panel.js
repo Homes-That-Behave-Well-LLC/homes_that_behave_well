@@ -42,6 +42,7 @@ import {
   saveVoiceLearning,
   setCaretakerPermissions,
   setPlacePosture,
+  setPlaceVolume,
   setPostureParticipation,
   unmergePlace,
   updateAreaEnvironment,
@@ -313,6 +314,7 @@ h4.banner { display: flex; flex-wrap: wrap; align-items: baseline; justify-conte
 .settings-fold { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 16px; }
 .settings-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
 .settings-confirms { margin: 0 0 12px; }
+.settings-learning .settings-place { margin-top: 4px; }
 .settings-place { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 12px; }
 .settings-place select { max-width: 100%; }
 .settings-operations { display: grid; gap: 8px 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -388,6 +390,14 @@ ${ENTITY_ICON_STYLE}
 .field-row label { flex: 0 0 auto; font-size: 14px; }
 .field-row.posture-control { flex: 1 1 100%; margin: 0; flex-wrap: wrap; }
 .field-row.posture-control select { flex: 0 1 220px; }
+.volumes { display: flex; flex-wrap: wrap; gap: 8px 16px; flex: 1 1 100%; margin: 8px 0 0; }
+.volume { display: flex; flex-direction: column; flex: 1 1 130px; min-width: 0; gap: 2px; }
+.volume-name { font-size: 14px; font-weight: 500; }
+.volume-input { display: flex; align-items: center; gap: 4px; }
+.volume input {
+  width: 88px; min-height: 44px; box-sizing: border-box; font: inherit; padding: 6px 8px; border-radius: 4px;
+  color: var(--primary-text-color); background: var(--card-background-color, transparent); border: 1px solid var(--divider-color);
+}
 .field-row input, .field-row select, .unmerge-items select, .merge-form input {
   flex: 1 1 200px; min-width: 0; max-width: 360px; min-height: 40px; box-sizing: border-box;
   font: inherit; padding: 6px 8px; border-radius: 4px; color: var(--primary-text-color);
@@ -748,6 +758,7 @@ class HtbwPanel extends HTMLElement {
     this._settings = null;
     // A Room Posture change in progress on the Overview, or its outcome (DL-236).
     this._postureChange = null;
+    this._volumeChange = null;
     this._confirm = domConfirm(this.shadowRoot);
     this._details = domDetails(this.shadowRoot);
     // Unsaved Changes Protection (CAP-115, DL-223): one shared guard for every
@@ -1316,6 +1327,44 @@ class HtbwPanel extends HTMLElement {
     this._focus(this._postureChange && this._postureChange.error ? "#posture-feedback" : "#posture-select");
   }
 
+  // One of the speaker's volumes (DL-300): saved at once, as Room Posture is. What isn't a whole
+  // number from 0 to 100 is never sent, and what is shown goes back to what is in effect.
+  async _changeVolume(volume, text) {
+    const place = this._data.state.data;
+    if (!place?.volumes || this._volumeChange?.pending) {
+      return;
+    }
+    const key = this._data.key;
+    const value = /^\d{1,3}$/.test(text.trim()) ? Number(text) : null;
+    if (value === place.volumes[volume] && value !== null) {
+      return;
+    }
+    if (value === null || value > 100) {
+      this._volumeChange = { key, volume, pending: false, error: "invalid_volume", done: false };
+      this._render();
+      this._focus("#volume-feedback");
+      return;
+    }
+    this._volumeChange = { key, volume, pending: true, error: null, done: false };
+    this._render();
+    try {
+      const volumes = await setPlaceVolume(this._hass, place.area_id, volume, value);
+      if (this._data.key !== key) {
+        return;
+      }
+      this._data = { key, state: { ...this._data.state, data: { ...this._data.state.data, volumes } } };
+      this._volumeChange = { key, volume, pending: false, error: null, done: Boolean(volumes?.available) };
+    } catch (err) {
+      if (this._data.key !== key) {
+        return;
+      }
+      this._volumeChange = { key, volume, pending: false, error: (err && err.code) || "unknown", done: false };
+      await this._loadData();
+    }
+    this._render();
+    this._focus(this._volumeChange?.error ? "#volume-feedback" : `#volume-${volume}`);
+  }
+
   // One vocabulary card's Save (DL-172): writes the saved vocabulary with only this
   // card's change, through the same administrator-only command as before. Save is enabled
   // only for a valid unsaved change; it is checked again here. Success comes only after
@@ -1564,6 +1613,7 @@ class HtbwPanel extends HTMLElement {
       presence: this._presence?.key === this._data.key ? this._presence.view : null,
       collapsed: this._collapsed,
       postureChange: this._postureChange && this._postureChange.key === this._data.key ? this._postureChange : null,
+      volumeChange: this._volumeChange && this._volumeChange.key === this._data.key ? this._volumeChange : null,
       // Setup input kept while the Overview tab is shown (WP-19): the Overview says so.
       dirty: workspaceDirty(this._formPlace(), this._form),
     };
@@ -2698,6 +2748,17 @@ class HtbwPanel extends HTMLElement {
       }
       return true;
     }
+    if (target.matches("input[data-settings-learning], select[data-settings-learning-minutes]")) {
+      if (this._settingsView() && !(this._settings && this._settings.pending)) {
+        const draft = this._settingsDrafts().permissions;
+        const on = target.dataset.settingsLearning;
+        const fn = on ?? target.dataset.settingsLearningMinutes;
+        const learning = { ...(draft[fn]?.learning ?? {}), ...(on ? { on: target.checked } : { minutes: Number(target.value) }) };
+        this._setSettingsDraft("permissions", { ...draft, [fn]: { ...(draft[fn] ?? {}), learning } });
+        this._renderKeepingFocus();
+      }
+      return true;
+    }
     if (!target.matches("input[data-settings-permission]")) {
       if (target.matches("input[data-settings-rename], input[data-settings-new]")) {
         this._renderKeepingFocus();
@@ -3200,6 +3261,10 @@ class HtbwPanel extends HTMLElement {
       return;
     }
     if (this._onSettingsChange(target)) {
+      return;
+    }
+    if (target.matches("input[data-volume]")) {
+      this._changeVolume(target.dataset.volume, target.value);
       return;
     }
     if (target.matches("select[data-posture-select]")) {

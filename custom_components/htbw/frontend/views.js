@@ -271,6 +271,7 @@ function renderPlaces(route, appState, context) {
           setupPath: perspectivePath(route, "setup"),
           dirty: Boolean(context.dirty),
           postureChange: context.postureChange ?? null,
+          volumeChange: context.volumeChange ?? null,
           who: placePresenceRow(context.presence ?? null),
           overview: context.overview ?? null,
           live: context.live ?? null,

@@ -113,6 +113,7 @@ from .role_settings import (
 )
 from .room_config import unsupported_assignments, validate_selections
 from .room_presence import place_presence_view, room_presence_view
+from .room_volumes import VOLUMES, RoomVolumeError, async_set_volume, volumes_view
 from .security_levels import SecurityLevelError
 from .speaker import voice_reach
 from .storage import PlaceRecord, new_place_id, put
@@ -186,6 +187,7 @@ COMMAND_OPERATIONAL_TRUST_SAVE = "htbw/operational_trust/save"
 COMMAND_OVERVIEW_GET = "htbw/overview/get"
 COMMAND_PLACE_POSTURES_SETUP = "htbw/places/postures/setup"
 COMMAND_PLACE_POSTURE_SET = "htbw/places/postures/set"
+COMMAND_PLACE_VOLUME_SET = "htbw/places/volumes/set"
 
 ERR_NOT_LOADED = "not_loaded"
 ERR_NOT_FOUND = "not_found"
@@ -258,6 +260,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_place_presence_subscribe,
         ws_place_postures_setup,
         ws_place_posture_set,
+        ws_place_volume_set,
     ):
         websocket_api.async_register_command(hass, handler)
 
@@ -326,6 +329,8 @@ async def ws_places_get(
         return
     # Room Posture (DL-236): participation, and the current posture for whoever may see it.
     place["posture"] = posture_view(hass, entry, msg["area_id"], connection.user)
+    # Its speaker's volumes (DL-300), for whoever may see them.
+    place["volumes"] = volumes_view(hass, entry, msg["area_id"], connection.user)
     if "capability_ids" in place:
         # Home Assistant's own names for the derived capabilities (DL-242).
         place["capability_names"] = await async_capability_names(hass, place["capability_ids"])
@@ -1311,6 +1316,10 @@ async def ws_settings_roles_get(
         probatio.Optional("confirms", default=dict): {str: {str: probatio.Any(bool, None)}},
         # New capabilities taken as suggested: exactly those the administrator saw (DL-272).
         probatio.Optional("accept", default=list): [str],
+        # Learned behavior, by capability (DL-248, DL-300).
+        probatio.Optional("learning", default=dict): {
+            str: {probatio.Required("on"): bool, probatio.Required("minutes"): int}
+        },
         # The access review the administrator confirmed (DL-239 clause 8).
         probatio.Optional("confirmed_review"): str,
     }
@@ -1341,6 +1350,7 @@ async def ws_settings_roles_save(
             placed=msg["placements"],
             confirms=msg["confirms"],
             accept=msg["accept"],
+            learning=msg["learning"],
             confirmed=msg.get("confirmed_review"),
         )
     except AccessReviewRequired as err:
@@ -1791,3 +1801,34 @@ async def ws_place_posture_set(
         connection.send_error(msg["id"], err.code, "This change is not available")
         return
     connection.send_result(msg["id"], posture_view(hass, entry, msg["area_id"], connection.user))
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_PLACE_VOLUME_SET,
+        probatio.Required("area_id"): str,
+        probatio.Required("volume"): probatio.In(VOLUMES),
+        probatio.Required("value"): int,
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.async_response
+async def ws_place_volume_set(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Place Overview: change one of a Place's three volumes (DL-300).
+
+    Any signed-in household user may ask; the server decides from the user's linked
+    Person's role and the speaker capability's Control permission (DL-235).
+    """
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    try:
+        await async_set_volume(
+            hass, entry, connection.user, msg["area_id"], msg["volume"], msg["value"]
+        )
+    except RoomVolumeError as err:
+        connection.send_error(msg["id"], err.code, "This change is not available")
+        return
+    connection.send_result(msg["id"], volumes_view(hass, entry, msg["area_id"], connection.user))

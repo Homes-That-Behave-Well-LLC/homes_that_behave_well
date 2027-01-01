@@ -444,6 +444,7 @@ export const STRINGS = Object.freeze({
     acts: Object.freeze({
       saved: "saved this in Setup",
       posture: "chose this on the Overview",
+      volume: "set this on the Overview",
       other: "made this change in BehavesWell",
     }),
     with: Object.freeze({
@@ -474,6 +475,11 @@ export const STRINGS = Object.freeze({
       merged_name: "Merged Place name",
       merged_areas: "Merged Areas",
       ai_source: "AI source",
+      learning: "Learned behavior",
+      learning_minutes: "Minutes before a level is remembered",
+      volume_resume: "Resume volume",
+      volume_duck: "Duck",
+      volume_announce: "Announce volume",
       web_search: "Searches the web",
       by_name: "Called by name",
       preferred_name: "Preferred name",
@@ -506,6 +512,7 @@ export const STRINGS = Object.freeze({
       levels_view: "Not chosen",
       levels_control: "Not chosen",
       posture: "Not established",
+      volume_resume: "Not set",
       belongs_to: "Suggested",
       other: "Nothing",
     }),
@@ -513,6 +520,7 @@ export const STRINGS = Object.freeze({
       room_postures: ["On", "Off"],
       place_setup: ["Set up", "Not set up"],
       web_search: ["On", "Off"],
+      learning: ["On", "Off"],
       other: ["Yes", "No"],
     }),
     // A Persona's own words are never shown here (DL-279).
@@ -524,6 +532,7 @@ export const STRINGS = Object.freeze({
       person_removed: "The person was removed from Home Assistant.",
       restore_check: "Ended again after a backup was restored.",
       not_enrolled: "There was no voiceprint and no unfinished enrollment left.",
+      volume_held: "The volume stayed at this level while something played, so it was learned.",
       capability_moved: "It now belongs somewhere else.",
       tracker_removed: "It is no longer on the person in Home Assistant.",
     }),
@@ -552,6 +561,7 @@ export const STRINGS = Object.freeze({
       posture_created: (name) => `Room Posture ${name} added`,
       posture_changed: (name) => `Room Posture ${name} last changed`,
       posture_retired: (name) => `Room Posture ${name} removed`,
+      volume: (name) => `${{ resume: "Resume volume", duck: "Duck", announce: "Announce volume" }[name] ?? "Volume"} changed`,
       posture: (name) => `Room Posture set to ${name ?? "one that no longer exists"}`,
     }),
   }),
@@ -627,6 +637,29 @@ export const STRINGS = Object.freeze({
       posture_unavailable: "The current posture can't be saved right now. Check Repairs in Home Assistant. Nothing changed.",
       not_saved: "The posture couldn't be saved. Nothing changed. Try again.",
       unknown: "The Room Posture couldn't be changed. Try again.",
+    }),
+    // The speaker's three volumes (DL-300).
+    volumes: Object.freeze({
+      title: "Volumes for this speaker",
+      names: Object.freeze({ resume: "Resume volume", duck: "Duck", announce: "Announce volume" }),
+      hints: Object.freeze({
+        resume: "The volume remembered for music in this room.",
+        duck: "How far music drops while you speak to the home.",
+        announce: "How loud answers are.",
+      }),
+      percent: (n) => `${n}%`,
+      notSet: "Not set",
+      saving: "Saving…",
+      saved: (name, n) => `${name} is now ${n}%.`,
+      unavailable: "The volumes can't be read right now. Check Repairs in Home Assistant.",
+      errors: Object.freeze({
+        invalid_volume: "Enter a whole number from 0 to 100. Nothing changed.",
+        not_authorized: "Your role isn't permitted to change this speaker's volumes. Nothing changed.",
+        no_speaker: "This Place no longer has a speaker for spoken responses. Nothing changed.",
+        volumes_unavailable: "The volumes can't be saved right now. Check Repairs in Home Assistant. Nothing changed.",
+        not_saved: "The volume couldn't be saved. Nothing changed. Try again.",
+        unknown: "The volume couldn't be changed. Try again.",
+      }),
     }),
     openSettings: "Open Entire Home Setup",
   }),
@@ -1028,6 +1061,14 @@ export const STRINGS = Object.freeze({
       labelFor: (operation, fn) => `Confirm who is asking. ${operation}, ${fn}`,
       suggested: (on) => (on ? "Suggested: on. Anyone whose role allows it can ask, however unsure BehavesWell is." : "Suggested: off."),
     }),
+    // Learned behavior (DL-248, DL-300).
+    learning: Object.freeze({
+      label: "Learned behavior",
+      labelFor: (fn) => `Learned behavior, ${fn}`,
+      after: "Remember a level after",
+      afterFor: (fn) => `How long a level must stay before it's remembered, ${fn}`,
+      minutes: (n) => (n === 1 ? "1 minute" : `${n} minutes`),
+    }),
     // What is new and its review (DL-272).
     review: Object.freeze({
       found: (n) => `${n} ${n === 1 ? "capability" : "capabilities"} found`,
@@ -1171,6 +1212,8 @@ export const STRINGS = Object.freeze({
         ]),
         Object.freeze(["Suggested", "Where BehavesWell Core recommends it be made available."]),
       ]),
+      learning:
+        "On, a level somebody sets by hand is remembered once it has stayed that long. What BehavesWell changes for a moment never is. Off, nothing new is remembered. It gives nobody access.",
       confirm:
         "Lets you set how certain BehavesWell must be that a person is who they claim to be. Typically used for a " +
         "person's own services, or critical actions such as disarming an alarm. You can also require a 2nd approval. " +
@@ -1295,6 +1338,7 @@ export const STRINGS = Object.freeze({
       invalid_format: "Every role needs a name of up to 64 characters.",
       settings_unavailable: "These settings can't be read right now. Nothing changed.",
       permissions_not_saved: "The capability permissions couldn't be saved. Nothing changed.",
+      learning_not_saved: "Learned behavior couldn't be saved. Any permissions you changed were. Save again to finish.",
       placements_not_saved: "Where the capabilities belong couldn't be saved. Any permissions you changed were. Save again to finish.",
       move_incomplete:
         "Where the capability belongs was saved, but not everything set up elsewhere could be removed. What's left " +

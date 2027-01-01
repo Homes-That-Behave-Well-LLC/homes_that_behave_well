@@ -400,8 +400,8 @@ role, Posture or caretaker removal), and moves only after all succeed.
 **One card for each capability (DL-249).** Entire Home > Setup's Capability settings and permissions card holds one card for each
 capability, in one alphabetical list by name with no category groups (DL-242), as many across as fit. Each
 card gives, from the top (DL-272), the capability's bannered name with its information, the integration that
-provides it, and where it belongs (DL-247); then, when learned behavior is built, its checkbox and learning
-time (DL-248); then *Confirm who is asking*, to view and to control, apart from the roles; and always last the
+provides it, and where it belongs (DL-247); then, where it has a level to learn, the learned behavior checkbox and learning
+time (DL-248, DL-300); then *Confirm who is asking*, to view and to control, apart from the roles; and always last the
 permissions, **Can view** beside **Can control**, each bannered, with the roles for each. The information
 follows the same order. Where an
 operation does not apply the card says *Not applicable* instead of a checkbox. Every checkbox's accessible
@@ -1424,7 +1424,7 @@ is named *Restore Suggested Default*.
 **Function information popover (DL-240).** Each function in the Role/Function matrix carries an
 accessible information popover: a native `<details>` disclosure, operable by keyboard and screen reader,
 never a hover-only tooltip. It says what the function does, when it becomes available, what each setting in
-the card does (Belongs to now, learned behavior when it is built), what Can view and Can control permit and what they do not authorize, the current configuration, and where to change it,
+the card does (Belongs to now, learned behavior where there is any), what Can view and Can control permit and what they do not authorize, the current configuration, and where to change it,
 with navigation there when the viewer is authorized. The capability's title opens it, marked by an i in a
 circle (Owner direction, 2026-12-29). It shows actual configuration, never illustrative
 values, and never exposes restricted information. Built in Core 0.17.0 (WP-24).
@@ -1498,6 +1498,12 @@ technical detail needed to commission and diagnose the system.
   are parted by commas. It waits for the card's **Save**, like the name.
 - The name's help says that one or several both work. A name already used in the same vocabulary, in either field, keeps
   **Save** gray and says so.
+
+## Room volumes (DL-300)
+
+- Three number fields from 0 to 100 stand in the *Spoken response output* row of a Place's Overview: Resume volume, Duck and
+  Announce volume. Like the Room Posture, each applies when it is changed, and says so or why not.
+- Who may only view the speaker sees them as text. They wrap below the device on a narrow screen.
 
 ## PIN and Assist settings (DL-287)
 

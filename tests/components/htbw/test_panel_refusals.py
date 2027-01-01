@@ -26,6 +26,12 @@ ROOM = {"area_id": NAME, "selections": {}}
 COMMANDS: list[dict[str, Any]] = [
     {"type": websocket.COMMAND_PLACES_LIST},
     {"type": websocket.COMMAND_PLACES_GET, "area_id": NAME},
+    {
+        "type": websocket.COMMAND_PLACE_VOLUME_SET,
+        "area_id": NAME,
+        "volume": "duck",
+        "value": 1,
+    },
     {"type": websocket.COMMAND_PEOPLE_LIST},
     {"type": websocket.COMMAND_PEOPLE_GET, "person_id": NAME},
     {"type": websocket.COMMAND_SETUP_RESET, "person_id": NAME},

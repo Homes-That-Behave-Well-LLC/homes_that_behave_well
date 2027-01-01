@@ -72,7 +72,8 @@ def assistants(hass: HomeAssistant) -> list[Any]:
     return list(assist_pipeline.async_get_pipelines(hass))
 
 
-def _preferred(hass: HomeAssistant) -> Any | None:
+def preferred_assistant(hass: HomeAssistant) -> Any | None:
+    """The assistant Home Assistant uses where none is chosen."""
     if not assistants(hass):
         return None
     from homeassistant.components import assist_pipeline  # noqa: PLC0415
@@ -92,7 +93,7 @@ def fallback_view(
     """The choices for Entire Home > Setup; one Home Assistant no longer has stays listed."""
     chosen = next(iter(home_resources(content).assist_fallback), None)
     names: dict[str, str | None] = dict(fallback_choices(hass, entry))
-    preferred = _preferred(hass)
+    preferred = preferred_assistant(hass)
     choices = [
         {
             "id": key,
@@ -163,7 +164,7 @@ def speech_view(
     today = next(
         (
             p.stt_engine
-            for p in (_preferred(hass), passed_to)
+            for p in (preferred_assistant(hass), passed_to)
             if p is not None and p.stt_engine in names
         ),
         None,
@@ -294,7 +295,7 @@ def assist_view(hass: HomeAssistant, entry: HTBWConfigEntry, user: User) -> dict
     agent = own_agent(hass, entry)
     every = assistants(hass)
     mine = [p for p in every if agent is not None and p.conversation_engine == agent]
-    preferred = _preferred(hass)
+    preferred = preferred_assistant(hass)
     chosen = fallback(hass, entry)
     is_preferred = preferred is not None and preferred in mine
     view: dict[str, Any] = {
@@ -339,7 +340,7 @@ async def async_add_to_assist(hass: HomeAssistant, entry: HTBWConfigEntry, user:
     if not is_administrator(user):
         raise AssistSetupError(ERR_NOT_ADMIN)
     agent = own_agent(hass, entry)
-    preferred = _preferred(hass)
+    preferred = preferred_assistant(hass)
     if agent is None or preferred is None:
         raise AssistSetupError(ERR_UNAVAILABLE)
     if any(p.conversation_engine == agent for p in assistants(hass)):

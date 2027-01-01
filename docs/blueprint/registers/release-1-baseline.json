@@ -25,21 +25,21 @@
   {
    "n": 1,
    "metric": "Total active requirements",
-   "value": 2609,
+   "value": 2614,
    "source": "requirements.json",
    "rule": "status ACTIVE"
   },
   {
    "n": 2,
    "metric": "Release 1.0 requirements",
-   "value": 2572,
+   "value": 2577,
    "source": "requirements.json",
    "rule": "release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY)"
   },
   {
    "n": 3,
    "metric": "Release 1.0 requirements already implemented (in whole or part)",
-   "value": 1321,
+   "value": 1326,
    "source": "requirements.json implementation.status",
    "rule": "implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table)"
   },
@@ -67,7 +67,7 @@
   {
    "n": 7,
    "metric": "Cross-cutting or shared requirements",
-   "value": 722,
+   "value": 727,
    "source": "this register",
    "rule": "mapped to more than one Release 1.0 work package"
   },
@@ -109,7 +109,7 @@
   {
    "n": 13,
    "metric": "Work packages WAITING",
-   "value": 23,
+   "value": 22,
    "source": "this register",
    "rule": "a prerequisite is not COMPLETE"
   },
@@ -137,7 +137,7 @@
   {
    "n": 17,
    "metric": "Work packages with Owner acceptance evidence",
-   "value": 16,
+   "value": 17,
    "source": "work-packages.json; capabilities.json",
    "rule": "a COMPLETED package with a recorded Owner acceptance, or a capability with recorded Owner acceptance (legacy, feature level; re-verified after refactoring)"
   },
@@ -458,8 +458,8 @@
     "CAP-112"
    ],
    "release": "R1-FOUNDATION",
-   "requirements": 188,
-   "requirement_ids": "BW-REQ-0049 to BW-REQ-0075, BW-REQ-0091 to BW-REQ-0123, BW-REQ-0128 to BW-REQ-0144, BW-REQ-0146 to BW-REQ-0151, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1821 to BW-REQ-1824, BW-REQ-1828, BW-REQ-1830 to BW-REQ-1833, BW-REQ-1835 to BW-REQ-1836, BW-REQ-1917 to BW-REQ-1921, BW-REQ-1976, BW-REQ-2044 to BW-REQ-2090, BW-REQ-2242 to BW-REQ-2263, BW-REQ-2323 to BW-REQ-2328, BW-REQ-2336 to BW-REQ-2338",
+   "requirements": 193,
+   "requirement_ids": "BW-REQ-0049 to BW-REQ-0075, BW-REQ-0091 to BW-REQ-0123, BW-REQ-0128 to BW-REQ-0144, BW-REQ-0146 to BW-REQ-0151, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1821 to BW-REQ-1824, BW-REQ-1828, BW-REQ-1830 to BW-REQ-1833, BW-REQ-1835 to BW-REQ-1836, BW-REQ-1917 to BW-REQ-1921, BW-REQ-1976, BW-REQ-2044 to BW-REQ-2090, BW-REQ-2242 to BW-REQ-2263, BW-REQ-2323 to BW-REQ-2328, BW-REQ-2336 to BW-REQ-2338, BW-REQ-2614 to BW-REQ-2618",
    "contracts": [
     "docs/contracts/foundation-contract.md",
     "docs/contracts/room-configuration-contract.md"
@@ -724,8 +724,8 @@
     "CAP-008"
    ],
    "release": "R1-FOUNDATION",
-   "requirements": 227,
-   "requirement_ids": "BW-REQ-0049 to BW-REQ-0137, BW-REQ-0144, BW-REQ-0146 to BW-REQ-0151, BW-REQ-1136 to BW-REQ-1137, BW-REQ-1228 to BW-REQ-1234, BW-REQ-1243 to BW-REQ-1245, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1338 to BW-REQ-1344, BW-REQ-1348 to BW-REQ-1354, BW-REQ-1777 to BW-REQ-1778, BW-REQ-1812 to BW-REQ-1814, BW-REQ-1821 to BW-REQ-1856, BW-REQ-1859 to BW-REQ-1894, BW-REQ-2264 to BW-REQ-2272, BW-REQ-2323 to BW-REQ-2328, BW-REQ-2336 to BW-REQ-2338",
+   "requirements": 232,
+   "requirement_ids": "BW-REQ-0049 to BW-REQ-0137, BW-REQ-0144, BW-REQ-0146 to BW-REQ-0151, BW-REQ-1136 to BW-REQ-1137, BW-REQ-1228 to BW-REQ-1234, BW-REQ-1243 to BW-REQ-1245, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1338 to BW-REQ-1344, BW-REQ-1348 to BW-REQ-1354, BW-REQ-1777 to BW-REQ-1778, BW-REQ-1812 to BW-REQ-1814, BW-REQ-1821 to BW-REQ-1856, BW-REQ-1859 to BW-REQ-1894, BW-REQ-2264 to BW-REQ-2272, BW-REQ-2323 to BW-REQ-2328, BW-REQ-2336 to BW-REQ-2338, BW-REQ-2614 to BW-REQ-2618",
    "contracts": [
     "docs/contracts/room-configuration-contract.md"
    ],
@@ -880,8 +880,8 @@
     "CAP-113"
    ],
    "release": "R1-FOUNDATION",
-   "requirements": 274,
-   "requirement_ids": "BW-REQ-0049 to BW-REQ-0123, BW-REQ-0128 to BW-REQ-0137, BW-REQ-0144, BW-REQ-0146 to BW-REQ-0214, BW-REQ-1136 to BW-REQ-1137, BW-REQ-1141 to BW-REQ-1142, BW-REQ-1144 to BW-REQ-1146, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1338 to BW-REQ-1344, BW-REQ-1348 to BW-REQ-1354, BW-REQ-1774 to BW-REQ-1775, BW-REQ-1777 to BW-REQ-1778, BW-REQ-1821 to BW-REQ-1856, BW-REQ-1859 to BW-REQ-1864, BW-REQ-1875 to BW-REQ-1892, BW-REQ-1902 to BW-REQ-1916, BW-REQ-2323 to BW-REQ-2328, BW-REQ-2336 to BW-REQ-2338",
+   "requirements": 279,
+   "requirement_ids": "BW-REQ-0049 to BW-REQ-0123, BW-REQ-0128 to BW-REQ-0137, BW-REQ-0144, BW-REQ-0146 to BW-REQ-0214, BW-REQ-1136 to BW-REQ-1137, BW-REQ-1141 to BW-REQ-1142, BW-REQ-1144 to BW-REQ-1146, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1338 to BW-REQ-1344, BW-REQ-1348 to BW-REQ-1354, BW-REQ-1774 to BW-REQ-1775, BW-REQ-1777 to BW-REQ-1778, BW-REQ-1821 to BW-REQ-1856, BW-REQ-1859 to BW-REQ-1864, BW-REQ-1875 to BW-REQ-1892, BW-REQ-1902 to BW-REQ-1916, BW-REQ-2323 to BW-REQ-2328, BW-REQ-2336 to BW-REQ-2338, BW-REQ-2614 to BW-REQ-2618",
    "contracts": [
     "docs/contracts/contextual-vocabulary-contract.md",
     "docs/contracts/room-configuration-contract.md"
@@ -1311,7 +1311,7 @@
     "WP-21"
    ],
    "blocking_decisions": [],
-   "execution_status": "IN PROGRESS",
+   "execution_status": "COMPLETE",
    "existing_code": [
     "apps/htbw_voice_evidence/htbw_voice_evidence/__init__.py",
     "apps/htbw_voice_evidence/htbw_voice_evidence/__main__.py",
@@ -1653,7 +1653,7 @@
     "WP-22"
    ],
    "blocking_decisions": [],
-   "execution_status": "WAITING",
+   "execution_status": "IN PROGRESS",
    "existing_code": [],
    "legacy_changes": [],
    "gates": [],
@@ -1963,7 +1963,7 @@
     "WP-15",
     "WP-19"
    ],
-   "requirements": 86
+   "requirements": 91
   },
   {
    "id": "CAP-004",
@@ -60340,6 +60340,151 @@
    "implementation": "PARTIAL",
    "verification": [
     "WP-21"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2614",
+   "feature": "CAP-003",
+   "component": "CMP-FND",
+   "contract": "docs/contracts/room-configuration-contract.md",
+   "work_packages": [
+    "WP-13",
+    "WP-15",
+    "WP-19"
+   ],
+   "issues": [
+    "#226",
+    "#232",
+    "#262",
+    "#263",
+    "#265"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": true,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
+   "verification": [
+    "WP-13",
+    "WP-15",
+    "WP-19"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2615",
+   "feature": "CAP-003",
+   "component": "CMP-FND",
+   "contract": "docs/contracts/room-configuration-contract.md",
+   "work_packages": [
+    "WP-13",
+    "WP-15",
+    "WP-19"
+   ],
+   "issues": [
+    "#226",
+    "#232",
+    "#262",
+    "#263",
+    "#265"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": true,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
+   "verification": [
+    "WP-13",
+    "WP-15",
+    "WP-19"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2616",
+   "feature": "CAP-003",
+   "component": "CMP-FND",
+   "contract": "docs/contracts/room-configuration-contract.md",
+   "work_packages": [
+    "WP-13",
+    "WP-15",
+    "WP-19"
+   ],
+   "issues": [
+    "#226",
+    "#232",
+    "#262",
+    "#263",
+    "#265"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": true,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
+   "verification": [
+    "WP-13",
+    "WP-15",
+    "WP-19"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2617",
+   "feature": "CAP-003",
+   "component": "CMP-FND",
+   "contract": "docs/contracts/room-configuration-contract.md",
+   "work_packages": [
+    "WP-13",
+    "WP-15",
+    "WP-19"
+   ],
+   "issues": [
+    "#226",
+    "#232",
+    "#262",
+    "#263",
+    "#265"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": true,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
+   "verification": [
+    "WP-13",
+    "WP-15",
+    "WP-19"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2618",
+   "feature": "CAP-003",
+   "component": "CMP-FND",
+   "contract": "docs/contracts/room-configuration-contract.md",
+   "work_packages": [
+    "WP-13",
+    "WP-15",
+    "WP-19"
+   ],
+   "issues": [
+    "#226",
+    "#232",
+    "#262",
+    "#263",
+    "#265"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": true,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
+   "verification": [
+    "WP-13",
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   }
