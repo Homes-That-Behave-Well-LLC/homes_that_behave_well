@@ -3184,7 +3184,8 @@
     "DL-293",
     "DL-294",
     "DL-295",
-    "DL-296"
+    "DL-296",
+    "DL-301"
    ],
    "scope": "DL-69, DL-161",
    "tests": "Resolution tests",
@@ -3235,7 +3236,8 @@
     "DEC-12",
     "DL-258",
     "DL-259",
-    "DL-300"
+    "DL-300",
+    "DL-301"
    ],
    "scope": "DL-28, DL-53, DL-54, DL-71, DL-97, DL-138, DL-142",
    "tests": "Delivery tests",
@@ -3290,7 +3292,8 @@
     "DL-239",
     "DL-248",
     "DL-251",
-    "DL-300"
+    "DL-300",
+    "DL-301"
    ],
    "scope": "DL-122, DL-127, DL-128",
    "tests": "Restoration tests",
@@ -3775,7 +3778,8 @@
     "DL-273",
     "DL-276",
     "DL-287",
-    "DL-291"
+    "DL-291",
+    "DL-301"
    ],
    "scope": "#223",
    "tests": "Authorization tests",

@@ -77,6 +77,7 @@ from .restore_check import RestoreCheck, async_remove_reference
 from .room_audio import async_follow_listening
 from .room_presence import RoomTrail, async_follow_rooms
 from .room_volumes import RuntimeVolumes, async_follow_volumes
+from .speaker_groups import async_follow_groups, async_remove_all
 from .stores import StoreSet, async_remove_stores
 from .tracker_evidence import async_reconcile_trackers, async_track_trackers
 from .voice_assistant_capture import HeldPhrases
@@ -224,6 +225,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
     runtime_data.volumes = RuntimeVolumes()
     async_follow_volumes(hass, entry)
     async_follow_listening(hass, entry)
+    # Each Merged Place's speakers as one group (DL-301).
+    async_follow_groups(hass, entry)
     # The live capability view (DL-237), kept current by Home Assistant's registries. What is
     # new is recorded by itself and used only once an administrator has reviewed it (DL-272).
     await async_track_capabilities(hass, entry)
@@ -346,6 +349,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> Non
     """
     if entry.unique_id == HOUSEHOLD_UNIQUE_ID:
         async_remove_panel(hass)
+        await async_remove_all(hass)
         await async_remove_reference(hass, entry)
         await async_remove_recovery(hass, entry)
         await async_remove_stores(hass)

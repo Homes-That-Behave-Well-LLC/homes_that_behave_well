@@ -2,8 +2,8 @@
 
 They are operational state, like the current Room Posture: kept in ``htbw.truth``, shown
 on the Place's Overview beside *Spoken response output* and changed there by whoever may
-control the speaker. They belong to the Room, not to a speaker. A Merged Place uses the
-volumes of one of its Rooms: the one the chosen speaker is in.
+control the speaker. They belong to the Place, not to a speaker. A Merged Place has its own,
+which start as the average of its Rooms' and end when it is unmerged (DL-301).
 
 - **Resume Volume** is the level music comes back to. It is unknown until somebody sets it
   or it is learned.
@@ -17,10 +17,11 @@ again, or stops playing, before then.
 
 .. code-block:: text
 
-    htbw.truth: {"room_volumes": {"<area_id>": {
+    htbw.truth: {"room_volumes": {"<place_id>": {
         "resume": 0-100 | null, "duck": 0-100, "announce": 0-100,
         "history": [{"at", "user": "<user id>" | null, "learned": bool,
-                     "volume": "resume" | "duck" | "announce", "was", "now"}, ...]}}}
+                     "volume": "resume" | "duck" | "announce", "was", "now"}, ...]}},
+        "speaker_groups": (``speaker_groups``)}
 """
 
 from __future__ import annotations
@@ -35,13 +36,13 @@ from homeassistant.components.media_player import ATTR_MEDIA_VOLUME_LEVEL
 from homeassistant.components.media_player import DOMAIN as MEDIA_PLAYER_DOMAIN
 from homeassistant.const import EVENT_STATE_CHANGED, STATE_PLAYING
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
-from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_call_later
 
 from .authorization import is_household_user, linked_person_id
 from .commissioning import (
     Holder,
+    MergedPlace,
     load_holder,
     merged_by_area,
     merged_record,
@@ -51,7 +52,6 @@ from .commissioning import (
     union_groups,
 )
 from .const import (
-    MERGED_ID_PREFIX,
     STORE_TRUTH,
     InteractionFunction,
     ReferenceType,
@@ -66,6 +66,7 @@ from .function_permissions import (
 from .interaction import ROLE_SOURCES, project_role
 from .learned_behavior import learning_for
 from .models import HTBWConfigEntry
+from .music_source import player_named
 from .person_lifecycle import trust_content
 from .person_setup import household_content
 from .placement import placements
@@ -74,6 +75,7 @@ from .room_config import FIELD_REFERENCES
 from .vocabulary import SCOPE_PLACE
 
 SECTION_ROOM_VOLUMES = "room_volumes"
+SECTION_SPEAKER_GROUPS = "speaker_groups"
 CAPABILITY = ROLE_SOURCES[InteractionFunction.SPOKEN_RESPONSE_OUTPUT].capability
 HISTORY_LIMIT = 20
 VOLUMES = ("resume", "duck", "announce")
@@ -158,37 +160,61 @@ def _parse(raw: Any) -> Volumes:
     return Volumes(raw["resume"], raw["duck"], raw["announce"])
 
 
-def _section(entry: HTBWConfigEntry) -> Mapping[str, Any] | None:
+def truth_section(entry: HTBWConfigEntry, name: str) -> Mapping[str, Any] | None:
+    """A section of ``htbw.truth``; None when it can't be read."""
     stores = entry.runtime_data.stores
     store = None if stores is None else stores.stores.get(STORE_TRUTH)
     if store is None or not store.readable or store.document is None:
         return None
-    section = store.document["content"].get(SECTION_ROOM_VOLUMES, {})
+    section = store.document["content"].get(name, {})
     return section if isinstance(section, dict) else None
 
 
-def room_volumes(entry: HTBWConfigEntry, area_id: str) -> Volumes:
-    """This Room's volumes, or what every Room starts with. ``ValueError`` if unreadable."""
-    section = _section(entry)
-    if section is None:
-        raise ValueError("The Room volumes cannot be read")
-    return _parse(section[area_id]) if area_id in section else Volumes()
+def _merged(entry: HTBWConfigEntry, place_id: str) -> MergedPlace | None:
+    record = merged_record(entry, place_id)
+    return parse_merged(record) if record is not None else None
 
 
-def volume_history(entry: HTBWConfigEntry, area_id: str) -> list[dict[str, Any]]:
-    """What changed this Room's volumes, oldest first. ``ValueError`` if unreadable."""
-    section = _section(entry)
+def _average(levels: list[int]) -> int | None:
+    return round(sum(levels) / len(levels)) if levels else None
+
+
+def _held(entry: HTBWConfigEntry, section: Mapping[str, Any], place_id: str) -> Volumes:
+    """What is stored, else what the Place starts with."""
+    if place_id in section:
+        return _parse(section[place_id])
+    if (merged := _merged(entry, place_id)) is None:
+        return Volumes()
+    # The Rooms' own don't change while they are merged, so this is what they were then.
+    rooms = [_held(entry, section, area_id) for area_id in merged.area_ids]
+    duck, announce = _average([r.duck for r in rooms]), _average([r.announce for r in rooms])
+    if duck is None or announce is None:
+        return Volumes()
+    return Volumes(_average([r.resume for r in rooms if r.resume is not None]), duck, announce)
+
+
+def room_volumes(entry: HTBWConfigEntry, place_id: str) -> Volumes:
+    """This Place's volumes, or what it starts with. ``ValueError`` if unreadable."""
+    section = truth_section(entry, SECTION_ROOM_VOLUMES)
     if section is None:
         raise ValueError("The Room volumes cannot be read")
-    if area_id not in section:
+    return _held(entry, section, place_id)
+
+
+def volume_history(entry: HTBWConfigEntry, place_id: str) -> list[dict[str, Any]]:
+    """What changed this Place's volumes, oldest first. ``ValueError`` if unreadable."""
+    section = truth_section(entry, SECTION_ROOM_VOLUMES)
+    if section is None:
+        raise ValueError("The Room volumes cannot be read")
+    if place_id not in section:
         return []
-    _parse(section[area_id])
-    return list(section[area_id]["history"])
+    _parse(section[place_id])
+    return list(section[place_id]["history"])
 
 
 async def _write(
     entry: HTBWConfigEntry,
-    area_id: str,
+    place_id: str,
     volume: str,
     value: int,
     *,
@@ -207,13 +233,13 @@ async def _write(
         if not isinstance(section, dict):
             raise RoomVolumeError(ERR_UNAVAILABLE)
         try:
-            held = _parse(section[area_id]) if area_id in section else Volumes()
+            held = _held(entry, section, place_id)
         except ValueError as err:
             raise RoomVolumeError(ERR_UNAVAILABLE) from err
         was = getattr(held, volume)
         if was == value:
             return
-        history = section[area_id]["history"] if area_id in section else []
+        history = section[place_id]["history"] if place_id in section else []
         event = {
             "at": datetime.now(UTC).isoformat(),
             "user": user,
@@ -222,7 +248,7 @@ async def _write(
             "was": was,
             "now": value,
         }
-        section[area_id] = {
+        section[place_id] = {
             **asdict(replace(held, **{volume: value})),
             "history": [*history, event][-HISTORY_LIMIT:],
         }
@@ -232,7 +258,7 @@ async def _write(
         raise RoomVolumeError(ERR_NOT_SAVED)
 
 
-# --- The Place's speaker ----------------------------------------------------------------
+# --- The Place's speakers ----------------------------------------------------------------
 
 
 def _holders(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> list[Holder]:
@@ -244,18 +270,8 @@ def _holders(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> list
     return []
 
 
-def place_speaker(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> str | None:
-    """The speaker in use for spoken answers there, by entity_id; None when there is none.
-
-    Unreadable setup has no speaker.
-    """
-    try:
-        holders = _holders(hass, entry, place_id)
-        placed = placements(household_content(entry) or {})
-    except KeyError, TypeError, ValueError:
-        return None
-    if placed.get(CAPABILITY, SCOPE_PLACE) != SCOPE_PLACE:
-        return None
+def _speaker(hass: HomeAssistant, holders: list[Holder]) -> str | None:
+    """The one speaker in use for spoken answers, by entity_id."""
     _, selected = project_role(
         hass,
         InteractionFunction.SPOKEN_RESPONSE_OUTPUT,
@@ -275,22 +291,44 @@ def place_speaker(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) ->
     return players[0] if len(players) == 1 else None
 
 
-def volume_room(
-    hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str, speaker: str
-) -> str | None:
-    """Whose volumes a Place uses: its own, or for a Merged Place the speaker's Room.
+def place_speakers(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> dict[str, str]:
+    """Every speaker a Place uses, each with whose level it has: a Room's, or the Place's.
 
-    None when a Merged Place's speaker is in none of its Rooms.
+    A Merged Place uses the speaker chosen in each of its Rooms (DL-301). Unreadable setup has
+    no speaker.
     """
-    if not place_id.startswith(MERGED_ID_PREFIX):
-        return place_id
-    found = er.async_get(hass).async_get(speaker)
-    area_id = found.area_id if found is not None else None
-    if found is not None and area_id is None and found.device_id is not None:
-        device = dr.async_get(hass).async_get(found.device_id)
-        area_id = device.area_id if device is not None else None
-    merged = merged_by_area(entry).get(area_id) if area_id is not None else None
-    return area_id if merged is not None and merged.merged_id == place_id else None
+    try:
+        holders = _holders(hass, entry, place_id)
+        if placements(household_content(entry) or {}).get(CAPABILITY, SCOPE_PLACE) != SCOPE_PLACE:
+            return {}
+    except KeyError, TypeError, ValueError:
+        return {}
+    found: dict[str, str] = {}
+    for holder in holders:
+        if (speaker := _speaker(hass, [holder])) is not None:
+            found.setdefault(speaker, holder.key)
+    if not found and (speaker := _speaker(hass, holders)) is not None:
+        found[speaker] = place_id
+    return found
+
+
+def speaker_group(
+    hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str
+) -> tuple[str, str] | None:
+    """BehavesWell's own group for a Merged Place: its identifier and its entity, while it works."""
+    for group_id, held in (truth_section(entry, SECTION_SPEAKER_GROUPS) or {}).items():
+        if isinstance(held, dict) and held.get("place") == place_id:
+            player = player_named(hass, group_id)
+            return (group_id, player) if player is not None else None
+    return None
+
+
+def place_speaker(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> str | None:
+    """What a Place is heard on, by entity_id: its speaker, or the group of a Merged Place's."""
+    speakers = place_speakers(hass, entry, place_id)
+    if len(speakers) > 1 and (group := speaker_group(hass, entry, place_id)) is not None:
+        return group[1]
+    return next(iter(speakers), None)
 
 
 def active_place(entry: HTBWConfigEntry, area_id: str) -> str:
@@ -322,20 +360,18 @@ def volumes_view(
     hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str, user: User
 ) -> dict[str, Any] | None:
     """A Place's volumes for this user; None where it has no speaker, or they may not see it."""
-    speaker = place_speaker(hass, entry, place_id)
-    if speaker is None or (area_id := volume_room(hass, entry, place_id, speaker)) is None:
+    if place_speaker(hass, entry, place_id) is None:
         return None
     can_control = _may(hass, entry, user, OPERATION_CONTROL)
     if not can_control and not _may(hass, entry, user, OPERATION_VIEW):
         return None
     try:
-        volumes = room_volumes(entry, area_id)
+        volumes = room_volumes(entry, place_id)
     except ValueError:
         return {"available": False}
     return {
         "available": True,
         "can_control": can_control,
-        "area_id": area_id,
         **asdict(volumes),
     }
 
@@ -352,23 +388,15 @@ async def async_set_volume(
     if volume not in VOLUMES or not _level(value):
         raise RoomVolumeError(ERR_INVALID)
 
-    def _check() -> str:
+    def _check() -> None:
         if not _may(hass, entry, user, OPERATION_CONTROL):
             raise RoomVolumeError(ERR_NOT_AUTHORIZED)
-        speaker = place_speaker(hass, entry, place_id)
-        area_id = volume_room(hass, entry, place_id, speaker) if speaker is not None else None
-        if area_id is None:
-            raise RoomVolumeError(ERR_NO_SPEAKER)
-        return area_id
-
-    room = _check()
-
-    def _still() -> None:
-        # Asked again as it is saved: the speaker or the permission may have changed.
-        if _check() != room:
+        if place_speaker(hass, entry, place_id) is None:
             raise RoomVolumeError(ERR_NO_SPEAKER)
 
-    await _write(entry, room, volume, value, user=user.id, learned=False, check=_still)
+    _check()
+    # Asked again as it is saved: the speaker or the permission may have changed.
+    await _write(entry, place_id, volume, value, user=user.id, learned=False, check=_check)
 
 
 # --- Learning ---------------------------------------------------------------------------
@@ -379,17 +407,34 @@ def _percent(state: State | None) -> int | None:
     return round(level * 100) if isinstance(level, int | float) else None
 
 
-def _room_of(hass: HomeAssistant, entry: HTBWConfigEntry, speaker: str) -> str | None:
-    """The one Room whose volumes this speaker uses now; None when none or several do."""
-    stores = entry.runtime_data.stores
-    if stores is None:
+def _place_of(hass: HomeAssistant, entry: HTBWConfigEntry, speaker: str) -> str | None:
+    """The one Place whose volumes this speaker uses now; None when none or several do."""
+    if entry.runtime_data.stores is None:
         return None
-    rooms = set()
-    for record in entry.runtime_data.records:
-        place_id = active_place(entry, record.key)
-        if place_speaker(hass, entry, place_id) == speaker:
-            rooms.add(volume_room(hass, entry, place_id, speaker))
-    return rooms.pop() if len(rooms) == 1 else None
+    places = {active_place(entry, record.key) for record in entry.runtime_data.records}
+    found = [p for p in places if place_speaker(hass, entry, p) == speaker]
+    return found[0] if len(found) == 1 else None
+
+
+@callback
+def async_learn_later(
+    hass: HomeAssistant, entry: HTBWConfigEntry, speaker: str, level: int, user: str | None
+) -> None:
+    """Learn this level once it has held, where the household lets it be learned."""
+    runtime: RuntimeVolumes = entry.runtime_data.volumes
+    runtime.forget(speaker)
+    learning = learning_for(household_content(entry), CAPABILITY)
+    if learning is None or _place_of(hass, entry, speaker) is None:
+        return
+
+    async def _held(_now: datetime) -> None:
+        runtime.waiting.pop(speaker, None)
+        # It may have stopped while BehavesWell was changing it.
+        if (now := hass.states.get(speaker)) is None or now.state != STATE_PLAYING:
+            return
+        await _async_learn(hass, entry, speaker, level, user)
+
+    runtime.waiting[speaker] = async_call_later(hass, learning.total_seconds(), _held)
 
 
 @callback
@@ -418,22 +463,7 @@ def async_follow_volumes(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:
         # Only a change somebody made while it played: not the level it started with.
         if old is None or old.state != STATE_PLAYING or _percent(old) in (None, level):
             return
-        runtime.forget(speaker)
-        learning = learning_for(household_content(entry), CAPABILITY)
-        if learning is None:
-            return
-        if _room_of(hass, entry, speaker) is None:
-            return
-        user = new.context.user_id
-
-        async def _held(_now: datetime) -> None:
-            runtime.waiting.pop(speaker, None)
-            # It may have stopped while BehavesWell was changing it.
-            if (now := hass.states.get(speaker)) is None or now.state != STATE_PLAYING:
-                return
-            await _async_learn(hass, entry, speaker, level, user)
-
-        runtime.waiting[speaker] = async_call_later(hass, learning.total_seconds(), _held)
+        async_learn_later(hass, entry, speaker, level, new.context.user_id)
 
     entry.async_on_unload(
         hass.bus.async_listen(EVENT_STATE_CHANGED, _changed, event_filter=_volume_or_playing)
@@ -444,11 +474,11 @@ def async_follow_volumes(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:
 async def _async_learn(
     hass: HomeAssistant, entry: HTBWConfigEntry, speaker: str, level: int, user: str | None
 ) -> None:
-    area_id = _room_of(hass, entry, speaker)
-    if area_id is None or learning_for(household_content(entry), CAPABILITY) is None:
+    place_id = _place_of(hass, entry, speaker)
+    if place_id is None or learning_for(household_content(entry), CAPABILITY) is None:
         return
     try:
-        await _write(entry, area_id, "resume", level, user=user, learned=True, check=lambda: None)
+        await _write(entry, place_id, "resume", level, user=user, learned=True, check=lambda: None)
     except RoomVolumeError:
         # Nothing was learned; the Resume Volume stays as it was and the next change counts.
         return

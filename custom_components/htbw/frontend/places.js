@@ -499,6 +499,23 @@ function candidateValue(candidate) {
   return `${candidate.field}|${candidate.id}`;
 }
 
+function listed(names) {
+  const { and } = STRINGS.places.together;
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")}${and}${names.at(-1)}` : (names[0] ?? "");
+}
+
+// A Merged Place uses the speaker chosen in each of its Rooms, as one (DL-301).
+function togetherValue(view) {
+  const T = STRINGS.places.together;
+  const names = listed(view.speakers);
+  const notes = [
+    !view.music_assistant ? T.noMusicAssistant : view.grouped ? "" : T.noGroup,
+    view.left_out.length ? T.leftOut(listed(view.left_out), view.left_out.length === 1) : "",
+    T.chosenIn,
+  ].filter(Boolean);
+  return html`<span class="setup-value" data-together="${view.grouped ? "grouped" : "apart"}">${view.grouped ? T.grouped(names) : T.apart(names)}</span>${notes.map((n) => html`<p class="role-status subject-meta">${n}</p>`)}`;
+}
+
 // One Room Interaction row: the role on the left, the resource in use on the right.
 function roleRow(place, form, fn, { editable, disabled, extra = "" }) {
   const label = STRINGS.functions[fn];
@@ -506,7 +523,9 @@ function roleRow(place, form, fn, { editable, disabled, extra = "" }) {
   const candidates = state.candidates;
   let value;
   let note = "";
-  if (!candidates.length) {
+  if (fn === "spoken_response_output" && place.together) {
+    value = togetherValue(place.together);
+  } else if (!candidates.length) {
     value = html`<span class="subject-meta">${STRINGS.places.notConfigured}</span>`;
   } else if (candidates.length === 1 || !editable) {
     const shown = state.choice;

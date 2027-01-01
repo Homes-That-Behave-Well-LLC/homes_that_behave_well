@@ -409,13 +409,14 @@ name would tell where you were.
   Saving an unchanged form changes nothing.
 - **Volumes** are on the **Overview**, beside **Spoken response output**, once a speaker is chosen. Anyone whose role can control
   that speaker can change them, and each change applies at once. All are from 0 to 100.
-  - **Resume volume**: the volume remembered for music in this room. Set it, or let BehavesWell learn it: a volume somebody
-    sets while music plays is remembered once it has stayed for the learning time. For now it is remembered and shown;
-    BehavesWell does not set the speaker to it when music starts.
+  - **Resume volume**: the volume music starts at when you [ask for it](#music) in this room. Set it, or let BehavesWell
+    learn it: a volume somebody sets while music plays is remembered once it has stayed for the learning time. Until there
+    is one, the speaker keeps the volume it has. Music started any other way, such as from a phone, isn't changed.
   - **Duck**: how far music drops while you speak to a voice assistant here. It starts at 50, so music at 40 drops to 20, and
     returns afterwards.
   - **Announce volume**: how loud spoken answers are on the speaker. It starts at 40.
-  - A Merged Place uses the volumes of the room its speaker is in.
+  - A **Merged Place** has three volumes of its own. They start as the average of its rooms', and end when you unmerge. Each
+    room keeps its own.
 - **Devices & Capabilities**: select **Add vocabulary**, choose a **Capability**, type **What do you
   call this?** (for example, "Lamps" or "HVAC"), then choose the devices and entities and select
   **Save** at the bottom right of that card. Each card saves on its own: **Save** stays gray until the
@@ -458,6 +459,12 @@ name would tell where you were.
   merged cannot be ticked. Name the Merged Place and select **Create Merged Place**. Its card replaces
   the separate cards. Home Assistant's Areas are not changed. Set the Merged Place up like any Place:
   anything in one of its Areas is saved with that Area.
+  - **Its speakers play as one.** With Music Assistant, BehavesWell makes a speaker group from each room's **Spoken response
+    output** speaker and names it after the Merged Place. There is nothing to set up. Music playing in one of the rooms
+    continues on all of them. If two rooms play different things, both carry on until you ask for music. The Overview says
+    when a speaker can't play along.
+  - When you unmerge, BehavesWell removes the group. Music that was playing before the merge goes on in its own room, and
+    music started since stops. BehavesWell never changes a group you made yourself.
 - **Unmerge Place** appears once a Merged Place exists. Tick the Merged Place to see its Places and what
   happens to its configuration. Everything saved with each Place stays with it. A name you gave a
   function is copied to each Place that has no name of its own. You choose where each remaining item
@@ -532,6 +539,8 @@ A Place's Overview shows its presence sensors and Device Detectors under **Room 
     to your AI provider with each question. Guest is never called by a name.
   - **Search the web for my questions** appears once the home allows web search. A minor on their own can't change it; an
     administrator or a caretaker can.
+- **My playlist**: appears once the home uses **Music & Audio**. Choose one of Music Assistant's playlists, and "Play my
+  playlist" plays it. The Overview shows your choice.
 - **Device Trackers**: the watches and phones that show where the person is. An administrator can select
   **Add or remove devices** to change which ones are on the Home Assistant Person. That list starts with
   trackers for personal devices, from Private BLE Device and the Home Assistant app, and says which integration
@@ -591,6 +600,7 @@ preferred.
 | News | "What's the latest news?" |
 | The weather | "What's the weather tomorrow?" "Will it rain this weekend?" |
 | A shopping or to-do list | "What's on the shopping list?" "Add milk, eggs to the shopping list" "Check milk off the shopping list" |
+| Music, with [Music Assistant](#music) | "Play jazz" "Play my playlist in the den" "Move this music to the kitchen" "What's playing?" |
 | Who it takes you for | "Who am I?" "What's my name?" |
 | General questions, when your role allows AI | "Why is the sky blue?" |
 
@@ -628,10 +638,34 @@ preferred.
   - If an automation of yours already lowers the music or repeats answers on a speaker, turn it off, or both will act.
 - **An automation that listens for a sentence always goes first.** Home Assistant runs it before any assistant, so
   BehavesWell never hears that sentence. If a question is answered only with "Done", look for such an automation.
-- **Lights, speakers and other controls** arrive in a later update. Until then such requests go to the fallback, if you chose
+- **Lights and other controls** arrive in a later update. Until then such requests go to the fallback, if you chose
   one.
 
-**Who is asking**
+#### Music
+
+Needs Home Assistant's **Music Assistant** integration. After adding it, select **Refresh Capabilities** in **Entire Home** >
+**Setup** and accept **Music & Audio** for the Entire Home. Your speakers stay under **Media**. To play in a room, a role needs
+**Can control** for both. Each room plays on its **Spoken response output** speaker, which Music Assistant must have too.
+
+| Ask | For example |
+|---|---|
+| Something by name | "Play Kind of Blue by Miles Davis" "Play the album Blue" "Play some Adele" |
+| A genre, station, podcast or audiobook | "Play jazz" "Play my jazz station" "Play the news podcast" |
+| Your own | "Play my playlist" "Play my favorites" |
+| More | "Play more like this" "Play Hello next" "Shuffle the dinner playlist" |
+| Control | "Pause" "Next" "Stop the music" "Turn it up" "Set the volume to 30" "Shuffle off" |
+| Another room | "Play jazz in the kitchen" "Move this music to the kitchen" |
+
+- Without a room, it means the one you are in. In the Assist window it asks which room, unless only one is playing.
+- Music starts at the room's **Resume volume**. If music is already playing there, the volume stays as it is.
+- A genre plays a mix from your own Music Assistant library, so a genre with little in it gives a short mix.
+- "My playlist" and "my favorites" need BehavesWell to know who you are. Favorites are your own only if your Home Assistant
+  user is linked to a user of your own in Music Assistant.
+- **Moving music** takes the whole queue along. If music is already playing in the other room, nothing moves and it says so.
+  Music started with AirPlay or a speaker's own app can't be moved, because Music Assistant doesn't have it. Ask for it by name
+  in the other room instead. Pausing and volume still work for it.
+
+#### Who is asking
 
 - **On your own phone or computer** you are signed in, so nothing is asked.
 - **On a shared tablet** signed in with its own account, you are treated as Guest. If you ask for something Guest may not do,
@@ -796,8 +830,10 @@ The App supports **amd64** and **aarch64** systems only.
 ## Known limitations
 
 - BehavesWell Core does not act on its own yet: it runs no automations. In Assist it does what is listed in
-  [Ask BehavesWell in Assist](#ask-behaveswell-in-assist), and does not control lights, speakers or other devices yet. The one
-  exception is a room's own speaker: it lowers the music while you talk to a voice assistant, and plays the answer.
+  [Ask BehavesWell in Assist](#ask-behaveswell-in-assist), and does not control lights or other devices yet, except a
+  room's speakers: it plays and controls music there, lowers it while you talk to a voice assistant, and plays the answer.
+- Music doesn't follow you from room to room by itself yet; ask for it to be moved. Spoken requests that BehavesWell doesn't
+  understand go to your AI source, which can play music by the same rules.
 - A recording of someone's voice could match it. That is why a voice alone never counts as more than Moderate. **2nd approval**
   and **Preferred voice** are not used for voice requests.
 - BehavesWell Core reads requests by itself in English only. In other languages it needs the AI source.

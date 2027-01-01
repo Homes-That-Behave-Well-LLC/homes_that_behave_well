@@ -425,3 +425,15 @@ test("Room Posture: a posture that is not restored is said so, never substituted
   assert.match(unavailable, /The current posture can&#39;t be read right now\./);
   assert.ok(!unavailable.includes("data-posture-select"));
 });
+
+test("a Merged Place says how its speakers play as one (DL-301)", () => {
+  const shown = (together) => renderPlaceOverview(ready({ ...STUDY, together: { speakers: ["Kitchen", "Living Room"], grouped: true, left_out: [], music_assistant: true, ...together } }), { isAdmin: true, setupPath: "x" }).value;
+  const T = STRINGS.places.together;
+  assert.match(shown({}), /data-together="grouped">Kitchen and Living Room play together/);
+  assert.ok(!shown({}).includes(T.noMusicAssistant));
+  assert.match(shown({ left_out: ["Kitchen"] }), /Kitchen isn(&#39;|&#x27;|')t available/);
+  const apart = shown({ grouped: false });
+  assert.match(apart, /data-together="apart"/);
+  assert.match(apart, /isn(&#39;|&#x27;|')t ready yet/);
+  assert.ok(shown({ grouped: false, music_assistant: false }).includes(T.noMusicAssistant));
+});

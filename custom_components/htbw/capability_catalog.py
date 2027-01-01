@@ -57,6 +57,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import translation
 from homeassistant.loader import Integration, async_get_integrations
 
+from .music_source import MUSIC_ASSISTANT
 from .placement import async_load_categories, entity_place
 from .vocabulary import (
     CATALOG,
@@ -210,6 +211,14 @@ def build_live(hass: HomeAssistant) -> dict[str, CatalogEntry]:
     if trackers:
         live["shared_trackers"] = CatalogEntry(
             view=True, control=False, sources=tuple(sorted(trackers)), scopes=(SCOPE_HOME,)
+        )
+    # The music itself (DL-301): Music Assistant's, while it is installed. Its speakers are Media.
+    if any(
+        e.platform == MUSIC_ASSISTANT and e.domain == "media_player" and e.disabled_by is None
+        for e in er.async_get(hass).entities.values()
+    ):
+        live["music"] = CatalogEntry(
+            view=True, control=True, sources=(MUSIC_ASSISTANT,), scopes=(SCOPE_HOME,)
         )
     return live
 

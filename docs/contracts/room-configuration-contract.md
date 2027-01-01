@@ -249,13 +249,25 @@ the current Posture is operational state, not configuration.
 - A volume somebody sets while the speaker plays becomes the Resume Volume only once it has held for the household's
   learning time. Lowering the music for a request, or playing an answer, is never learned, and nothing is learned while
   learned behavior is off.
-- A Merged Place always uses the volumes of the Room its chosen speaker is in. A volume set or learned while merged is that
-  Room's only.
+- A Merged Place has three volumes of its own. They start as the average of its Rooms', leaving out a Room without a
+  Resume Volume, and a volume set or learned while merged is the Merged Place's only (DL-301).
 - While a voice assistant in the Place listens and answers, playing music there must drop by Duck % of its current volume
   and then return to it, unless somebody changed the volume meanwhile.
 - A spoken request's answer must play on the Place's chosen speaker at Announce Volume, with the voice assistant silent. If
   that speaker is unavailable or fails, or no reply is possible without the voice assistant listening again, the voice
   assistant must answer itself. An answer on a screen never moves to a speaker.
+
+### A Merged Place's speakers as one (DL-301)
+
+- While Music Assistant is running, a Merged Place with a speaker from more than one Room must have one speaker group,
+  which BehavesWell makes and names after the Merged Place.
+- BehavesWell must remove that group at Unmerge, and must never change or remove a group it did not make. What can't be
+  removed then must be tried again.
+- Music playing in one Room when Rooms are merged must continue on all their speakers, and after Unmerge in the Room it came
+  from. Music asked for while merged must stop at Unmerge. Different music in two Rooms must be left as it is.
+- Answers must play on every speaker of the Merged Place. Without a group, its speakers must be linked when music is asked
+  for, and each must play the answer.
+- A Merged Place's page must say when its group isn't ready, and which speakers can't play along.
 
 ## The six questions Room Configuration answers
 

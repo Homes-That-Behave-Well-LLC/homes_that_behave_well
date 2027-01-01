@@ -398,6 +398,14 @@ def _concierge(
         result.append(change("by_name", old.by_name, new.by_name))
     if old.preferred_name != new.preferred_name:
         result.append(change("preferred_name", old.preferred_name, new.preferred_name))
+    if old.playlist != new.playlist:
+        result.append(
+            change(
+                "my_playlist",
+                old.playlist["name"] if old.playlist else None,
+                new.playlist["name"] if new.playlist else None,
+            )
+        )
     if old.voice != new.voice:
         result.append(
             change(

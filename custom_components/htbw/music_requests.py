@@ -1,0 +1,549 @@
+"""Music by request, in Assist or by voice (WP-60, WP-62; DL-301).
+
+What to play comes from Music Assistant, with every source set up there. BehavesWell adds what
+it can't know: which Place is meant, who asks and what they may do, and how loud to start.
+
+- **Two permissions.** *Music & Audio* decides who may choose music, and *Media* who may use
+  that Place's speaker. Pausing, skipping and the volume need only the speaker's.
+- **Where.** The Place's *Spoken response output* speaker, or a Merged Place's all together.
+- **How loud.** Music that starts where none was playing starts at the Resume Volume. Where some
+  was playing, the volume stays as somebody had it.
+- **Never a guess.** Only something that carries the words asked for is played.
+"""
+
+from __future__ import annotations
+
+from dataclasses import replace
+
+from homeassistant.components.media_player import (
+    ATTR_MEDIA_ARTIST,
+    ATTR_MEDIA_CONTENT_ID,
+    ATTR_MEDIA_TITLE,
+)
+from homeassistant.components.media_player import DOMAIN as MEDIA_PLAYER_DOMAIN
+from homeassistant.const import ATTR_ENTITY_ID, STATE_PAUSED, STATE_PLAYING
+from homeassistant.core import Context, HomeAssistant, State
+from homeassistant.helpers import entity_registry as er
+
+from .assist_requests import (
+    UNKNOWN,
+    UNSURE,
+    Asker,
+    Reply,
+    Result,
+    Room,
+    allowed,
+    refused,
+    room_of,
+    rooms,
+    signed_in,
+)
+from .assist_words import plain, sentence, stems, the
+from .concierge_profiles import person_key, profiles
+from .function_permissions import OPERATION_CONTROL, OPERATION_VIEW
+from .models import HTBWConfigEntry
+from .music_source import (
+    Item,
+    async_act,
+    async_genre,
+    async_library,
+    async_move,
+    async_play,
+    async_search,
+    has_queue,
+    player_for,
+    source,
+)
+from .music_words import (
+    ALBUM,
+    ARTIST,
+    AUDIOBOOK,
+    GENRE,
+    PLAYLIST,
+    PODCAST,
+    RADIO,
+    SEARCHED,
+    TRACK,
+    Act,
+    MusicAsked,
+    read_music,
+)
+from .person_setup import household_content
+from .posture_control import household_catalog
+from .room_audio import async_change_volume, async_start_at_resume, speakers_now
+from .room_volumes import CAPABILITY as MEDIA
+from .room_volumes import place_speakers, speaker_group
+from .security_levels import BAND_MODERATE, BANDS, OWNER_HOME, OWNER_PLACE, own_resource
+from .speaker_groups import async_new_music
+
+FUNCTION_MUSIC = "music"
+STEP = 10
+_FAVORITES = 100
+_RANKED = (ARTIST, PLAYLIST, ALBUM, TRACK, RADIO, PODCAST, AUDIOBOOK)
+_SERVICES = {
+    Act.PAUSE: ("media_pause", "Paused"),
+    Act.STOP: ("media_stop", "Stopped"),
+    Act.RESUME: ("media_play", "Playing again"),
+    Act.NEXT: ("media_next_track", "Next one"),
+    Act.PREVIOUS: ("media_previous_track", "The one before"),
+}
+_CHOOSING = {
+    Act.PLAY,
+    Act.MY_PLAYLIST,
+    Act.FAVORITES,
+    Act.MORE_LIKE_THIS,
+    Act.SHUFFLE_ON,
+    Act.SHUFFLE_OFF,
+    Act.MOVE,
+}
+_WHICH_ROOM = Reply(Result.ANSWERED, "Which room do you mean?", which_room=True)
+_NOT_NOW = "Music Assistant isn't answering right now. Please try again in a moment."
+
+
+def offered(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool:
+    """Whether the home uses music at all: Music Assistant runs, and it isn't New or ignored."""
+    return source(hass) is not None and FUNCTION_MUSIC in household_catalog(entry)
+
+
+# --- Permission -----------------------------------------------------------------------------
+
+
+def _may_choose(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, operation: str) -> bool:
+    return allowed(
+        hass,
+        entry,
+        asker,
+        owner=OWNER_HOME,
+        capability=FUNCTION_MUSIC,
+        resource=own_resource(FUNCTION_MUSIC, OWNER_HOME),
+        operation=operation,
+    )
+
+
+def _may_use(
+    hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, room: Room, operation: str
+) -> bool:
+    """Every speaker there, since they all play."""
+    registry = er.async_get(hass)
+    return all(
+        allowed(
+            hass,
+            entry,
+            asker,
+            owner=OWNER_PLACE,
+            capability=MEDIA,
+            resource=found.id if (found := registry.async_get(speaker)) is not None else speaker,
+            operation=operation,
+        )
+        for speaker in place_speakers(hass, entry, room.place_id)
+    )
+
+
+def _refusal(
+    hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, act: Act, places: list[Room]
+) -> Reply | None:
+    """Why not, in the order it is asked; None when they may."""
+    operation = OPERATION_VIEW if act is Act.PLAYING else OPERATION_CONTROL
+    chooses = act in _CHOOSING or act is Act.PLAYING
+
+    def _may(who: Asker) -> bool:
+        return (not chooses or _may_choose(hass, entry, who, operation)) and all(
+            _may_use(hass, entry, who, room, operation) for room in places
+        )
+
+    if _may(asker):
+        return None
+    if asker.band is not None and _may(signed_in(asker)):
+        return refused(UNSURE, asker)
+    if act is Act.PLAYING:
+        return refused("I can't tell you what's playing there.", asker)
+    return refused("You can't change the music there.", asker)
+
+
+# --- What is going on there -----------------------------------------------------------------
+
+
+def _state(hass: HomeAssistant, player: str) -> str | None:
+    state = hass.states.get(player)
+    return state.state if state is not None else None
+
+
+def _active(hass: HomeAssistant, entry: HTBWConfigEntry, room: Room) -> tuple[str, str] | None:
+    """The player with music there, playing before paused: as Music Assistant's where it can be.
+
+    The second is the speaker itself.
+    """
+    speakers = list(place_speakers(hass, entry, room.place_id))
+    if len(speakers) > 1 and (group := speaker_group(hass, entry, room.place_id)) is not None:
+        speakers.insert(0, group[1])
+    for wanted in (STATE_PLAYING, STATE_PAUSED):
+        for speaker in speakers:
+            twin = player_for(hass, speaker)
+            if twin is not None and _state(hass, twin) == wanted and has_queue(hass, twin):
+                return twin, speaker
+            if _state(hass, speaker) == wanted:
+                return speaker, speaker
+    return None
+
+
+def _is_playing(hass: HomeAssistant, entry: HTBWConfigEntry, room: Room) -> bool:
+    found = _active(hass, entry, room)
+    return found is not None and _state(hass, found[0]) == STATE_PLAYING
+
+
+def _with_music(hass: HomeAssistant, entry: HTBWConfigEntry) -> list[Room]:
+    return [r for r in rooms(hass, entry) if _active(hass, entry, r) is not None]
+
+
+def _context(hass: HomeAssistant, asker: Asker) -> Context:
+    """Their own account where one asks; a voice has none."""
+    return Context(user_id=asker.user.id if asker.user is not None else None)
+
+
+def _own_context(hass: HomeAssistant, asker: Asker) -> Context:
+    """The known Person's own account, which has their favorites and private playlists."""
+    person = hass.states.get(asker.person_id or "")
+    account = person.attributes.get("user_id") if person is not None else None
+    return Context(user_id=account) if isinstance(account, str) else _context(hass, asker)
+
+
+# --- Choosing -------------------------------------------------------------------------------
+
+
+def _pick(found: dict[str, list[Item]], what: str, artist: str | None) -> Item | None:
+    """The best that carries the words: of that very name first, and favorites before others."""
+    wanted, by = stems(what), set(stems(artist or ""))
+    items = [i for kind in _RANKED for i in found.get(kind, [])]
+    if by:
+        items = [i for i in items if by <= {w for a in i.artists for w in stems(a)}]
+    exact = [i for i in items if stems(i.name) == wanted]
+    if exact:
+        return next((i for i in exact if i.favorite and i.kind == exact[0].kind), exact[0])
+    return next(
+        (
+            i
+            for i in items
+            if wanted and set(wanted) <= {w for n in (i.name, *i.artists) for w in stems(n)}
+        ),
+        None,
+    )
+
+
+async def _async_choose(
+    hass: HomeAssistant, context: Context, asked: MusicAsked
+) -> tuple[Item | None, bool]:
+    """What to play, and whether Music Assistant could be asked at all."""
+    kinds = SEARCHED if asked.kind in (None, GENRE) else (asked.kind,)
+    answered = False
+    if asked.artist is None and asked.kind in (None, PLAYLIST):
+        mine = await async_library(hass, context, PLAYLIST, search=asked.what)
+        answered = mine is not None
+        for playlist in mine or []:
+            if stems(playlist.name) in (stems(asked.what), stems(asked.whole)):
+                return playlist, True
+    if asked.artist is None and asked.kind in (None, GENRE):
+        if (genre := await async_genre(hass, asked.what)) is not None:
+            return genre, True
+    # "Stand By Me" is a title; only then is it "Stand", by "Me".
+    if asked.whole and asked.whole != asked.what:
+        found = await async_search(hass, context, asked.whole, SEARCHED)
+        answered = answered or found is not None
+        named = [i for items in (found or {}).values() for i in items]
+        for item in sorted(named, key=lambda i: _RANKED.index(i.kind)):
+            if stems(item.name) == stems(asked.whole):
+                return item, True
+    found = await async_search(hass, context, asked.what, kinds, asked.artist)
+    if found is None:
+        return None, answered
+    return _pick(found, asked.what, asked.artist), True
+
+
+def _called(item: Item) -> str:
+    return (
+        f"{item.name} by {item.artists[0]}" if item.artists and item.kind != ARTIST else item.name
+    )
+
+
+async def _async_target(hass: HomeAssistant, entry: HTBWConfigEntry, room: Room) -> str | None:
+    """Music Assistant's player to play on there; a Merged Place's without a group are linked."""
+    speakers = place_speakers(hass, entry, room.place_id)
+    if len(speakers) > 1 and (group := speaker_group(hass, entry, room.place_id)) is not None:
+        return group[1]
+    players = [p for s in speakers if (p := player_for(hass, s)) is not None]
+    if len(players) > 1:
+        data = {ATTR_ENTITY_ID: players[0], "group_members": players[1:]}
+        await async_act(hass, Context(), MEDIA_PLAYER_DOMAIN, "join", data)
+    return players[0] if players else None
+
+
+async def _async_start(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    context: Context,
+    room: Room,
+    uris: list[str],
+    said: str,
+    *,
+    shuffle: bool = False,
+    enqueue: str | None = None,
+    similar: bool = False,
+) -> Reply:
+    place = the(room.names[0])
+    playing = _is_playing(hass, entry, room)
+    if enqueue is not None:
+        active = _active(hass, entry, room)
+        if active is None or not has_queue(hass, active[0]):
+            enqueue = None  # There is nothing to put it behind.
+    if enqueue is not None and active is not None:
+        target: str | None = active[0]
+    else:
+        target = await _async_target(hass, entry, room)
+    if target is None:
+        return Reply(
+            Result.ANSWERED, f"Music Assistant can't play on the speaker in {place} right now."
+        )
+    if not playing:
+        await async_start_at_resume(hass, entry, room.place_id)
+    if not await async_play(
+        hass, context, target, uris, shuffle=shuffle, enqueue=enqueue, similar=similar
+    ):
+        return Reply(Result.ANSWERED, f"I couldn't play that in {place}.")
+    if enqueue is None:
+        await async_new_music(hass, entry, room.place_id)
+        return Reply(Result.ANSWERED, f"Playing {said} in {place}.")
+    when = "next" if enqueue == "next" else "later"
+    return Reply(Result.ANSWERED, f"{sentence(said)} plays {when} in {place}.")
+
+
+def _own(asker: Asker) -> Reply | None:
+    """Why something of their own can't be played: it must be known whose."""
+    if asker.person_id is None:
+        return refused("I need to know who you are for that.", asker)
+    if asker.band is not None and BANDS.index(asker.band) < BANDS.index(BAND_MODERATE):
+        return refused(UNSURE, asker)
+    return None
+
+
+async def _async_play(
+    hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, asked: MusicAsked, room: Room
+) -> Reply:
+    place = the(room.names[0])
+    if asked.act in (Act.MY_PLAYLIST, Act.FAVORITES):
+        if (unknown := _own(asker)) is not None:
+            return unknown
+        context = _own_context(hass, asker)
+        if asked.act is Act.FAVORITES:
+            liked = await async_library(
+                hass, context, TRACK, favorite=True, limit=_FAVORITES, order_by="random"
+            )
+            if liked is None:
+                return Reply(Result.ANSWERED, _NOT_NOW)
+            if not liked:
+                return Reply(Result.ANSWERED, "You have no favorite songs in Music Assistant yet.")
+            uris = [i.uri for i in liked]
+            return await _async_start(hass, entry, context, room, uris, "your favorites")
+        try:
+            held = profiles(household_content(entry) or {}).get(person_key(asker.person_id or ""))
+        except ValueError:
+            return Reply(Result.REFUSED, "BehavesWell can't read its settings right now.")
+        if held is None or held.playlist is None:
+            return Reply(
+                Result.ANSWERED,
+                "You haven't chosen your playlist yet. It's on your own page, under Setup.",
+            )
+        mine = held.playlist
+        return await _async_start(
+            hass, entry, context, room, [mine["uri"]], f"your playlist, {mine['name']},"
+        )
+    context = _context(hass, asker)
+    if asked.act is Act.MORE_LIKE_THIS:
+        active = _active(hass, entry, room)
+        state = hass.states.get(active[0]) if active is not None else None
+        now = state.attributes.get(ATTR_MEDIA_CONTENT_ID) if state is not None else None
+        if active is None or not has_queue(hass, active[0]) or not isinstance(now, str):
+            return Reply(Result.ANSWERED, f"I can't tell what's playing in {place}.")
+        return await _async_start(hass, entry, context, room, [now], "more like this", similar=True)
+    item, answered = await _async_choose(hass, context, asked)
+    if not answered:
+        return Reply(Result.ANSWERED, _NOT_NOW)
+    if item is None:
+        by = f" by {asked.artist}" if asked.artist else ""
+        return Reply(Result.ANSWERED, f"I couldn't find {asked.what}{by} in your music.")
+    return await _async_start(
+        hass,
+        entry,
+        context,
+        room,
+        [item.uri],
+        _called(item),
+        shuffle=asked.shuffle,
+        enqueue=asked.enqueue,
+    )
+
+
+# --- Everything else ------------------------------------------------------------------------
+
+
+def _playing(state: State, place: str) -> Reply:
+    title, artist = (state.attributes.get(a) for a in (ATTR_MEDIA_TITLE, ATTR_MEDIA_ARTIST))
+    if not title:
+        return Reply(Result.ANSWERED, f"Something is playing in {place}, but it doesn't say what.")
+    by = f" by {artist}" if artist else ""
+    paused = " It's paused." if state.state == STATE_PAUSED else ""
+    return Reply(Result.ANSWERED, f"{title}{by} is playing in {place}.{paused}")
+
+
+async def _async_control(
+    hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, asked: MusicAsked, room: Room
+) -> Reply:
+    place = the(room.names[0])
+    context = _context(hass, asker)
+    user = asker.user.id if asker.user is not None else None
+    if asked.act in (Act.VOLUME, Act.LOUDER, Act.QUIETER):
+        step = STEP if asked.act is Act.LOUDER else -STEP
+        level = await async_change_volume(
+            hass,
+            entry,
+            room.place_id,
+            lambda now: asked.level if asked.level is not None else now + step,
+            user,
+        )
+        if level is None:
+            return Reply(Result.ANSWERED, f"I can't change the volume in {place} right now.")
+        return Reply(Result.ANSWERED, f"The volume in {place} is {level}.")
+    active = _active(hass, entry, room)
+    state = hass.states.get(active[0]) if active is not None else None
+    if active is None or state is None:
+        if asked.act is Act.RESUME:
+            return Reply(
+                Result.ANSWERED,
+                f"Nothing is paused in {place}. Tell me what to play, such as an artist, a "
+                "playlist or a genre.",
+            )
+        return Reply(Result.ANSWERED, f"Nothing is playing in {place}.")
+    if asked.act is Act.PLAYING:
+        return _playing(state, place)
+    data: dict[str, object] = {ATTR_ENTITY_ID: active[0]}
+    if asked.act in (Act.SHUFFLE_ON, Act.SHUFFLE_OFF):
+        on = asked.act is Act.SHUFFLE_ON
+        data["shuffle"] = on
+        action, said = "shuffle_set", f"Shuffle is {'on' if on else 'off'}"
+    else:
+        action, said = _SERVICES[asked.act]
+    if await async_act(hass, context, MEDIA_PLAYER_DOMAIN, action, data) is None:
+        return Reply(Result.ANSWERED, f"The speaker in {place} couldn't do that.")
+    return Reply(Result.ANSWERED, f"{said} in {place}.")
+
+
+async def _async_move(
+    hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, origin: Room, target: Room
+) -> Reply:
+    here, there = the(origin.names[0]), the(target.names[0])
+    if origin.place_id == target.place_id:
+        return Reply(Result.ANSWERED, f"That's already in {there}.")
+    active = _active(hass, entry, origin)
+    if active is None:
+        return Reply(Result.ANSWERED, f"Nothing is playing in {here}.")
+    if _is_playing(hass, entry, target):
+        return Reply(
+            Result.ANSWERED, f"Music is already playing in {there}, so I can't move it there."
+        )
+    if not has_queue(hass, active[0]):
+        return Reply(
+            Result.ANSWERED,
+            "That music was started from a phone or another app, so I can't move it.",
+        )
+    player = await _async_target(hass, entry, target)
+    if player is None:
+        return Reply(
+            Result.ANSWERED, f"Music Assistant can't play on the speaker in {there} right now."
+        )
+    await async_start_at_resume(hass, entry, target.place_id)
+    if not await async_move(hass, _context(hass, asker), active[0], player):
+        return Reply(Result.ANSWERED, f"I couldn't move the music to {there}.")
+    await async_new_music(hass, entry, target.place_id)
+    return Reply(Result.ANSWERED, f"The music is now in {there}.")
+
+
+async def async_music(
+    hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, asked: MusicAsked
+) -> Reply:
+    """Do what was asked of the music."""
+    if not offered(hass, entry):
+        return UNKNOWN
+    by_id = {r.place_id: r for r in rooms(hass, entry)}
+    here = room_of(hass, entry, asker.area_id)
+    room = by_id.get(asked.origin or "") if asked.act is Act.MOVE else by_id.get(asked.room or "")
+    if room is None and asked.act is Act.MOVE and here is not None:
+        # "Move this music to the Den", said in the Den, is about music somewhere else.
+        room = here if here.place_id != asked.room else None
+    elif room is None:
+        room = here
+    if room is None and asked.act not in (Act.PLAY, Act.MY_PLAYLIST, Act.FAVORITES):
+        # Nobody has to name the only Place with music.
+        playing = [
+            r
+            for r in _with_music(hass, entry)
+            if asked.act is not Act.MOVE or r.place_id != asked.room
+        ]
+        room = playing[0] if len(playing) == 1 else None
+    if room is None:
+        if not asked.named:
+            return UNKNOWN if asked.act is not Act.PLAY else _WHICH_ROOM
+        if asked.act is Act.MOVE:
+            return Reply(Result.ANSWERED, "Which room is the music in? Please say it with both.")
+        return _WHICH_ROOM
+    # A short word such as "stop" is about the music only while there is some.
+    if not asked.named and asked.act is not Act.PLAY and _active(hass, entry, room) is None:
+        return UNKNOWN
+    target = by_id.get(asked.room or "") if asked.act is Act.MOVE else None
+    places = [room, target] if target is not None else [room]
+    for place in places:
+        if not speakers_now(hass, entry, place.place_id):
+            return Reply(
+                Result.ANSWERED,
+                f"There's no speaker to use in {the(place.names[0])}. It's chosen in its Setup, "
+                "as Spoken response output.",
+            )
+    if (no := _refusal(hass, entry, asker, asked.act, places)) is not None:
+        return no
+    if target is not None:
+        return await _async_move(hass, entry, asker, room, target)
+    if asked.act in (Act.PLAY, Act.MY_PLAYLIST, Act.FAVORITES, Act.MORE_LIKE_THIS):
+        return await _async_play(hass, entry, asker, asked, room)
+    return await _async_control(hass, entry, asker, asked, room)
+
+
+def _room_names(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, str]:
+    return {plain(n).removeprefix("the "): r.place_id for r in rooms(hass, entry) for n in r.names}
+
+
+async def async_music_by_words(
+    hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, text: str
+) -> Reply:
+    """Do what BehavesWell understands by itself; ``UNKNOWN`` for anything else."""
+    asked = read_music(text, _room_names(hass, entry)) if offered(hass, entry) else None
+    return await async_music(hass, entry, asker, asked) if asked is not None else UNKNOWN
+
+
+async def async_music_named(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    asker: Asker,
+    asked: MusicAsked,
+    room: str | None,
+    origin: str | None,
+) -> Reply:
+    """As the home's AI source asks, with Rooms by their names."""
+    names = _room_names(hass, entry)
+    places = [names.get(plain(n).removeprefix("the ")) if n else None for n in (room, origin)]
+    for name, place in zip((room, origin), places, strict=True):
+        if name and place is None:
+            return Reply(Result.ANSWERED, f"There's no room called {name}.")
+    if asked.act is Act.MOVE and places[0] is None:
+        return Reply(Result.ANSWERED, "Which room should it move to?")
+    asked = replace(asked, named=True, room=places[0], origin=places[1])
+    return await async_music(hass, entry, asker, asked)
+
+
+__all__ = ["async_music", "async_music_by_words", "async_music_named", "offered"]

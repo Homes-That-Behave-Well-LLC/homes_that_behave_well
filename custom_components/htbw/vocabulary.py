@@ -384,6 +384,14 @@ CATALOG: dict[str, Capability] = {
     "shared_trackers": Capability(
         (), category=_INFO, scope=SCOPE_HOME, room_vocabulary=False, behaveswell=True
     ),
+    # The home's music by request (DL-301): what may be chosen and played, never on which speaker.
+    "music": Capability(
+        (),
+        control=True,
+        scope=SCOPE_HOME,
+        room_vocabulary=False,
+        risk=RISK_CONVENIENCE,
+    ),
     # BehavesWell's own (DL-236): available while a Place uses Room Postures.
     "room_posture": Capability(
         (),

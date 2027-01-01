@@ -22,7 +22,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import floor_registry as fr
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
+from pytest_homeassistant.common import async_fire_time_changed
 
 from custom_components.htbw import room_audio, room_volumes
 from custom_components.htbw.const import STORE_TRUTH
@@ -187,7 +187,6 @@ async def test_whoever_may_control_the_speaker_changes_its_volumes(sound: Sound)
     assert await sound.volumes() == {
         "available": True,
         "can_control": True,
-        "area_id": den,
         **STARTS,
     }
     changed = await sound.change("resume", 35, sound.house.alex)
@@ -378,43 +377,31 @@ async def test_a_level_that_cannot_be_saved_is_not_learned(
 # A Merged Place -------------------------------------------------------------------------------
 
 
-async def test_a_merged_place_uses_the_volumes_of_its_speakers_room(sound: Sound) -> None:
-    """BW-REQ-2616: changed and learned there, they are that Room's; the other keeps its own."""
+async def test_a_merged_place_has_volumes_of_its_own(sound: Sound) -> None:
+    """BW-REQ-2619, BW-REQ-2625: its Rooms' average until it is changed or learned there."""
     hass, sam, den = sound.hass, sound.house.sam, sound.house.den
     areas = ar.async_get(hass)
     floor = fr.async_get(hass).async_create("Synthetic Floor").floor_id
     study = areas.async_create("Study", floor_id=floor).id
     areas.async_update(den, floor_id=floor)
     await _ok(sam, {"type": "htbw/rooms/create", "area_id": study, "vocabulary": []})
+    await sound.change("resume", 20)
+    await sound.change("duck", 60)
     made = await _ok(
         sam, {"type": "htbw/merged_places/create", "area_ids": [den, study], "name": "Great Room"}
     )
-    merged = made["merged_id"]
-    view = (await _ok(sam, {"type": COMMAND_PLACES_GET, "area_id": merged}))["volumes"]
-    assert view["area_id"] == den
+    merged, entry = made["merged_id"], sound.house.entry
+    # Only the Den has a Resume Volume; both have the others.
+    assert room_volumes.room_volumes(entry, merged) == Volumes(20, 55, 40)
     change = {"type": COMMAND_PLACE_VOLUME_SET, "volume": "duck", "value": 25}
     await _ok(sam, {**change, "area_id": merged})
-    entry = sound.house.entry
-    assert room_volumes.room_volumes(entry, den).duck == 25
-    assert room_volumes.room_volumes(entry, study) == Volumes()
+    assert room_volumes.room_volumes(entry, merged) == Volumes(20, 25, 40)
     sound.set("playing", 0.4)
     sound.set("playing", 0.3)
     await sound.later(121)
-    assert room_volumes.room_volumes(entry, den).resume == 30
-    # The speaker moved out of both Rooms: nobody's volumes are used.
-    er.async_get(hass).async_update_entity(SPEAKER, area_id=None)
-    assert room_volumes.volume_room(hass, entry, merged, SPEAKER) is None
-    # A speaker with no Area of its own is where its device is.
-    made_by = MockConfigEntry(domain="synthetic")
-    made_by.add_to_hass(hass)
-    devices = dr.async_get(hass)
-    device = devices.async_get_or_create(
-        config_entry_id=made_by.entry_id, identifiers={("synthetic", "speaker")}
-    )
-    er.async_get(hass).async_update_entity(SPEAKER, device_id=device.id)
-    assert room_volumes.volume_room(hass, entry, merged, SPEAKER) is None
-    devices.async_update_device(device.id, area_id=study)
-    assert room_volumes.volume_room(hass, entry, merged, SPEAKER) == study
+    assert room_volumes.room_volumes(entry, merged).resume == 30
+    assert room_volumes.room_volumes(entry, den) == Volumes(20, 60, 40)
+    assert room_volumes.room_volumes(entry, study) == Volumes()
     assert room_volumes.volume_history(entry, study) == [], "nothing was ever changed there"
 
 
@@ -608,7 +595,6 @@ async def test_the_voice_is_that_of_the_devices_own_assistant(
     hass = sound.hass
     device = er.async_get(hass).async_get(SATELLITE)
     assert device is not None
-    from homeassistant.helpers import device_registry as dr  # noqa: PLC0415
 
     made = dr.async_get(hass).async_get_or_create(
         config_entry_id=sound.house.entry.entry_id, identifiers={("synthetic", "den")}
@@ -637,3 +623,19 @@ def test_home_assistant_still_stays_quiet_for_an_empty_answer() -> None:
     idle = "if not self._run_has_tts:\n                self._set_state(AssistSatelliteState.IDLE)"
     assert idle in satellite
     assert room_audio.LISTEN_LIMIT == 12
+
+
+async def test_a_speaker_that_goes_while_lowered_is_left_alone(sound: Sound) -> None:
+    """DL-301: a removed speaker has no volume to put back, and doesn't stay held."""
+    sound.set("playing", 0.4)
+    await sound.satellite("listening")
+    assert sound.level() == 0.2
+    sound.did.clear()
+    sound.hass.states.async_remove(SPEAKER)
+    await sound.satellite("idle")
+    assert sound.did == []
+    # Back again, it is lowered and restored as before.
+    sound.set("playing", 0.4)
+    await sound.satellite("listening")
+    await sound.satellite("idle")
+    assert sound.level() == 0.4

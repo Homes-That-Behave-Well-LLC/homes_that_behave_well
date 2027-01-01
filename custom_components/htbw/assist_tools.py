@@ -37,6 +37,9 @@ from .assist_services import async_named, offered
 from .assist_words import plain
 from .const import DOMAIN
 from .models import HTBWConfigEntry
+from .music_requests import async_music_named
+from .music_requests import offered as music_offered
+from .music_words import GENRE, SEARCHED, Act, MusicAsked
 
 
 @dataclass
@@ -243,6 +246,58 @@ class ListTool(_Tool):
         )
 
 
+class MusicTool(_Tool):
+    """Play and control music."""
+
+    name = "htbw__music"
+    description = (
+        "Play music, radio, podcasts and audiobooks in a room, control what is playing, tell what "
+        "is playing, or move it to another room. For play, give what: an artist, album, song, "
+        "playlist, station or genre by its name; add artist for a song or album of theirs. "
+        "my_playlist and favorites are the person's own. Name room only when they did. For move, "
+        "room is where to and from_room where from."
+    )
+    parameters = probatio.Schema(
+        {
+            probatio.Required("action"): probatio.In([a.value for a in Act]),
+            probatio.Optional("what"): str,
+            probatio.Optional("kind"): probatio.In([*SEARCHED, GENRE]),
+            probatio.Optional("artist"): str,
+            probatio.Optional("room"): str,
+            probatio.Optional("from_room"): str,
+            probatio.Optional("volume"): probatio.All(int, probatio.Range(min=0, max=100)),
+            probatio.Optional("shuffle"): bool,
+            probatio.Optional("when"): probatio.In(["next", "later"]),
+        }
+    )
+    annotations = llm.ToolAnnotations(destructive=False)
+
+    @override
+    async def _async_reply(self, hass: HomeAssistant, args: dict[str, Any]) -> Reply:
+        act, what = Act(args["action"]), " ".join(args.get("what", "").split())
+        if act is Act.PLAY and not what:
+            return Reply(Result.ANSWERED, "What should it play?")
+        if act is Act.VOLUME and "volume" not in args:
+            return Reply(Result.ANSWERED, "How loud should it be, from 0 to 100?")
+        asked = MusicAsked(
+            act,
+            what,
+            kind=args.get("kind"),
+            artist=args.get("artist") or None,
+            shuffle=args.get("shuffle", False),
+            enqueue={"next": "next", "later": "add"}.get(args.get("when", "")),
+            level=args.get("volume") if act is Act.VOLUME else None,
+        )
+        return await async_music_named(
+            hass,
+            self.handling.entry,
+            self.handling.asker,
+            asked,
+            args.get("room"),
+            args.get("from_room"),
+        )
+
+
 class NotAvailableTool(_Tool):
     """Nothing here does what was asked."""
 
@@ -272,5 +327,7 @@ class BehavesWellAPI(llm.API):
                 tools.append(ServiceTool(handling, kinds))
                 if TODO in kinds:
                     tools.append(ListTool(handling))
+            if music_offered(self.hass, handling.entry):
+                tools.append(MusicTool(handling))
             tools.append(NotAvailableTool(handling))
         return llm.APIInstance(api=self, api_prompt="", llm_context=llm_context, tools=tools)

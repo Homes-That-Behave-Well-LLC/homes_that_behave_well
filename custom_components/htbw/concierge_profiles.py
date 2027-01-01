@@ -11,6 +11,7 @@ Each Person's Concierge configuration and the Guest profile's are household conf
                    "web_search": bool,        (left out: on for an adult, off for a Minor)
                    "by_name": true,           (left out: never called by name)
                    "preferred_name": str,     (left out: the first word of the Person's name)
+                   "playlist": {"uri", "name"}, (left out: no playlist of their own, DL-301)
                    "changed": {"at", "actor"}}},
         "guest": {the same; "minor_instructions" is always null, no names} | absent,
         "agents": {"person:<person_id>" | "guest": {
@@ -65,6 +66,7 @@ MAX_TEXT = 4000
 _TEMPLATE_MARKS = ("{{", "{%", "{#")
 _TEXT_FIELDS = ("persona", "minor_instructions")
 _WEB, _BY_NAME, _NAME = "web_search", "by_name", "preferred_name"
+_PLAYLIST = "playlist"
 # Only a name, never a sentence: it is put in what the AI is told.
 _A_NAME = re.compile(r"[^\W\d_][^\W_]*(?:[ .'\u2019-]{1,2}[^\W_]+)*\.?")
 NAME_MAX = 40
@@ -94,6 +96,7 @@ class ConciergeProfile:
     web_search: bool | None = None
     by_name: bool = False
     preferred_name: str | None = None
+    playlist: Mapping[str, str] | None = None
 
     def may_search(self, key: str, *, minor: bool) -> bool:
         """Whether this Person's, or Guest's, Concierge may search where the Home allows it."""
@@ -150,7 +153,7 @@ def _is_name(value: Any) -> bool:
 
 
 def _profile(raw: Any) -> ConciergeProfile:
-    if not isinstance(raw, dict) or set(raw) - {_WEB, _BY_NAME, _NAME} != {
+    if not isinstance(raw, dict) or set(raw) - {_WEB, _BY_NAME, _NAME, _PLAYLIST} != {
         *_TEXT_FIELDS,
         "voice",
         "changed",
@@ -168,6 +171,7 @@ def _profile(raw: Any) -> ConciergeProfile:
         not isinstance(raw.get(_WEB, False), bool)
         or not isinstance(raw.get(_BY_NAME, False), bool)
         or (_NAME in raw and not _is_name(raw[_NAME]))
+        or (_PLAYLIST in raw and not _strings(raw[_PLAYLIST], {"uri", "name"}))
     ):
         raise ValueError("Malformed Concierge choice")
     return ConciergeProfile(
@@ -177,6 +181,7 @@ def _profile(raw: Any) -> ConciergeProfile:
         raw.get(_WEB),
         raw.get(_BY_NAME, False),
         raw.get(_NAME),
+        raw.get(_PLAYLIST),
     )
 
 
@@ -196,7 +201,7 @@ def profiles(content: Mapping[str, Any]) -> dict[str, ConciergeProfile]:
     result = {person_key(person_id): _profile(raw) for person_id, raw in people.items()}
     if "guest" in section:
         result[KEY_GUEST] = guest = _profile(section["guest"])
-        if guest.by_name or guest.preferred_name:
+        if guest.by_name or guest.preferred_name or guest.playlist:
             raise ValueError("Malformed Guest profile")
     return result
 
@@ -252,9 +257,16 @@ def apply_profile(
 
     Raises ``ConciergeError``; ``ValueError`` if what is stored is malformed.
     """
-    if not changes or not set(changes) <= {*_TEXT_FIELDS, "voice", _WEB, _BY_NAME, _NAME}:
+    if not changes or not set(changes) <= {
+        *_TEXT_FIELDS,
+        "voice",
+        _WEB,
+        _BY_NAME,
+        _NAME,
+        _PLAYLIST,
+    }:
         raise ConciergeError(ERR_INVALID)
-    if key == KEY_GUEST and set(changes) & {"minor_instructions", _BY_NAME, _NAME}:
+    if key == KEY_GUEST and set(changes) & {"minor_instructions", _BY_NAME, _NAME, _PLAYLIST}:
         raise ConciergeError(ERR_INVALID)
     held = profiles(content).get(key, NO_PROFILE)
     updated: dict[str, Any] = {
@@ -266,6 +278,7 @@ def apply_profile(
         _WEB: held.web_search,
         _BY_NAME: held.by_name or None,
         _NAME: held.preferred_name,
+        _PLAYLIST: held.playlist,
     }
     suggested = {
         "persona": default_persona(key),
@@ -282,6 +295,11 @@ def apply_profile(
             if name and not _is_name(name):
                 raise ConciergeError(ERR_NAME)
             chosen[field] = name or None
+            continue
+        if field == _PLAYLIST:
+            if value is not None and not _strings(value, {"uri", "name"}):
+                raise ConciergeError(ERR_INVALID)
+            chosen[field] = value
             continue
         if field == "voice":
             if value is not None and not well_formed(value):

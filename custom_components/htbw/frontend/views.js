@@ -314,8 +314,8 @@ function renderPeople(route, appState, context) {
     action: personEditAction(data, isAdmin),
     subjectIcon: personHeaderIcon(data),
     content: setup
-      ? renderPersonSetup(data, { isAdmin, notice, voice, tracker: context.tracker ?? null, pin: context.pin ?? null, learning: context.learning ?? null, care, concierge, connections, trust: context.trust ?? null, levels: context.levels ?? null, form: context.form ?? null, reset, collapsed })
-      : renderPersonOverview(data, { isAdmin, notice, concierge, overview: context.overview ?? null, live: context.live ?? null, trust: context.trust ?? null, presence: context.presence ?? null, collapsed }),
+      ? renderPersonSetup(data, { isAdmin, notice, voice, tracker: context.tracker ?? null, pin: context.pin ?? null, learning: context.learning ?? null, care, concierge, playlist: context.playlist ?? null, connections, trust: context.trust ?? null, levels: context.levels ?? null, form: context.form ?? null, reset, collapsed })
+      : renderPersonOverview(data, { isAdmin, notice, concierge, playlist: context.playlist ?? null, overview: context.overview ?? null, live: context.live ?? null, trust: context.trust ?? null, presence: context.presence ?? null, collapsed }),
   });
 }
 

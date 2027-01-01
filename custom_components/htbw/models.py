@@ -141,6 +141,8 @@ class HTBWRuntimeData:
     volumes: Any = None
     # Places whose speakers are changed for a moment now, by Place (``room_audio``).
     audio: dict[str, Any] = field(default_factory=dict)
+    # One change to the Merged Places' speaker groups at a time (``speaker_groups``).
+    groups_lock: Lock = field(default_factory=Lock)
     # Voices just heard, until the assistant receives their words; seconds, in memory only.
     heard_voices: list[Any] = field(default_factory=list)
     # Conversation agents (DL-243): one change at a time, and why one could not be made.

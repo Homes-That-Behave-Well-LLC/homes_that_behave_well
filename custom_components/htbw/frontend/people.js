@@ -22,6 +22,7 @@ import { securityLevelsCard } from "./security-levels.js";
 import { subjectIcon } from "./glyphs.js";
 import { roomPresenceCard } from "./room-presence.js";
 import { assistPinCard } from "./assist-pin.js";
+import { playlistCard, playlistOverview } from "./my-playlist.js";
 import { trackerEvidenceCard } from "./tracker-evidence.js";
 import { html } from "./html.js";
 import { setupOverviewCard } from "./overview.js";
@@ -679,7 +680,7 @@ function trackersOff(trackers, person, setupPath) {
 //
 // It is the Person's dashboard (DL-273): everything set up in Setup is here too, with its
 // current details for whoever may view them. Setup is where it is changed.
-export function renderPersonOverview(state, { isAdmin = false, notice = null, concierge = null, overview = null, live = null, trust = null, presence = null, collapsed = new Set() } = {}) {
+export function renderPersonOverview(state, { isAdmin = false, notice = null, concierge = null, playlist = null, overview = null, live = null, trust = null, presence = null, collapsed = new Set() } = {}) {
   const waiting = notReady(state);
   if (waiting) {
     return waiting;
@@ -735,7 +736,7 @@ export function renderPersonOverview(state, { isAdmin = false, notice = null, co
   const main = frameworkSections(
     "person-overview",
     {
-      concierge: html`${overviewCard("person-status-title", O.statusTitle, "", html`<dl class="setup-rows">${rows}</dl>`)}${conciergeOverview(concierge, link(P.concierge.title))}`,
+      concierge: html`${overviewCard("person-status-title", O.statusTitle, "", html`<dl class="setup-rows">${rows}</dl>`)}${conciergeOverview(concierge, link(P.concierge.title))}${playlistOverview(playlist, link(P.playlist.title))}`,
       stewardship: care,
       "operational-trust": securityLevelsCard(trust, null, { editable: false, link: link(STRINGS.securityLevels.title) }),
       identity: html`${overviewCard("person-identity-title", O.identityTitle, "", html`${confirm}<dl class="setup-rows">${identityRows}</dl>`)}${roomPresenceCard(person, presence)}`,
@@ -761,7 +762,7 @@ function signInText(account) {
 // Stewardship, the Persona and its conversation agent under Concierge, Voice Identity and its consent under Identity, and Home Assistant's own
 // Person (edited in the Person dialog) and the Person's own devices and services (DL-139, DL-244, DL-247) under Foundation. A responsibility with nothing
 // built has no section. The backend says who may change the page (DL-262). Sign-in details are shown to administrators only.
-export function renderPersonSetup(state, { isAdmin, notice = null, voice = null, tracker = null, pin = null, learning = null, care = null, concierge = null, connections = null, trust = null, levels = null, form = null, reset = null, collapsed = new Set() }) {
+export function renderPersonSetup(state, { isAdmin, notice = null, voice = null, tracker = null, pin = null, learning = null, care = null, concierge = null, playlist = null, connections = null, trust = null, levels = null, form = null, reset = null, collapsed = new Set() }) {
   const waiting = notReady(state);
   if (waiting) {
     return waiting;
@@ -790,7 +791,7 @@ export function renderPersonSetup(state, { isAdmin, notice = null, voice = null,
   const sections = frameworkSections(
     "person-setup",
     {
-      concierge: canChange ? conciergeCard(concierge) : "",
+      concierge: canChange ? html`${conciergeCard(concierge)}${playlistCard(playlist)}` : "",
       stewardship: careCard(person, isAdmin, isAdmin || Boolean(person.care && person.care.can_choose_caretakers), care && care.personId === person.person_id ? care : null),
       identity: html`${voiceIdentityCard(person, "person-voice-title", voice && voice.personId === person.person_id ? voice : null, learning && learning.personId === person.person_id ? learning : null)}${trackerEvidenceCard(person, tracker && tracker.personId === person.person_id ? tracker : null, isAdmin)}${assistPinCard(person, pin && pin.personId === person.person_id ? pin : null)}`,
       // How sure to be who asks for each of their own (DL-248, DL-259).

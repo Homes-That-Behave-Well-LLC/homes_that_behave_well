@@ -127,9 +127,16 @@ Volume holds what was set by hand or learned; lights are not built (WP-62).
   resumes; the default is used until something has been learned or after a reset.
 - Brightness is remembered per light. Music, duck and message volume are remembered per Room and applied
   to every speaker in the Room.
-- A Merged Place uses the volume of one constituent Room, chosen by the household, for all its speakers.
-  A volume learned while merged is saved to that Room only, and the other Rooms use their own again after
-  Unmerge.
+- A Merged Place has a music, duck and message volume of its own. They start as the average of its Rooms',
+  are changed and learned for the Merged Place only, and end at Unmerge; each Room keeps its own
+  throughout (DL-301).
+
+### Moving music between Places (DL-301)
+
+- Music must move with its queue, and start at the destination's Resume Volume.
+- Music must not move to a Place where music is already playing; the home must say so.
+- Music that isn't in Music Assistant's queue, such as AirPlay's, must be refused with that reason.
+
 
 ---
 

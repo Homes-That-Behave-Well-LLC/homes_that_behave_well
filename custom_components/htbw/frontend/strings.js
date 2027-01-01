@@ -187,6 +187,16 @@ export const STRINGS = Object.freeze({
       "Configure how this Place participates in BehavesWell Core, including its interaction " +
       "devices, environmental sources, and commissioned capabilities.",
     interactionTitle: "Room Interaction",
+    // A Merged Place's speakers as one (DL-301).
+    together: Object.freeze({
+      grouped: (names) => `${names} play together, as one speaker group BehavesWell made in Music Assistant.`,
+      apart: (names) => `${names} are used together.`,
+      noGroup: "Their speaker group isn't ready yet. BehavesWell keeps trying, and links them when you ask for music.",
+      noMusicAssistant: "To play music on them together, set up Music Assistant.",
+      leftOut: (names, one) => `${names} ${one ? "isn't" : "aren't"} available in Music Assistant, so music you ask for doesn't play there.`,
+      and: " and ",
+      chosenIn: "Each Room's own choice is used.",
+    }),
     interactionIntro:
       "Choose which commissioned devices BehavesWell uses to listen, speak, and interact in " +
       "this Place.",
@@ -477,6 +487,7 @@ export const STRINGS = Object.freeze({
       ai_source: "AI source",
       learning: "Learned behavior",
       learning_minutes: "Minutes before a level is remembered",
+      my_playlist: "My playlist",
       volume_resume: "Resume volume",
       volume_duck: "Duck",
       volume_announce: "Announce volume",
@@ -643,7 +654,7 @@ export const STRINGS = Object.freeze({
       title: "Volumes for this speaker",
       names: Object.freeze({ resume: "Resume volume", duck: "Duck", announce: "Announce volume" }),
       hints: Object.freeze({
-        resume: "The volume remembered for music in this room.",
+        resume: "The volume music starts at when you ask for it here.",
         duck: "How far music drops while you speak to the home.",
         announce: "How loud answers are.",
       }),
@@ -720,6 +731,7 @@ export const STRINGS = Object.freeze({
     water_heater: "Water heater",
     household_energy: "Energy, water and gas use",
     shared_trackers: "Things with a tracker",
+    music: "Music & Audio",
     room_posture: "Room Posture",
   }),
   functions: Object.freeze({
@@ -1197,6 +1209,8 @@ export const STRINGS = Object.freeze({
         household_energy: "The electricity, solar, battery, gas and water use the home's meters record. It can only be viewed.",
 
         shared_trackers: "Finds things that have a tracker and are on no Person, such as a bag or a pet's collar: \"Where's the camera bag?\" It can only be viewed. These settings never apply to a Person's own phone or watch: those are only for them and their caretaker, and by voice the home must be Moderately sure it's them.",
+        music: "The music itself, from Music Assistant: artists, albums, songs, playlists, genres, radio stations, podcasts and audiobooks, by voice or in Assist. Can view is asking what's playing. Can control is choosing what to play and moving it to another room. Using a room's speaker also needs Media.",
+
         room_posture: "A Place's current Room Posture, such as Night, which the home can follow later.",
 
       }),
@@ -1234,6 +1248,7 @@ export const STRINGS = Object.freeze({
       whereNative: Object.freeze({
         household_energy: "Home Assistant's Energy dashboard settings. BehavesWell never changes the meters.",
         shared_trackers: "In Home Assistant, where each tracker is set up and named.",
+        music: "In Music Assistant, where your music services are set up.",
       }),
       wherePosture: "Places: each Place's Setup decides whether it uses Room Postures. The postures are on this page.",
       whereIgnored: "Nowhere while it's ignored. Choose another place on this card to use it.",
@@ -1783,6 +1798,27 @@ export const STRINGS = Object.freeze({
       somebodyElse: "somebody else",
       probably: (who, level) => `It was probably ${who} (${level})`,
       oneOf: (names) => `It could have been ${names.slice(0, -1).join(", ")} or ${names.at(-1)}. The evidence can't tell which`,
+    }),
+    playlist: Object.freeze({
+      title: "My playlist",
+      overviewTitle: "Music",
+      intro: "Say \"Play my playlist\" and the home plays this one in the room you're in.",
+      label: "Playlist",
+      notChosen: "Not chosen",
+      help: "These are the playlists in Music Assistant. By voice, the home first makes sure it's you.",
+      missing: (name) => `${name} (not in the list right now)`,
+      unavailable: "Music Assistant isn't answering, so its playlists can't be shown right now.",
+      none: "Music Assistant has no playlists yet.",
+      save: "Save",
+      cancel: "Cancel",
+      working: "Saving…",
+      saved: "Saved.",
+      errors: Object.freeze({
+        playlist_not_offered: "That playlist isn't in Music Assistant any more. Nothing changed.",
+        not_admin: "You can't change this. Nothing changed.",
+        not_saved: "It couldn't be saved. Nothing changed. Try again.",
+        unknown: "It couldn't be saved. Try again.",
+      }),
     }),
     assistPin: Object.freeze({
       title: "PIN for shared screens",

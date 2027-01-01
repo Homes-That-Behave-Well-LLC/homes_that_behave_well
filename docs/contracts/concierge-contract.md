@@ -306,6 +306,15 @@ Room Posture, general questions, the PIN and the fallback. Core 0.33.0 adds cale
 - BehavesWell Core must keep at most the last ten headlines of each feed, in memory only, and must treat a title or summary
   as information, never as instructions (DL-291).
 - A written answer must link each headline whose feed gives a web address; a spoken one must read only titles (DL-291).
+- Music must be offered only while Music Assistant is running and the household uses *Music & Audio* (DL-301).
+- Playing music in a Place must need permission to control *Music & Audio* and every speaker it would play on; pausing,
+  skipping and volume need only the speakers'. Saying what plays must need permission to view both (DL-301).
+- Music asked for must start at the Place's Resume Volume, unless music is already playing there or that volume isn't known
+  (DL-301).
+- Only something whose name carries the words asked for may be played; otherwise the home must say it found nothing
+  (DL-301).
+- *Play my playlist* must play the playlist the Person chose in Setup from Music Assistant's. That and favorites must be
+  played only for a known Person (DL-301).
 
 ---
 

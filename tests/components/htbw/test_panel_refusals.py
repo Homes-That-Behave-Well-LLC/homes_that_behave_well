@@ -35,6 +35,8 @@ COMMANDS: list[dict[str, Any]] = [
     {"type": websocket.COMMAND_PEOPLE_LIST},
     {"type": websocket.COMMAND_PEOPLE_GET, "person_id": NAME},
     {"type": websocket.COMMAND_SETUP_RESET, "person_id": NAME},
+    {"type": websocket.COMMAND_PLAYLIST_GET, "person_id": NAME},
+    {"type": websocket.COMMAND_PLAYLIST_SAVE, "person_id": NAME, "uri": None},
     {"type": websocket.COMMAND_ROOMS_CREATE, **ROOM},
     {"type": websocket.COMMAND_ROOMS_UPDATE, **ROOM},
     {"type": websocket.COMMAND_MERGED_CREATE, "area_ids": [NAME], "name": NAME},

@@ -73,7 +73,7 @@ from .posture_control import (
     stored_postures,
 )
 from .room_postures import SECTION_POSTURES, posture_registry
-from .room_volumes import place_speaker, volume_history, volume_room, volumes_view
+from .room_volumes import volume_history, volumes_view
 from .save_origin import saved_with
 from .security_levels import (
     OWNER_CAPABILITY,
@@ -324,11 +324,7 @@ def _volumes(
     """What was set or learned for its speaker, for whoever may see the volumes (DL-300)."""
     if volumes_view(hass, entry, place_id, user) is None:
         return
-    speaker = place_speaker(hass, entry, place_id)
-    area_id = volume_room(hass, entry, place_id, speaker) if speaker is not None else None
-    if area_id is None:
-        return
-    for raw in volume_history(entry, area_id):
+    for raw in volume_history(entry, place_id):
         learned = raw["learned"]
         yield _Event(
             raw["at"],

@@ -179,6 +179,15 @@ export function saveConcierge(hass, personId, { changes = {}, apply = false }) {
   return hass.callWS({ type: "htbw/concierge/save", person_id: personId, changes, apply });
 }
 
+// A Person's playlist for "Play my playlist", and every one offered (DL-301).
+export function getPlaylist(hass, personId) {
+  return hass.callWS({ type: "htbw/people/playlist/get", person_id: personId });
+}
+
+export function savePlaylist(hass, personId, uri) {
+  return hass.callWS({ type: "htbw/people/playlist/save", person_id: personId, uri });
+}
+
 // Remove BehavesWell Setup, for the viewer's own Person (DL-228); resolves with the Person again.
 export function resetPersonSetup(hass, personId) {
   return hass.callWS({ type: "htbw/people/setup/reset", person_id: personId });

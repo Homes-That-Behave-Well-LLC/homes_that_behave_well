@@ -1,0 +1,774 @@
+"""Music by request, a Merged Place's speakers as one, and My playlist (DL-301; #254, #256, #257).
+
+A synthetic Music Assistant that does what its Home Assistant actions say: nothing here is real.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from types import SimpleNamespace
+from typing import Any
+
+import pytest
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import area_registry as ar
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import floor_registry as fr
+from pytest_homeassistant.common import MockConfigEntry, MockModule, mock_integration
+
+from custom_components.htbw import music_requests, music_source, room_volumes, speaker_groups
+from custom_components.htbw.assist_requests import Asker, Result
+from custom_components.htbw.assist_tools import HANDLING, BehavesWellAPI, Handling
+from custom_components.htbw.const import STORE_TRUTH
+from custom_components.htbw.music_words import Act, MusicAsked, read_music
+from custom_components.htbw.room_volumes import Volumes
+from custom_components.htbw.websocket import (
+    COMMAND_PLACES_GET,
+    COMMAND_PLAYLIST_GET,
+    COMMAND_PLAYLIST_SAVE,
+    COMMAND_SETTINGS_CAPABILITIES_REFRESH,
+)
+
+from .test_assist import ALEX, House, _call, _ok, _permit, house  # noqa: F401
+from .test_room_volumes import SPEAKER, Sound, _add, _said, sound  # noqa: F401
+
+DEN, STUDY = "media_player.den_music", "media_player.study_music"
+STUDY_SPEAKER = "media_player.study_speaker"
+ROOMS = {"den": "den", "kitchen": "kitchen", "dining room": "dining"}
+
+
+# The words ---------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Play jazz", MusicAsked(Act.PLAY, "jazz", "jazz")),
+        ("Play some jazz in the Den", MusicAsked(Act.PLAY, "jazz", "jazz", room="den")),
+        ("play jazz music", MusicAsked(Act.PLAY, "jazz", "jazz music")),
+        (
+            "Play Stand By Me by Ben E. King next",
+            MusicAsked(
+                Act.PLAY,
+                "Stand By Me",
+                "Stand By Me by Ben E. King",
+                artist="Ben E. King",
+                enqueue="next",
+            ),
+        ),
+        (
+            "Play the album Kind of Blue by Miles Davis in the kitchen, please",
+            None,
+        ),
+        (
+            "Shuffle my dinner playlist",
+            MusicAsked(
+                Act.PLAY, "dinner", "my dinner playlist", "playlist", shuffle=True, named=True
+            ),
+        ),
+        (
+            "Play something by Adele",
+            MusicAsked(Act.PLAY, "Adele", "something by Adele", "artist", named=True),
+        ),
+        ("Play my playlist here", MusicAsked(Act.MY_PLAYLIST, named=True)),
+        ("Play my favorites", MusicAsked(Act.FAVORITES, named=True)),
+        ("Play more like this", MusicAsked(Act.MORE_LIKE_THIS, named=True)),
+        ("Stop", MusicAsked(Act.STOP)),
+        ("Pause the music in the dining room", MusicAsked(Act.PAUSE, room="dining", named=True)),
+        ("Turn it up", MusicAsked(Act.LOUDER)),
+        ("Set the volume to 35 percent", MusicAsked(Act.VOLUME, level=35, named=True)),
+        ("Set the volume to 350", None),
+        ("What's playing?", MusicAsked(Act.PLAYING, named=True)),
+        (
+            "Move this music from the den to the kitchen",
+            MusicAsked(Act.MOVE, room="kitchen", origin="den", named=True),
+        ),
+        ("Move the music to the moon", None),
+        ("Move the music from the moon to the den", None),
+        ("Start movie night", None),
+        ("What's the temperature?", None),
+        ("Play", MusicAsked(Act.RESUME, named=True)),
+        ("play some songs later", MusicAsked(Act.PLAY, "songs", "songs", enqueue="add")),
+    ],
+)
+def test_what_is_asked_of_the_music(text: str, expected: MusicAsked | None) -> None:
+    """DL-301: titles keep their own words, and only whole sentences are understood."""
+    if text.startswith("Play the album"):
+        asked = read_music(text, ROOMS)
+        assert asked is not None and (asked.what, asked.kind, asked.artist, asked.room) == (
+            "Kind of Blue",
+            "album",
+            "Miles Davis",
+            "kitchen",
+        )
+        return
+    assert read_music(text, ROOMS) == expected
+
+
+# A synthetic Music Assistant ----------------------------------------------------------------
+
+
+def _raw(kind: str, name: str, *artists: str, favorite: bool = False) -> dict[str, Any]:
+    return {
+        "media_type": kind,
+        "uri": f"library://{kind}/{name}",
+        "name": name,
+        "favorite": favorite,
+        "artists": [{"name": a} for a in artists],
+    }
+
+
+@dataclass
+class Music:
+    """What Music Assistant has, and what it was asked."""
+
+    sound: Sound
+    entry: MockConfigEntry
+    found: list[dict[str, Any]] = field(default_factory=list)
+    library: list[dict[str, Any]] = field(default_factory=list)
+    genres: list[str] = field(default_factory=list)
+    did: list[tuple[str, dict[str, Any]]] = field(default_factory=list)
+    users: list[str | None] = field(default_factory=list)
+    fails: set[str] = field(default_factory=set)
+    players: dict[str, str] = field(default_factory=dict)
+    removed: list[str] = field(default_factory=list)
+
+    @property
+    def hass(self) -> HomeAssistant:
+        return self.sound.hass
+
+    def state(self, player: str, state: str, level: float = 0.4, **more: Any) -> None:
+        self.sound.set(state, level, player, **more)
+
+    def queue(self, player: str, state: str = "playing", **more: Any) -> None:
+        """It plays Music Assistant's own queue."""
+        self.state(player, state, active_queue="queue", **more)
+
+    def last(self, action: str) -> dict[str, Any]:
+        return next(data for name, data in reversed(self.did) if name == action)
+
+    async def say(self, text: str) -> str:
+        return (await self.sound.house.say(text)).text
+
+    async def den(self, text: str, act: Act | None = None, **more: Any) -> Any:
+        """As somebody signed in, standing in the Den."""
+        house = self.sound.house  # noqa: F811
+        asker = Asker(ALEX, house.users["alex"], area_id=house.den)
+        if act is not None:
+            asked = MusicAsked(act, named=True, **more)
+            return await music_requests.async_music(self.hass, house.entry, asker, asked)
+        return await music_requests.async_music_by_words(self.hass, house.entry, asker, text)
+
+
+class _Players:
+    """Music Assistant's own player commands, past Home Assistant's."""
+
+    def __init__(self, music: Music) -> None:
+        self.music = music
+
+    def get(self, player_id: str) -> Any:
+        return self.music.players.get(player_id)
+
+    async def create_group_player(
+        self, provider: str, name: str, members: list[str], dynamic: bool
+    ) -> Any:
+        if "create" in self.music.fails:
+            raise RuntimeError("no")
+        assert provider == "sync_group" and dynamic
+        group_id = f"syncgroup_{len(self.music.removed) + len(self.music.players)}"
+        self.music.did.append(("create", {"name": name, "members": members}))
+        self.music.players[group_id] = name
+        if "appear" not in self.music.fails:
+            registry = er.async_get(self.music.hass)
+            entity = registry.async_get_or_create(
+                "media_player", "music_assistant", group_id, suggested_object_id=group_id
+            )
+            self.music.state(entity.entity_id, "off")
+        return SimpleNamespace(player_id=group_id)
+
+    async def remove_group_player(self, group_id: str) -> None:
+        if "remove" in self.music.fails:
+            raise RuntimeError("no")
+        self.music.removed.append(group_id)
+        del self.music.players[group_id]
+        entity = er.async_get(self.music.hass).async_get_entity_id(
+            "media_player", "music_assistant", group_id
+        )
+        if entity is not None:
+            self.music.hass.states.async_remove(entity)
+            er.async_get(self.music.hass).async_remove(entity)
+
+
+@pytest.fixture
+async def music(sound: Sound, monkeypatch: pytest.MonkeyPatch) -> Music:  # noqa: F811
+    """The Den's speaker is Music Assistant's too, and the household may use the music."""
+    hass, sam = sound.hass, sound.house.sam
+    mock_integration(hass, MockModule("music_assistant"))
+    entry = MockConfigEntry(domain="music_assistant", state=ConfigEntryState.LOADED)
+    entry.add_to_hass(hass)
+    made = Music(sound, entry)
+
+    async def _genres(**wanted: Any) -> list[Any]:
+        if "genres" in made.fails:
+            raise RuntimeError("no")
+        return [SimpleNamespace(name=g, uri=f"library://genre/{g}") for g in made.genres]
+
+    entry.runtime_data = SimpleNamespace(
+        mass=SimpleNamespace(
+            players=_Players(made), music=SimpleNamespace(get_library_genres=_genres)
+        )
+    )
+    registry = er.async_get(hass)
+    registry.async_get_or_create(
+        "media_player", "music_assistant", "den_speaker", suggested_object_id="den_music"
+    )
+    made.players["den_speaker"] = "Den"
+    made.state(DEN, "idle")
+
+    def _plural(kind: str) -> str:
+        return kind if kind == "radio" else f"{kind}s"
+
+    def _action(name: str, answer: Callable[[ServiceCall], Any] | None = None) -> None:
+        async def _do(call: ServiceCall) -> Any:
+            made.did.append((name, dict(call.data)))
+            made.users.append(call.context.user_id)
+            if name in made.fails:
+                raise HomeAssistantError("no")
+            return answer(call) if answer is not None else None
+
+        domain = (
+            "media_player" if name.startswith(("media_", "join", "shuffle")) else "music_assistant"
+        )
+        hass.services.async_register(
+            domain,
+            name,
+            _do,
+            supports_response=SupportsResponse.ONLY if answer else SupportsResponse.NONE,
+        )
+
+    def _search(call: ServiceCall) -> dict[str, Any]:
+        return {
+            _plural(k): [i for i in made.found if i["media_type"] == k]
+            for k in call.data["media_type"]
+        }
+
+    def _library(call: ServiceCall) -> dict[str, Any]:
+        wanted = [i for i in made.library if i["media_type"] == call.data["media_type"]]
+        if call.data.get("favorite"):
+            wanted = [i for i in wanted if i["favorite"]]
+        start = call.data.get("offset", 0)
+        return {"items": wanted[start : start + call.data["limit"]]}
+
+    _action("search", _search)
+    _action("get_library", _library)
+    for name in (
+        "play_media",
+        "transfer_queue",
+        "join",
+        "shuffle_set",
+        "media_pause",
+        "media_stop",
+        "media_play",
+        "media_next_track",
+        "media_previous_track",
+    ):
+        _action(name)
+    monkeypatch.setattr(speaker_groups, "_LOOK", 0.01)
+    monkeypatch.setattr(speaker_groups, "_APPEARS", 0.03)
+    await _ok(sam, {"type": COMMAND_SETTINGS_CAPABILITIES_REFRESH})
+    await _permit(sam, "music", ["household"], ["household"], placements={"music": "home"})
+    await hass.async_block_till_done()
+    sound.did.clear()
+    return made
+
+
+# Playing --------------------------------------------------------------------------------------
+
+
+async def test_music_starts_at_the_resume_volume_in_the_room_asked_from(music: Music) -> None:
+    """BW-REQ-2631: what was asked for, on the Room's speaker, at the volume kept for it."""
+    await music.sound.change("resume", 25)
+    music.genres = ["Jazz"]
+    reply = await music.den("Play jazz")
+    assert reply.text == "Playing Jazz in the Den."
+    assert music.sound.did == [("volume", SPEAKER, 0.25)]
+    played = music.last("play_media")
+    assert played["media_id"] == ["library://genre/Jazz"] and played["enqueue"] == "replace"
+    assert played["entity_id"] in (DEN, [DEN])
+    assert music.users[-1] == music.sound.house.users["alex"].id
+    # Where music was playing already, the volume stays as it was.
+    music.queue(DEN)
+    music.sound.did.clear()
+    assert (await music.den("Play jazz")).text == "Playing Jazz in the Den."
+    assert music.sound.did == []
+
+
+async def test_an_unknown_resume_volume_changes_nothing(music: Music) -> None:
+    """DL-301: nobody has set one and none was learned."""
+    music.genres = ["Jazz"]
+    await music.den("Play jazz in the den")
+    assert music.sound.did == []
+
+
+async def test_only_what_carries_the_words_is_played(music: Music) -> None:
+    """BW-REQ-2632: a title before its parts, the very name before others, and never a guess."""
+    music.found = [
+        _raw("track", "Stand By Me", "Ben E. King"),
+        _raw("album", "Blue", "Joni Mitchell"),
+        _raw("album", "Kind Of Blue (Legacy)", "Miles Davis"),
+        _raw("track", "Hello", "Adele"),
+        {"media_type": "track", "uri": "", "name": "Broken"},
+    ]
+    assert (await music.den("Play Stand By Me")).text == (
+        "Playing Stand By Me by Ben E. King in the Den."
+    )
+    assert "Kind Of Blue" in (await music.den("Play the album kind of blue by Miles Davis")).text
+    assert music.last("search")["artist"] == "Miles Davis"
+    assert (await music.den("Play hello")).text == "Playing Hello by Adele in the Den."
+    missing = await music.den("Play Netflix by Nobody")
+    assert missing.text == "I couldn't find Netflix by Nobody in your music."
+    music.library = [_raw("playlist", "Dinner")]
+    assert (await music.den("Shuffle my dinner playlist")).text == "Playing Dinner in the Den."
+    assert music.last("play_media")["shuffle"] is True
+    # Without the genre list its name is searched for.
+    music.genres, music.fails = ["Blues"], {"genres"}
+    music.found = [_raw("playlist", "Best of Blues", favorite=True)]
+    assert (await music.den("Play blues")).text == "Playing Best of Blues in the Den."
+    music.fails = {"search", "get_library", "genres"}
+    assert "isn't answering" in (await music.den("Play blues")).text
+    music.fails = {"play_media", "genres"}
+    assert (await music.den("Play blues")).text == "I couldn't play that in the Den."
+
+
+async def test_something_goes_behind_what_is_playing(music: Music) -> None:
+    """DL-301: next or later, and at once where there is nothing to follow."""
+    music.found = [_raw("track", "Hello", "Adele")]
+    assert (await music.den("Play Hello next")).text == "Playing Hello by Adele in the Den."
+    music.queue(DEN)
+    assert (await music.den("Play Hello next")).text == "Hello by Adele plays next in the Den."
+    assert music.last("play_media")["enqueue"] == "next"
+    assert (await music.den("Play Hello later")).text == "Hello by Adele plays later in the Den."
+
+
+async def test_their_own_music_needs_a_known_person(music: Music) -> None:
+    """BW-REQ-2633, BW-REQ-0330, BW-REQ-0496: My playlist and favorites, as their own account."""
+    house = music.sound.house  # noqa: F811
+    hass, entry = music.hass, house.entry
+    nobody = Asker(area_id=house.den)
+    asked = MusicAsked(Act.MY_PLAYLIST, named=True)
+    await _permit(house.sam, "music", ["household", "guest"], ["household", "guest"])
+    await _permit(house.sam, "media", ["household", "guest"], ["household", "guest"])
+    reply = await music_requests.async_music(hass, entry, nobody, asked)
+    assert reply.result is Result.REFUSED and reply.identify
+    unsure = Asker(ALEX, voice=True, area_id=house.den, band="low")
+    assert music_requests._own(unsure) is not None  # noqa: SLF001
+    assert "haven't chosen" in (await music.den("Play my playlist")).text
+    music.library = [
+        _raw("playlist", "Evening"),
+        _raw("playlist", "calm"),
+        _raw("track", "Hello", "Adele", favorite=True),
+    ]
+    get = {"type": COMMAND_PLAYLIST_GET, "person_id": ALEX}
+    view = await _ok(house.alex, get)
+    assert view["offered"] and view["playlist"] is None
+    assert [c["name"] for c in view["choices"]] == ["calm", "Evening"]
+    save = {"type": COMMAND_PLAYLIST_SAVE, "person_id": ALEX}
+    wrong = await _call(house.alex, {**save, "uri": "library://playlist/other"})
+    assert wrong["error"]["code"] == "playlist_not_offered"
+    view = await _ok(house.alex, {**save, "uri": "library://playlist/Evening"})
+    assert view["playlist"] == {"uri": "library://playlist/Evening", "name": "Evening"}
+    assert (
+        await music.den("Play my playlist")
+    ).text == "Playing your playlist, Evening, in the Den."
+    assert (await music.den("Play my favorites")).text == "Playing your favorites in the Den."
+    assert music.last("play_media")["media_id"] == ["library://track/Hello"]
+    assert music.users[-1] == house.users["alex"].id
+    music.library = []
+    assert "no favorite songs" in (await music.den("Play my favorites")).text
+    music.fails = {"get_library"}
+    assert "isn't answering" in (await music.den("Play my favorites")).text
+    assert (await _ok(house.alex, get))["choices"] is None
+    music.fails = set()
+    assert (await _ok(house.alex, {**save, "uri": None}))["playlist"] is None
+    # Somebody else's page is not theirs to read or change.
+    for command in (get, {**save, "uri": None}):
+        refused = await _call(house.alex, {**command, "person_id": "person.sam"})
+        assert not refused["success"]
+
+
+async def test_what_is_playing_and_its_controls(music: Music) -> None:
+    """DL-301: short words are about the music only while there is some."""
+    assert (await music.den("stop")).result is Result.UNKNOWN
+    assert (await music.den("What's playing?")).text == "Nothing is playing in the Den."
+    assert "Nothing is paused" in (await music.den("Play some music")).text
+    music.queue(DEN, media_title="Hello", media_artist="Adele", media_content_id="spotify://1")
+    assert (await music.den("What's playing?")).text == "Hello by Adele is playing in the Den."
+    for text, action, said in (
+        ("pause", "media_pause", "Paused in the Den."),
+        ("next", "media_next_track", "Next one in the Den."),
+        ("go back", "media_previous_track", "The one before in the Den."),
+        ("stop the music", "media_stop", "Stopped in the Den."),
+        ("shuffle on", "shuffle_set", "Shuffle is on in the Den."),
+        ("stop shuffling", "shuffle_set", "Shuffle is off in the Den."),
+    ):
+        assert (await music.den(text)).text == said
+        assert music.last(action)["entity_id"] in (DEN, [DEN])
+    assert (await music.den("Play more like this")).text == "Playing more like this in the Den."
+    assert music.last("play_media")["radio_mode"] is True
+    music.fails = {"media_pause"}
+    assert "couldn't do that" in (await music.den("pause")).text
+    music.queue(DEN, "paused", media_title=None, media_artist=None)
+    assert "doesn't say what" in (await music.den("What's playing?")).text
+    # The speaker's own music, from a phone or another app.
+    music.state(DEN, "playing", active_queue=None)
+    music.sound.set("playing", 0.4)
+    assert "can't tell" in (await music.den("Play more like this")).text
+    # With one Place playing, nobody has to name it; with none, the home asks.
+    asker = Asker(ALEX, music.sound.house.users["alex"])
+    words, entry = music_requests.async_music_by_words, music.sound.house.entry
+    assert (await words(music.hass, entry, asker, "pause")).text.endswith("couldn't do that.")
+    music.state(DEN, "idle")
+    music.sound.set("idle", 0.4)
+    assert (await words(music.hass, entry, asker, "pause")).result is Result.UNKNOWN
+    assert (await words(music.hass, entry, asker, "pause the music")).which_room
+    assert (await words(music.hass, entry, asker, "play jazz")).which_room
+
+
+async def test_louder_and_quieter_are_kept_and_learned(music: Music) -> None:
+    """DL-301: from what it was before it was lowered, and learned once it has held."""
+    sound = music.sound  # noqa: F811
+    entry = sound.house.entry
+    sound.set("playing", 0.4)
+    await sound.satellite("listening")
+    assert sound.level() == 0.2
+    assert (await music.den("turn it up")).text == "The volume in the Den is 50."
+    await sound.satellite("idle")
+    assert sound.level() == 0.5
+    await sound.later(121)
+    assert room_volumes.room_volumes(entry, sound.house.den).resume == 50
+    await sound.later(10)
+    assert (await music.den("quieter")).text == "The volume in the Den is 40."
+    assert sound.level() == 0.4
+    assert (await music.den("Set the volume to 5")).text == "The volume in the Den is 5."
+    assert (await music.den("turn it down")).text == "The volume in the Den is 0."
+    sound.set("playing", None)
+    assert "can't change the volume" in (await music.den("turn it down")).text
+
+
+async def test_both_permissions_are_needed(music: Music) -> None:
+    """BW-REQ-2630: Music & Audio chooses the music, Media uses the speaker."""
+    sam = music.sound.house.sam
+    music.genres = ["Jazz"]
+    await _permit(sam, "music", [], [])
+    assert (await music.den("Play jazz")).result is Result.REFUSED
+    music.queue(DEN, media_title="Hello")
+    assert (await music.den("What's playing?")).result is Result.REFUSED
+    assert (await music.den("pause")).text == "Paused in the Den."
+    await _permit(sam, "music", ["household"], ["household"])
+    await _permit(sam, "media", ["household"], [])
+    assert (await music.den("Play jazz")).result is Result.REFUSED
+    assert (await music.den("pause")).result is Result.REFUSED
+    assert (await music.den("What's playing?")).text == "Hello is playing in the Den."
+
+
+async def test_a_home_that_ignores_music_is_offered_none(music: Music) -> None:
+    """BW-REQ-2629: not the words, the tool or the playlist card."""
+    house = music.sound.house  # noqa: F811
+    assert music_requests.offered(music.hass, house.entry)
+    music.entry.mock_state(music.hass, ConfigEntryState.NOT_LOADED)
+    assert not music_requests.offered(music.hass, house.entry)
+    assert (await music.den("Play jazz")).result is Result.UNKNOWN
+    assert (await music.den("", Act.PLAY, what="jazz")).result is Result.UNKNOWN
+    view = await _ok(house.alex, {"type": COMMAND_PLAYLIST_GET, "person_id": ALEX})
+    assert view == {"offered": False}
+    for found in (
+        music_source.async_search(music.hass, None, "x", ("track",)),  # type: ignore[arg-type]
+        music_source.async_library(music.hass, None, "track"),  # type: ignore[arg-type]
+    ):
+        assert await found is None
+    assert music_source.player_id(music.hass, "media_player.nowhere") is None
+
+
+async def test_the_ai_source_uses_the_same_rules(music: Music) -> None:
+    """DL-301: one tool, with Rooms by name."""
+    house = music.sound.house  # noqa: F811
+    hass = music.hass
+    music.genres = ["Jazz"]
+    handling = Handling(house.entry, Asker(ALEX, house.users["alex"], area_id=house.den))
+    token = HANDLING.set(handling)
+    try:
+        api = await BehavesWellAPI(hass=hass, id="x", name="x").async_get_api_instance(None)  # type: ignore[arg-type]
+        tool = next(t for t in api.tools if t.name == "htbw__music")
+        ask = tool._async_reply  # type: ignore[attr-defined]  # noqa: SLF001
+        assert (
+            await ask(hass, {"action": "play", "what": "jazz"})
+        ).text == "Playing Jazz in the Den."
+        assert (await ask(hass, {"action": "play"})).text == "What should it play?"
+        assert "How loud" in (await ask(hass, {"action": "volume"})).text
+        loud = await ask(hass, {"action": "volume", "volume": 30, "room": "the Den"})
+        assert loud.text == "The volume in the Den is 30."
+        assert "no room called" in (await ask(hass, {"action": "pause", "room": "Moon"})).text
+        assert "Which room" in (await ask(hass, {"action": "move"})).text
+    finally:
+        HANDLING.reset(token)
+
+
+# Two Rooms ------------------------------------------------------------------------------------
+
+
+async def _study(music: Music, *, speaker: bool = True) -> str:
+    """A second Room beside the Den, with a speaker of its own."""
+    hass, house = music.hass, music.sound.house  # noqa: F811
+    areas = ar.async_get(hass)
+    floor = fr.async_get(hass).async_create("Synthetic Floor").floor_id
+    study = areas.async_create("Study", floor_id=floor).id
+    areas.async_update(house.den, floor_id=floor)
+    vocabulary = []
+    if speaker:
+        _add(hass, STUDY_SPEAKER, study, "synthetic")
+        er.async_get(hass).async_get_or_create(
+            "media_player", "music_assistant", "study_speaker", suggested_object_id="study_music"
+        )
+        music.players["study_speaker"] = "Study"
+        music.state(STUDY_SPEAKER, "idle")
+        music.state(STUDY, "idle")
+        vocabulary = [
+            {"name": "Study Speaker", "capability": "media", "entity_ids": [STUDY_SPEAKER]}
+        ]
+    await _ok(house.sam, {"type": "htbw/rooms/create", "area_id": study, "vocabulary": vocabulary})
+    return study
+
+
+async def test_music_moves_unless_some_is_playing_there(music: Music) -> None:
+    """BW-REQ-2626, BW-REQ-2627, BW-REQ-2628: with its queue, or it says why not."""
+    study = await _study(music)
+    sam = music.sound.house.sam
+    move = "Move this music to the study"
+    assert (
+        "Which room is the music in"
+        in (
+            await music_requests.async_music_by_words(
+                music.hass,
+                music.sound.house.entry,
+                Asker(ALEX, music.sound.house.users["alex"]),
+                move,
+            )
+        ).text
+    )
+    assert (await music.den(move)).text == "Nothing is playing in the Den."
+    await _ok(
+        sam,
+        {"type": "htbw/places/volumes/set", "area_id": study, "volume": "resume", "value": 15},
+    )
+    music.state(DEN, "playing", active_queue=None)
+    music.sound.set("playing", 0.4)
+    assert "started from a phone" in (await music.den(move)).text
+    music.queue(DEN)
+    music.sound.did.clear()
+    assert (await music.den(move)).text == "The music is now in the Study."
+    moved = music.last("transfer_queue")
+    assert moved["source_player"] == DEN and moved["entity_id"] in (STUDY, [STUDY])
+    assert music.sound.did == [("volume", STUDY_SPEAKER, 0.15)]
+    music.fails = {"transfer_queue"}
+    assert "couldn't move" in (await music.den(move)).text
+    music.queue(STUDY)
+    assert (await music.den(move)).text == (
+        "Music is already playing in the Study, so I can't move it there."
+    )
+    assert "already in the Den" in (await music.den("Move the music from the den to the den")).text
+    music.state(STUDY, "unavailable")
+    music.state(STUDY_SPEAKER, "idle")
+    assert "can't play on the speaker in the Study" in (await music.den(move)).text
+
+
+async def test_a_room_without_a_speaker_says_where_to_choose_one(music: Music) -> None:
+    """DL-301: nothing is played anywhere else instead."""
+    await _study(music, speaker=False)
+    assert "Spoken response output" in (await music.den("Play jazz in the study")).text
+
+
+async def _merge(music: Music, study: str) -> str:
+    made = await _ok(
+        music.sound.house.sam,
+        {
+            "type": "htbw/merged_places/create",
+            "area_ids": [music.sound.house.den, study],
+            "name": "Great Room",
+        },
+    )
+    await music.hass.async_block_till_done(wait_background_tasks=True)
+    merged: str = made["merged_id"]
+    return merged
+
+
+async def _unmerge(music: Music, merged: str) -> None:
+    await _ok(music.sound.house.sam, {"type": "htbw/merged_places/unmerge", "merged_id": merged})
+    await music.hass.async_block_till_done(wait_background_tasks=True)
+
+
+async def test_a_merged_place_has_its_own_group_and_volumes(music: Music) -> None:
+    """BW-REQ-2619, BW-REQ-2620, BW-REQ-2625: from each Room's speaker, averaged, and removed."""
+    sound, house = music.sound, music.sound.house  # noqa: F811
+    hass, entry, sam = music.hass, house.entry, house.sam
+    study = await _study(music)
+    change = {"type": "htbw/places/volumes/set", "volume": "resume"}
+    await _ok(sam, {**change, "area_id": house.den, "value": 20})
+    await _ok(sam, {**change, "area_id": study, "value": 40})
+    merged = await _merge(music, study)
+    assert music.last("create") == {
+        "name": "Great Room",
+        "members": ["den_speaker", "study_speaker"],
+    }
+    (group_id,) = speaker_groups.groups(entry)
+    group = f"media_player.{group_id}"
+    assert room_volumes.place_speaker(hass, entry, merged) == group
+    assert room_volumes.room_volumes(entry, merged) == Volumes(30, 50, 40)
+    place = await _ok(sam, {"type": COMMAND_PLACES_GET, "area_id": merged})
+    assert place["volumes"]["resume"] == 30
+    assert place["together"]["grouped"] and place["together"]["left_out"] == []
+    # Its own from now on; the Rooms keep theirs.
+    await _ok(sam, {**change, "area_id": merged, "value": 40})
+    assert room_volumes.room_volumes(entry, merged).resume == 40
+    assert room_volumes.room_volumes(entry, house.den).resume == 20
+    sound.did.clear()
+    music.genres = ["Jazz"]
+    assert (await music.den("Play jazz")).text == "Playing Jazz in the Great Room."
+    assert sorted(sound.did) == [("volume", SPEAKER, 0.3), ("volume", STUDY_SPEAKER, 0.5)]
+    assert music.last("play_media")["entity_id"] in (group, [group])
+    # It is lowered, answered on and learned from as one speaker.
+    music.queue(group, group_members=[DEN])
+    sound.set("playing", 0.3)
+    sound.did.clear()
+    await sound.satellite("listening")
+    assert sound.did == [("volume", group, 0.2)]
+    assert _said(await sound.ask()) == ""
+    assert [d[1] for d in sound.did if d[0] == "play"] == [group]
+    view = speaker_groups.together_view(hass, entry, merged)
+    assert view is not None and view["left_out"] == ["study speaker"], "BW-REQ-2624"
+    # Unmerged while it is still lowered: the volume is put back before the group goes.
+    sound.did.clear()
+    await _unmerge(music, merged)
+    assert ("volume", group, 0.4) in sound.did
+    assert music.removed == [group_id] and speaker_groups.groups(entry) == {}
+    assert music.last("media_stop")["entity_id"] in (group, [group])
+    section = room_volumes.truth_section(entry, room_volumes.SECTION_ROOM_VOLUMES)
+    assert section is not None and set(section) == {house.den, study}
+    assert room_volumes.place_speaker(hass, entry, house.den) == SPEAKER
+
+
+async def test_one_rooms_music_spreads_and_goes_back(music: Music) -> None:
+    """BW-REQ-2622: what played before ends where it began; new music ends with the group."""
+    study = await _study(music)
+    music.sound.set("playing", 0.4)
+    music.queue(DEN)
+    merged = await _merge(music, study)
+    entry = music.sound.house.entry
+    (group_id,) = speaker_groups.groups(entry)
+    group = f"media_player.{group_id}"
+    assert music.last("transfer_queue")["source_player"] == DEN
+    assert speaker_groups.groups(entry)[group_id].origin == "den_speaker"
+    music.queue(group)
+    await _unmerge(music, merged)
+    assert music.last("transfer_queue")["source_player"] == group
+    music.sound.set("idle", 0.4)
+    music.state(DEN, "idle")
+    # Again, and this time somebody asks for something new.
+    music.sound.set("playing", 0.4)
+    music.queue(DEN)
+    merged = await _merge(music, study)
+    (group_id,) = speaker_groups.groups(entry)
+    music.genres = ["Jazz"]
+    await music.den("Play jazz")
+    assert speaker_groups.groups(entry)[group_id].origin is None
+    # Two Rooms with music of their own: both carry on.
+    await _unmerge(music, merged)
+    music.sound.set("playing", 0.4, STUDY_SPEAKER)
+    music.did.clear()
+    await _merge(music, study)
+    assert not [d for d in music.did if d[0] == "transfer_queue"]
+
+
+async def test_without_a_group_the_speakers_are_linked_and_each_answers(music: Music) -> None:
+    """BW-REQ-2623, BW-REQ-2621: when Music Assistant can't make one, and it is tried again."""
+    study = await _study(music)
+    hass, sound, entry = music.hass, music.sound, music.sound.house.entry  # noqa: F811
+    music.fails = {"create"}
+    merged = await _merge(music, study)
+    assert speaker_groups.groups(entry) == {}
+    view = speaker_groups.together_view(hass, entry, merged)
+    assert view is not None and not view["grouped"] and view["music_assistant"]
+    music.genres = ["Jazz"]
+    await music.den("Play jazz")
+    joined = music.last("join")
+    assert joined["group_members"] == [STUDY] and joined["entity_id"] in (DEN, [DEN])
+    sound.did.clear()
+    assert _said(await sound.ask()) == ""
+    assert sorted(d[1] for d in sound.did if d[0] == "play") == [SPEAKER, STUDY_SPEAKER]
+    # Made later, without the household doing anything.
+    music.fails = set()
+    await speaker_groups.async_align(hass, entry)
+    (group_id,) = speaker_groups.groups(entry)
+    music.fails = {"remove"}
+    await _unmerge(music, merged)
+    assert set(speaker_groups.groups(entry)) == {group_id}, "still to be removed"
+    music.fails = set()
+    await sound.later(301)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert speaker_groups.groups(entry) == {} and music.removed == [group_id]
+
+
+async def test_only_its_own_groups_are_ever_touched(
+    music: Music, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """BW-REQ-2621: renamed when quiet, made again if removed by hand, gone with BehavesWell."""
+    study = await _study(music)
+    hass, entry, _sam = music.hass, music.sound.house.entry, music.sound.house.sam
+    merged = await _merge(music, study)
+    (first,) = speaker_groups.groups(entry)
+    music.queue(f"media_player.{first}")
+    groups = speaker_groups.groups(entry)
+    await speaker_groups._async_record(  # noqa: SLF001
+        entry, first, speaker_groups.Group(merged, "Old name", groups[first].members)
+    )
+    await speaker_groups.async_align(hass, entry)
+    assert set(speaker_groups.groups(entry)) == {first}, "somebody is listening"
+    music.state(f"media_player.{first}", "idle")
+    await speaker_groups.async_align(hass, entry)
+    (second,) = speaker_groups.groups(entry)
+    assert music.removed == [first] and second != first
+    # Removed by hand in Music Assistant.
+    del music.players[second]
+    hass.states.async_remove(f"media_player.{second}")
+    er.async_get(hass).async_remove(f"media_player.{second}")
+    await speaker_groups.async_align(hass, entry)
+    (third,) = speaker_groups.groups(entry)
+    assert music.removed == [first]
+    # What can't be remembered isn't kept, and a group that never appears isn't used.
+    music.fails = {"appear"}
+    stores = entry.runtime_data.stores
+    with monkeypatch.context() as patch:
+
+        async def _not(*_args: Any) -> bool:
+            return False
+
+        patch.setattr(speaker_groups, "_async_record", _not)
+        made = speaker_groups.Group(merged, "X", ("den_speaker",))
+        await speaker_groups._async_make(hass, entry, made)  # noqa: SLF001
+    assert len(music.removed) == 2
+    await speaker_groups._async_make(hass, entry, made)  # noqa: SLF001
+    assert len(speaker_groups.groups(entry)) == 2
+    await speaker_groups.async_remove_all(hass)
+    assert third in music.removed
+    await speaker_groups.async_new_music(hass, entry, "nowhere")
+
+    def _break(content: dict[str, Any]) -> None:
+        content[room_volumes.SECTION_SPEAKER_GROUPS] = {"x": {"place": merged}}
+
+    await stores.async_commit(STORE_TRUTH, _break)
+    with pytest.raises(ValueError, match="Malformed"):
+        speaker_groups.groups(entry)
+    await speaker_groups.async_align(hass, entry)
+    await speaker_groups.async_new_music(hass, entry, merged)

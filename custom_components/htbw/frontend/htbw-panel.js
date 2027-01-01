@@ -15,6 +15,7 @@ import {
   savePin,
   decideVoiceConsent,
   getConcierge,
+  getPlaylist,
   getConnections,
   getPerson,
   getPlace,
@@ -40,6 +41,7 @@ import {
   saveSettings,
   saveTrackers,
   saveVoiceLearning,
+  savePlaylist,
   setCaretakerPermissions,
   setPlacePosture,
   setPlaceVolume,
@@ -62,6 +64,7 @@ import { mergeDirty, mergeEligible, mergeProblem, toggleSelection, unmergeReady 
 import { nextActive, normalize } from "./combobox.js";
 import { changedDraft, levelsDirty, levelsPayload } from "./security-levels.js";
 import { pinReady } from "./assist-pin.js";
+import { playlistDirty } from "./my-playlist.js";
 import { SUGGESTED_RELIABILITY, trackerChanges } from "./tracker-evidence.js";
 import { conciergeDirty, conciergePayload, conciergeText } from "./concierge.js";
 import { REVIEW_DECLINED, withAccessReview } from "./access-review.js";
@@ -733,6 +736,8 @@ class HtbwPanel extends HTMLElement {
     this._voice = null;
     // The Device Trackers card: what isn't saved yet, or how saving ended (DL-271, DL-287).
     this._tracker = null;
+    // A Person's own playlist (DL-301), loaded beside the Concierge settings.
+    this._playlist = null;
     // The learning choice on the Voice Identity card, until saved (DL-297).
     this._learning = null;
     // A PIN being typed or saved: held only while its Person's page is open (DL-287).
@@ -813,6 +818,13 @@ class HtbwPanel extends HTMLElement {
       discard: () => this._discardLearning(),
       afterFailure: () => this._focus("[data-learning-error]") ?? this._focus("#voice-learning-title"),
     };
+    // My playlist, on a Person's Setup page (DL-301).
+    this._playlistSource = {
+      isDirty: () => this._playlist?.key === this._data.key && playlistDirty(this._playlist),
+      save: () => this._savePlaylist(),
+      discard: () => this._discardPlaylist(),
+      afterFailure: () => this._focus("[data-playlist-error]") ?? this._focus("#my-playlist-title"),
+    };
     // Operational Trust, on a Place's, a Person's or Guest's Setup tab or Settings (DL-259).
     this._levelsSource = {
       isDirty: () => this._levelsAreDirty(),
@@ -822,6 +834,7 @@ class HtbwPanel extends HTMLElement {
     };
     this._guard.register(this._levelsSource);
     this._guard.register(this._conciergeSource);
+    this._guard.register(this._playlistSource);
     this._guard.register(this._trackerSource);
     this._guard.register(this._learningSource);
     this._guard.register(this._setupSource);
@@ -1025,6 +1038,7 @@ class HtbwPanel extends HTMLElement {
       const keepForm = this._form && key === `place:${this._form.areaId}`;
       this._data = { key, state: INITIAL };
       this._concierge = null;
+      this._playlist = null;
       this._connections = null;
       this._trust = null;
       this._levels = null;
@@ -1071,6 +1085,7 @@ class HtbwPanel extends HTMLElement {
             ? () => getPerson(this._hass, key.slice("person:".length))
             : () => getPlace(this._hass, key.slice("place:".length));
     this._loadConcierge();
+    this._loadPlaylist();
     const connections = this._loadConnections();
     this._loadTrust();
     const loaded = loadWith(request, (event) => {
@@ -1604,6 +1619,7 @@ class HtbwPanel extends HTMLElement {
       care: this._care,
       reset: this._reset,
       concierge: this._concierge && this._concierge.key === this._data.key ? this._concierge : null,
+      playlist: this._playlist?.key === this._data.key ? this._playlist : null,
       connections: this._connections && this._connections.key === this._data.key ? this._connections : null,
       settings: this._settingsShown(),
       trust: this._trust && this._trust.key === this._data.key ? this._trust : null,
@@ -2099,6 +2115,57 @@ class HtbwPanel extends HTMLElement {
     this._renderKeepingFocus();
   }
 
+  // Nothing is shown where it can't be read: only whoever may change the page may.
+  async _loadPlaylist() {
+    const { key } = this._data;
+    if (!key?.startsWith("person:")) {
+      return;
+    }
+    let view;
+    try {
+      view = await getPlaylist(this._hass, key.slice("person:".length));
+    } catch (_err) {
+      return;
+    }
+    if (this._data.key === key && !this._playlist?.pending) {
+      this._playlist = { ...(this._playlist ?? {}), key, view };
+      this._renderKeepingFocus();
+    }
+  }
+
+  _discardPlaylist() {
+    if (this._playlist) {
+      this._playlist = { key: this._playlist.key, view: this._playlist.view };
+    }
+    this._render();
+  }
+
+  // Resolves true once the backend has confirmed it; a refusal keeps the choice on the page.
+  async _savePlaylist() {
+    const state = this._playlist;
+    if (!state || state.pending) {
+      return false;
+    }
+    if (!playlistDirty(state)) {
+      return true;
+    }
+    const { key, view, draft } = state;
+    this._playlist = { key, view, draft, pending: true };
+    this._render();
+    let result;
+    try {
+      result = { view: await savePlaylist(this._hass, key.slice("person:".length), draft || null), saved: true };
+    } catch (err) {
+      result = { view, draft, error: (err && err.code) || "unknown" };
+    }
+    if (this._data.key === key) {
+      this._playlist = { key, ...result };
+      this._render();
+      this._focusQuietly(result.saved ? "[data-playlist-saved]" : "[data-playlist-error]", "#my-playlist-title");
+    }
+    return Boolean(result.saved);
+  }
+
   _conciergeDirty() {
     const c = this._concierge;
     return Boolean(c && c.view && c.key === this._data.key) && conciergeDirty(c.view, c.draft);
@@ -2361,7 +2428,7 @@ class HtbwPanel extends HTMLElement {
       return;
     }
     await this._guard.leave(() => this._confirmReset(person), {
-      sources: [this._careSource, this._setupSource, this._conciergeSource, this._trackerSource, this._learningSource, this._levelsSource],
+      sources: [this._careSource, this._setupSource, this._conciergeSource, this._playlistSource, this._trackerSource, this._learningSource, this._levelsSource],
     });
   }
 
@@ -2584,6 +2651,7 @@ class HtbwPanel extends HTMLElement {
     this._learning = null;
     this._pin = null;
     this._concierge = null;
+    this._playlist = null;
     this._connections = null;
     this._levels = null;
     this._form = null;
@@ -3063,6 +3131,10 @@ class HtbwPanel extends HTMLElement {
       } else if (action.dataset.action === "trackers-cancel") {
         this._discardTrackers();
         this._focus("input[data-tracker-name]");
+      } else if (action.dataset.action === "playlist-save") {
+        this._savePlaylist();
+      } else if (action.dataset.action === "playlist-cancel") {
+        this._discardPlaylist();
       } else if (action.dataset.action === "learning-save") {
         this._saveLearning();
       } else if (action.dataset.action === "learning-cancel") {
@@ -3191,7 +3263,7 @@ class HtbwPanel extends HTMLElement {
     }
     const concierge = this._conciergeSubject();
     if (!(Boolean(target?.valid) && target.destination === "people" && concierge && dataKeyFor(target) === concierge.key)) {
-      sources.push(this._conciergeSource);
+      sources.push(this._conciergeSource, this._playlistSource);
     }
     if (!(Boolean(target?.valid) && dataKeyFor(target) === "settings")) {
       sources.push(...Object.values(this._settingsSources));
@@ -3243,6 +3315,14 @@ class HtbwPanel extends HTMLElement {
         this._concierge = { ...this._concierge, draft: { ...this._concierge.draft, voice: target.value }, saved: false };
         this._render();
         this._focus("[data-concierge-voice]");
+      }
+      return;
+    }
+    if (target.matches("select[data-my-playlist]")) {
+      if (this._playlist && !this._playlist.pending) {
+        this._playlist = { key: this._playlist.key, view: this._playlist.view, draft: target.value };
+        this._render();
+        this._focus("[data-my-playlist]");
       }
       return;
     }

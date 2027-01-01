@@ -59,7 +59,7 @@ from .commissioning import (
     unmerge_items,
     validate_name,
 )
-from .concierge_profiles import ConciergeError
+from .concierge_profiles import ConciergeError, person_key, profiles
 from .consent import ConsentDecision, ConsentError
 from .const import DOMAIN, MERGED_ID_PREFIX, RECORD_PLACE, InteractionFunction
 from .conversation_agents import (
@@ -77,6 +77,8 @@ from .household import async_commit
 from .interaction import DefaultChoice, InteractionError, validate_interaction
 from .inventory import build_inventory
 from .models import HTBWConfigEntry
+from .music_requests import offered as music_offered
+from .music_source import async_playlists
 from .operational_trust_setup import async_save_operational_trust, operational_trust_view
 from .overview import async_overview_view
 from .people import get_person, list_people
@@ -95,7 +97,7 @@ from .person_lifecycle import (
     async_update_setup,
 )
 from .person_reset import async_reset_setup, voice_deletion_outstanding
-from .person_setup import CARETAKER_SCOPES, PersonSetupError
+from .person_setup import CARETAKER_SCOPES, PersonSetupError, household_content
 from .placement import PLACE_CHOICES
 from .posture_control import (
     PostureControlError,
@@ -116,6 +118,7 @@ from .room_presence import place_presence_view, room_presence_view
 from .room_volumes import VOLUMES, RoomVolumeError, async_set_volume, volumes_view
 from .security_levels import SecurityLevelError
 from .speaker import voice_reach
+from .speaker_groups import async_align_soon, together_view
 from .storage import PlaceRecord, new_place_id, put
 from .subjects import (
     get_place,
@@ -180,6 +183,8 @@ COMMAND_SETTINGS_CAPABILITIES_REFRESH = "htbw/settings/capabilities/refresh"
 COMMAND_SETTINGS_HOME_SAVE = "htbw/settings/home/save"
 COMMAND_CONCIERGE_GET = "htbw/concierge/get"
 COMMAND_CONCIERGE_SAVE = "htbw/concierge/save"
+COMMAND_PLAYLIST_GET = "htbw/people/playlist/get"
+COMMAND_PLAYLIST_SAVE = "htbw/people/playlist/save"
 COMMAND_CONNECTIONS_GET = "htbw/people/connections/get"
 COMMAND_CONNECTIONS_SAVE = "htbw/people/connections/save"
 COMMAND_OPERATIONAL_TRUST_GET = "htbw/operational_trust/get"
@@ -251,6 +256,8 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_settings_home_save,
         ws_concierge_get,
         ws_concierge_save,
+        ws_playlist_get,
+        ws_playlist_save,
         ws_connections_get,
         ws_connections_save,
         ws_operational_trust_get,
@@ -331,6 +338,10 @@ async def ws_places_get(
     place["posture"] = posture_view(hass, entry, msg["area_id"], connection.user)
     # Its speaker's volumes (DL-300), for whoever may see them.
     place["volumes"] = volumes_view(hass, entry, msg["area_id"], connection.user)
+    # A Merged Place's speakers as one (DL-301), for the same people.
+    place["together"] = (
+        together_view(hass, entry, msg["area_id"]) if place["volumes"] is not None else None
+    )
     if "capability_ids" in place:
         # Home Assistant's own names for the derived capabilities (DL-242).
         place["capability_names"] = await async_capability_names(hass, place["capability_ids"])
@@ -1053,6 +1064,7 @@ async def ws_merged_create(
     except CommissioningError as err:
         _send_commissioning_error(connection, msg, err)
         return
+    async_align_soon(hass, entry)
     connection.send_result(msg["id"], {"merged_id": merged_id, "recovery_protected": protected})
 
 
@@ -1105,6 +1117,7 @@ async def ws_merged_update(
     except CommissioningError as err:
         _send_commissioning_error(connection, msg, err)
         return
+    async_align_soon(hass, entry)
     connection.send_result(
         msg["id"], {"merged_id": merged.merged_id, "recovery_protected": protected}
     )
@@ -1189,6 +1202,7 @@ async def ws_merged_unmerge(
     except CommissioningError as err:
         _send_commissioning_error(connection, msg, err)
         return
+    async_align_soon(hass, entry)
     connection.send_result(msg["id"], {"area_ids": list(merged.area_ids)})
 
 
@@ -1499,6 +1513,86 @@ async def ws_concierge_save(
         connection.send_error(msg["id"], err.code, "This change is not available")
         return
     connection.send_result(msg["id"], concierge_view(hass, entry, connection.user, person_id))
+
+
+async def _async_send_playlist(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """A Person's playlist and every playlist Music Assistant offers this account (DL-301)."""
+    if not music_offered(hass, entry):
+        connection.send_result(msg["id"], {"offered": False})
+        return
+    try:
+        held = profiles(household_content(entry) or {}).get(person_key(msg["person_id"]))
+    except ValueError:
+        connection.send_error(msg["id"], "unreadable", "The settings can't be read")
+        return
+    found = await async_playlists(hass, connection.context(msg))
+    connection.send_result(
+        msg["id"],
+        {
+            "offered": True,
+            "playlist": dict(held.playlist) if held is not None and held.playlist else None,
+            "choices": None if found is None else [{"uri": p.uri, "name": p.name} for p in found],
+        },
+    )
+
+
+@websocket_api.websocket_command(
+    {probatio.Required("type"): COMMAND_PLAYLIST_GET, probatio.Required("person_id"): str}
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.async_response
+async def ws_playlist_get(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """My playlist of one Person, for whoever may change their page."""
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    if not may_change_concierge(hass, entry, connection.user, msg["person_id"]):
+        connection.send_error(msg["id"], ERR_NOT_ADMIN, "This is not available")
+        return
+    await _async_send_playlist(hass, entry, connection, msg)
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_PLAYLIST_SAVE,
+        probatio.Required("person_id"): str,
+        probatio.Required("uri"): probatio.Any(str, None),
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.async_response
+async def ws_playlist_save(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Choose one of the playlists offered, or none; returns the same as reading it."""
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    if not may_change_concierge(hass, entry, connection.user, msg["person_id"]):
+        connection.send_error(msg["id"], ERR_NOT_ADMIN, "This is not available")
+        return
+    chosen = None
+    if msg["uri"] is not None:
+        found = await async_playlists(hass, connection.context(msg)) or []
+        chosen = next(({"uri": p.uri, "name": p.name} for p in found if p.uri == msg["uri"]), None)
+        if chosen is None or not music_offered(hass, entry):
+            connection.send_error(msg["id"], "playlist_not_offered", "This is not available")
+            return
+    try:
+        await async_save_concierge(
+            hass, entry, connection.user, msg["person_id"], changes={"playlist": chosen}
+        )
+    except ConciergeError as err:
+        connection.send_error(msg["id"], err.code, "This change is not available")
+        return
+    await _async_send_playlist(hass, entry, connection, msg)
 
 
 @websocket_api.websocket_command(

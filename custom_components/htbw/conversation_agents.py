@@ -599,7 +599,7 @@ async def async_save_concierge(
     user: User,
     person_id: str | None,
     *,
-    changes: Mapping[str, str | bool | None],
+    changes: Mapping[str, Any],
     apply: bool = False,
 ) -> None:
     """Save one Persona, for whoever may change it, then bring its agent in step.

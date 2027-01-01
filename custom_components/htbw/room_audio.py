@@ -3,7 +3,9 @@
 When a voice assistant starts listening in a Place whose chosen speaker is playing, the music
 drops by the Duck volume. The answer is played on that speaker at the Announce Volume, and the
 voice assistant is given an empty answer, so that it stays quiet. Then the music goes back to
-the volume it had. None of it is ever learned (``room_volumes``).
+the volume it had. None of it is ever learned (``room_volumes``). In a Merged Place
+all its speakers do the same: through the group BehavesWell made of them, or else each by itself
+(DL-301).
 
 **When the speaker can't be used** (none is chosen, it is off or unavailable, or it can't play
 over what is playing), the voice assistant answers itself. So it does with a question it must
@@ -14,7 +16,7 @@ answer for 45, and an answer for about as long as it takes to say. A volume some
 meanwhile is left as they set it.
 
 An empty answer is Home Assistant's own behavior, not a documented promise (DL-300 clause 6):
-``test_room_audio`` watches it. Everything else here is a documented action.
+``test_room_volumes`` watches it. Everything else here is a documented action.
 """
 
 from __future__ import annotations
@@ -59,9 +61,10 @@ from .room_volumes import (
     RuntimeVolumes,
     Volumes,
     active_place,
-    place_speaker,
+    async_learn_later,
+    place_speakers,
     room_volumes,
-    volume_room,
+    speaker_group,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -108,7 +111,7 @@ def _level(hass: HomeAssistant, speaker: str) -> float | None:
     return float(level) if isinstance(level, int | float) else None
 
 
-def _together(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str, speaker: str) -> set[str]:
+def _with_it(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str, speaker: str) -> set[str]:
     """The speaker, and those playing with it in the same Place (never another Place's)."""
     state = hass.states.get(speaker)
     members = state.attributes.get(ATTR_GROUP_MEMBERS) if state is not None else None
@@ -121,6 +124,24 @@ def _together(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str, speake
     }
 
 
+def speakers_now(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> list[str]:
+    """What a Place is heard on now: its group once that plays, else each of its speakers."""
+    speakers = place_speakers(hass, entry, place_id)
+    if len(speakers) > 1 and (group := speaker_group(hass, entry, place_id)) is not None:
+        state = hass.states.get(group[1])
+        if state is not None and state.state == STATE_PLAYING:
+            return [group[1]]
+    return list(speakers)
+
+
+def _together(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> set[str]:
+    """Every speaker to lower there; a group lowers its own."""
+    speakers = speakers_now(hass, entry, place_id)
+    if speakers and speakers[0] not in place_speakers(hass, entry, place_id):
+        return set(speakers)
+    return {m for s in speakers for m in _with_it(hass, entry, place_id, s)}
+
+
 def _area(hass: HomeAssistant, entity_id: str) -> str | None:
     found = er.async_get(hass).async_get(entity_id)
     if found is None or found.area_id or found.device_id is None:
@@ -129,12 +150,9 @@ def _area(hass: HomeAssistant, entity_id: str) -> str | None:
     return device.area_id if device is not None else None
 
 
-def _volumes(
-    hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str, speaker: str
-) -> Volumes | None:
-    area_id = volume_room(hass, entry, place_id, speaker)
+def _volumes(entry: HTBWConfigEntry, place_id: str) -> Volumes | None:
     try:
-        return room_volumes(entry, area_id) if area_id is not None else None
+        return room_volumes(entry, place_id)
     except ValueError:
         return None
 
@@ -179,19 +197,18 @@ def _end_after(
 
     async def _end(_now: datetime) -> None:
         audio.cancel = None
-        await _async_restore(hass, entry, place_id)
+        await async_restore(hass, entry, place_id)
 
     audio.cancel = async_call_later(hass, seconds, _end)
 
 
 async def _async_lower(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> None:
     """Lower what is playing in a Place by its Duck volume."""
-    speaker = place_speaker(hass, entry, place_id)
-    if speaker is None or (volumes := _volumes(hass, entry, place_id, speaker)) is None:
+    if (volumes := _volumes(entry, place_id)) is None:
         return
     audio = _audio(entry, place_id)
     async with audio.lock:
-        for player in sorted(_together(hass, entry, place_id, speaker)):
+        for player in sorted(_together(hass, entry, place_id)):
             state, level = hass.states.get(player), _level(hass, player)
             if state is None or state.state != STATE_PLAYING or level is None:
                 continue
@@ -202,7 +219,7 @@ async def _async_lower(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: st
                 )
 
 
-async def _async_restore(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> None:
+async def async_restore(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> None:
     """Put back every volume changed for a moment, unless somebody has changed it since."""
     audio = _audio(entry, place_id)
     async with audio.lock:
@@ -211,6 +228,9 @@ async def _async_restore(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: 
         speakers, audio.speakers = audio.speakers, {}
         volumes: RuntimeVolumes = entry.runtime_data.volumes
         for speaker, changed in speakers.items():
+            if hass.states.get(speaker) is None:
+                volumes.release(speaker)  # It was removed meanwhile.
+                continue
             level = _level(hass, speaker)
             # A speaker may not have reported the change yet, and so still show what it had.
             if level is None or min(abs(level - changed.now), abs(level - changed.before)) <= _NEAR:
@@ -256,14 +276,14 @@ def async_follow_listening(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:
         elif state == _RESPONDING:
             _end_after(hass, entry, place_id, audio, RESPOND_LIMIT)
         else:
-            entry.async_create_task(hass, _async_restore(hass, entry, place_id), "htbw restore")
+            entry.async_create_task(hass, async_restore(hass, entry, place_id), "htbw restore")
 
     @callback
     def _unload() -> None:
         for place_id, audio in entry.runtime_data.audio.items():
             audio.stop_waiting()
             if audio.speakers:
-                hass.async_create_task(_async_restore(hass, entry, place_id), "htbw restore")
+                hass.async_create_task(async_restore(hass, entry, place_id), "htbw restore")
 
     entry.async_on_unload(
         hass.bus.async_listen(EVENT_STATE_CHANGED, _heard, event_filter=_voice_assistant)
@@ -326,34 +346,69 @@ async def async_answer_in_place(
     if area_id is None or satellite_id is None or not text.strip():
         return False
     place_id = active_place(entry, area_id)
-    speaker = place_speaker(hass, entry, place_id)
-    state = hass.states.get(speaker) if speaker is not None else None
-    if speaker is None or state is None or state.state in _SILENT:
-        return False
-    features = MediaPlayerEntityFeature(state.attributes.get(ATTR_SUPPORTED_FEATURES, 0))
-    volumes = _volumes(hass, entry, place_id, speaker)
+    speakers = _can_say(hass, entry, place_id)
+    volumes = _volumes(entry, place_id)
     assistant = _assistant(hass, entry, satellite_id)
-    if (
-        MediaPlayerEntityFeature.MEDIA_ANNOUNCE not in features
-        or volumes is None
-        or assistant is None
-        or assistant.tts_engine is None
-    ):
+    if not speakers or volumes is None or assistant is None or assistant.tts_engine is None:
         return False
-    found = er.async_get(hass).async_get(speaker)
-    # Where an announcement has a volume of its own, the music keeps its lowered one.
-    extra: dict[str, Any] | None = {
-        "sonos": {"volume": volumes.announce},
-        "music_assistant": {"announce_volume": volumes.announce, "use_pre_announce": False},
-    }.get(found.platform if found is not None else "")
     audio = _audio(entry, place_id)
     audio.answering = True
     _end_after(hass, entry, place_id, audio, PLAY_LIMIT + _seconds(text))
     try:
         media = _speech(hass, assistant, text)
+    except HomeAssistantError, ValueError:
+        said = [False]
+    else:
+        said = await asyncio.gather(
+            *(_async_say(hass, entry, audio, s, media, volumes.announce) for s in speakers)
+        )
+    if not any(said):
+        audio.answering = False
+        # The voice assistant says it now, and its own states end this.
+        _end_after(hass, entry, place_id, audio, PROCESS_LIMIT)
+        return False
+    _end_after(hass, entry, place_id, audio, _seconds(text))
+    return True
+
+
+def _can_say(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> list[str]:
+    """The speakers that can say something over what they play: the group, or each by itself."""
+    speakers = place_speakers(hass, entry, place_id)
+    group = speaker_group(hass, entry, place_id) if len(speakers) > 1 else None
+    # A group nobody plays on is off, and Music Assistant wakes it to speak.
+    tries = [([group[1]], _SILENT[1:])] if group is not None else []
+    for players, silent in [*tries, (list(speakers), _SILENT)]:
+        able = [
+            p
+            for p in players
+            if (state := hass.states.get(p)) is not None
+            and state.state not in silent
+            and MediaPlayerEntityFeature.MEDIA_ANNOUNCE
+            in MediaPlayerEntityFeature(state.attributes.get(ATTR_SUPPORTED_FEATURES, 0))
+        ]
+        if able:
+            return able
+    return []
+
+
+async def _async_say(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    audio: PlaceAudio,
+    speaker: str,
+    media: str,
+    announce: int,
+) -> bool:
+    found = er.async_get(hass).async_get(speaker)
+    # Where an announcement has a volume of its own, the music keeps its lowered one.
+    extra: dict[str, Any] | None = {
+        "sonos": {"volume": announce},
+        "music_assistant": {"announce_volume": announce, "use_pre_announce": False},
+    }.get(found.platform if found is not None else "")
+    try:
         if extra is None:
             async with audio.lock:
-                await _async_set(hass, entry, audio, speaker, volumes.announce / 100)
+                await _async_set(hass, entry, audio, speaker, announce / 100)
         async with asyncio.timeout(PLAY_LIMIT):
             await hass.services.async_call(
                 MEDIA_PLAYER_DOMAIN,
@@ -369,9 +424,71 @@ async def async_answer_in_place(
             )
     except HomeAssistantError, TimeoutError, ValueError:
         _LOGGER.debug("The answer couldn't be played on %s", speaker)
-        audio.answering = False
-        # The voice assistant says it now, and its own states end this.
-        _end_after(hass, entry, place_id, audio, PROCESS_LIMIT)
         return False
-    _end_after(hass, entry, place_id, audio, _seconds(text))
     return True
+
+
+# --- Volumes somebody asks for (DL-301) ---------------------------------------------------
+
+
+async def async_start_at_resume(
+    hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str, *, leave: str | None = None
+) -> None:
+    """Set a Place's speakers to its Resume Volume, before music starts there.
+
+    In a Merged Place each speaker is at its own Room's, moved by as much as the Place's own
+    Resume Volume differs from their average. Unknown leaves a speaker as it is; so is ``leave``.
+    """
+    speakers = place_speakers(hass, entry, place_id)
+    try:
+        wanted = room_volumes(entry, place_id).resume
+        rooms = {s: room_volumes(entry, owner).resume for s, owner in speakers.items()}
+    except ValueError:
+        return
+    if wanted is None:
+        return
+    known = [level for level in rooms.values() if level is not None]
+    shift = wanted - sum(known) / len(known) if known else 0
+    runtime: RuntimeVolumes = entry.runtime_data.volumes
+    audio = _audio(entry, place_id)
+    async with audio.lock:
+        for speaker, level in rooms.items():
+            if speaker == leave:
+                continue
+            new = min(1.0, max(0.0, round(wanted if level is None else level + shift) / 100))
+            if (held := audio.speakers.get(speaker)) is not None:
+                held.before = held.now = new
+            runtime.hold(speaker)
+            await _async_volume(hass, speaker, new)
+            async_call_later(hass, SETTLE, _release(runtime, speaker))
+
+
+async def async_change_volume(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    place_id: str,
+    change: Callable[[int], int],
+    user: str | None,
+) -> int | None:
+    """Change how loud a Place is; its new level, None when no speaker there has one.
+
+    While it is lowered for the request itself, the new level is what it goes back to. It is
+    learned like one somebody sets by hand.
+    """
+    audio = _audio(entry, place_id)
+    result: int | None = None
+    async with audio.lock:
+        for speaker in speakers_now(hass, entry, place_id):
+            held = audio.speakers.get(speaker)
+            level = held.before if held is not None else _level(hass, speaker)
+            if level is None:
+                continue
+            new = min(100, max(0, change(round(level * 100))))
+            if held is not None:
+                held.before = new / 100
+            else:
+                await _async_volume(hass, speaker, new / 100)
+            if (state := hass.states.get(speaker)) is not None and state.state == STATE_PLAYING:
+                async_learn_later(hass, entry, speaker, new, user)
+            result = new if result is None else result
+    return result
