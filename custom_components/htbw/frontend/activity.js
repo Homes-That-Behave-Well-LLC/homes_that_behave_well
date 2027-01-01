@@ -122,13 +122,13 @@ function askedBy({ actor, request }) {
 }
 
 // How the home knew who asked, or why it didn't: never who it might have been.
-function knownBy({ known }) {
+function knownBy({ actor, request: { known } }) {
   const R = A.requests;
   if (!known) {
     return [];
   }
   const match = STRINGS.securityLevels.levels[known.match];
-  const found = known.how === "evidence" || known.why === "not_sure" ? [match ? R.match(match) : "", known.devices ? R.devices : ""].filter(Boolean).join(" ") : "";
+  const found = known.how === "evidence" || known.why === "not_sure" ? [match ? R.match(match) : "", known.devices ? R.devices[actor.who] ?? R.devices.other : ""].filter(Boolean).join(" ") : "";
   if (known.how) {
     const level = STRINGS.securityLevels.levels[known.band];
     return [{ title: R.howTitle, text: [found, known.how === "evidence" ? R.reached(level) : R.how[known.how]].filter(Boolean).join(" ") }];
@@ -168,7 +168,7 @@ export function activityDetails(item, view, hass) {
   return {
     title: what(item, view),
     when: eventTime(hass, { dateTime: item.at }, { year: true }),
-    parts: [{ title: STRINGS.details.started, text: startedBy(item) }, ...(why ? [{ title: STRINGS.details.why, text: why }] : []), ...(isRequest(item) ? [...(item.name && item.kind !== "music_started" ? [{ title: A.requests.music, text: item.name }] : []), ...knownBy(item.request)] : [])],
+    parts: [{ title: STRINGS.details.started, text: startedBy(item) }, ...(why ? [{ title: STRINGS.details.why, text: why }] : []), ...(isRequest(item) ? [...(item.name && item.kind !== "music_started" ? [{ title: A.requests.music, text: item.name }] : []), ...knownBy(item)] : [])],
     changes: changes.map((c) => ({ label: changeLabel(c, view), before: valueText(c, c.before), after: valueText(c, c.after) })),
     note: !changes.length && LAST_ONLY.test(item.kind) ? A.notRecorded : "",
   };

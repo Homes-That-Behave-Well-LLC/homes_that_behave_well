@@ -204350,7 +204350,8 @@
    ],
    "native_ha": "Native Assist and conversation (DL-69) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [
-    "tests/components/htbw/test_music.py::test_their_own_music_needs_a_known_person"
+    "tests/components/htbw/test_music.py::test_their_own_music_needs_a_known_person",
+    "tests/components/htbw/test_music.py::test_their_playlist_by_its_short_names"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",

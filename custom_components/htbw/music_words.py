@@ -129,7 +129,7 @@ _SIMPLE: tuple[tuple[str, Act], ...] = (
     ),
     (r"play (?:some )?more (?:like|of) (?:this|that)|play something similar", Act.MORE_LIKE_THIS),
     (r"play (?:my|some of my) (?:favou?rites?|favou?rite (?:songs|music|tracks))", Act.FAVORITES),
-    (r"play my playlist|play my music", Act.MY_PLAYLIST),
+    (r"play my (?:play ?list|list|music)", Act.MY_PLAYLIST),
     (r"play the (?:house|home|household) playlist", Act.HOUSE_PLAYLIST),
     (
         r"play|(?:play|put on)(?: some| the| a little)? music"
@@ -235,7 +235,7 @@ def read_music(text: str, rooms: Mapping[str, str]) -> MusicAsked | None:
     words = plain(said)
     # "Shuffle my playlist" is their own playlist, shuffled; "shuffle this playlist" isn't.
     own = re.sub(
-        r"^shuffle (?=my (?:playlist|favou?rite)|the (?:house|home|household) playlist)",
+        r"^shuffle (?=my (?:play ?list|list|favou?rite)|the (?:house|home|household) playlist)",
         "play ",
         words,
     )

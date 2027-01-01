@@ -164,20 +164,22 @@ test("music asked for says what, where, and how the home knew who it was (DL-307
   assert.deepEqual(moved.parts, [
     { title: "What started it", text: "You asked for this by voice in Den." },
     { title: "Music", text: "Song" },
-    { title: "How it knew who asked", text: "Voice match: Very high. A device of theirs was in the room. Together that made it High." },
+    { title: "How it knew who asked", text: "Voice match: Very high. One of your devices was in the room. Together that made it High." },
   ]);
   assert.deepEqual(moved.changes, [{ label: "Room", before: "Den", after: "Study" }]);
   const pin = details(asked("music_started", { name: "Jazz" }, { voice: false, asked_in: null, ...known({ how: "pin" }) }));
   assert.equal(pin.title, "Started Jazz in Den");
   assert.deepEqual(pin.parts, [{ title: "What started it", text: "You asked for this in Assist." }, { title: "How it knew who asked", text: "A PIN was entered." }]);
-  const guest = details(asked("music_stopped", { actor: { who: "guest", name: null } }, known({ why: "not_sure", match: "low" })));
+  const guest = details(asked("music_stopped", { actor: { who: "guest", name: null } }, known({ why: "not_sure", match: "low", devices: true })));
   assert.deepEqual(guest.parts, [
     { title: "What started it", text: "Guest, or someone who wasn't identified, asked for this by voice in Den." },
-    { title: "Why it didn't know who asked", text: "It wasn't sure enough. Voice match: Low." },
+    { title: "Why it didn't know who asked", text: "It wasn't sure enough. Voice match: Low. A device of whoever it sounded most like was in the room." },
   ]);
   const hidden = details(asked("music_paused", { actor: { who: "someone", name: null } }, { asked_in: null }));
   assert.deepEqual(hidden.parts, [{ title: "What started it", text: "Somebody asked for this by voice. Who is shown only to people in the household." }]);
   assert.equal(details(asked("music_resumed", { actor: { who: "person", name: "Sam" } })).parts[0].text, "Sam asked for this by voice in Den.");
+  const cared = details(asked("music_resumed", { actor: { who: "person", name: "Sam" } }, known({ how: "evidence", band: "high", match: "high", devices: true })));
+  assert.match(cared.parts.at(-1).text, /One of their devices was in the room/);
   assert.equal(details(asked("music_new")).title, "Something was changed");
 });
 

@@ -338,7 +338,8 @@ def _guest(
     """What was chosen for Guest: part of the Home's Saves, and how sure to be there."""
     for event in _saves(household, HISTORY_HOME):
         changes = tuple(
-            c
+            # On Guest's own page, the setting alone says what it was.
+            {**c, "name": None}
             for c in event.changes
             if c["field"] == "house_playlist"
             or (

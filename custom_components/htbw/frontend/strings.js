@@ -471,7 +471,11 @@ export const STRINGS = Object.freeze({
         other: "The reason wasn't recorded.",
       }),
       match: (level) => `Voice match: ${level}.`,
-      devices: "A device of theirs was in the room.",
+      devices: Object.freeze({
+        you: "One of your devices was in the room.",
+        guest: "A device of whoever it sounded most like was in the room.",
+        other: "One of their devices was in the room.",
+      }),
       reached: (level) => `Together that made it ${level}.`,
       count: (n, all) => `${n} of ${all} music ${all === 1 ? "request" : "requests"} in the last 10 days ${n === 1 ? "wasn't" : "weren't"} identified.`,
     }),

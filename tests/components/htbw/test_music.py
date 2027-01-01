@@ -36,6 +36,7 @@ from custom_components.htbw.music_words import Act, MusicAsked, read_music
 from custom_components.htbw.policy_evaluation import CurrentIdentity, IdentityState
 from custom_components.htbw.room_volumes import Volumes
 from custom_components.htbw.websocket import (
+    COMMAND_OVERVIEW_GET,
     COMMAND_PLACES_GET,
     COMMAND_PLAYLIST_GET,
     COMMAND_PLAYLIST_SAVE,
@@ -179,6 +180,17 @@ def test_what_is_asked_of_the_music(text: str, expected: MusicAsked | None) -> N
         )
         return
     assert read_music(text, ROOMS) == expected
+
+
+@pytest.mark.parametrize("words", ["my playlist", "my play list", "my list"])
+def test_their_playlist_by_its_short_names(words: str) -> None:
+    """BW-REQ-2633: also as speech-to-text writes it; with an artist it is a song."""
+    asked = read_music(f"Play {words}", {})
+    assert asked is not None and (asked.act, asked.shuffle) == (Act.MY_PLAYLIST, False)
+    mixed = read_music(f"Shuffle {words}", {})
+    assert mixed is not None and (mixed.act, mixed.shuffle) == (Act.MY_PLAYLIST, True)
+    song = read_music("Play my list by Adele", {})
+    assert song is not None and (song.act, song.artist) == (Act.PLAY, "Adele")
 
 
 # A synthetic Music Assistant ----------------------------------------------------------------
@@ -859,6 +871,11 @@ async def test_guests_music_is_an_administrators_and_is_kept(
     house = talk.music.sound.house  # noqa: F811
     talk.music.library = [_raw("playlist", "House")]
     await _as_guest(talk, uri="library://playlist/House", talk={**TALK, "first": True})
+    # Guest's page names what was changed, not "Guest" again (DL-307).
+    seen = await _ok(house.sam, {"type": COMMAND_OVERVIEW_GET, "subject": "guest"})
+    made = [c for i in seen["activity"]["items"] for c in i["changes"]]
+    assert {c["field"] for c in made} >= {"house_playlist", "music_first"}
+    assert {c["name"] for c in made} == {None}
     for command in (
         {"type": COMMAND_PLAYLIST_GET, "person_id": None},
         {"type": COMMAND_PLAYLIST_SAVE, "person_id": None, "uri": None},
