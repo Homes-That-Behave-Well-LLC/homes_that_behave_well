@@ -53,7 +53,14 @@ from .conversation_agents import FUNCTION_AI_CONVERSATION, async_sync_agents, ca
 from .function_permissions import OPERATION_CONTROL
 from .models import HTBWConfigEntry
 from .music_picks import async_about
-from .music_requests import async_music_by_words, picks
+from .music_requests import (
+    async_music,
+    async_music_by_words,
+    called_in_full,
+    picks,
+    suggested,
+)
+from .music_source import Item
 from .music_words import Pick, asks_another
 from .person_lifecycle import ACTOR_HOME_ASSISTANT
 from .person_setup import household_content
@@ -124,7 +131,9 @@ class BehavesWellAssistant(conversation.ConversationEntity):
         # to the AI source, which didn't hear BehavesWell's own answer. Memory only.
         self._heard_news: dict[str, tuple[str | None, str | None]] = {}
         # When music was last picked, by who asked and where.
-        self._picked: dict[tuple[str | None, str | None], float] = {}
+        self._picked: dict[tuple[str | None, str | None], tuple[float, Pick]] = {}
+        # What was suggested to them, and whether that was the last thing said (DL-320).
+        self._suggested: dict[tuple[str | None, str | None], tuple[float, Item, bool]] = {}
 
     @property
     @override
@@ -246,7 +255,9 @@ class BehavesWellAssistant(conversation.ConversationEntity):
             return _Said("What's your PIN?", more=True)
         if reply.which_room:
             desk.waiting[key] = text
-        return _Said(f"{thanks}{reply.text}", more=reply.which_room, aloud=reply.aloud)
+        return _Said(
+            f"{thanks}{reply.text}", more=reply.which_room or reply.more, aloud=reply.aloud
+        )
 
     def _likely_room(self, asker: Asker) -> Room | None:
         """Where somebody known who typed this probably is; a voice device's Room is known."""
@@ -286,6 +297,13 @@ class BehavesWellAssistant(conversation.ConversationEntity):
         text: str,
     ) -> Reply:
         """BehavesWell's own words, the AI source, then the household's fallback."""
+        who, now = (asker.person_id, asker.area_id), self.hass.loop.time()
+        at, item, just_now = self._suggested.get(who, (now, None, False))
+        if item is not None and now - at < _AGAIN:
+            asked = suggested(self.hass, self.entry, text, item, just_now=just_now)
+            if asked is not None:
+                return await async_music(self.hass, self.entry, asker, asked)
+            self._suggested[who] = (at, item, False)
         for by_words in (
             async_service_by_words,
             async_music_by_words,
@@ -347,8 +365,8 @@ class BehavesWellAssistant(conversation.ConversationEntity):
         conversation_id: str,
         text: str,
         prompt: str | None = None,
-    ) -> str | None:
-        """Another agent's answer; None when it failed."""
+    ) -> tuple[str | None, bool]:
+        """Another agent's answer, and whether it asks something; None when it failed."""
         try:
             result = await conversation.async_converse(
                 self.hass,
@@ -362,10 +380,10 @@ class BehavesWellAssistant(conversation.ConversationEntity):
                 prompt,
             )
         except HomeAssistantError, ValueError:
-            return None
+            return None, False
         if result.response.response_type is intent.IntentResponseType.ERROR:
-            return None
-        return _spoken(result.response) or None
+            return None, False
+        return _spoken(result.response) or None, result.continue_conversation
 
     async def _async_ask_ai(
         self,
@@ -389,10 +407,11 @@ class BehavesWellAssistant(conversation.ConversationEntity):
         pick = picks(self.hass, self.entry, text)
         who = (asker.person_id, asker.area_id)
         now = self.hass.loop.time()
-        if pick is None and asks_another(text) and now - self._picked.get(who, -_AGAIN) < _AGAIN:
-            pick = Pick.PLAY
+        if pick is None and asks_another(text) and who in self._picked:
+            before, kind = self._picked[who]
+            pick = kind if now - before < _AGAIN else None
         if pick is not None:
-            self._picked[who] = now
+            self._picked[who] = (now, pick)
         # Their taste goes only to their own agent, never to Guest's (DL-318).
         known = asker if agent is not None else replace(asker, person_id=None, band=None)
         if pick is not None and (
@@ -415,13 +434,14 @@ class BehavesWellAssistant(conversation.ConversationEntity):
                 "named none, use it without asking.",
             )
         handling = Handling(self.entry, asker)
+        name = called(self.hass, self.entry, known.person_id) if known.person_id else None
         if pick is Pick.PLAY:
-            name = called(self.hass, self.entry, known.person_id) if known.person_id else None
             handling.found_for = name or ""
+        handling.suggests = pick is Pick.SUGGEST
         token = HANDLING.set(handling)
         try:
             # Its own conversation for each Person: nothing one said reaches another.
-            answer = await self._async_ask(
+            answer, more = await self._async_ask(
                 user_input,
                 agent,
                 f"{conversation_id}-ai-{asker.person_id or 'guest'}",
@@ -430,6 +450,12 @@ class BehavesWellAssistant(conversation.ConversationEntity):
             )
         finally:
             HANDLING.reset(token)
+        if (found := handling.suggestion) is not None:
+            self._suggested[who] = (now, found, True)
+            start = f"{name}, you" if name else "You"
+            why = f" {handling.why.rstrip('.!?')}." if handling.why else ""
+            say = f"{start} may like {called_in_full(found)}.{why} Shall I play it?"
+            return Reply(Result.ANSWERED, say, more=True)
         unavailable = handling.not_available
         if answer is not None and NOT_AVAILABLE in answer:
             answer, unavailable = None, True
@@ -442,7 +468,13 @@ class BehavesWellAssistant(conversation.ConversationEntity):
         # Only where the music was all there was to it: anything more is the AI source's to say.
         # A pick may take several tries, and is said once.
         aloud = handling.aloud if handling.calls == 1 or handling.found_for is not None else None
-        return Reply(Result.ANSWERED, answer or "Done.", aloud=aloud)
+        # After music was started there is nothing to ask, and nobody to listen to but the music.
+        return Reply(
+            Result.ANSWERED,
+            answer or "Done.",
+            aloud=aloud,
+            more=more and aloud is None and handling.found_for is None,
+        )
 
     async def _async_pass_on(
         self,
@@ -465,7 +497,7 @@ class BehavesWellAssistant(conversation.ConversationEntity):
                 )
             return Reply(Result.UNKNOWN)
         _LOGGER.debug("A request was passed to the assistant %s", assistant.name)
-        answer = await self._async_ask(
+        answer, more = await self._async_ask(
             user_input,
             assistant.conversation_engine,
             f"{conversation_id}-fallback-{asker.person_id or 'guest'}",
@@ -474,4 +506,5 @@ class BehavesWellAssistant(conversation.ConversationEntity):
         if answer is None:
             return Reply(Result.ANSWERED, f"{_DONT_KNOW} {assistant.name} couldn't help either.")
         # Said when it can be read, so it is clear who answered.
-        return Reply(Result.ANSWERED, answer if asker.voice else f"{assistant.name}: {answer}")
+        said = answer if asker.voice else f"{assistant.name}: {answer}"
+        return Reply(Result.ANSWERED, said, more=more)

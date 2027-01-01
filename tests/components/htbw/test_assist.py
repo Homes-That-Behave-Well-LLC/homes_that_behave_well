@@ -302,7 +302,11 @@ async def house(
             response.async_set_error(intent.IntentResponseErrorCode.UNKNOWN, "no")
         else:
             response.async_set_speech(said)
-        return conversation.ConversationResult(response=response, conversation_id=conv)
+        return conversation.ConversationResult(
+            response=response,
+            conversation_id=conv,
+            continue_conversation=str(said).endswith("?"),
+        )
 
     monkeypatch.setattr(conversation, "async_converse", _converse)
     return made
@@ -653,6 +657,13 @@ async def test_the_ai_hears_a_name_only_from_whoever_chose_it(ai: House) -> None
     assert (await _pin(ai.sam, SAM, PIN))["success"]
     asked = await ai.say("Who am I?", "tablet")
     assert (await ai.say(PIN, "tablet", asked.window)).text.startswith("Thanks, Sammy.")
+
+
+async def test_it_listens_again_when_the_ai_asks_something(ai: House) -> None:
+    """DL-320: as Home Assistant's own assistants do."""
+    for answer in ("Which city do you mean?", "It is sunny."):
+        ai.act = lambda _agent, _text, answer=answer: answer
+        assert (await ai.say("How is it there?")).more is answer.endswith("?")
 
 
 async def test_a_pick_is_told_to_the_ai_with_whoever_asked(

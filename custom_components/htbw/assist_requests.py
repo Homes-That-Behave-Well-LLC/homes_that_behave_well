@@ -118,6 +118,7 @@ class Reply:
     text: str = ""
     identify: bool = False
     which_room: bool = False
+    more: bool = False  # It ends with a question, so a voice device listens again.
     sources: tuple[str, ...] = ()
     service: str = ""
     aloud: str | None = None

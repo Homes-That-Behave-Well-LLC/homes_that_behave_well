@@ -82,6 +82,8 @@ class MusicAsked:
     named: bool = False
     # The home's own pick, and what to call whoever it is for: "" without a name (DL-318).
     found_for: str | None = None
+    # Exactly this one, as it was suggested (DL-320); then ``what`` is its name.
+    uri: str | None = None
 
 
 _MUSIC = (
@@ -258,6 +260,19 @@ def _to_play(said: str) -> MusicAsked | None:
     )
 
 
+_YES = re.compile(
+    r"(?:(?:yes|yeah|yep|yup|sure|ok|okay|please do|go ahead|do it|sounds good)(?: please)?)?"
+    r" ?(?:play (?:it|that|that one|this one))?"
+)
+
+
+def accepts(text: str, rooms: Mapping[str, str]) -> tuple[bool, str | None]:
+    """Whether a suggestion is accepted ("Yes", "Play it in the den"), and the Room named."""
+    room, said = _room_at_end(_said(text), rooms)
+    words = plain(said)
+    return bool(words) and _YES.fullmatch(words) is not None, room
+
+
 def asks_another(text: str) -> bool:
     """ "Something else", which means another pick only shortly after one (DL-319)."""
     return (
@@ -332,6 +347,7 @@ __all__ = [
     "Act",
     "MusicAsked",
     "Pick",
+    "accepts",
     "asks_another",
     "read_music",
     "read_pick",

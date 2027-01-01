@@ -741,7 +741,11 @@ stops the first one.
   user is linked to a user of your own in Music Assistant. [Here is how](#music-users).
 - **Letting the home choose**: "Surprise me" plays one of your library's genres by chance. "Pick something for me to listen to"
   has the home's AI choose, play it and say what it found, with your name if you chose **Refer to me by name**. "What should
-  I listen to?" only suggests something. Say "Something else" within ten minutes for another pick. The AI knows what you like only if you tick **Use what I like when the home picks
+  I listen to?" suggests something and asks whether to play it: just say "Yes", with no wake word. Asking for it by name within
+  ten minutes plays that same recording. Say "Something else" within ten minutes for another one.
+- **When the home asks you something**, the voice assistant keeps listening, so answer without the wake word. It asks in its own
+  voice and not on the room's speakers, because it can only listen again after speaking itself. One without a speaker can't
+  be heard asking. The AI knows what you like only if you tick **Use what I like when the home picks
   music for me** on your own page. These two need an AI source under Entire Home; "Surprise me" doesn't.
 - <a id="music-users"></a>**A Music Assistant user for each person**: each person signs in to Home Assistant with their own login
   and opens **Music Assistant** from the sidebar once. That creates their user there and links it. They needn't be an

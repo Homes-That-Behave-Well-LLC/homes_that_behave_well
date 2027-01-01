@@ -38,8 +38,9 @@ from .assist_words import plain
 from .const import DOMAIN
 from .control_words import COLORS, ControlAsked, Do
 from .models import HTBWConfigEntry
-from .music_requests import async_music_named
+from .music_requests import async_find_music, async_music_named, called_in_full
 from .music_requests import offered as music_offered
+from .music_source import Item
 from .music_words import GENRE, SEARCHED, Act, MusicAsked
 from .room_controls import async_control_named
 from .room_controls import offered as controls_offered
@@ -59,6 +60,10 @@ class Handling:
     aloud: str | None = None
     # What to call whoever the home picks music for; None when it isn't picking.
     found_for: str | None = None
+    # Whether only a suggestion is wanted, and what was suggested and why (DL-320).
+    suggests: bool = False
+    suggestion: Item | None = None
+    why: str = ""
 
 
 HANDLING: ContextVar[Handling | None] = ContextVar("htbw_assist_handling", default=None)
@@ -315,6 +320,35 @@ class MusicTool(_Tool):
         )
 
 
+class SuggestMusicTool(_Tool):
+    """Name something to listen to, which is then asked about and remembered."""
+
+    name = "htbw__suggest_music"
+    description = (
+        "Suggest one song, album or artist to listen to, without playing it. Give what by its "
+        "name, its artist, and why in one short sentence."
+    )
+    parameters = probatio.Schema(
+        {
+            probatio.Required("what"): str,
+            probatio.Optional("artist"): str,
+            probatio.Optional("kind"): probatio.In([*SEARCHED]),
+            probatio.Optional("why"): str,
+        }
+    )
+
+    @override
+    async def _async_reply(self, hass: HomeAssistant, args: dict[str, Any]) -> Reply:
+        found = await async_find_music(
+            hass, self.handling.asker, args["what"], args.get("artist") or None, args.get("kind")
+        )
+        if found is None:
+            return Reply(Result.ANSWERED, f"There's no {args['what']} in their music.")
+        self.handling.suggestion = found
+        self.handling.why = " ".join(args.get("why", "").split())
+        return Reply(Result.ANSWERED, f"{called_in_full(found)} is suggested.")
+
+
 class ControlTool(_Tool):
     """Lights, shades, fans and the like."""
 
@@ -390,7 +424,9 @@ class BehavesWellAPI(llm.API):
                 if TODO in kinds:
                     tools.append(ListTool(handling))
             if music_offered(self.hass, handling.entry):
-                tools.append(MusicTool(handling))
+                tools.append(
+                    SuggestMusicTool(handling) if handling.suggests else MusicTool(handling)
+                )
             if controls_offered(handling.entry):
                 tools.append(ControlTool(handling))
             tools.append(NotAvailableTool(handling))

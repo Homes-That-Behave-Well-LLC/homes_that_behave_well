@@ -89,6 +89,7 @@ from .music_words import (
     Act,
     MusicAsked,
     Pick,
+    accepts,
     read_music,
     read_pick,
 )
@@ -588,6 +589,9 @@ async def _async_play(
         # As the household's "Surprise me" always did: a genre by chance.
         item, answered = await async_any_genre(hass)
         asked = replace(asked, what="any genres", shuffle=True)
+    elif asked.uri is not None:
+        artists = (asked.artist,) if asked.artist else ()
+        item, answered = Item(asked.kind or TRACK, asked.uri, asked.what, artists), True
     else:
         item, answered = await _async_choose(hass, context, asked)
     if not answered:
@@ -1102,6 +1106,49 @@ def _room_names(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, str]:
     return {plain(n).removeprefix("the "): r.place_id for r in rooms(hass, entry) for n in r.names}
 
 
+async def async_find_music(
+    hass: HomeAssistant, asker: Asker, what: str, artist: str | None, kind: str | None
+) -> Item | None:
+    """What a suggestion names, if Music Assistant has it: only that can be played (DL-320)."""
+    asked = MusicAsked(Act.PLAY, what, what, kind, artist)
+    return (await _async_choose(hass, _context(hass, asker), asked))[0]
+
+
+def called_in_full(item: Item) -> str:
+    """Its name, with whose it is."""
+    return _called(item)
+
+
+def suggested(
+    hass: HomeAssistant, entry: HTBWConfigEntry, text: str, item: Item, *, just_now: bool
+) -> MusicAsked | None:
+    """The request, when it is for what was suggested: by "Yes" just after, or by its name."""
+    if not offered(hass, entry):
+        return None
+    names = _room_names(hass, entry)
+    yes, room = accepts(text, names)
+    if not (yes and just_now):
+        asked = read_music(text, names)
+        if asked is None or asked.act is not Act.PLAY or asked.enqueue is not None:
+            return None
+        by = {w for a in item.artists for w in stems(a)}
+        if (
+            stems(item.name) not in (stems(asked.what), stems(asked.whole))
+            or not set(stems(asked.artist or "")) <= by
+        ):
+            return None
+        room = asked.room
+    return MusicAsked(
+        Act.PLAY,
+        item.name,
+        kind=item.kind,
+        artist=next(iter(item.artists), None),
+        room=room,
+        named=True,
+        uri=item.uri,
+    )
+
+
 def picks(hass: HomeAssistant, entry: HTBWConfigEntry, text: str) -> Pick | None:
     """Whether the home is to pick the music itself."""
     return read_pick(text, _room_names(hass, entry)) if offered(hass, entry) else None
@@ -1135,11 +1182,14 @@ async def async_music_named(
 
 
 __all__ = [
+    "async_find_music",
     "async_music",
     "async_music_by_words",
     "async_music_named",
+    "called_in_full",
     "chosen_by",
     "offered",
     "own_context",
     "picks",
+    "suggested",
 ]

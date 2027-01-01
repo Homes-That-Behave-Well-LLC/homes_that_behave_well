@@ -38,6 +38,7 @@ from custom_components.htbw.music_words import (
     Act,
     MusicAsked,
     Pick,
+    accepts,
     asks_another,
     read_music,
     read_pick,
@@ -543,6 +544,11 @@ def test_who_picks_the_music() -> None:
     for text in ("Something else", "No, something else please", "Play another one"):
         assert asks_another(text) and read_music(text, rooms) is None, text
     assert not asks_another("Play something")
+    for text in ("Yes", "Yes please", "OK", "Play it", "Yes, play that one", "Sure"):
+        assert accepts(text, rooms) == (True, None), text
+    assert accepts("Yes, in the den", rooms) == (True, "den")
+    for text in ("No", "Play jazz", "Yes is a band", ""):
+        assert not accepts(text, rooms)[0], text
     asked = read_music("Surprise me in the den", rooms)
     assert asked is not None and asked.act is Act.SURPRISE and asked.room == "den" and asked.named
 
@@ -571,7 +577,8 @@ async def test_what_they_like_is_shared_only_when_they_chose_it(music: Music) ->
 
     plain = await _about(alex)
     assert "music tool" in plain and "Hello" not in plain
-    assert "don't play it" in await _about(alex, Pick.SUGGEST)
+    only_named = await _about(alex, Pick.SUGGEST)
+    assert "suggest_music tool" in only_named and "Don't play it" in only_named
     get = {"type": COMMAND_PLAYLIST_GET, "person_id": ALEX}
     save = {"type": COMMAND_PLAYLIST_SAVE, "person_id": ALEX, "share_taste": True}
     assert (await _ok(house.alex, get))["share_taste"] is False
@@ -959,6 +966,65 @@ async def test_a_pick_is_said_once_and_before_the_music(
     talk.music.did.clear()
     await talk.choose(say=False)
     assert await talk.hear("Something else") == ""
+
+
+async def test_a_suggestion_is_asked_about_and_remembered(
+    talk: Talk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """DL-320: the voice device listens again, and exactly what was suggested is played."""
+    home, sound = talk.music.sound.house, talk.music.sound  # noqa: F811
+    assistant = conversation.BehavesWellAssistant
+    monkeypatch.setattr(assistant, "_agent", lambda *_: "conversation.synthetic")
+    clock = [1000.0]
+    monkeypatch.setattr(home.hass.loop, "time", lambda: clock[0], raising=False)
+    other = {**_raw("track", "Cheek to Cheek", "Ella"), "uri": "library://track/ella"}
+    meant = {**_raw("track", "Cheek to Cheek", "Fred Astaire"), "uri": "library://track/fred"}
+    talk.music.found = [other, meant]
+
+    async def _act(_agent: str, text: str) -> str:
+        if "joke" in text:
+            return "Here is one."
+        missing = await _tool(home, "suggest_music", what="Nothing Like It")
+        assert "There's no Nothing Like It" in missing["say"]
+        given = {"what": "Cheek to Cheek", "artist": "Fred Astaire", "why": "You like swing."}
+        return str((await _tool(home, "suggest_music", **given))["say"])
+
+    home.act = _act
+
+    async def _ask() -> None:
+        talk.music.did.clear()
+        said = await sound.ask("What should I listen to?")
+        assert said.continue_conversation
+        assert _said(said) == (
+            "You may like Cheek to Cheek by Fred Astaire. You like swing. Shall I play it?"
+        )
+        assert all(name != "play_media" for name, _ in talk.music.did)
+
+    for answer in ("Yes", "Play it", "Play Cheek to Cheek", "Play Cheek to Cheek by Fred Astaire"):
+        await _ask()
+        await talk.hear(answer)
+        assert talk.music.last("play_media")["media_id"] == ["library://track/fred"], answer
+    # Another artist's, or anything else, is what it says.
+    await talk.hear("Play Cheek to Cheek by Ella")
+    assert talk.music.last("play_media")["media_id"] == ["library://track/ella"]
+    # "Yes" is an answer only to what was said last; the name counts for a while.
+    await _ask()
+    await talk.hear("Tell me a joke")
+    talk.music.did.clear()
+    await talk.hear("Yes")
+    assert all(name != "play_media" for name, _ in talk.music.did)
+    await talk.hear("Play Cheek to Cheek")
+    assert talk.music.last("play_media")["media_id"] == ["library://track/fred"]
+    clock[0] += 601
+    await talk.hear("Play Cheek to Cheek")
+    assert talk.music.last("play_media")["media_id"] == ["library://track/ella"]
+    # Where the home no longer uses music there is nothing to play.
+    await _ask()
+    item = music_source.Item("track", "library://track/fred", "Cheek to Cheek")
+    with pytest.MonkeyPatch.context() as off:
+        off.setattr(music_requests, "offered", lambda *_: False)
+        entry = home.entry
+        assert music_requests.suggested(home.hass, entry, "Yes", item, just_now=True) is None
 
 
 async def test_an_announcement_that_cannot_be_played_holds_nothing_up(talk: Talk) -> None:

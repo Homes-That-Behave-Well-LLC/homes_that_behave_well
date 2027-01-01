@@ -4,8 +4,8 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1927,
-  "cited": 335,
+  "cases": 1929,
+  "cited": 337,
   "file_level_only": 1592
  },
  "entries": [
@@ -570,6 +570,27 @@
    "behaviour": "DL-291: their own agent, once they ask to be called by name; never at a shared screen.",
    "cites": [
     "DL-291"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_assist.py::test_it_listens_again_when_the_ai_asks_something",
+   "file": "tests/components/htbw/test_assist.py",
+   "runner": "pytest",
+   "behaviour": "DL-320: as Home Assistant's own assistants do.",
+   "cites": [
+    "DL-320"
    ],
    "components": [],
    "capabilities": [],
@@ -10655,6 +10676,27 @@
    "behaviour": "DL-319: however many tries the AI source needs; and \"something else\" is another pick.",
    "cites": [
     "DL-319"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_music.py::test_a_suggestion_is_asked_about_and_remembered",
+   "file": "tests/components/htbw/test_music.py",
+   "runner": "pytest",
+   "behaviour": "DL-320: the voice device listens again, and exactly what was suggested is played.",
+   "cites": [
+    "DL-320"
    ],
    "components": [],
    "capabilities": [],
@@ -42120,7 +42162,7 @@
  ],
  "requirement_counts": {
   "REQUIREMENT": 499,
-  "UNRESOLVED": 781,
+  "UNRESOLVED": 783,
   "FEATURE-LEVEL ONLY": 647
  }
 }
