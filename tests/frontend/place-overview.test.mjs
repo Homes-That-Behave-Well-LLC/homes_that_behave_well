@@ -36,6 +36,7 @@ const STUDY = {
     functions: {
       voice_input: { count: 1, missing: 0 },
       spoken_response_output: { count: 2, missing: 0 },
+      music: { count: 2, missing: 0 },
       interface: { count: 1, missing: 1 },
       physical_remote: { count: 0, missing: 0 },
     },
@@ -50,6 +51,10 @@ const STUDY = {
       [cand("spoken_response_output", "media_player.study_a", "Study speaker A"), cand("spoken_response_output", "media_player.study_b", "Study speaker B")],
       { field: "spoken_response_output", id: "media_player.study_b" },
     ),
+    music: {
+      ...role("media", [cand("music", "media_player.study_a", "Study speaker A"), cand("music", "media_player.study_b", "Study speaker B")]),
+      follows: "spoken_response_output",
+    },
     interface: role("interface", [cand("interface", "tablet-1", "Study tablet", false)]),
     physical_remote: role("remote"),
   },
@@ -220,12 +225,14 @@ test("G: unconfigured states are shown as such, never filled in", () => {
   const nothing = { overview: { view: { items: [] }, events: {} } };
   const admin = view("/places/study", ADMIN, bare, nothing);
   assert.match(section(admin, "overview-status-title"), /<span>BehavesWell Setup<\/span><\/dt><dd><span class="subject-meta">No BehavesWell Setup Yet<\/span>/);
-  assert.equal((section(admin, "overview-interaction-title").match(/Not configured/g) ?? []).length, 4);
+  assert.equal((section(admin, "overview-interaction-title").match(/Not configured/g) ?? []).length, 5);
   assert.equal((section(admin, "overview-environment-title").match(/Not configured/g) ?? []).length, 2);
   assert.match(section(admin, "overview-vocabulary-title"), /No vocabulary yet\./);
   // A household user sees no Room sections for a Place that is not set up.
   const user = view("/places/study", USER, { ...bare, interaction: undefined, vocabulary: undefined });
   assert.ok(!user.includes("overview-interaction-title") && !user.includes("overview-vocabulary-title"));
+  // Music follows the speaker for spoken answers, and the page says so (DL-314).
+  assert.match(section(view("/places/study", ADMIN, STUDY), "overview-interaction-title"), /<span>Play Media<\/span><\/dt><dd><span class="setup-value">Same as Spoken response output<\/span>/);
   // Several speakers and none chosen: it needs attention, never a guess.
   const choose = { ...STUDY, interaction: { ...STUDY.interaction, spoken_response_output: { ...STUDY.interaction.spoken_response_output, selected: null } } };
   assert.match(section(view("/places/study", ADMIN, choose), "overview-interaction-title"), /<span>Spoken response output<\/span><\/dt><dd><span class="warning">Needs attention: choose one\.<\/span>/);
@@ -427,7 +434,7 @@ test("Room Posture: a posture that is not restored is said so, never substituted
 });
 
 test("a Merged Place says how its speakers play as one (DL-301)", () => {
-  const shown = (together) => renderPlaceOverview(ready({ ...STUDY, together: { speakers: ["Kitchen", "Living Room"], grouped: true, left_out: [], music_assistant: true, ...together } }), { isAdmin: true, setupPath: "x" }).value;
+  const shown = (together) => renderPlaceOverview(ready({ ...STUDY, together: { spoken_response_output: { speakers: ["Kitchen", "Living Room"], grouped: true, left_out: [], music_assistant: true, ...together } } }), { isAdmin: true, setupPath: "x" }).value;
   const T = STRINGS.places.together;
   assert.match(shown({}), /data-together="grouped">Kitchen and Living Room play together/);
   assert.ok(!shown({}).includes(T.noMusicAssistant));

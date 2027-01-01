@@ -86,6 +86,7 @@ const CLOSED = Object.freeze({ open: false, pending: false, error: null, name: "
 const FUNCTIONS = (spoken = 0, missing = 0) => ({
   voice_input: { count: 0, missing: 0 },
   spoken_response_output: { count: spoken, missing },
+  music: { count: spoken, missing },
   interface: { count: 0, missing: 0 },
   physical_remote: { count: 0, missing: 0 },
 });
@@ -151,6 +152,8 @@ const DEN = {
     voice_input_devices: [],
     spoken_response_output: ["media_player.den", "media_player.hall"],
     spoken_response_output_devices: [],
+    music: [],
+    music_devices: [],
     interface: [],
     physical_remote: [],
     physical_remote_devices: [],
@@ -204,6 +207,10 @@ const OWNER_DEN = {
     spoken_response_output: role("media", {
       candidates: [cand("spoken_response_output", "media_player.office_sonos", "Tom's Office Sonos")],
       selected: { field: "spoken_response_output", id: "media_player.office_sonos" },
+    }),
+    music: role("media", {
+      candidates: [cand("music", "media_player.office_sonos", "Tom's Office Sonos")],
+      selected: { field: "music", id: "media_player.office_sonos" },
     }),
     interface: role("interface", {
       candidates: [cand("interface", "dev-ipad", "Tom's iPad Air")],
@@ -522,16 +529,17 @@ test("Room Setup: one heading, then Room Interaction, Room Environment, Devices 
   assert.deepEqual(noneRemoved(view), []);
 });
 
-test("Room Interaction: exactly four rows; one commissioned resource each is used, as plain text", () => {
+test("Room Interaction: exactly five rows; one commissioned resource each is used, as plain text", () => {
   const card = section(renderPlaceFoundation(ready(SETUP_DEN), { isAdmin: true, form: workspace() }).value, "interaction-title");
   const rows = [...card.matchAll(/<div class="setup-row"><dt>.*?<span>([^<]+)<\/span><\/dt><dd>(.*?)<\/dd><\/div>/gs)].map((m) => [m[1], m[2]]);
-  assert.deepEqual(rows.map(([name]) => name), ["Voice input", "Spoken response output", "Interface", "Physical remote"]);
+  assert.deepEqual(rows.map(([name]) => name), ["Voice input", "Spoken response output", "Play Media", "Interface", "Physical remote"]);
   // One candidate: its name, with no proposed status and no confirmation.
   assert.equal(rows[0][1], '<span class="setup-value">Voice Assistant - DEV</span>');
   assert.equal(rows[1][1], '<span class="setup-value">Tom&#39;s Office Sonos</span>');
-  assert.equal(rows[2][1], '<span class="setup-value">Tom&#39;s iPad Air</span>');
+  assert.equal(rows[2][1], '<span class="setup-value">Tom&#39;s Office Sonos</span>');
+  assert.equal(rows[3][1], '<span class="setup-value">Tom&#39;s iPad Air</span>');
   // None: Not configured.
-  assert.equal(rows[3][1], '<span class="subject-meta">Not configured</span>');
+  assert.equal(rows[4][1], '<span class="subject-meta">Not configured</span>');
   assert.ok(!card.includes("save-interaction"));
 });
 
@@ -546,7 +554,7 @@ test("Room Interaction: stored records alone show nothing; there is nothing to a
   };
   const view = renderPlaceFoundation(ready(clean), { isAdmin: true, form: workspace() }).value;
   const notConfigured = [...view.matchAll(/<dd><span class="subject-meta">Not configured<\/span><\/dd>/g)].length;
-  assert.equal(notConfigured, 6, "four roles and two environmental categories");
+  assert.equal(notConfigured, 7, "five roles and two environmental categories");
   assert.ok(!view.includes("Voice Assistant - DEV") && !view.includes("Den temperature"), "no legacy or native repopulation");
   assert.deepEqual(noneRemoved(view), []);
   assert.ok(!view.includes("save-interaction") && !view.includes("save-environment"));
@@ -618,11 +626,30 @@ test("Room Interaction: an unavailable resource in use is marked, never silently
   assert.match(choose, /<p class="role-status warning">Hall speaker is unavailable in Home Assistant\. Choose a replacement\.<\/p>/);
 });
 
+test("Play Media: music plays on the Spoken response output speaker until one is chosen (DL-314; BW-REQ-2667)", () => {
+  const media = role("media", {
+    candidates: [cand("music", "media_player.den", "Den speaker"), cand("music", "media_player.beam", "Den television")],
+  });
+  const place = { ...DEN, interaction: { ...DEN.interaction, music: { ...media, follows: "spoken_response_output" } } };
+  const row = (view) => view.match(/<span>Play Media<\/span><\/dt><dd>(.*?)<\/dd><\/div>/s)[1];
+  const card = (form) => row(section(renderPlaceFoundation(ready(place), { isAdmin: true, form: workspace(form) }).value, "interaction-title"));
+  assert.equal(roleState(place, {}, "music").status, "follows");
+  assert.ok(card().includes(STRINGS.places.roleFollows));
+  assert.ok(!card().includes("Needs attention"), "nothing is missing");
+  // Choosing one is a change, sent for this role alone.
+  const chosen = { music: { field: "music", id: "media_player.beam" } };
+  assert.ok(!card({ defaults: chosen }).includes(STRINGS.places.roleFollows));
+  const payload = interactionChanges(place, chosen);
+  assert.deepEqual(payload.defaults, chosen);
+  assert.deepEqual(payload.selections.music, ["media_player.beam"]);
+  assert.deepEqual(payload.selections.spoken_response_output, DEN.current.spoken_response_output);
+});
+
 test("Room Interaction: a household user sees whether each role is configured, never which resource", () => {
   const room = { ...OWNER_DEN.room, references: undefined, functions: { ...OWNER_DEN.room.functions, physical_remote: { count: 0, missing: 0, choose: true } } };
   const user = renderPlaceFoundation(ready({ ...SETUP_DEN, interaction: undefined, room }), { isAdmin: false, form: null }).value;
   const card = section(user, "interaction-title");
-  assert.equal(card.split('class="setup-row"').length - 1, 4);
+  assert.equal(card.split('class="setup-row"').length - 1, 5);
   assert.match(card, /<span>Voice input<\/span><\/dt><dd>Configured<\/dd>/);
   assert.match(card, /<span>Physical remote<\/span><\/dt><dd><span class="warning">Needs attention: choose one\.<\/span><\/dd>/);
   const none = renderPlaceFoundation(ready({ ...SETUP_DEN, interaction: undefined, room: { ...room, functions: FUNCTIONS(0) } }), { isAdmin: false, form: null }).value;
@@ -961,7 +988,7 @@ test("selections include every field, so clearing a field clears it, and refuse 
   const selections = selectionsFrom([["spoken_response_output", "media_player.den"], ["spoken_response_output", "media_player.den"]]);
   assert.deepEqual(selections.spoken_response_output, ["media_player.den"]);
   assert.deepEqual(Object.keys(selections).sort(), [
-    "interface", "physical_remote", "physical_remote_devices", "spoken_response_output",
+    "interface", "music", "music_devices", "physical_remote", "physical_remote_devices", "spoken_response_output",
     "spoken_response_output_devices", "voice_input", "voice_input_devices",
   ]);
   assert.ok(Object.entries(selections).every(([key, ids]) => key === "spoken_response_output" || ids.length === 0));

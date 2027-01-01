@@ -31,6 +31,8 @@ from .const import InteractionFunction, ParticipationState, ReferenceType
 from .models import RoomInteractionFunctionAssignment
 from .room_config import (
     CONF_INTERFACE,
+    CONF_MUSIC,
+    CONF_MUSIC_DEVICES,
     CONF_PHYSICAL_REMOTE,
     CONF_PHYSICAL_REMOTE_DEVICES,
     CONF_SPOKEN_RESPONSE_OUTPUT,
@@ -79,11 +81,17 @@ ROLE_SOURCES: dict[InteractionFunction, RoleSource] = {
     InteractionFunction.SPOKEN_RESPONSE_OUTPUT: RoleSource(
         "media", CONF_SPOKEN_RESPONSE_OUTPUT, CONF_SPOKEN_RESPONSE_OUTPUT_DEVICES, ("media_player",)
     ),
+    InteractionFunction.MUSIC: RoleSource(
+        "media", CONF_MUSIC, CONF_MUSIC_DEVICES, ("media_player",)
+    ),
     InteractionFunction.INTERFACE: RoleSource("interface", None, CONF_INTERFACE, None),
     InteractionFunction.PHYSICAL_REMOTE: RoleSource(
         "remote", CONF_PHYSICAL_REMOTE, CONF_PHYSICAL_REMOTE_DEVICES, ("remote",)
     ),
 }
+
+# The roles whose candidates one Room may use together (DL-308).
+TOGETHER_ROLES = (InteractionFunction.SPOKEN_RESPONSE_OUTPUT, InteractionFunction.MUSIC)
 
 
 def _participating(
@@ -211,7 +219,7 @@ def validate_interaction(
             continue
         if not isinstance(value, dict):
             raise InteractionError("invalid", function.value)
-        if value == {"together": True} and function is InteractionFunction.SPOKEN_RESPONSE_OUTPUT:
+        if value == {"together": True} and function in TOGETHER_ROLES:
             members = role_candidates(hass, function, groups)
             if len(members) < 2 or any(ref not in selections.get(n, []) for n, ref in members):
                 raise InteractionError("invalid", f"{function.value}:together")
@@ -345,6 +353,24 @@ def role_together(
     }
     found = [c for c in role_candidates(hass, function, groups) if c in marked]
     return found if len(found) > 1 else []
+
+
+def role_follows(
+    hass: HomeAssistant,
+    function: InteractionFunction,
+    groups: Iterable[VocabularyGroup],
+    assignments: Iterable[RoomInteractionFunctionAssignment],
+) -> bool:
+    """Whether music uses the speaker for spoken answers: none of several is chosen for it."""
+    if function is not InteractionFunction.MUSIC:
+        return False
+    groups, assignments = list(groups), list(assignments)
+    candidates, selected = project_role(hass, function, groups, assignments)
+    return (
+        len(candidates) > 1
+        and selected is None
+        and not role_together(hass, function, groups, assignments)
+    )
 
 
 def clear_stale_defaults(

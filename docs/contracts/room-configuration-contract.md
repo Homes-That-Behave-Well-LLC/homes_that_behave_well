@@ -280,6 +280,17 @@ the current Posture is operational state, not configuration.
   While the Room is merged, its speakers must be in the Merged Place's group instead.
 - While a Room's speakers are chosen together, Setup must say to choose one of them if there is an echo (DL-310).
 
+### Where music plays, and what is lowered (DL-314)
+
+- The household must be able to choose where a Place plays music (*Play Media*) apart from where it speaks
+  (*Spoken response output*), from the same speakers. Until it does, music must play on the speaker for spoken answers, and
+  the page must say so.
+- Music that is asked for, moved or follows a Person, the Resume Volume and its learning must use the *Play Media* speaker
+  only. Spoken answers and the Announce Volume must use the *Spoken response output* speaker only.
+- While a voice assistant in the Place listens and answers, every speaker in the Place's vocabulary that is playing must drop
+  by Duck % and then return, whether or not it is chosen for anything. A speaker known to Home Assistant twice must drop once.
+- Music playing on one speaker must not be taken to a speaker group that is used only for answers.
+
 ## The six questions Room Configuration answers
 
 1. What do you call this?

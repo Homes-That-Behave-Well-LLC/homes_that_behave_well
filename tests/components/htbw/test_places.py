@@ -299,6 +299,7 @@ async def test_families_are_governed_and_roles_draw_from_them(
     assert sources == {
         "voice_input": {"capability": "voice_assistant"},
         "spoken_response_output": {"capability": "media"},
+        "music": {"capability": "media"},
         "interface": {"capability": "interface"},
         "physical_remote": {"capability": "remote"},
     }

@@ -19,12 +19,12 @@
   "OWNER ACCEPTED",
   "RELEASE READY"
  ],
- "next_number": 2667,
+ "next_number": 2671,
  "counts": {
-  "active": 2660,
+  "active": 2664,
   "superseded": 6,
   "by_release": {
-   "1.0": 2623,
+   "1.0": 2627,
    "2.0": 6,
    "3.0": 4,
    "Exploratory": 1,
@@ -33,10 +33,10 @@
   },
   "by_type": {
    "HA-QUALITY": 54,
-   "PRODUCT": 2606
+   "PRODUCT": 2610
   },
   "by_source_kind": {
-   "contract bullet": 1009,
+   "contract bullet": 1013,
    "contract para": 185,
    "contract row": 560,
    "decision clause": 273,
@@ -47,20 +47,20 @@
   "definition_gaps": 106,
   "compound": 79,
   "by_extraction_confidence": {
-   "HIGH": 1808,
+   "HIGH": 1812,
    "LOW": 572,
    "MEDIUM": 273,
    "NOT APPLICABLE": 7
   },
   "decision_units_carried_by_contracts": 79,
-  "with_requirement_level_tests": 307,
+  "with_requirement_level_tests": 311,
   "by_test_coverage": {
    "FEATURE-LEVEL ONLY": 617,
    "NONE": 1736,
-   "REQUIREMENT-LEVEL": 307
+   "REQUIREMENT-LEVEL": 311
   },
   "by_runtime_verification": {
-   "AWAITING HA-DEV RUNTIME VERIFICATION": 1158,
+   "AWAITING HA-DEV RUNTIME VERIFICATION": 1162,
    "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED": 76,
    "NOT APPLICABLE (not implemented)": 1327,
    "OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation))": 2,
@@ -80,7 +80,7 @@
    "OWNER RUNTIME VERIFIED (through BW-REQ-2078, DL-207; IC-2 (HA-DEV, Owner runtime validation))": 1
   },
   "release_1_by_implementation": {
-   "AUTOMATED VERIFIED": 143,
+   "AUTOMATED VERIFIED": 147,
    "IMPLEMENTED": 485,
    "NOT STARTED": 1290,
    "OWNER ACCEPTED": 145,
@@ -90,10 +90,10 @@
   "release_1_by_test_coverage": {
    "FEATURE-LEVEL ONLY": 617,
    "NONE": 1699,
-   "REQUIREMENT-LEVEL": 307
+   "REQUIREMENT-LEVEL": 311
   },
   "by_implementation": {
-   "AUTOMATED VERIFIED": 143,
+   "AUTOMATED VERIFIED": 147,
    "IMPLEMENTED": 485,
    "NOT STARTED": 1327,
    "OWNER ACCEPTED": 145,
@@ -102,8 +102,8 @@
   },
   "architecture": {
    "by_requirement_class": {
-    "ARCHITECTURAL CONSTRAINT": 1012,
-    "CONFIRMED REQUIREMENT": 827,
+    "ARCHITECTURAL CONSTRAINT": 1013,
+    "CONFIRMED REQUIREMENT": 830,
     "DEFINITION GAP": 106,
     "DUPLICATE STATEMENT": 5,
     "GOVERNANCE OBLIGATION": 11,
@@ -112,21 +112,21 @@
    },
    "by_coverage": {
     "EXTENSION POINT": 4,
-    "HOME": 2502,
+    "HOME": 2506,
     "HOME, CONDITIONAL ON A DECISION": 19,
     "INTERFACE DEFINED (PROPOSED)": 5,
     "NOT ASSESSABLE (DEFINITION GAP)": 106,
     "NOT COMMITTED (HOME AVAILABLE)": 24
    },
    "release_1_by_coverage": {
-    "HOME": 2502,
+    "HOME": 2506,
     "HOME, CONDITIONAL ON A DECISION": 19,
     "NOT ASSESSABLE (DEFINITION GAP)": 102
    },
    "by_responsibility": {
     "FR-01": 104,
     "FR-02": 63,
-    "FR-03": 327,
+    "FR-03": 331,
     "FR-04": 209,
     "FR-05": 206,
     "FR-06": 102,
@@ -3182,7 +3182,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3268,7 +3268,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3354,7 +3354,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3440,7 +3440,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3526,7 +3526,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3615,7 +3615,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3701,7 +3701,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3787,7 +3787,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3873,7 +3873,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3962,7 +3962,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4051,7 +4051,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4137,7 +4137,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4225,7 +4225,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4311,7 +4311,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4397,7 +4397,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4483,7 +4483,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4569,7 +4569,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4655,7 +4655,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4741,7 +4741,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4827,7 +4827,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4913,7 +4913,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4999,7 +4999,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5085,7 +5085,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5171,7 +5171,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5257,7 +5257,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5343,7 +5343,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5431,7 +5431,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -6638,7 +6638,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "The six questions Room Configuration answers",
-    "line": 285,
+    "line": 296,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -6668,7 +6668,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -6724,7 +6724,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "The six questions Room Configuration answers",
-    "line": 287,
+    "line": 298,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -6754,7 +6754,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -6810,7 +6810,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "The six questions Room Configuration answers",
-    "line": 288,
+    "line": 299,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -6840,7 +6840,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -6896,7 +6896,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "The six questions Room Configuration answers",
-    "line": 289,
+    "line": 300,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -6926,7 +6926,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -6982,7 +6982,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "The six questions Room Configuration answers",
-    "line": 290,
+    "line": 301,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -7012,7 +7012,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7068,7 +7068,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "The six questions Room Configuration answers",
-    "line": 292,
+    "line": 303,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -7098,7 +7098,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7154,7 +7154,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "What Room Configuration will never guarantee",
-    "line": 303,
+    "line": 314,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -7184,7 +7184,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7240,7 +7240,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "What Room Configuration will never guarantee",
-    "line": 304,
+    "line": 315,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -7270,7 +7270,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7326,7 +7326,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "What Room Configuration will never guarantee",
-    "line": 305,
+    "line": 316,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -7356,7 +7356,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7412,7 +7412,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "What Room Configuration will never guarantee",
-    "line": 306,
+    "line": 317,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -7442,7 +7442,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7498,7 +7498,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "What Room Configuration will never guarantee",
-    "line": 307,
+    "line": 318,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -7530,7 +7530,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7586,7 +7586,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "What Room Configuration will never guarantee",
-    "line": 310,
+    "line": 321,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -7618,7 +7618,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7674,7 +7674,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "What consumers may rely upon",
-    "line": 320,
+    "line": 331,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -7704,7 +7704,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7760,7 +7760,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "What consumers may rely upon",
-    "line": 321,
+    "line": 332,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -7790,7 +7790,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7846,7 +7846,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "What consumers may rely upon",
-    "line": 322,
+    "line": 333,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -7876,7 +7876,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7932,7 +7932,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "What consumers may rely upon",
-    "line": 323,
+    "line": 334,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -7962,7 +7962,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8018,7 +8018,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "What consumers must never assume",
-    "line": 329,
+    "line": 340,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -8048,7 +8048,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8104,7 +8104,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "What consumers must never assume",
-    "line": 330,
+    "line": 341,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -8134,7 +8134,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8190,7 +8190,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "What consumers must never assume",
-    "line": 331,
+    "line": 342,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -8220,7 +8220,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8276,7 +8276,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "What consumers must never assume",
-    "line": 332,
+    "line": 343,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -8306,7 +8306,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8362,7 +8362,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "What consumers must never assume",
-    "line": 334,
+    "line": 345,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -8392,7 +8392,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8448,7 +8448,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "What consumers must never assume",
-    "line": 339,
+    "line": 350,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -8478,7 +8478,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8534,7 +8534,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Voice assistant context",
-    "line": 345,
+    "line": 356,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -8566,7 +8566,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8622,7 +8622,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Voice assistant context",
-    "line": 355,
+    "line": 366,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -8652,7 +8652,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8708,7 +8708,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Voice assistant context",
-    "line": 357,
+    "line": 368,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -8738,7 +8738,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8794,7 +8794,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Voice assistant context",
-    "line": 358,
+    "line": 369,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -8824,7 +8824,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8880,7 +8880,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Voice assistant context",
-    "line": 359,
+    "line": 370,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -8910,7 +8910,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8966,7 +8966,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Voice assistant context",
-    "line": 360,
+    "line": 371,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -8996,7 +8996,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -9052,7 +9052,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Voice assistant context",
-    "line": 364,
+    "line": 375,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -9082,7 +9082,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -9138,7 +9138,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Voice assistant context",
-    "line": 365,
+    "line": 376,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -9168,7 +9168,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -9224,7 +9224,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Voice assistant context",
-    "line": 366,
+    "line": 377,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -9254,7 +9254,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -9310,7 +9310,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Voice assistant context",
-    "line": 367,
+    "line": 378,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -9340,7 +9340,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -9396,7 +9396,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Voice assistant context",
-    "line": 369,
+    "line": 380,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -9426,7 +9426,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -9482,7 +9482,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Sensors and Composite Facts",
-    "line": 377,
+    "line": 388,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -9553,7 +9553,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Sensors and Composite Facts",
-    "line": 378,
+    "line": 389,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -9622,7 +9622,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Sensors and Composite Facts",
-    "line": 379,
+    "line": 390,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -9691,7 +9691,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Sensors and Composite Facts",
-    "line": 381,
+    "line": 392,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -9762,7 +9762,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Uncertainty and unknown representation",
-    "line": 392,
+    "line": 403,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -9792,7 +9792,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -9848,7 +9848,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Uncertainty and unknown representation",
-    "line": 393,
+    "line": 404,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -9878,7 +9878,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -9934,7 +9934,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Uncertainty and unknown representation",
-    "line": 394,
+    "line": 405,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -9964,7 +9964,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -10020,7 +10020,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Uncertainty and unknown representation",
-    "line": 395,
+    "line": 406,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -10050,7 +10050,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -10106,7 +10106,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 403,
+    "line": 414,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -10136,7 +10136,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -10192,7 +10192,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 404,
+    "line": 415,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -10224,7 +10224,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -10280,7 +10280,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 405,
+    "line": 416,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -10310,7 +10310,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -10366,7 +10366,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 406,
+    "line": 417,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -10396,7 +10396,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -10452,7 +10452,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 407,
+    "line": 418,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -10482,7 +10482,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -10538,7 +10538,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 408,
+    "line": 419,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -10568,7 +10568,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -10624,7 +10624,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Failure and degradation behavior > Merged Place recovery after unexpected deletion (DL-179)",
-    "line": 423,
+    "line": 434,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -10707,7 +10707,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Failure and degradation behavior > Merged Place recovery after unexpected deletion (DL-179)",
-    "line": 424,
+    "line": 435,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -10786,7 +10786,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Failure and degradation behavior > Merged Place recovery after unexpected deletion (DL-179)",
-    "line": 425,
+    "line": 436,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -10867,7 +10867,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Failure and degradation behavior > Merged Place recovery after unexpected deletion (DL-179)",
-    "line": 426,
+    "line": 437,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -10948,7 +10948,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Failure and degradation behavior > Merged Place recovery after unexpected deletion (DL-179)",
-    "line": 427,
+    "line": 438,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -11027,7 +11027,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Failure and degradation behavior > Merged Place recovery after unexpected deletion (DL-179)",
-    "line": 429,
+    "line": 440,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -11109,7 +11109,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Privacy constraints",
-    "line": 435,
+    "line": 446,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -11139,7 +11139,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -11195,7 +11195,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Explainability contributions",
-    "line": 447,
+    "line": 458,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -11258,7 +11258,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Configuration history",
-    "line": 458,
+    "line": 469,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -11288,7 +11288,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -11344,7 +11344,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Configuration history",
-    "line": 459,
+    "line": 470,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -11374,7 +11374,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -11430,7 +11430,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Configuration history",
-    "line": 460,
+    "line": 471,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -11460,7 +11460,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -11516,7 +11516,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Configuration history",
-    "line": 461,
+    "line": 472,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -11546,7 +11546,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -11602,7 +11602,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Configuration history",
-    "line": 462,
+    "line": 473,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -11632,7 +11632,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -11688,7 +11688,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/room-configuration-contract.md",
     "section": "Configuration history",
-    "line": 464,
+    "line": 475,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -11718,7 +11718,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -22715,7 +22715,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -22790,7 +22791,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -22860,7 +22862,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -22932,7 +22935,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -23002,7 +23006,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -23072,7 +23077,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -23153,7 +23159,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -23234,7 +23241,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -23315,7 +23323,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -23398,7 +23407,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -23479,7 +23489,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -23560,7 +23571,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -23641,7 +23653,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -23714,7 +23727,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -23789,7 +23803,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -23859,7 +23874,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -23931,7 +23947,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -24001,7 +24018,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -24071,7 +24089,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -24141,7 +24160,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -24213,7 +24233,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -24286,7 +24307,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -24358,7 +24380,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -24430,7 +24453,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -24505,7 +24529,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -24575,7 +24600,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -24648,7 +24674,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -24718,7 +24745,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -24788,7 +24816,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -24858,7 +24887,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -24928,7 +24958,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -25000,7 +25031,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -25070,7 +25102,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -25140,7 +25173,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -25210,7 +25244,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -25282,7 +25317,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -25352,7 +25388,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -25422,7 +25459,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -25492,7 +25530,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -25562,7 +25601,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -25632,7 +25672,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -25702,7 +25743,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -25772,7 +25814,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -25842,7 +25885,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -25912,7 +25956,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -25982,7 +26027,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -26052,7 +26098,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -26124,7 +26171,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -26194,7 +26242,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -26264,7 +26313,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -26336,7 +26386,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -26406,7 +26457,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -26476,7 +26528,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -26546,7 +26599,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -26616,7 +26670,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -26686,7 +26741,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -26756,7 +26812,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -26826,7 +26883,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -26898,7 +26956,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -26970,7 +27029,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -27040,7 +27100,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -27110,7 +27171,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -27180,7 +27242,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -27250,7 +27313,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -27320,7 +27384,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -27390,7 +27455,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -27460,7 +27526,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -27532,7 +27599,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -27602,7 +27670,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -27672,7 +27741,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -27742,7 +27812,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -27812,7 +27883,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -27884,7 +27956,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -27954,7 +28027,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -73285,7 +73359,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -73369,7 +73444,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -73453,7 +73529,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -73537,7 +73614,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -73621,7 +73699,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -73705,7 +73784,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -73789,7 +73869,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -73873,7 +73954,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -73957,7 +74039,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -74041,7 +74124,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -74125,7 +74209,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -74209,7 +74294,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -74293,7 +74379,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -74377,7 +74464,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -74461,7 +74549,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -74545,7 +74634,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -74629,7 +74719,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -74713,7 +74804,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -74797,7 +74889,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -74881,7 +74974,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -74965,7 +75059,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -75049,7 +75144,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -75133,7 +75229,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -75217,7 +75314,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -75303,7 +75401,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -75387,7 +75486,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -75471,7 +75571,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -75555,7 +75656,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -75639,7 +75741,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -75723,7 +75826,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -75807,7 +75911,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -75891,7 +75996,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -75978,7 +76084,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -76062,7 +76169,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -76146,7 +76254,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -76230,7 +76339,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -76314,7 +76424,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -76401,7 +76512,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -76485,7 +76597,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -76571,7 +76684,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -76657,7 +76771,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -76741,7 +76856,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -76828,7 +76944,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -76914,7 +77031,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -76998,7 +77116,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -77082,7 +77201,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -77166,7 +77286,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -77250,7 +77371,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -77334,7 +77456,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -77418,7 +77541,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -77502,7 +77626,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -77586,7 +77711,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -77670,7 +77796,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -77754,7 +77881,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -77838,7 +77966,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -77922,7 +78051,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -78006,7 +78136,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -78090,7 +78221,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -78174,7 +78306,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -78258,7 +78391,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -78342,7 +78476,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -78426,7 +78561,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -78510,7 +78646,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -78594,7 +78731,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -79713,7 +79851,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -79797,7 +79936,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -79881,7 +80021,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -79965,7 +80106,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -80049,7 +80191,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -80136,7 +80279,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -80220,7 +80364,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -80304,7 +80449,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -80388,7 +80534,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -80472,7 +80619,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -80556,7 +80704,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -80640,7 +80789,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -80724,7 +80874,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -80808,7 +80959,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -80892,7 +81044,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -80976,7 +81129,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -81060,7 +81214,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -81144,7 +81299,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -81228,7 +81384,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -81312,7 +81469,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -81396,7 +81554,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -81480,7 +81639,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -81564,7 +81724,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -81648,7 +81809,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -81732,7 +81894,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -81816,7 +81979,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -81900,7 +82064,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -81984,7 +82149,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -82068,7 +82234,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -82152,7 +82319,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -82236,7 +82404,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -82320,7 +82489,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -88538,7 +88708,7 @@
    ],
    "native_ha": "Native Area registry (read through supported websocket commands) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (111 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (112 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -88614,7 +88784,7 @@
    ],
    "native_ha": "Native Area registry (read through supported websocket commands) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (111 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (112 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -107169,7 +107339,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -107244,7 +107415,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -107319,7 +107491,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -107392,7 +107565,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -107466,7 +107640,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -107539,7 +107714,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -107615,7 +107791,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -107689,7 +107866,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -111611,7 +111789,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -111686,7 +111865,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -111760,7 +111940,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -111834,7 +112015,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -111908,7 +112090,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -111982,7 +112165,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -112055,7 +112239,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -112128,7 +112313,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -112203,7 +112389,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -112277,7 +112464,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -120112,7 +120300,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -120193,7 +120382,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -120270,7 +120460,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -120345,7 +120536,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -120422,7 +120614,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -120500,7 +120693,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -120573,7 +120767,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -120647,7 +120842,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -120720,7 +120916,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -120796,7 +120993,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -120873,7 +121071,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -120947,7 +121146,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -121021,7 +121221,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -121095,7 +121296,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -135902,7 +136104,7 @@
    ],
    "native_ha": "Native Area registry (read through supported websocket commands) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (111 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (112 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -135978,7 +136180,7 @@
    ],
    "native_ha": "Native Area registry (read through supported websocket commands) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (111 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (112 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -139398,7 +139600,7 @@
    ],
    "native_ha": "Native Area registry (read through supported websocket commands) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (111 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (112 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -139476,7 +139678,7 @@
    ],
    "native_ha": "Native Area registry (read through supported websocket commands) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (111 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (112 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -139559,7 +139761,7 @@
    ],
    "native_ha": "Native Area registry (read through supported websocket commands) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (111 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (112 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -139719,7 +139921,7 @@
    ],
    "native_ha": "Native Area registry (read through supported websocket commands) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (111 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (112 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -140131,7 +140333,7 @@
    ],
    "native_ha": "Native Area registry (read through supported websocket commands) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (111 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (112 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -151451,7 +151653,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -151528,7 +151731,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -151605,7 +151809,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -151682,7 +151887,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -151759,7 +151965,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -151836,7 +152043,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -151913,7 +152121,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -187176,7 +187385,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -187246,7 +187456,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -187316,7 +187527,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -187386,7 +187598,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -187456,7 +187669,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -187788,7 +188002,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -199214,7 +199429,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -199300,7 +199516,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -199386,7 +199603,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -199472,7 +199690,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -199558,7 +199777,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -199644,7 +199864,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -199730,7 +199951,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -199816,7 +200038,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -199902,7 +200125,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -199988,7 +200212,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -200074,7 +200299,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -200160,7 +200386,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -200249,7 +200476,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -200335,7 +200563,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -200426,7 +200655,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -200517,7 +200747,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -200606,7 +200837,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -200695,7 +200927,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -200784,7 +201017,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -200874,7 +201108,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -200964,7 +201199,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -201053,7 +201289,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -201142,7 +201379,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -201236,7 +201474,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -201326,7 +201565,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -201423,7 +201663,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -201512,7 +201753,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -201602,7 +201844,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -201692,7 +201935,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -201972,7 +202216,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -202059,7 +202304,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -202146,7 +202392,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -202233,7 +202480,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -202320,7 +202568,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -202407,7 +202656,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -202494,7 +202744,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -202581,7 +202832,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -205524,7 +205776,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -205598,7 +205851,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -205672,7 +205926,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -205746,7 +206001,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -205836,7 +206092,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -205925,7 +206182,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -206014,7 +206272,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -206103,7 +206362,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -206193,7 +206453,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -206280,7 +206541,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -206367,7 +206629,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -206454,7 +206717,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -206541,7 +206805,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -206628,7 +206893,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -206715,7 +206981,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -206802,7 +207069,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -206897,7 +207165,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -206968,7 +207237,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -207056,7 +207326,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -207143,7 +207414,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -207230,7 +207502,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -207323,7 +207596,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -207394,7 +207668,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -207482,7 +207757,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -207846,7 +208122,8 @@
     "DL-309",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -208281,7 +208558,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -208409,7 +208687,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (183 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (184 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -208516,7 +208794,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -208592,7 +208871,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -208667,7 +208947,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -208743,7 +209024,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -208829,7 +209111,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -208910,7 +209193,8 @@
     "DL-308",
     "DL-310",
     "DL-312",
-    "DL-313"
+    "DL-313",
+    "DL-314"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -208918,6 +209202,371 @@
     "responsibilities": [
      "FR-10",
      "FR-04"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "The household must be able to choose where a Place plays music (*Play Media*) apart from where it speaks (*Spoken response output*), from the same speakers. Until it does, music must play on the speaker for spoken answers, and the page must say so.",
+   "feature": "CAP-003",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/room-configuration-contract.md",
+    "section": "The three participation states > Where music plays, and what is lowered (DL-314)",
+    "line": 285,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/room-configuration-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "de52fb61cf2722eb",
+   "id": "BW-REQ-2667",
+   "status": "ACTIVE",
+   "title": "The household must be able to choose where a Place plays music (*Play Media*) apart from where it speaks (*...",
+   "function": "BW-FN-03",
+   "product": "BehavesWell Core",
+   "release_class": "R1-FOUNDATION",
+   "release": "1.0",
+   "component": "CMP-FND",
+   "decisions": [
+    "DL-314"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [
+    226
+   ],
+   "work_packages": [
+    "WP-13",
+    "WP-15",
+    "WP-19"
+   ],
+   "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [
+    "tests/components/htbw/test_room_volumes.py::test_music_has_a_speaker_of_its_own"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "implementation": {
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
+    "modules": [
+     "custom_components/htbw/commissioning.py",
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/frontend/places.js",
+     "custom_components/htbw/room_config.py",
+     "custom_components/htbw/storage.py",
+     "custom_components/htbw/websocket.py"
+    ]
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DEC-03",
+    "DEC-04",
+    "DEC-05",
+    "DEC-06",
+    "DEC-07",
+    "DEC-16",
+    "DL-221",
+    "DL-222",
+    "DL-225",
+    "DL-226",
+    "DL-273",
+    "DL-276",
+    "DL-277"
+   ],
+   "requirement_class": "CONFIRMED REQUIREMENT",
+   "architecture": {
+    "responsibility": "FR-03",
+    "responsibilities": [
+     "FR-03",
+     "FR-01",
+     "FR-02",
+     "FR-18"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Music that is asked for, moved or follows a Person, the Resume Volume and its learning must use the *Play Media* speaker only. Spoken answers and the Announce Volume must use the *Spoken response output* speaker only.",
+   "feature": "CAP-003",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/room-configuration-contract.md",
+    "section": "The three participation states > Where music plays, and what is lowered (DL-314)",
+    "line": 288,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/room-configuration-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "62844dffc632edaf",
+   "id": "BW-REQ-2668",
+   "status": "ACTIVE",
+   "title": "Music that is asked for, moved or follows a Person, the Resume Volume and its learning must use the *Play M...",
+   "function": "BW-FN-03",
+   "product": "BehavesWell Core",
+   "release_class": "R1-FOUNDATION",
+   "release": "1.0",
+   "component": "CMP-FND",
+   "decisions": [
+    "DL-314"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [
+    226
+   ],
+   "work_packages": [
+    "WP-13",
+    "WP-15",
+    "WP-19"
+   ],
+   "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [
+    "tests/components/htbw/test_music.py::test_a_merged_place_plays_and_answers_on_each_rooms_own",
+    "tests/components/htbw/test_music.py::test_answers_and_music_choose_their_speakers_apart",
+    "tests/components/htbw/test_room_volumes.py::test_every_speaker_in_the_vocabulary_drops_and_one_answers",
+    "tests/components/htbw/test_room_volumes.py::test_music_has_a_speaker_of_its_own"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "implementation": {
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
+    "modules": [
+     "custom_components/htbw/commissioning.py",
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/frontend/places.js",
+     "custom_components/htbw/room_config.py",
+     "custom_components/htbw/storage.py",
+     "custom_components/htbw/websocket.py"
+    ]
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DEC-03",
+    "DEC-04",
+    "DEC-05",
+    "DEC-06",
+    "DEC-07",
+    "DEC-16",
+    "DL-221",
+    "DL-222",
+    "DL-225",
+    "DL-226",
+    "DL-273",
+    "DL-276",
+    "DL-277"
+   ],
+   "requirement_class": "CONFIRMED REQUIREMENT",
+   "architecture": {
+    "responsibility": "FR-03",
+    "responsibilities": [
+     "FR-03",
+     "FR-01",
+     "FR-02",
+     "FR-18"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "While a voice assistant in the Place listens and answers, every speaker in the Place's vocabulary that is playing must drop by Duck % and then return, whether or not it is chosen for anything. A speaker known to Home Assistant twice must drop once.",
+   "feature": "CAP-003",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/room-configuration-contract.md",
+    "section": "The three participation states > Where music plays, and what is lowered (DL-314)",
+    "line": 290,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/room-configuration-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "75cf60d9793f675f",
+   "id": "BW-REQ-2669",
+   "status": "ACTIVE",
+   "title": "While a voice assistant in the Place listens and answers, every speaker in the Place's vocabulary that is p...",
+   "function": "BW-FN-03",
+   "product": "BehavesWell Core",
+   "release_class": "R1-FOUNDATION",
+   "release": "1.0",
+   "component": "CMP-FND",
+   "decisions": [
+    "DL-314"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [
+    226
+   ],
+   "work_packages": [
+    "WP-13",
+    "WP-15",
+    "WP-19"
+   ],
+   "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [
+    "tests/components/htbw/test_room_volumes.py::test_every_speaker_in_the_vocabulary_drops_and_one_answers",
+    "tests/components/htbw/test_room_volumes.py::test_one_speaker_known_twice_drops_once",
+    "tests/components/htbw/test_room_volumes.py::test_speakers_in_the_vocabulary_drop_with_none_chosen"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "implementation": {
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
+    "modules": [
+     "custom_components/htbw/commissioning.py",
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/frontend/places.js",
+     "custom_components/htbw/room_config.py",
+     "custom_components/htbw/storage.py",
+     "custom_components/htbw/websocket.py"
+    ]
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DEC-03",
+    "DEC-04",
+    "DEC-05",
+    "DEC-06",
+    "DEC-07",
+    "DEC-16",
+    "DL-221",
+    "DL-222",
+    "DL-225",
+    "DL-226",
+    "DL-273",
+    "DL-276",
+    "DL-277"
+   ],
+   "requirement_class": "CONFIRMED REQUIREMENT",
+   "architecture": {
+    "responsibility": "FR-03",
+    "responsibilities": [
+     "FR-03",
+     "FR-01",
+     "FR-02",
+     "FR-18"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Music playing on one speaker must not be taken to a speaker group that is used only for answers.",
+   "feature": "CAP-003",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/room-configuration-contract.md",
+    "section": "The three participation states > Where music plays, and what is lowered (DL-314)",
+    "line": 292,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/room-configuration-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "e3adeb4027976b91",
+   "id": "BW-REQ-2670",
+   "status": "ACTIVE",
+   "title": "Music playing on one speaker must not be taken to a speaker group that is used only for answers.",
+   "function": "BW-FN-03",
+   "product": "BehavesWell Core",
+   "release_class": "R1-FOUNDATION",
+   "release": "1.0",
+   "component": "CMP-FND",
+   "decisions": [
+    "DL-314"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [
+    226
+   ],
+   "work_packages": [
+    "WP-13",
+    "WP-15",
+    "WP-19"
+   ],
+   "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [
+    "tests/components/htbw/test_music.py::test_answers_and_music_choose_their_speakers_apart"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "implementation": {
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
+    "modules": [
+     "custom_components/htbw/commissioning.py",
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/frontend/places.js",
+     "custom_components/htbw/room_config.py",
+     "custom_components/htbw/storage.py",
+     "custom_components/htbw/websocket.py"
+    ]
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DEC-03",
+    "DEC-04",
+    "DEC-05",
+    "DEC-06",
+    "DEC-07",
+    "DEC-16",
+    "DL-221",
+    "DL-222",
+    "DL-225",
+    "DL-226",
+    "DL-273",
+    "DL-276",
+    "DL-277"
+   ],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-03",
+    "responsibilities": [
+     "FR-03",
+     "FR-01",
+     "FR-02",
+     "FR-18"
     ],
     "role": "R1 home",
     "coverage": "HOME",

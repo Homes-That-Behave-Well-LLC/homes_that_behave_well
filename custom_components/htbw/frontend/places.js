@@ -62,6 +62,13 @@ export const FUNCTION_FIELDS = Object.freeze([
     ]),
   }),
   Object.freeze({
+    function: "music",
+    fields: Object.freeze([
+      Object.freeze({ key: "music", kind: "entities" }),
+      Object.freeze({ key: "music_devices", kind: "devices" }),
+    ]),
+  }),
+  Object.freeze({
     function: "interface",
     fields: Object.freeze([Object.freeze({ key: "interface", kind: "devices" })]),
   }),
@@ -437,7 +444,8 @@ function together() {
   return { together: true, exists: true, label: STRINGS.places.together.all };
 }
 
-// status: not_configured | automatic | selected | chosen | choose.
+// status: not_configured | automatic | selected | chosen | follows | choose.
+// follows: music uses the speaker for spoken answers until one is chosen for it (DL-314).
 // choices: the household's unsaved choices, { fn: { field, id } }.
 export function roleState(place, choices, fn) {
   const detail = detailFor(place, fn);
@@ -460,7 +468,7 @@ export function roleState(place, choices, fn) {
     return { status: "selected", choice: detail.together.all ? together() : { ...together(), some: true, label: STRINGS.places.together.some(listed(detail.together.chosen)) }, candidates };
   }
   const selected = detail.selected ? find(detail.selected) : null;
-  return selected ? { status: "selected", choice: selected, candidates } : { status: "choose", choice: null, candidates };
+  return { status: selected ? "selected" : detail.follows ? "follows" : "choose", choice: selected, candidates };
 }
 
 export const ROLE_FUNCTIONS = Object.freeze(FUNCTION_FIELDS.map((group) => group.function));
@@ -511,6 +519,7 @@ export function sameAsSaved(place, fn, choice) {
 const ROLE_ICONS = Object.freeze({
   voice_input: "microphone",
   spoken_response_output: "speaker",
+  music: "music",
   interface: "tablet",
   physical_remote: "remote",
 });
@@ -572,16 +581,19 @@ function roleRow(place, form, fn, { editable, disabled, extra = "" }) {
   const candidates = state.candidates;
   let value;
   let note = "";
-  const both = fn === "spoken_response_output" ? detailFor(place, fn).together : null;
-  if (fn === "spoken_response_output" && place.together && (!both || !editable)) {
-    value = togetherValue(place.together);
+  const both = detailFor(place, fn).together ?? null;
+  const view = place.together?.[fn] ?? null;
+  if (view && (!both || !editable)) {
+    value = togetherValue(view);
   } else if (!candidates.length) {
     value = html`<span class="subject-meta">${STRINGS.places.notConfigured}</span>`;
   } else if (candidates.length === 1 || !editable) {
     const shown = state.choice;
     value = shown
       ? html`<span class="setup-value">${shown.label}</span>${shown.exists ? "" : tag(STRINGS.places.unavailableTag, true)}`
-      : html`<span class="warning">${STRINGS.places.roleChooseDefault}</span>`;
+      : state.status === "follows"
+        ? html`<span class="setup-value">${STRINGS.places.roleSame}</span>`
+        : html`<span class="warning">${STRINGS.places.roleChooseDefault}</span>`;
   } else {
     value = combobox({
       key: `role:${fn}`,
@@ -602,10 +614,12 @@ function roleRow(place, form, fn, { editable, disabled, extra = "" }) {
       note = html`<p class="role-status">${STRINGS.places.notSavedTag}</p>`;
     } else if (state.status === "choose") {
       note = html`<p class="role-status warning">${STRINGS.places.roleChooseDefault}</p>`;
+    } else if (state.status === "follows") {
+      note = html`<p class="role-status subject-meta">${STRINGS.places.roleFollows}</p>`;
     } else if (!state.choice.exists) {
       note = html`<p class="role-status warning">${STRINGS.places.roleUnavailable(state.choice.label)}</p>`;
     }
-    const about = both?.chosen.length && place.together ? togetherNotes(place.together) : [];
+    const about = both?.chosen.length && view ? togetherNotes(view) : [];
     if (both && (state.choice?.some || (state.choice && candidateValue(state.choice) === TOGETHER))) {
       about.push(STRINGS.places.together.echo); // Able to sync isn't always in step (DL-310).
     }

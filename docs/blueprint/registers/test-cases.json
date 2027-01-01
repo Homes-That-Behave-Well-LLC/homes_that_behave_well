@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1898,
-  "cited": 324,
-  "file_level_only": 1574
+  "cases": 1905,
+  "cited": 325,
+  "file_level_only": 1580
  },
  "entries": [
   {
@@ -10973,6 +10973,49 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
+   "id": "tests/components/htbw/test_music.py::test_answers_and_music_choose_their_speakers_apart",
+   "file": "tests/components/htbw/test_music.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2670, BW-REQ-2668: a group for answers leaves music alone.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2668",
+    "BW-REQ-2670"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_music.py::test_a_merged_place_plays_and_answers_on_each_rooms_own",
+   "file": "tests/components/htbw/test_music.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2668: each Room's choice for each; the group is for the music.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2668"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
    "id": "tests/components/htbw/test_music.py::test_a_rooms_group_gives_way_to_a_merged_one",
    "file": "tests/components/htbw/test_music.py",
    "runner": "pytest",
@@ -19360,6 +19403,92 @@
    "owner_acceptance": "not recorded",
    "requirements": [
     "BW-REQ-2617"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_volumes.py::test_every_speaker_in_the_vocabulary_drops_and_one_answers",
+   "file": "tests/components/htbw/test_room_volumes.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2669, BW-REQ-2668: the television too; one speaker answers.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2668",
+    "BW-REQ-2669"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_volumes.py::test_speakers_in_the_vocabulary_drop_with_none_chosen",
+   "file": "tests/components/htbw/test_room_volumes.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2669: nothing chosen for answers: they drop, and the voice assistant answers.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2669"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_volumes.py::test_one_speaker_known_twice_drops_once",
+   "file": "tests/components/htbw/test_room_volumes.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2669: its brand's entity and Music Assistant's are one speaker, with one volume.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2669"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_volumes.py::test_music_has_a_speaker_of_its_own",
+   "file": "tests/components/htbw/test_room_volumes.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2667, BW-REQ-2668: its Resume Volume is learned there, and answers stay on theirs.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2667",
+    "BW-REQ-2668"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -36357,10 +36486,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/places.test.mjs::Room Interaction: exactly four rows; one commissioned resource each is used, as plain text",
+   "id": "tests/frontend/places.test.mjs::Room Interaction: exactly five rows; one commissioned resource each is used, as plain text",
    "file": "tests/frontend/places.test.mjs",
    "runner": "node:test",
-   "behaviour": "Room Interaction: exactly four rows; one commissioned resource each is used, as plain text",
+   "behaviour": "Room Interaction: exactly five rows; one commissioned resource each is used, as plain text",
    "cites": [],
    "components": [
     "CMP-APP"
@@ -36482,6 +36611,32 @@
    "runner": "node:test",
    "behaviour": "Room Interaction: an unavailable resource in use is marked, never silently replaced",
    "cites": [],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-001",
+    "CAP-003"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/places.test.mjs::Play Media: music plays on the Spoken response output speaker until one is chosen (DL-314; BW-REQ-2667)",
+   "file": "tests/frontend/places.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Play Media: music plays on the Spoken response output speaker until one is chosen (DL-314; BW-REQ-2667)",
+   "cites": [
+    "DL-314"
+   ],
    "components": [
     "CMP-APP"
    ],
@@ -41513,8 +41668,8 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 488,
+  "REQUIREMENT": 494,
   "UNRESOLVED": 764,
-  "FEATURE-LEVEL ONLY": 646
+  "FEATURE-LEVEL ONLY": 647
  }
 }

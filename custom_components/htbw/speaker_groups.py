@@ -37,7 +37,7 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers.event import async_track_time_interval
 
 from .commissioning import merged_places
-from .const import MERGED_ID_PREFIX, STORE_TRUTH, StoreCondition
+from .const import MERGED_ID_PREFIX, STORE_TRUTH, InteractionFunction, StoreCondition
 from .models import HTBWConfigEntry
 from .music_source import (
     async_act,
@@ -55,10 +55,12 @@ from .music_source import (
 )
 from .room_audio import async_restore, async_start_at_resume
 from .room_volumes import (
+    MUSIC,
     SECTION_ROOM_VOLUMES,
     SECTION_SPEAKER_GROUPS,
     active_place,
-    chosen_speakers,
+    answer_speakers,
+    group_speakers,
     place_speakers,
     room_together,
     speaker_group,
@@ -143,7 +145,7 @@ def _rooms(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, str]:
         for record in entry.runtime_data.records
         if (area := areas.async_get_area(record.key)) is not None
         and active_place(entry, record.key) == record.key
-        and len(chosen_speakers(hass, entry, record.key)) > 1
+        and group_speakers(hass, entry, record.key)
     }
 
 
@@ -160,7 +162,7 @@ async def async_align(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:
         await _async_forget_volumes(entry, places)
         try:
             places |= (rooms := _rooms(hass, entry))
-            speakers = {p: chosen_speakers(hass, entry, p) for p in places}
+            speakers = {p: group_speakers(hass, entry, p) for p in places}
         except KeyError, TypeError, ValueError:
             return
         hass.data[_KNOWN] = set(held)
@@ -181,7 +183,7 @@ async def async_align(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:
         for place_id, (name, members) in wanted.items():
             # In one Room, speakers out of sync would echo.
             if place_id not in kept and (
-                place_id not in rooms or sync_problem(hass, list(speakers[place_id])) is None
+                place_id not in rooms or sync_problem(hass, speakers[place_id]) is None
             ):
                 await _async_make(hass, entry, Group(place_id, name, members))
         hass.data[_KNOWN] = set(truth_section(entry, SECTION_SPEAKER_GROUPS) or {})
@@ -235,7 +237,10 @@ async def _async_make(hass: HomeAssistant, entry: HTBWConfigEntry, group: Group)
     if (target := player_named(hass, group_id)) is None:
         return
     # One Room's music spreads to all. Two Rooms' different music carries on as it is.
-    speakers = [s for s in place_speakers(hass, entry, group.place_id) if _playing(hass, s)]
+    used = place_speakers(hass, entry, group.place_id)
+    if len(used) < 2:
+        return  # A Room's group for answers only: its music stays where it is.
+    speakers = [s for s in used if _playing(hass, s)]
     origin = player_for(hass, speakers[0]) if len(speakers) == 1 else None
     if origin is None or not has_queue(hass, origin):
         return
@@ -326,15 +331,33 @@ def sync_problem(hass: HomeAssistant, speakers: list[str]) -> tuple[str, list[st
     return "apart", speakers if len(best) == 1 else [s for s in speakers if s not in best]
 
 
-def together_choice(
+def may_play_together(
     hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str, speakers: list[str]
+) -> tuple[str, list[str]] | None:
+    """``sync_problem``, unless this Room uses just these together already."""
+    if set(group_speakers(hass, entry, place_id)) == set(speakers):
+        return None
+    return sync_problem(hass, speakers)
+
+
+def together_choice(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    place_id: str,
+    speakers: list[str],
+    function: InteractionFunction,
+    *,
+    follows: bool,
 ) -> dict[str, Any] | None:
-    """Whether a Room may use all these speakers together, for Setup; None with fewer than two."""
+    """Whether a Room may use all these speakers together, for Setup; None with fewer than two.
+
+    ``follows``: nothing was chosen for this role itself.
+    """
     if place_id.startswith(MERGED_ID_PREFIX) or len(speakers) < 2:
         return None
-    chosen = room_together(hass, entry, place_id)
+    chosen = [] if follows else room_together(hass, entry, place_id, function)
     everyone = set(chosen) == set(speakers)
-    problem = None if everyone else sync_problem(hass, speakers)
+    problem = may_play_together(hass, entry, place_id, speakers)
     return {
         "chosen": [_named(hass, s) for s in chosen],
         "all": everyone,
@@ -345,22 +368,28 @@ def together_choice(
 
 
 def together_view(
-    hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    place_id: str,
+    function: InteractionFunction = MUSIC,
 ) -> dict[str, Any] | None:
     """How a Place's speakers work as one; None while it uses fewer than two together."""
     merged = place_id.startswith(MERGED_ID_PREFIX)
-    speakers = (
-        list(place_speakers(hass, entry, place_id))
-        if merged
-        else room_together(hass, entry, place_id)
-    )
+    group = speaker_group(hass, entry, place_id)
+    if not merged:
+        speakers = room_together(hass, entry, place_id, function)
+    elif function is MUSIC:
+        speakers = list(place_speakers(hass, entry, place_id))
+    else:
+        speakers, _ = answer_speakers(hass, entry, place_id)
     if len(speakers) < 2:
         return None
+    if function is not MUSIC and answer_speakers(hass, entry, place_id)[1] is None:
+        group = None  # It is for other speakers than these.
 
     def _name(speaker: str) -> str:
         return _named(hass, speaker)
 
-    group = speaker_group(hass, entry, place_id)
     state = hass.states.get(group[1]) if group is not None else None
     # Only a group that plays says who plays along.
     playing = state is not None and state.state == STATE_PLAYING

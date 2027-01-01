@@ -218,6 +218,8 @@ export const STRINGS = Object.freeze({
     refreshFailed: "Saved, but this page could not be refreshed.",
     roleUnavailable: (name) => `${name} is unavailable in Home Assistant. Choose a replacement.`,
     roleChooseDefault: "Needs attention: choose one.",
+    roleSame: "Same as Spoken response output",
+    roleFollows: "Music plays on the Spoken response output speaker until you choose one here.",
     searchTargets: "Search devices and entities",
     searchLabels: "Search Labels",
     noMatches: "No matches.",
@@ -734,7 +736,7 @@ export const STRINGS = Object.freeze({
       names: Object.freeze({ resume: "Resume volume", duck: "Duck", announce: "Announce volume" }),
       hints: Object.freeze({
         resume: "The volume music starts at when you ask for it here.",
-        duck: "How far music drops while you speak to the home.",
+        duck: "How far every speaker here drops while you speak to the home.",
         announce: "How loud answers are.",
       }),
       percent: (n) => `${n}%`,
@@ -841,6 +843,7 @@ export const STRINGS = Object.freeze({
   functions: Object.freeze({
     voice_input: "Voice input",
     spoken_response_output: "Spoken response output",
+    music: "Play Media",
     interface: "Interface",
     physical_remote: "Physical remote",
   }),

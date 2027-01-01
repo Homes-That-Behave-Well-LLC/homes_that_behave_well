@@ -81,7 +81,12 @@ from .foundation import reference_exists
 from .function_permissions import OPERATIONS as FUNCTION_OPERATIONS
 from .home_resources import HomeResourceError, async_save_home_resources
 from .household import async_commit
-from .interaction import DefaultChoice, InteractionError, validate_interaction
+from .interaction import (
+    TOGETHER_ROLES,
+    DefaultChoice,
+    InteractionError,
+    validate_interaction,
+)
 from .inventory import build_inventory
 from .light_levels import LightLevelError, async_set_light, lights_view
 from .models import HTBWConfigEntry
@@ -132,7 +137,12 @@ from .room_volumes import (
 )
 from .security_levels import SecurityLevelError
 from .speaker import voice_reach
-from .speaker_groups import async_align_soon, sync_problem, together_choice, together_view
+from .speaker_groups import (
+    async_align_soon,
+    may_play_together,
+    together_choice,
+    together_view,
+)
 from .storage import PlaceRecord, new_place_id, put
 from .subjects import (
     get_place,
@@ -357,19 +367,26 @@ async def ws_places_get(
     # What each of its lights comes back to (DL-305), for whoever may see them.
     place["lights"] = lights_view(hass, entry, msg["area_id"], connection.user)
     # A Merged Place's speakers as one (DL-301), for the same people.
-    place["together"] = (
-        together_view(hass, entry, msg["area_id"]) if place["volumes"] is not None else None
-    )
-    if (spoken := (place.get("interaction") or {}).get("spoken_response_output")) is not None:
+    place["together"] = {
+        function.value: view
+        for function in TOGETHER_ROLES
+        if place["volumes"] is not None
+        and (view := together_view(hass, entry, msg["area_id"], function)) is not None
+    }
+    for function in TOGETHER_ROLES:
+        if (role := (place.get("interaction") or {}).get(function.value)) is None:
+            continue
         # Whether its speakers may be used together (DL-308), for who sets it up.
         speakers = [
             s
-            for c in spoken["candidates"]
+            for c in role["candidates"]
             if (s := speaker_entity(hass, FIELD_REFERENCES[c["field"]][1], c["id"])) is not None
         ]
-        choice = together_choice(hass, entry, msg["area_id"], speakers)
-        if choice is not None and len(speakers) == len(spoken["candidates"]):
-            spoken["together"] = choice
+        choice = together_choice(
+            hass, entry, msg["area_id"], speakers, function, follows="follows" in role
+        )
+        if choice is not None and len(speakers) == len(role["candidates"]):
+            role["together"] = choice
     if "capability_ids" in place:
         # Home Assistant's own names for the derived capabilities (DL-242).
         place["capability_names"] = await async_capability_names(hass, place["capability_ids"])
@@ -939,7 +956,8 @@ def _interaction_input(
                 speakers = [s for kind, ref in choice if (s := speaker_entity(hass, kind, ref))]
                 if len(holders) != 1 or len(speakers) != len(choice):
                     raise InteractionError("invalid", "together")
-                if sync_problem(hass, speakers) is not None:
+                entry = household_entry(hass)
+                if entry is None or may_play_together(hass, entry, holders[0].key, speakers):
                     raise InteractionError("not_in_sync")
         return defaults
     except InteractionError as err:

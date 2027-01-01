@@ -291,7 +291,7 @@ executes nothing.
   resource is commissioned once, and its relationship is reused by every consumer that applies, with no
   competing assignment registry. The card's fields are labelled *Capability* and *Filter by Labels*,
   replacing DL-164's wording above.
-- **Room Interaction defaults.** The four functions stay at the top of Place Foundation. A confirmed
+- **Room Interaction defaults.** The five functions (four until DL-314) stay at the top of Place Foundation. A confirmed
   Room Interaction default is never silently changed by adding a resource. An unavailable default is
   kept and marked as needing attention. Removing a default requires a governed replacement, and
   another resource is never silently selected. Existing bindings, such as the Den's, are kept as they
@@ -345,7 +345,7 @@ executes nothing.
   Home Assistant Companion App (`mobile_app`) or Fully Kiosk Browser (`fully_kiosk`) only, stored as
   a group's `device_ids`. Media is unchanged. Membership is a candidate, never a role binding.
 - **Single commissioning interface.** Room Interaction draws only on stored records and commissioned
-  members. Its four roles sit above Devices & Capabilities on the Place's Foundation perspective.
+  members. Its roles, five since DL-314, sit above Devices & Capabilities on the Place's Foundation perspective.
 - **Mold.** The two scales stay separate. The Asset Intelligence score drives no high-severity alert
   or autonomous decision, is not silently removed, and needs replacement or validation. No change
   in Slice 2.

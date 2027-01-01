@@ -18,10 +18,12 @@ from .models import RoomInteractionFunctionAssignment
 
 CONF_VOICE_INPUT = InteractionFunction.VOICE_INPUT.value
 CONF_SPOKEN_RESPONSE_OUTPUT = InteractionFunction.SPOKEN_RESPONSE_OUTPUT.value
+CONF_MUSIC = InteractionFunction.MUSIC.value
 CONF_INTERFACE = InteractionFunction.INTERFACE.value
 CONF_PHYSICAL_REMOTE = InteractionFunction.PHYSICAL_REMOTE.value
 CONF_VOICE_INPUT_DEVICES = "voice_input_devices"
 CONF_SPOKEN_RESPONSE_OUTPUT_DEVICES = "spoken_response_output_devices"
+CONF_MUSIC_DEVICES = "music_devices"
 CONF_PHYSICAL_REMOTE_DEVICES = "physical_remote_devices"
 
 FIELD_REFERENCES: dict[str, tuple[InteractionFunction, ReferenceType]] = {
@@ -30,6 +32,7 @@ FIELD_REFERENCES: dict[str, tuple[InteractionFunction, ReferenceType]] = {
         InteractionFunction.SPOKEN_RESPONSE_OUTPUT,
         ReferenceType.ENTITY_ID,
     ),
+    CONF_MUSIC: (InteractionFunction.MUSIC, ReferenceType.ENTITY_ID),
     CONF_INTERFACE: (InteractionFunction.INTERFACE, ReferenceType.DEVICE_ID),
     CONF_PHYSICAL_REMOTE: (InteractionFunction.PHYSICAL_REMOTE, ReferenceType.ENTITY_ID),
     CONF_VOICE_INPUT_DEVICES: (InteractionFunction.VOICE_INPUT, ReferenceType.DEVICE_ID),
@@ -37,6 +40,7 @@ FIELD_REFERENCES: dict[str, tuple[InteractionFunction, ReferenceType]] = {
         InteractionFunction.SPOKEN_RESPONSE_OUTPUT,
         ReferenceType.DEVICE_ID,
     ),
+    CONF_MUSIC_DEVICES: (InteractionFunction.MUSIC, ReferenceType.DEVICE_ID),
     CONF_PHYSICAL_REMOTE_DEVICES: (InteractionFunction.PHYSICAL_REMOTE, ReferenceType.DEVICE_ID),
 }
 
@@ -45,6 +49,7 @@ FIELD_REFERENCES: dict[str, tuple[InteractionFunction, ReferenceType]] = {
 FIELD_DOMAINS: dict[str, tuple[str, ...] | None] = {
     CONF_VOICE_INPUT: None,
     CONF_SPOKEN_RESPONSE_OUTPUT: ("media_player",),
+    CONF_MUSIC: ("media_player",),
     CONF_PHYSICAL_REMOTE: ("remote", "event", "button"),
 }
 

@@ -5,7 +5,8 @@ it can't know: which Place is meant, who asks and what they may do, and how loud
 
 - **Two permissions.** *Music & Audio* decides who may choose music, and *Media* who may use
   that Place's speaker. Pausing, skipping and the volume need only the speaker's.
-- **Where.** The Place's *Spoken response output* speaker, or a Merged Place's all together.
+- **Where.** The Place's *Play Media* speaker, else its *Spoken response output* one (DL-314),
+  or a Merged Place's all together.
 - **How loud.** Music that starts where none was playing starts at the Resume Volume. Where some
   was playing, the volume stays as somebody had it.
 - **Never a guess.** Only something that carries the words asked for is played.
@@ -231,7 +232,8 @@ def _active(hass: HomeAssistant, entry: HTBWConfigEntry, room: Room) -> tuple[st
     The speakers it uses go before its others. The second is the speaker itself.
     """
     speakers = list(place_speakers(hass, entry, room.place_id))
-    if len(speakers) > 1 and (group := speaker_group(hass, entry, room.place_id)) is not None:
+    # Also while it still plays after the household chose one speaker for music.
+    if (group := speaker_group(hass, entry, room.place_id)) is not None:
         speakers.insert(0, group[1])
     for wanted in (STATE_PLAYING, STATE_PAUSED):
         for speaker in speakers:
@@ -954,7 +956,7 @@ async def async_music(
             return Reply(
                 Result.ANSWERED,
                 f"There's no speaker to use in {the(place.names[0])}. It's chosen in its Setup, "
-                "as Spoken response output.",
+                "as Play Media or Spoken response output.",
             )
     if (no := _refusal(hass, entry, asker, asked.act, places)) is not None:
         return no

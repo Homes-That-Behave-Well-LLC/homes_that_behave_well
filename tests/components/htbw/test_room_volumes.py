@@ -61,6 +61,7 @@ SPEAKER, SECOND, SATELLITE = (
     "assist_satellite.den",
 )
 ANNOUNCES = int(MediaPlayerEntityFeature.MEDIA_ANNOUNCE | MediaPlayerEntityFeature.VOLUME_SET)
+_SPEAKER_ROLES = ("spoken_response_output", "music")
 STARTS = {"resume": None, "duck": 50, "announce": 40}
 
 
@@ -521,6 +522,112 @@ async def test_speakers_playing_together_in_the_place_drop_together(sound: Sound
     )
     await sound.satellite("idle")
     assert (sound.level(), sound.level(SECOND)) == (0.4, 0.6)
+
+
+async def _two(sound: Sound, **choices: str) -> Any:
+    """A television beside the Den's speaker, and what each is chosen for."""
+    if er.async_get(sound.hass).async_get(SECOND) is None:
+        _add(sound.hass, SECOND, sound.house.den, "synthetic")
+        sound.set("idle", 0.6, SECOND)
+    speakers = {"name": "Speaker", "capability": "media", "entity_ids": [SPEAKER, SECOND]}
+    await _ok(
+        sound.house.sam,
+        {
+            "type": "htbw/rooms/update",
+            "area_id": sound.house.den,
+            "vocabulary": [speakers],
+            "selections": {role: [SPEAKER, SECOND] for role in choices},
+            "defaults": {role: {"field": role, "id": s} for role, s in choices.items()},
+        },
+    )
+    await sound.hass.async_block_till_done()
+    sound.did.clear()
+    sent = {"type": COMMAND_PLACES_GET, "area_id": sound.house.den}
+    return await _ok(sound.house.sam, sent)
+
+
+async def test_every_speaker_in_the_vocabulary_drops_and_one_answers(sound: Sound) -> None:
+    """BW-REQ-2669, BW-REQ-2668: the television too; one speaker answers."""
+    place = await _two(sound, spoken_response_output=SPEAKER)
+    assert place["interaction"]["music"]["follows"] == "spoken_response_output"
+    summary = place["room"]["functions"]
+    assert summary["music"] == summary["spoken_response_output"]
+    sound.set("playing", 0.4)
+    sound.set("playing", 0.6, SECOND)
+    await sound.satellite("listening")
+    assert (sound.level(), sound.level(SECOND)) == (0.2, 0.3)
+    assert _said(await sound.ask()) == ""
+    assert [d[1] for d in sound.did if d[0] == "play"] == [SPEAKER]
+    await sound.later(60)
+    assert (sound.level(), sound.level(SECOND)) == (0.4, 0.6)
+    await sound.satellite("idle")
+    # Only the television plays.
+    sound.set("idle", 0.4)
+    await sound.satellite("listening")
+    assert (sound.level(), sound.level(SECOND)) == (0.4, 0.3)
+    await sound.satellite("idle")
+    assert sound.level(SECOND) == 0.6
+    # Its own level is never learned for the Room.
+    sound.set("playing", 0.7, SECOND)
+    await sound.later(3601)
+    assert (await sound.volumes())["resume"] is None
+
+
+async def test_speakers_in_the_vocabulary_drop_with_none_chosen(sound: Sound) -> None:
+    """BW-REQ-2669: nothing chosen for answers: they drop, and the voice assistant answers."""
+    place = await _two(sound)
+    assert place["interaction"]["spoken_response_output"]["selected"] is None
+    sound.set("playing", 0.6, SECOND)
+    await sound.satellite("listening")
+    assert sound.level(SECOND) == 0.3
+    assert _said(await sound.ask()) != ""
+    await sound.satellite("idle")
+    assert sound.level(SECOND) == 0.6
+
+
+async def test_one_speaker_known_twice_drops_once(sound: Sound) -> None:
+    """BW-REQ-2669: its brand's entity and Music Assistant's are one speaker, with one volume."""
+    await _two(sound, spoken_response_output=SPEAKER)
+    registry = er.async_get(sound.hass)
+    twin = registry.async_get_or_create(
+        "media_player", "music_assistant", "den_second", suggested_object_id="den_second_music"
+    ).entity_id
+    speakers = {"name": "Speaker", "capability": "media", "entity_ids": [SPEAKER, SECOND, twin]}
+    sound.set("playing", 0.6, SECOND)
+    sound.set("playing", 0.6, twin)
+    await _ok(
+        sound.house.sam,
+        {"type": "htbw/rooms/update", "area_id": sound.house.den, "vocabulary": [speakers]},
+    )
+    sound.did.clear()
+    await sound.satellite("listening")
+    await sound.satellite("processing")
+    await sound.satellite("listening")
+    assert sound.did == [("volume", SECOND, 0.3)]
+
+
+async def test_music_has_a_speaker_of_its_own(sound: Sound) -> None:
+    """BW-REQ-2667, BW-REQ-2668: its Resume Volume is learned there, and answers stay on theirs."""
+    hass, entry, den = sound.hass, sound.house.entry, sound.house.den
+    place = await _two(sound, spoken_response_output=SPEAKER, music=SECOND)
+    chosen = {fn: place["interaction"][fn]["selected"]["id"] for fn in _SPEAKER_ROLES}
+    assert chosen == dict(zip(_SPEAKER_ROLES, (SPEAKER, SECOND), strict=True))
+    assert "follows" not in place["interaction"]["music"]
+    assert room_volumes.place_speakers(hass, entry, den) == {SECOND: den}
+    assert room_volumes.answer_speakers(hass, entry, den) == ([SPEAKER], None)
+    assert _said(await sound.ask()) == ""
+    assert [d[1] for d in sound.did if d[0] == "play"] == [SPEAKER]
+    await sound.later(60)
+    for speaker, level, learned in ((SPEAKER, 0.9, None), (SECOND, 0.5, 50)):
+        sound.set("playing", 0.1, speaker)
+        sound.set("playing", level, speaker)
+        await sound.hass.async_block_till_done()
+        await sound.later(3601)
+        assert (await sound.volumes())["resume"] == learned
+    # Taken out of the vocabulary, music is on the speaker for answers again.
+    one = {"name": "Speaker", "capability": "media", "entity_ids": [SPEAKER]}
+    await _ok(sound.house.sam, {"type": "htbw/rooms/update", "area_id": den, "vocabulary": [one]})
+    assert room_volumes.place_speakers(hass, entry, den) == {SPEAKER: den}
 
 
 async def test_nothing_stays_low_when_core_is_unloaded(sound: Sound) -> None:

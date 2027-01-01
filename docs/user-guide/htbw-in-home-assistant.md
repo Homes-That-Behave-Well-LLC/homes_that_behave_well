@@ -415,8 +415,11 @@ name would tell where you were.
   is already assigned. Home Assistant reports no capability for interface hardware, so every device is
   offered for **Interface**. Existing assignments are always kept, including ones from another Area.
   Saving an unchanged form changes nothing.
-- **All speakers together** (in Setup, under **Spoken response output**) uses every speaker in the room as one for music and
-  spoken answers. It needs Music Assistant, and is offered only when Music Assistant says the room's speakers can play in sync.
+- **Spoken response output** and **Play Media** (in Setup, under **Room Interaction**) are where the room answers you, and where
+  the music you ask for plays. They offer the same speakers: the ones in the room's vocabulary. For example, in a bedroom with
+  a pair of speakers and a television's soundbar, add all of them to the vocabulary and choose the pair for both. Until you
+  choose a speaker for **Play Media**, music plays on the **Spoken response output** speaker.
+- **All speakers together** (in Setup, under either of them) uses every speaker in the room as one. It needs Music Assistant, and is offered only when Music Assistant says the room's speakers can play in sync.
   That depends on how each speaker streams music, not on its make: two speakers of the same make may not fit, and two of
   different makes may. If they can't, Setup says why, and you choose one.
   - If you hear an echo, choose one of the speakers instead; Setup reminds you of this. Some speakers, often ones of different
@@ -428,11 +431,12 @@ name would tell where you were.
   - A speaker you add to the room later isn't included until you choose **All speakers together** again.
 - **Volume**, as **Resume**, **Duck** and **Announce**, is on the **Overview**, under **Spoken response output**, once a speaker is chosen. Anyone whose role can control
   that speaker can change them, and each change applies at once. All are from 0 to 100.
-  - **Resume**: the volume music starts at when you [ask for it](#music) in this room. Set it, or let BehavesWell
+  - **Resume**: the volume the **Play Media** speaker starts at when you [ask for it](#music) in this room. Set it, or let BehavesWell
     learn it: a volume somebody sets while music plays is remembered once it has stayed for the learning time. Until there
     is one, the speaker keeps the volume it has. Music started any other way, such as from a phone, isn't changed.
-  - **Duck**: how far music drops while you speak to a voice assistant here. It starts at 50, so music at 40 drops to 20, and
-    returns afterwards.
+  - **Duck**: how far every speaker in this room's vocabulary that is playing drops, while you speak to a voice assistant here
+    and while it answers. It starts at 50, so music at 40 drops to 20, and returns afterwards. A television is lowered too if
+    its speaker is in the vocabulary and Home Assistant shows it as playing.
   - **Announce**: how loud spoken answers are on the speaker. It starts at 40.
 - **Light levels** are on the **Overview** too, for each light in the vocabulary that can dim: the **Resume level**, and for a
   colored light the **Resume color**, that it comes back to when you ask BehavesWell to turn it on. Anyone whose role can control
@@ -705,7 +709,7 @@ thermostats and humidifiers.
 
 Needs Home Assistant's **Music Assistant** integration. After adding it, select **Refresh Capabilities** in **Entire Home** >
 **Setup** and accept **Music & Audio** for the Entire Home. Your speakers stay under **Media**. To play in a room, a role needs
-**Can control** for both. Each room plays on its **Spoken response output** speaker, or on all of them together if you chose that, which Music Assistant must have too. If you choose another speaker while music plays, "Stop the music" still
+**Can control** for both. Each room plays on its **Play Media** speaker (the **Spoken response output** one until you choose), or on all of them together if you chose that, which Music Assistant must have too. If you choose another speaker while music plays, "Stop the music" still
 stops the first one.
 
 | Ask | For example |
@@ -909,6 +913,7 @@ Assistant provide. For **Room interaction** you can assign:
 
 - **Voice input**: any entity, or any device.
 - **Spoken response output**: `media_player` entities, or any device.
+- **Play Media**: `media_player` entities, or any device.
 - **Interface**: any device.
 - **Physical remote**: `remote`, `event`, or `button` entities, or any device.
 
@@ -917,8 +922,8 @@ The App supports **amd64** and **aarch64** systems only.
 ## Known limitations
 
 - BehavesWell Core does not act on its own yet: it runs no automations. In Assist it does what is listed in
-  [Ask BehavesWell in Assist](#ask-behaveswell-in-assist). In a room with a speaker, it also lowers the music while you talk
-  to a voice assistant, and plays the answer.
+  [Ask BehavesWell in Assist](#ask-behaveswell-in-assist). In a room with a speaker, it also lowers what is playing while
+  you talk to a voice assistant, and plays the answer.
 - Devices are controlled one Place at a time; "all the lights in the house" isn't available yet.
 - Spoken requests that BehavesWell doesn't
   understand go to your AI source, which can play music by the same rules.

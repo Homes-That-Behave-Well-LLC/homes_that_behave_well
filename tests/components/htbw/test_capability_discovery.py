@@ -387,6 +387,7 @@ def _summary(place: dict[str, Any]) -> dict[str, Any]:
 NOTHING = {
     "voice_input": None,
     "spoken_response_output": None,
+    "music": None,
     "interface": None,
     "physical_remote": None,
     "temperature": None,
@@ -432,6 +433,7 @@ async def test_recommissioning_acceptance_sequence(
         **NOTHING,
         "voice_input": SATELLITE,
         "spoken_response_output": SONOS,
+        "music": SONOS,
         "temperature": AIRQ_T,
         "humidity": AIRQ_RH,
     }

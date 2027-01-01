@@ -25,11 +25,15 @@ const plain = (code) => {
   return words[0].toUpperCase() + words.slice(1);
 };
 
+const ROLE_CHANGES = ["interaction", "interaction_default", "function_name"];
+
 function itemLabel(change, view) {
   if (!change.item) {
     return null;
   }
-  const label = STRINGS.functions[change.item] ?? capabilityLabel(change.item, view);
+  // "music" is both what a speaker is used for and a capability: the change says which.
+  const role = ROLE_CHANGES.includes(change.field) ? STRINGS.functions[change.item] : null;
+  const label = role ?? capabilityLabel(change.item, view);
   return label === change.item ? plain(label) : label;
 }
 

@@ -77,7 +77,10 @@ from .vocabulary import SCOPE_PLACE
 
 SECTION_ROOM_VOLUMES = "room_volumes"
 SECTION_SPEAKER_GROUPS = "speaker_groups"
-CAPABILITY = ROLE_SOURCES[InteractionFunction.SPOKEN_RESPONSE_OUTPUT].capability
+# What a speaker is used for (DL-314): music, and spoken answers.
+MUSIC = InteractionFunction.MUSIC
+SPOKEN = InteractionFunction.SPOKEN_RESPONSE_OUTPUT
+CAPABILITY = ROLE_SOURCES[SPOKEN].capability
 HISTORY_LIMIT = 20
 VOLUMES = ("resume", "duck", "announce")
 _LIMIT = 100
@@ -290,11 +293,13 @@ def _holders(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> list
     return []
 
 
-def _speaker(hass: HomeAssistant, holders: list[Holder]) -> str | None:
-    """The one speaker in use for spoken answers, by entity_id."""
+def _speaker(
+    hass: HomeAssistant, holders: list[Holder], function: InteractionFunction
+) -> str | None:
+    """The one speaker in use for music or for spoken answers, by entity_id."""
     _, selected = project_role(
         hass,
-        InteractionFunction.SPOKEN_RESPONSE_OUTPUT,
+        function,
         union_groups(holders),
         [a for holder in holders for a in holder.assignments],
     )
@@ -317,23 +322,28 @@ def speaker_entity(hass: HomeAssistant, kind: ReferenceType, reference: str) -> 
     return players[0] if len(players) == 1 else None
 
 
-def _chosen(hass: HomeAssistant, holder: Holder) -> list[str]:
-    """The speaker a Room uses, or those it uses together (DL-308)."""
-    both = role_together(
-        hass,
-        InteractionFunction.SPOKEN_RESPONSE_OUTPUT,
-        union_groups([holder]),
-        holder.assignments,
-    )
+def _chosen(hass: HomeAssistant, holder: Holder, function: InteractionFunction) -> list[str]:
+    """The speaker a Room uses, or those it uses together (DL-308).
+
+    Music uses those for spoken answers until the household chooses some for it (DL-314).
+    """
+    both = role_together(hass, function, union_groups([holder]), holder.assignments)
     speakers = [s for name, reference in both if (s := _entity(hass, name, reference))]
     if speakers:
         return list(dict.fromkeys(speakers))
-    one = _speaker(hass, [holder])
+    one = _speaker(hass, [holder], function)
+    if one is None and function is MUSIC:
+        return _chosen(hass, holder, SPOKEN)
     return [one] if one is not None else []
 
 
 def chosen_speakers(
-    hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str, *, grouped: bool = True
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    place_id: str,
+    *,
+    grouped: bool = True,
+    function: InteractionFunction = MUSIC,
 ) -> dict[str, str]:
     """Every speaker the household chose for a Place, each with whose level it has.
 
@@ -346,19 +356,19 @@ def chosen_speakers(
         return {}
     found: dict[str, str] = {}
     for holder in holders:
-        speakers = _chosen(hass, holder)
+        speakers = _chosen(hass, holder, function)
         for speaker in speakers if grouped else speakers[:1]:
             found.setdefault(speaker, holder.key)
-    if not found and (one := _speaker(hass, holders)) is not None:
+    if not found and (one := _speaker(hass, holders, function)) is not None:
         found[one] = place_id
     return found
 
 
 def place_speakers(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> dict[str, str]:
-    """Every speaker a Place uses now, each with whose level it has: a Room's, or the Place's.
+    """Every speaker a Place plays music on now, each with whose level it has.
 
-    Those one Room uses together are all used once their group works. Unreadable setup has no
-    speaker.
+    That is a Room's, or the Place's. Those one Room uses together are all used once their
+    group works. Unreadable setup has no speaker.
     """
     try:
         return chosen_speakers(
@@ -368,15 +378,45 @@ def place_speakers(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -
         return {}
 
 
-def room_together(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> list[str]:
+def answer_speakers(
+    hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str
+) -> tuple[list[str], str | None]:
+    """The speakers that say a Place's answers, and their group where it has just those."""
+    try:
+        speakers = list(chosen_speakers(hass, entry, place_id, function=SPOKEN))
+        group = speaker_group(hass, entry, place_id)
+        if (
+            group is not None
+            and len(speakers) > 1
+            and set(speakers) == set(group_speakers(hass, entry, place_id))
+        ):
+            return speakers, group[1]
+        return list(chosen_speakers(hass, entry, place_id, grouped=False, function=SPOKEN)), None
+    except KeyError, TypeError, ValueError:
+        return [], None
+
+
+def room_together(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    place_id: str,
+    function: InteractionFunction = MUSIC,
+) -> list[str]:
     """The speakers one Room uses together (DL-308); empty where it uses one, or none."""
     if place_id.startswith(MERGED_ID_PREFIX):
         return []
     try:
-        speakers = list(chosen_speakers(hass, entry, place_id))
+        speakers = list(chosen_speakers(hass, entry, place_id, function=function))
     except KeyError, TypeError, ValueError:
         return []
     return speakers if len(speakers) > 1 else []
+
+
+def group_speakers(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> list[str]:
+    """The speakers a Place's group is for: a Room's, used together for music or for answers."""
+    if place_id.startswith(MERGED_ID_PREFIX):
+        return list(chosen_speakers(hass, entry, place_id))
+    return room_together(hass, entry, place_id) or room_together(hass, entry, place_id, SPOKEN)
 
 
 def resume_of(
@@ -389,20 +429,23 @@ def resume_of(
     return volumes.resume
 
 
-def other_speakers(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> list[str]:
-    """The speakers in a Place's vocabulary that aren't the ones it uses for answers and music."""
-    used = place_speakers(hass, entry, place_id)
+def vocabulary_speakers(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> list[str]:
+    """Every speaker in a Place's vocabulary, chosen for something or not."""
     try:
         holders = _holders(hass, entry, place_id)
         if placements(household_content(entry) or {}).get(CAPABILITY, SCOPE_PLACE) != SCOPE_PLACE:
             return []
-        found, _ = project_role(
-            hass, InteractionFunction.SPOKEN_RESPONSE_OUTPUT, union_groups(holders), []
-        )
+        found, _ = project_role(hass, SPOKEN, union_groups(holders), [])
     except KeyError, TypeError, ValueError:
         return []
     speakers = [s for name, reference in found if (s := _entity(hass, name, reference))]
-    return [s for s in dict.fromkeys(speakers) if s not in used]
+    return list(dict.fromkeys(speakers))
+
+
+def other_speakers(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> list[str]:
+    """The speakers in a Place's vocabulary that aren't the ones it plays music on."""
+    used = place_speakers(hass, entry, place_id)
+    return [s for s in vocabulary_speakers(hass, entry, place_id) if s not in used]
 
 
 def speaker_group(
@@ -417,7 +460,7 @@ def speaker_group(
 
 
 def place_speaker(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> str | None:
-    """What a Place is heard on, by entity_id: its speaker, or its speakers' group."""
+    """What a Place's music is heard on, by entity_id: its speaker, or its speakers' group."""
     speakers = place_speakers(hass, entry, place_id)
     if len(speakers) > 1 and (group := speaker_group(hass, entry, place_id)) is not None:
         return group[1]

@@ -75,6 +75,7 @@ test("the popup says what started it, who, and only what is different, in words 
         change("vocabulary_name", "Humiditiy", "Humidity", { name: "Humidity", item: "humidity" }),
         change("vocabulary", null, ["Lamp A", "Lamp B"], { name: "Lamps", item: "lighting" }),
         change("interaction", ["Speaker"], null, { item: "voice_input" }),
+        change("interaction_default", null, "Speaker", { item: "music" }),
         change("room_postures", false, true),
         change("belongs_to", "person", "home", { item: "calendar" }),
         change("persona", "suggested", "own", { name: "Guest" }),
@@ -85,13 +86,14 @@ test("the popup says what started it, who, and only what is different, in words 
       ],
     }),
   );
-  assert.equal(shown.title, "Setup changed: Humidity, Lamps and 6 more", "by what it is called");
+  assert.equal(shown.title, "Setup changed: Humidity, Lamps and 7 more", "by what it is called");
   assert.deepEqual(shown.parts, [{ title: "What started it", text: "You saved this in Setup, in a web browser." }]);
   assert.match(shown.when, /Jan 2, 2026, 12:30/);
   assert.deepEqual(shown.changes.map((c) => [c.label, c.before, c.after]), [
     ["Humidity: What you call it", "Humiditiy", "Humidity"],
     ["Lamps (Lighting): Devices and services", "Nothing", "Lamp A, Lamp B"],
     ["Voice input: Devices used", "Speaker", "Nothing"],
+    ["Play Media: Default device", "Nothing", "Speaker"],
     ["Uses Room Postures", "Off", "On"],
     ["Calendar: Belongs to", "Person", "Entire Home"],
     ["Guest: Persona", "Suggested words", "Own words"],

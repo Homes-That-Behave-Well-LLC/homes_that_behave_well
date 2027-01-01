@@ -43,20 +43,24 @@ def test_native_selectors_validate_multiple_references() -> None:
     selections = {
         "voice_input": ["assist_satellite.input"],
         "spoken_response_output": ["media_player.first", "media_player.second"],
+        "music": ["media_player.first"],
         "interface": ["native_device_id"],
         "physical_remote": ["remote.controller", "event.key", "button.action"],
         "voice_input_devices": ["native_input"],
         "spoken_response_output_devices": ["native_output"],
+        "music_devices": ["native_output"],
         "physical_remote_devices": ["native_remote"],
     }
     assert validate_selections(selections) == selections
     with pytest.raises(probatio.Invalid):
         validate_selections({"spoken_response_output": ["sensor.not_output"]})
+    with pytest.raises(probatio.Invalid):
+        validate_selections({"music": ["sensor.not_output"]})
     with pytest.raises(ValueError):
         validate_selections({"area_id": ["configured_room"]})
     records = _assignments_from_user_input("configured_room", selections)
-    assert len(records) == 10
-    assert sum(a.reference_type is ReferenceType.DEVICE_ID for a in records) == 4
+    assert len(records) == 12
+    assert sum(a.reference_type is ReferenceType.DEVICE_ID for a in records) == 5
     assert {a.function for a in records} == set(InteractionFunction)
 
 

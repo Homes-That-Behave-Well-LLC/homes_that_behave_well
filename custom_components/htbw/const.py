@@ -128,15 +128,16 @@ VOICE_EVIDENCE_TRANSIENT_OUTCOMES = frozenset(
 
 
 class InteractionFunction(StrEnum):
-    """The four accepted Interaction Function Assignment roles (DL-88).
+    """The accepted Interaction Function Assignment roles (DL-88, DL-90; ``music``, DL-314).
 
-    Exactly these four values are accepted. Do not add aliases such as
+    Exactly these five values are accepted. Do not add aliases such as
     "speaker", "microphone", "display", or "remote_control" -- the
     canonical vocabulary is restated here, not reinterpreted.
     """
 
     VOICE_INPUT = "voice_input"
     SPOKEN_RESPONSE_OUTPUT = "spoken_response_output"
+    MUSIC = "music"
     INTERFACE = "interface"
     PHYSICAL_REMOTE = "physical_remote"
 

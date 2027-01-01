@@ -54,13 +54,14 @@ from .const import (
     HOUSEHOLD_ENTRY_VERSION,
     HOUSEHOLD_UNIQUE_ID,
     MERGED_ID_PREFIX,
+    InteractionFunction,
     ParticipationState,
     ReferenceType,
 )
 from .environment import area_environment, merged_environment
 from .foundation import reference_exists
 from .home_resources import NamedResources, owner_offers
-from .interaction import ROLE_SOURCES, project_role, role_together
+from .interaction import ROLE_SOURCES, project_role, role_follows, role_together
 from .models import HTBWConfigEntry, RoomInteractionFunctionAssignment
 from .person_setup import household_content
 from .placement import entity_place, placements
@@ -190,6 +191,10 @@ def _function_summary(
             "missing": int(missing),
             "choose": selected is None and not both and len(candidates) > 1,
         }
+        if role_follows(hass, function, groups, assignments):
+            # Music uses the speaker for spoken answers until one is chosen for it (DL-314).
+            spoken = summary[InteractionFunction.SPOKEN_RESPONSE_OUTPUT.value]
+            summary[function.value] = {**spoken, "choose": False}
     return summary
 
 
@@ -724,6 +729,8 @@ def _interaction(
             "selected": {"field": selected[0], "id": selected[1]} if selected else None,
             "source": {"capability": source.capability},
         }
+        if role_follows(hass, function, groups, assignments):
+            detail[function.value]["follows"] = InteractionFunction.SPOKEN_RESPONSE_OUTPUT.value
     return detail
 
 

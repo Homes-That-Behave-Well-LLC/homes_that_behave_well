@@ -1,11 +1,11 @@
 """Music lowered while somebody speaks to the home, and answers on the Room's speaker (DL-300).
 
-When a voice assistant starts listening in a Place whose chosen speaker is playing, the music
-drops by the Duck volume. The answer is played on that speaker at the Announce Volume, and the
-voice assistant is given an empty answer, so that it stays quiet. Then the music goes back to
-the volume it had. None of it is ever learned (``room_volumes``). In a Merged Place
-all its speakers do the same: through the group BehavesWell made of them, or else each by itself
-(DL-301).
+When a voice assistant starts listening in a Place, every speaker in its vocabulary that plays
+drops by the Duck volume (DL-314), a television's too. The answer is played on the speaker for
+spoken answers at the Announce Volume, and the voice assistant is given an empty answer, so that
+it stays quiet. Then each speaker goes back to the volume it had. None of it is ever learned
+(``room_volumes``). In a Merged Place all its speakers do the same: through the group BehavesWell
+made of them, or else each by itself (DL-301).
 
 **When the speaker can't be used** (none is chosen, it is off or unavailable, or it can't play
 over what is playing), the voice assistant answers itself. So it does with a question it must
@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import datetime
 from time import monotonic
@@ -58,15 +58,18 @@ from homeassistant.helpers.event import async_call_later
 
 from .assist_setup import assistants, own_agent, preferred_assistant
 from .models import HTBWConfigEntry
+from .music_source import player_id
 from .room_volumes import (
     RuntimeVolumes,
     Volumes,
     active_place,
+    answer_speakers,
     async_learn_later,
     place_speakers,
     resume_of,
     room_volumes,
     speaker_group,
+    vocabulary_speakers,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -129,7 +132,7 @@ def _with_it(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str, speaker
 
 
 def speakers_now(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> list[str]:
-    """What a Place is heard on now: its group once that plays, else each of its speakers."""
+    """What a Place's music is heard on now: its group once that plays, else each speaker."""
     speakers = place_speakers(hass, entry, place_id)
     if len(speakers) > 1 and (group := speaker_group(hass, entry, place_id)) is not None:
         state = hass.states.get(group[1])
@@ -138,12 +141,35 @@ def speakers_now(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> 
     return list(speakers)
 
 
-def _together(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> set[str]:
-    """Every speaker to lower there; a group lowers its own."""
-    speakers = speakers_now(hass, entry, place_id)
-    if speakers and speakers[0] not in place_speakers(hass, entry, place_id):
-        return set(speakers)
-    return {m for s in speakers for m in _with_it(hass, entry, place_id, s)}
+def _to_lower(
+    hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str, lowered: Iterable[str]
+) -> list[tuple[str, float]]:
+    """Every speaker playing in the Place's vocabulary, and those playing with one, with its level.
+
+    Each once: a group lowers its own, and one speaker may be both its brand's entity and Music
+    Assistant's. Not those already ``lowered``.
+    """
+
+    def _itself(speaker: str) -> str:
+        return player_id(hass, speaker) or speaker
+
+    used = place_speakers(hass, entry, place_id)
+    now = speakers_now(hass, entry, place_id)
+    taken = {_itself(s) for s in lowered}
+    grouped = [s for s in now if s not in used]
+    if grouped:
+        taken |= {_itself(s) for s in used}
+    found = []
+    for speaker in [*now, *vocabulary_speakers(hass, entry, place_id)]:
+        alone = speaker in grouped
+        for one in [speaker] if alone else sorted(_with_it(hass, entry, place_id, speaker)):
+            state, level = hass.states.get(one), _level(hass, one)
+            if state is None or state.state != STATE_PLAYING or level is None:
+                continue
+            if _itself(one) not in taken:
+                taken.add(_itself(one))
+                found.append((one, level))
+    return found
 
 
 def _area(hass: HomeAssistant, entity_id: str) -> str | None:
@@ -208,19 +234,13 @@ def _end_after(
 
 async def _async_lower(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> None:
     """Lower what is playing in a Place by its Duck volume."""
-    if (volumes := _volumes(entry, place_id)) is None:
+    if (volumes := _volumes(entry, place_id)) is None or not volumes.duck:
         return
     audio = _audio(entry, place_id)
     async with audio.lock:
-        for player in sorted(_together(hass, entry, place_id)):
-            state, level = hass.states.get(player), _level(hass, player)
-            if state is None or state.state != STATE_PLAYING or level is None:
-                continue
-            # Already lowered, by an earlier question: never lowered twice.
-            if player not in audio.speakers and volumes.duck:
-                await _async_set(
-                    hass, entry, audio, player, round(level * (1 - volumes.duck / 100), 2)
-                )
+        # What an earlier question lowered is never lowered twice.
+        for player, level in _to_lower(hass, entry, place_id, audio.speakers):
+            await _async_set(hass, entry, audio, player, round(level * (1 - volumes.duck / 100), 2))
 
 
 async def async_restore(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> None:
@@ -405,11 +425,10 @@ def _platform(hass: HomeAssistant, speaker: str) -> str:
 
 def _can_say(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> list[str]:
     """The speakers that can say something over what they play: the group, or each by itself."""
-    speakers = place_speakers(hass, entry, place_id)
-    group = speaker_group(hass, entry, place_id) if len(speakers) > 1 else None
+    speakers, group = answer_speakers(hass, entry, place_id)
     # A group nobody plays on is off, and Music Assistant wakes it to speak.
-    tries = [([group[1]], _SILENT[1:])] if group is not None else []
-    for players, silent in [*tries, (list(speakers), _SILENT)]:
+    tries = [([group], _SILENT[1:])] if group is not None else []
+    for players, silent in [*tries, (speakers, _SILENT)]:
         able = [
             p
             for p in players

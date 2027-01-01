@@ -117,6 +117,8 @@ const CURRENT = {
   voice_input_devices: [],
   spoken_response_output: ["media_player.office_sonos"],
   spoken_response_output_devices: [],
+  music: [],
+  music_devices: [],
   interface: ["dev-ipad"],
   physical_remote: [],
   physical_remote_devices: [],
@@ -143,6 +145,7 @@ function den(vocabulary = []) {
     interaction: {
       voice_input: one("voice_assistant", "voice_input", "assist_satellite.dev_voice", "Voice Assistant - DEV"),
       spoken_response_output: one("media", "spoken_response_output", "media_player.office_sonos", "Tom's Office Sonos"),
+      music: one("media", "music", "media_player.office_sonos", "Tom's Office Sonos"),
       interface: one("interface", "interface", "dev-ipad", "Tom's iPad Air"),
       physical_remote: role("remote"),
     },
@@ -1154,7 +1157,7 @@ test("one Room's speakers are used together as one choice, and only when they ca
   }
   // In use: choosing it again is no change, one speaker is.
   const view = { speakers: ["Sonos", "Amp"], grouped: false, left_out: [], music_assistant: true, until: "Sonos" };
-  await show({ ...offer, chosen: ["Sonos", "Amp"], all: true }, { together: view });
+  await show({ ...offer, chosen: ["Sonos", "Amp"], all: true }, { together: { spoken_response_output: view } });
   assert.match(html(), /group isn&#39;t ready yet\. BehavesWell keeps trying, and uses Sonos until then/);
   assert.ok(html().includes(echo));
   panel._chooseRole("spoken_response_output", "*");

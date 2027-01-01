@@ -127,12 +127,12 @@ const STUDY = {
   room: {
     configured: true,
     readable: true,
-    functions: { voice_input: { count: 0, missing: 0 }, spoken_response_output: { count: 0, missing: 0 }, interface: { count: 0, missing: 0 }, physical_remote: { count: 0, missing: 0 } },
+    functions: { voice_input: { count: 0, missing: 0 }, spoken_response_output: { count: 0, missing: 0 }, music: { count: 0, missing: 0 }, interface: { count: 0, missing: 0 }, physical_remote: { count: 0, missing: 0 } },
     references: [],
   },
   commissioning: { vocabulary: 0, resources: 0, missing: 0 },
   current: {},
-  interaction: { voice_input: role("voice_assistant"), spoken_response_output: role("media"), interface: role("interface"), physical_remote: role("remote") },
+  interaction: { voice_input: role("voice_assistant"), spoken_response_output: role("media"), music: role("media"), interface: role("interface"), physical_remote: role("remote") },
   environment: {
     mode: "native",
     can_change: true,
