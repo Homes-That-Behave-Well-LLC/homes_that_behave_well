@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1885,
+  "cases": 1886,
   "cited": 323,
-  "file_level_only": 1562
+  "file_level_only": 1563
  },
  "entries": [
   {
@@ -16106,6 +16106,27 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
+   "id": "tests/components/htbw/test_request_history.py::test_where_it_came_from_is_kept_and_shown",
+   "file": "tests/components/htbw/test_request_history.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2659: the voice assistant, or what it was typed in and a shared screen's account.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2659"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
    "id": "tests/components/htbw/test_request_history.py::test_ten_days_are_kept",
    "file": "tests/components/htbw/test_request_history.py",
    "runner": "pytest",
@@ -29590,11 +29611,13 @@
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
-   "requirement_link": "UNRESOLVED",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-2659"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -41235,8 +41258,8 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 475,
-  "UNRESOLVED": 764,
+  "REQUIREMENT": 477,
+  "UNRESOLVED": 763,
   "FEATURE-LEVEL ONLY": 646
  }
 }

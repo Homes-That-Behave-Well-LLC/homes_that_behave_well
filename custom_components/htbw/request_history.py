@@ -8,6 +8,9 @@ A request is a Person's only when they signed in, gave their PIN, or were recogn
 least Moderate. Any other is Guest's, **with why the home didn't know**, and never with whose it
 might have been: a record of a guess would be read as a fact.
 
+**Where it came from** is kept too (DL-309): the voice assistant that heard it, or the browser or
+app it was typed in, and a shared screen's account.
+
 A record that can't be saved never holds up or undoes the music.
 """
 
@@ -19,6 +22,8 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from .assist_requests import Asker, Room, room_of
@@ -26,6 +31,7 @@ from .authorization import linked_person_id
 from .const import STORE_TRUTH
 from .models import HTBWConfigEntry
 from .room_volumes import truth_section
+from .save_origin import current_origin
 from .security_levels import BAND_MODERATE, BANDS
 
 _LOGGER = logging.getLogger(__name__)
@@ -42,7 +48,10 @@ WHY_NO_PIN = "no_pin"
 WHY_NOT_SURE = "not_sure"
 
 _TEXT = ("at", "act", "place", "place_name")
-_MAYBE = ("to", "to_name", "what", "person", "how", "why", "band", "match", "asked_in")
+_MAYBE = (
+    *("to", "to_name", "what", "person", "how", "why", "band", "match", "asked_in"),
+    *("with", "device", "account"),
+)
 
 
 def _place(room: Room) -> str:
@@ -67,6 +76,25 @@ def _who(hass: HomeAssistant, asker: Asker) -> dict[str, Any]:
     if BANDS.index(band) < BANDS.index(BAND_MODERATE):
         return {"person": None, "how": None, "why": WHY_NOT_SURE, **evidence}
     return {"person": person, "how": HOW_EVIDENCE, "why": None, **evidence}
+
+
+def _from(hass: HomeAssistant, asker: Asker) -> dict[str, Any]:
+    """Where it came from, by the names it has now; None for what isn't known (DL-309)."""
+    device = account = origin = None
+    if asker.voice:
+        if asker.satellite_id is not None:
+            found = er.async_get(hass).async_get(asker.satellite_id)
+            held = dr.async_get(hass).async_get(found.device_id or "") if found else None
+            state = hass.states.get(asker.satellite_id)
+            device = (held.name_by_user or held.name) if held else state.name if state else None
+    elif asker.user is not None:
+        current = current_origin(hass)
+        if current is not None and current[0] == asker.user.id:
+            origin = current[1]
+        own = linked_person_id(hass, asker.user)
+        if asker.person_id is None or own != asker.person_id:
+            account = asker.user.name
+    return {"with": origin, "device": device, "account": account}
 
 
 def _parse(raw: Any) -> dict[str, Any]:
@@ -143,6 +171,7 @@ def async_note(
         "what": what,
         "voice": asker.voice,
         "asked_in": _place(asked_in) if asked_in is not None and asker.voice else None,
+        **_from(hass, asker),
         **_who(hass, asker),
     }
     entry.async_create_task(hass, _async_change(entry, lambda held: [*held, record]), "htbw note")

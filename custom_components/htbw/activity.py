@@ -395,7 +395,9 @@ def _requests(
             actor = {"who": "person", "name": called[person_id]}
         else:
             actor = {"who": "unknown", "name": None}
-        private = subject.startswith(_PLACE) and person_id != viewer
+        # Nobody's request is nobody's own, also for an account without a Person.
+        private = subject.startswith(_PLACE) and (person_id is None or person_id != viewer)
+        hidden = private and not named
         items.append(
             {
                 "at": made_by["at"],
@@ -412,7 +414,11 @@ def _requests(
                 "request": {
                     "place": made_by["place_name"],
                     "voice": made_by["voice"],
-                    "asked_in": None if private and not named else made_by["asked_in"],
+                    "asked_in": None if hidden else made_by["asked_in"],
+                    # Where it came from (DL-309); not in older records.
+                    **{
+                        f: None if hidden else made_by.get(f) for f in ("with", "device", "account")
+                    },
                     "known": None
                     if private
                     else {f: made_by[f] for f in ("how", "why", "band", "match", "devices")},

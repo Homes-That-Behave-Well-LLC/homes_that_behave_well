@@ -373,7 +373,9 @@ somebody chooses **Save** is one entry, with only what changed. The latest 200 a
 Entire Home.
 
 **Music you ask for** is listed too: who started, stopped, paused, resumed or moved it, and in which room. Questions,
-volumes and the next song aren't. The details say how the home knew who asked. These entries are kept for 10 days. Where a
+volumes and the next song aren't. The details say where the request came
+from, such as which voice assistant, a browser or the Home Assistant app, and how the home knew who asked. A request from a
+widget or a watch may not say. These entries are kept for 10 days. Where a
 page has both, **Requests** and **Setup and settings** show one kind at a time.
 
 - **Who:** somebody signed in as themselves is named, on any phone, tablet or computer. A shared account, such as a
@@ -812,7 +814,8 @@ the App, Connected Storage and Voice Identity to be on (see [Voice Identity](#vo
      allow the microphone.
    - **A voice assistant**: it asks for each phrase and records it. Home Assistant also sends the phrase to
      that assistant's speech-to-text service, which may be outside your home. It is never treated as a
-     command.
+     command. Use one that has its own speaker, turned up enough to hear: it doesn't use the room's speakers.
+   - Either way, choose a quiet room and stop any music, so that only the person's voice is recorded.
 4. Read ten short phrases, one card at a time: **Record phrase**, then **Next**. The App then creates the
    Voiceprint.
 

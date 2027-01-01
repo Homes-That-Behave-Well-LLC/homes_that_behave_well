@@ -175,6 +175,12 @@ test("music asked for says what, where, and how the home knew who it was (DL-307
     { title: "What started it", text: "Guest, or someone who wasn't identified, asked for this by voice in Den." },
     { title: "Why it didn't know who asked", text: "It wasn't sure enough. Voice match: Low. A device of whoever it sounded most like was in the room." },
   ]);
+  // Where it came from, where that is known (DL-309; BW-REQ-2659).
+  const from = (request) => details(asked("music_started", {}, request)).parts[0].text;
+  assert.equal(from({ device: "Office Voice" }), "You asked for this by voice in Den, on Office Voice.");
+  assert.equal(from({ asked_in: null, device: "Office Voice" }), "You asked for this by voice, on Office Voice.");
+  assert.equal(from({ voice: false, with: "apple_app" }), "You asked for this in Assist, in the Home Assistant app on an Apple device.");
+  assert.equal(from({ voice: false, with: "browser", account: "Den Kiosk" }), "You asked for this in Assist, in a web browser. The screen was signed in as Den Kiosk.");
   const hidden = details(asked("music_paused", { actor: { who: "someone", name: null } }, { asked_in: null }));
   assert.deepEqual(hidden.parts, [{ title: "What started it", text: "Somebody asked for this by voice. Who is shown only to people in the household." }]);
   assert.equal(details(asked("music_resumed", { actor: { who: "person", name: "Sam" } })).parts[0].text, "Sam asked for this by voice in Den.");

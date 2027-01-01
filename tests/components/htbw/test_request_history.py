@@ -4,14 +4,18 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import timedelta
 from typing import Any
 
 import pytest
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from custom_components.htbw import request_history
+from custom_components.htbw.assist_requests import Asker, rooms
 from custom_components.htbw.const import STORE_TRUTH
 from custom_components.htbw.request_history import async_forget_old, requests_made
 from custom_components.htbw.room_volumes import truth_section
@@ -20,6 +24,7 @@ from custom_components.htbw.websocket import COMMAND_OVERVIEW_GET
 from .test_assist import ALEX, SAM, _ok, _permit, house  # noqa: F401
 from .test_music import DEN, Music, Talk, _study, music, talk  # noqa: F401
 from .test_room_volumes import sound  # noqa: F401
+from .test_tracker_evidence import _device
 
 GUEST = "guest"
 
@@ -117,6 +122,53 @@ async def test_a_guest_sees_what_happened_without_the_name(
     # Who may not ask what plays there isn't told what was played there either.
     await _permit(house.sam, "music", [], [])
     assert await _asked(house.alex, f"place:{house.den}") == []
+
+
+async def test_where_it_came_from_is_kept_and_shown(
+    hass: HomeAssistant, music: Music, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """BW-REQ-2659: the voice assistant, or what it was typed in and a shared screen's account."""
+    house = music.sound.house
+    entry, here = house.entry, {"area_id": house.den}
+    (den,) = [r for r in rooms(hass, entry) if r.place_id == house.den]
+    alex, tablet = house.users["alex"], house.users["tablet"]
+    origin: tuple[str, str] | None = (alex.id, "apple_app")
+    monkeypatch.setattr(request_history, "current_origin", lambda _h: origin)
+    hass.states.async_set("assist_satellite.plain", "idle", {"friendly_name": "Plain Voice"})
+    device = _device(hass, "synthetic_voice", identifiers={("voice", "den")})
+    dr.async_get(hass).async_update_device(device, name_by_user="Den Voice")
+    made = er.async_get(hass).async_get_or_create(
+        "assist_satellite", "synthetic", "named", device_id=device
+    )
+
+    async def _note(asker: Asker) -> dict[str, Any]:
+        request_history.async_note(hass, entry, asker, "started", den)
+        await hass.async_block_till_done()
+        last = requests_made(entry)[-1]
+        return {f: last[f] for f in ("with", "device", "account") if last[f] is not None}
+
+    assert await _note(Asker(ALEX, alex, **here)) == {"with": "apple_app"}
+    # Never another connection's.
+    assert await _note(Asker(ALEX, tablet, **here)) == {"account": tablet.name}
+    origin = (tablet.id, "browser")
+    assert await _note(Asker(None, tablet)) == {"with": "browser", "account": tablet.name}
+    origin = None
+    assert await _note(Asker(ALEX, alex, **here)) == {}
+    heard = Asker(ALEX, voice=True, band="high", satellite_id="assist_satellite.plain", **here)
+    assert await _note(heard) == {"device": "Plain Voice"}
+    assert await _note(replace(heard, satellite_id=made.entity_id)) == {"device": "Den Voice"}
+    assert await _note(replace(heard, satellite_id="assist_satellite.gone")) == {}
+    assert await _note(replace(heard, satellite_id=None)) == {}
+
+    own = await _asked(house.alex, f"person:{ALEX}")
+    assert {i["request"]["device"] for i in own} == {"Plain Voice", "Den Voice", None}
+    assert {i["request"]["with"] for i in own} == {"apple_app", None}
+    with monkeypatch.context() as patch:
+        patch.setattr("custom_components.htbw.activity.is_administrator", lambda _u: False)
+        patch.setattr("custom_components.htbw.activity.linked_person_id", lambda *_: None)
+        seen = await _asked(house.sam, f"place:{house.den}")
+    assert seen and {i["request"][f] for i in seen for f in ("with", "device", "account")} == {None}
+    assert {i["request"]["known"] for i in seen} == {None}, "also where nobody was known"
 
 
 async def test_ten_days_are_kept(hass: HomeAssistant, music: Music) -> None:

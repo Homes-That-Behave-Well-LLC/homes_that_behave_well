@@ -841,6 +841,8 @@ stand until the Owner decides who else may see whose activity.
 - Such a request must be shown in each Place it concerns to whoever may view its music, naming who asked only to
   members of the household and administrators, and on that Person's own activity (DL-307).
 - Such a request must be kept for 10 days and then removed (DL-307).
+- Such a request must be kept with the voice assistant that heard it, or the browser or app it was typed in and a shared
+  screen's account, where Home Assistant knows, and must show that only to whoever may see who asked (DL-309).
 - A request from nobody identified with at least Moderate must be Guest's, shown to administrators on Guest's page with
   why nobody was known and how many there were, and must never say who it might have been (DL-307).
 
