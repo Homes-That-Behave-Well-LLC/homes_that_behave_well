@@ -342,6 +342,19 @@ async def test_the_household_decides_whether_and_when(sound: Sound) -> None:
     fields = [(c["field"], c["before"], c["after"]) for i in home["items"] for c in i["changes"]]
     assert ("learning", True, False) in fields
     assert ("learning_minutes", 2, 5) in fields
+    # It is still there, and BehavesWell Core still starts, after a restart.
+    assert await sound.hass.config_entries.async_reload(sound.house.entry.entry_id)
+    assert await _learning() == {"on": False, "minutes": 5}
+
+
+async def test_what_the_next_start_could_not_read_is_never_saved(sound: Sound) -> None:
+    """CR-2: refused before it is written, so a restart still works."""
+    stores = sound.house.entry.runtime_data.stores
+    held = stores.household.document
+    with pytest.raises(ValueError, match="Unknown household sections"):
+        await stores.async_commit("htbw.household", lambda content: content.update(other={}))
+    assert stores.household.document == held
+    assert await sound.hass.config_entries.async_reload(sound.house.entry.entry_id)
 
 
 def test_a_malformed_choice_learns_nothing_and_is_never_changed() -> None:

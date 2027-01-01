@@ -71,6 +71,7 @@ from .recovery import ConfigurationRecovery
 from .restore_integrity import NO_SETTINGS, person_settings, record_change, setting_digest
 from .restore_state import integrity
 from .save_origin import noting_origin
+from .storage import records_from_content
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -680,7 +681,7 @@ class StoreSet:
         if key == STORE_TRUST:
             change = self._recorded(change)
         elif key == STORE_HOUSEHOLD:
-            change = self._noting_settings(change, settings)
+            change = self._loading_again(self._noting_settings(change, settings))
         result = await self.stores[key].async_commit(change, follow_ups)
         self._remember_blocked()
         self.project_issues()
@@ -695,6 +696,22 @@ class StoreSet:
                 "BehavesWell Core could not record a changed role for a later restore check"
             )
         return result
+
+    @staticmethod
+    def _loading_again(
+        change: Callable[[dict[str, Any]], None],
+    ) -> Callable[[dict[str, Any]], None]:
+        """``change``, refused with ``ValueError`` if the next start could not read the result.
+
+        What is saved is read whole or not at all, so one part the start doesn't accept would
+        keep BehavesWell Core from starting. Refused here, nothing is written.
+        """
+
+        def _change(content: dict[str, Any]) -> None:
+            change(content)
+            records_from_content(content)
+
+        return _change
 
     @staticmethod
     def _noting_settings(

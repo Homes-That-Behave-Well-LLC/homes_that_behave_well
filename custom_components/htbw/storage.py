@@ -59,6 +59,7 @@ from .const import (
     RETENTION_RETAIN,
 )
 from .home_resources import SECTION_HOME_RESOURCES, home_resources
+from .learned_behavior import SECTION_LEARNED_BEHAVIOR, learned_behavior
 from .models import RoomInteractionFunctionAssignment
 from .person_setup import SECTIONS as PERSON_SECTIONS
 from .person_setup import validate_content as validate_person_content
@@ -204,6 +205,7 @@ def records_from_content(content: Mapping[str, Any]) -> list[PlaceRecord]:
         - set(_SECTIONS.values())
         - {SECTION_SETTINGS, SECTION_POSTURES, SECTION_CATALOG, SECTION_HOME_RESOURCES}
         - {SECTION_CONCIERGE, SECTION_PLACEMENT, SECTION_HISTORY, SECTION_ORIGINS}
+        - {SECTION_LEARNED_BEHAVIOR}
         - set(PERSON_SECTIONS)
     )
     if unknown:
@@ -223,6 +225,8 @@ def records_from_content(content: Mapping[str, Any]) -> list[PlaceRecord]:
     validate_concierge(content)
     # What each Save changed (DL-279).
     change_history(content)
+    # Learned behavior (DL-248, DL-300).
+    learned_behavior(content)
     records: list[PlaceRecord] = []
     identities: set[str] = set()
     for kind, section in _SECTIONS.items():
