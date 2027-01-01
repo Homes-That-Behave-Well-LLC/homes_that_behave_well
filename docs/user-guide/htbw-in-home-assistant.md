@@ -696,6 +696,7 @@ Needs Home Assistant's **Music Assistant** integration. After adding it, select 
 | Another room | "Play jazz in the kitchen" "Move this music to the kitchen" |
 
 - Without a room, it means the one you are in. In the Assist window it asks which room, unless only one is playing.
+  "What's playing?" there tells you about every room whose music you may see.
 - Music starts at the room's **Resume volume**. If music is already playing there, the volume stays as it is.
 - "Louder" is safer than "Turn it up", which a voice assistant can hear as "turn it off". If the music stops by mistake, say
   "Resume".

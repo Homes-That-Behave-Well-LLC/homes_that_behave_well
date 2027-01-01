@@ -530,6 +530,23 @@ def _playing(state: State, place: str) -> Reply:
     return Reply(Result.ANSWERED, f"{title}{by} is playing in {place}.{paused}")
 
 
+def _playing_anywhere(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker) -> Reply:
+    """What plays in each Place they may see, when nothing says which one they mean (DL-306)."""
+    if (no := _refusal(hass, entry, asker, Act.PLAYING, [])) is not None:
+        return no
+    found = _with_music(hass, entry)
+    found = [r for r in found if _is_playing(hass, entry, r)] or found
+    said = []
+    for room in found:
+        active = _active(hass, entry, room)
+        state = hass.states.get(active[0]) if active is not None else None
+        if state is not None and _refusal(hass, entry, asker, Act.PLAYING, [room]) is None:
+            said.append(_playing(state, the(room.names[0])).text)
+    if found and not said:
+        return refused("I can't tell you what's playing.", asker)
+    return Reply(Result.ANSWERED, " ".join(said) or "Nothing is playing.")
+
+
 async def _async_last_played(
     hass: HomeAssistant, entry: HTBWConfigEntry, room: Room, *, only_before: bool = False
 ) -> Reply:
@@ -672,6 +689,8 @@ async def async_music(
         room = here if here.place_id != asked.room else None
     elif room is None:
         room = here
+    if room is None and asked.act is Act.PLAYING and (asked.named or _with_music(hass, entry)):
+        return _playing_anywhere(hass, entry, asker)
     if room is None and asked.act not in (
         Act.PLAY,
         Act.MY_PLAYLIST,

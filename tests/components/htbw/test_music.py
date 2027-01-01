@@ -998,6 +998,42 @@ async def test_music_moves_unless_some_is_playing_there(music: Music) -> None:
     assert "can't play on the speaker in the Study" in (await music.den(move)).text
 
 
+async def test_what_plays_is_told_for_each_room_when_none_is_known(music: Music) -> None:
+    """DL-306: typed without a Room, every Place they may see; what played before asks which."""
+    await _study(music)
+    house, hass = music.sound.house, music.hass  # noqa: F811
+    asker = Asker(ALEX, house.users["alex"])
+
+    async def _ask(text: str) -> Any:
+        return await music_requests.async_music_by_words(hass, house.entry, asker, text)
+
+    assert (await _ask("What's playing?")).text == "Nothing is playing."
+    assert (await _ask("What is this?")).result is Result.UNKNOWN
+    music.queue(DEN, "paused", media_title="Hello", media_artist="Adele")
+    music.queue(STUDY, media_title="Satisfied", media_artist=None)
+    study = "Satisfied is playing in the Study."
+    assert (await _ask("What's playing?")).text == study
+    music.queue(DEN, media_title="Hello", media_artist="Adele")
+    both = (await _ask("What's playing?")).text
+    assert "Hello by Adele is playing in the Den." in both and study in both
+    assert (await _ask("What played before this?")).which_room
+    # In a Room, it is that Room's.
+    assert (await music.den("What's playing?")).text == "Hello by Adele is playing in the Den."
+    # A Place whose music they may not see is left out.
+    real = music_requests._may_use  # noqa: SLF001
+
+    def _only(*names: str) -> Any:
+        return lambda h, e, a, room, o: room.names[0] in names and real(h, e, a, room, o)
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(music_requests, "_may_use", _only("Study"))
+        assert (await _ask("What's playing?")).text == study
+        patch.setattr(music_requests, "_may_use", _only())
+        assert (await _ask("What's playing?")).result is Result.REFUSED
+    await _permit(house.sam, "music", [], [])
+    assert (await _ask("What's playing?")).result is Result.REFUSED
+
+
 async def test_paused_music_elsewhere_is_not_what_is_moved(music: Music) -> None:
     """DL-301: the only music playing is meant, whatever is paused in other Rooms."""
     study = await _study(music)

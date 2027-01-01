@@ -4,8 +4,8 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1868,
-  "cited": 316,
+  "cases": 1869,
+  "cited": 317,
   "file_level_only": 1552
  },
  "entries": [
@@ -10708,6 +10708,27 @@
     "BW-REQ-2627",
     "BW-REQ-2628"
    ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_music.py::test_what_plays_is_told_for_each_room_when_none_is_known",
+   "file": "tests/components/htbw/test_music.py",
+   "runner": "pytest",
+   "behaviour": "DL-306: typed without a Room, every Place they may see; what played before asks which.",
+   "cites": [
+    "DL-306"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -40867,7 +40888,7 @@
  ],
  "requirement_counts": {
   "REQUIREMENT": 466,
-  "UNRESOLVED": 758,
+  "UNRESOLVED": 759,
   "FEATURE-LEVEL ONLY": 644
  }
 }
