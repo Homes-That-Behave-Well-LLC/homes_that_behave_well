@@ -75,6 +75,24 @@ ROOMS = {"den": "den", "kitchen": "kitchen", "dining room": "dining"}
         ),
         ("Play my playlist here", MusicAsked(Act.MY_PLAYLIST, named=True)),
         ("Play my favorites", MusicAsked(Act.FAVORITES, named=True)),
+        (
+            "Play my playlist and shuffle it",
+            MusicAsked(Act.MY_PLAYLIST, shuffle=True, named=True),
+        ),
+        ("Shuffle my playlist", MusicAsked(Act.MY_PLAYLIST, shuffle=True, named=True)),
+        ("Play my playlist on shuffle", MusicAsked(Act.MY_PLAYLIST, shuffle=True, named=True)),
+        (
+            "Play my playlist in the dining room, and shuffle it",
+            MusicAsked(Act.MY_PLAYLIST, room="dining", shuffle=True, named=True),
+        ),
+        (
+            "Play my playlist shuffled in the dining room",
+            MusicAsked(Act.MY_PLAYLIST, room="dining", shuffle=True, named=True),
+        ),
+        ("Shuffle my favorites", MusicAsked(Act.FAVORITES, shuffle=True, named=True)),
+        ("Play jazz and shuffle it", MusicAsked(Act.PLAY, "jazz", "jazz", shuffle=True)),
+        ("Shuffle this playlist", MusicAsked(Act.SHUFFLE_ON, named=True)),
+        ("Shuffle it", MusicAsked(Act.SHUFFLE_ON)),
         ("Play more like this", MusicAsked(Act.MORE_LIKE_THIS, named=True)),
         ("Stop", MusicAsked(Act.STOP)),
         ("Pause the music in the dining room", MusicAsked(Act.PAUSE, room="dining", named=True)),
@@ -383,6 +401,10 @@ async def test_their_own_music_needs_a_known_person(music: Music) -> None:
     assert (
         await music.den("Play my playlist")
     ).text == "Playing your playlist, Evening, in the Den."
+    assert "shuffle" not in music.last("play_media")
+    await music.den("Play my playlist and shuffle it")
+    assert music.last("play_media")["media_id"] == ["library://playlist/Evening"]
+    assert music.last("play_media")["shuffle"] is True
     assert (await music.den("Play my favorites")).text == "Playing your favorites in the Den."
     assert music.last("play_media")["media_id"] == ["library://track/Hello"]
     assert music.users[-1] == house.users["alex"].id

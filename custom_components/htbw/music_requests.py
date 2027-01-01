@@ -341,7 +341,9 @@ async def _async_play(
             if not liked:
                 return Reply(Result.ANSWERED, "You have no favorite songs in Music Assistant yet.")
             uris = [i.uri for i in liked]
-            return await _async_start(hass, entry, context, room, uris, "your favorites")
+            return await _async_start(
+                hass, entry, context, room, uris, "your favorites", shuffle=asked.shuffle
+            )
         try:
             held = profiles(household_content(entry) or {}).get(person_key(asker.person_id or ""))
         except ValueError:
@@ -353,7 +355,13 @@ async def _async_play(
             )
         mine = held.playlist
         return await _async_start(
-            hass, entry, context, room, [mine["uri"]], f"your playlist, {mine['name']},"
+            hass,
+            entry,
+            context,
+            room,
+            [mine["uri"]],
+            f"your playlist, {mine['name']},",
+            shuffle=asked.shuffle,
         )
     context = _context(hass, asker)
     if asked.act is Act.MORE_LIKE_THIS:

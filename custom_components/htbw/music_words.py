@@ -114,6 +114,12 @@ _MOVE = re.compile(
     r" (?:to|into|in|over to) (?P<room>.+)"
 )
 _WHERE = r"(?:in|on|to|into|at|for)"
+_MIXED = re.compile(
+    r"(?:\s+(?:shuffled|on shuffle|with shuffle(?: on)?)"
+    r"|,?\s+(?:and |then |and then )shuffle(?: (?:it|them))?)$",
+    flags=re.I,
+)
+_OWN = (Act.MY_PLAYLIST, Act.FAVORITES)
 
 
 def _said(text: str) -> str:
@@ -155,8 +161,6 @@ def _to_play(said: str) -> MusicAsked | None:
     if (later := re.search(r"\s+(next|later|after this)$", what, flags=re.I)) is not None:
         enqueue = "add" if later[1].casefold() == "later" else "next"
         what = what[: later.start()]
-    if (mixed := re.search(r"\s+(?:shuffled|on shuffle)$", what, flags=re.I)) is not None:
-        what, shuffle = what[: mixed.start()], True
     what = re.sub(r"^(?:me\s+)?(?:some|a bit of|a little)\s+", "", what, flags=re.I)
     whole, kind = what.strip(), None
     # "The album Kind of Blue", or "my dinner playlist".
@@ -189,8 +193,17 @@ def read_music(text: str, rooms: Mapping[str, str]) -> MusicAsked | None:
         if moved["origin"] and (origin := _room(moved["origin"], rooms)) is None:
             return None
         return MusicAsked(Act.MOVE, room=room, origin=origin, named=True)
+    # "... in the den and shuffle it", or "... shuffled in the den".
+    said, last = _MIXED.subn("", said)
     room, said = _room_at_end(said, rooms)
+    said, before = _MIXED.subn("", said)
+    shuffle = bool(last or before)
     words = plain(said)
+    # "Shuffle my playlist" is their own playlist, shuffled; "shuffle this playlist" isn't.
+    own = re.sub(r"^shuffle (?=my (?:playlist|favou?rite))", "play ", words)
+    for pattern, act in _SIMPLE:
+        if act in _OWN and re.fullmatch(pattern, own) is not None:
+            return MusicAsked(act, room=room, shuffle=shuffle or own != words, named=True)
     for pattern, act in _SIMPLE:
         if re.fullmatch(pattern, words) is not None:
             named = bool(re.search(r"music|song|track|album|playlist|radio|podcast|play", words))
@@ -199,7 +212,9 @@ def read_music(text: str, rooms: Mapping[str, str]) -> MusicAsked | None:
     if level is not None and "volume" in words.split() and int(level["level"]) <= 100:
         return MusicAsked(Act.VOLUME, room=room, level=int(level["level"]), named=True)
     asked = _to_play(said)
-    return replace(asked, room=room) if asked is not None else None
+    if asked is None:
+        return None
+    return replace(asked, room=room, shuffle=shuffle or asked.shuffle)
 
 
 __all__ = ["BARE", "SEARCHED", "Act", "MusicAsked", "read_music"]

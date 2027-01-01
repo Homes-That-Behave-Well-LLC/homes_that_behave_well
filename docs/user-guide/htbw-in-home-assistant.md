@@ -651,7 +651,7 @@ Needs Home Assistant's **Music Assistant** integration. After adding it, select 
 |---|---|
 | Something by name | "Play Kind of Blue by Miles Davis" "Play the album Blue" "Play some Adele" |
 | A genre, station, podcast or audiobook | "Play jazz" "Play my jazz station" "Play the news podcast" |
-| Your own | "Play my playlist" "Play my favorites" |
+| Your own | "Play my playlist" "Play my playlist and shuffle it" "Play my favorites" |
 | More | "Play more like this" "Play Hello next" "Shuffle the dinner playlist" |
 | Control | "Pause" "Next" "Stop the music" "Turn it up" "Set the volume to 30" "Shuffle off" |
 | Another room | "Play jazz in the kitchen" "Move this music to the kitchen" |
