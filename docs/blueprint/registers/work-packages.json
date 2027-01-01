@@ -3253,7 +3253,8 @@
     "DL-317",
     "DL-318",
     "DL-319",
-    "DL-320"
+    "DL-320",
+    "DL-321"
    ],
    "scope": "DL-69, DL-161",
    "tests": "Resolution tests",

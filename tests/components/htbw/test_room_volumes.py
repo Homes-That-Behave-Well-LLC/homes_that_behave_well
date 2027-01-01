@@ -25,6 +25,7 @@ from homeassistant.helpers import floor_registry as fr
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant.common import async_fire_time_changed
 
+from custom_components.htbw import conversation as conversation_module
 from custom_components.htbw import room_audio, room_volumes
 from custom_components.htbw.const import STORE_TRUTH
 from custom_components.htbw.learned_behavior import (
@@ -714,14 +715,69 @@ async def test_the_device_answers_when_the_speaker_cannot(
     assert not [d for d in sound.did if d[0] == "play"]
 
 
-async def test_typed_requests_and_questions_stay_where_they_were_asked(sound: Sound) -> None:
-    """BW-REQ-2618: Assist on a screen is unchanged; a question is the device's own."""
+async def test_typed_requests_stay_on_the_screen_and_a_device_without_a_room_asks_itself(
+    sound: Sound,
+) -> None:
+    """BW-REQ-2618: Assist on a screen is unchanged; with no Room there is no speaker to use."""
     typed = await sound.house.say("What's the temperature in the den?")
     assert "Den" in typed.text
     er.async_get(sound.hass).async_update_entity(SATELLITE, area_id=None)
     asked = await sound.ask()
     assert asked.continue_conversation and "room" in _said(asked).lower()
     assert sound.did == []
+
+
+async def test_a_question_is_on_the_speaker_and_then_the_device_listens(
+    sound: Sound, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """BW-REQ-2683: the speaker asks; the device says a few words, because only then it listens."""
+    steps: list[str] = []
+
+    async def _asks(*_: Any, **__: Any) -> Any:
+        return conversation_module._Said("Which one do you mean?", more=True)
+
+    async def _wait(seconds: float) -> None:
+        assert seconds > 0 and sound.did[-1][0] == "play"
+        steps.append("waited")
+        # While the speaker asks, what the device reports changes nothing.
+        await sound.satellite("responding")
+
+    monkeypatch.setattr(conversation_module.BehavesWellAssistant, "_async_answer", _asks)
+    monkeypatch.setattr(room_audio, "_async_wait", _wait)
+    sound.set("playing", 0.4)
+    await sound.satellite("listening")
+    lowered = sound.level()
+    assert lowered < 0.4
+    await sound.satellite("processing")
+    asked = await sound.ask()
+    played = [d[2]["media_content_id"] for d in sound.did if d[0] == "play"]
+    assert len(played) == 1 and played[0].endswith("|Which one do you mean?")
+    assert steps == ["waited"] and asked.continue_conversation
+    assert _said(asked) == "Go ahead."
+    # The music isn't back before the reply, nor as loud as the question was; afterwards it is.
+    assert sound.level() == lowered
+    await sound.satellite("listening")
+    assert sound.level() < 0.4
+    await sound.satellite("idle")
+    assert sound.level() == 0.4
+    # With nothing playing there is nothing to lower.
+    sound.set("idle", 0.3)
+    await sound.ask()
+    assert sound.level() == 0.4
+    await sound.satellite("responding")
+    await sound.satellite("idle")
+    assert sound.level() == 0.3
+    sound.set("playing", 0.4)
+    # A device that never listens again leaves nothing low.
+    await sound.satellite("listening")
+    await sound.satellite("processing")
+    await sound.ask()
+    await sound.later(60)
+    assert sound.level() == 0.4
+    # When the speaker can't, the device asks all of it itself.
+    sound.fails = True
+    asked = await sound.ask()
+    assert asked.continue_conversation and _said(asked) == "Which one do you mean?"
 
 
 async def test_the_voice_is_that_of_the_devices_own_assistant(

@@ -677,8 +677,8 @@ preferred.
 - **Talking to the Assist window** on a phone or computer: Home Assistant reads the written answer aloud, web addresses
   included. For news, reading or a voice assistant works better.
 - **Answers on the room's speaker.** When a Place has a speaker for **Spoken response output**, answers to a voice assistant there
-  play on that speaker, and the voice assistant stays silent. Two cases are still spoken by the voice assistant: a question
-  that needs your reply, such as "Which room?", and any answer when the speaker is off or unavailable. An older speaker that
+  play on that speaker, and the voice assistant stays silent. After a question, such as "Which room?", it says only "Go ahead."
+  and listens. When the speaker is off or unavailable, the voice assistant says everything itself. An older speaker that
   can't play announcements is not used.
   - If an automation of yours already lowers the music or repeats answers on a speaker, turn it off, or both will act.
 - **An automation that listens for a sentence always goes first.** Home Assistant runs it before any assistant, so
@@ -742,11 +742,11 @@ stops the first one.
 - **Letting the home choose**: "Surprise me" plays one of your library's genres by chance. "Pick something for me to listen to"
   has the home's AI choose, play it and say what it found, with your name if you chose **Refer to me by name**. "What should
   I listen to?" suggests something and asks whether to play it: just say "Yes", with no wake word. Asking for it by name within
-  ten minutes plays that same recording. Say "Something else" within ten minutes for another one.
-- **When the home asks you something**, the voice assistant keeps listening, so answer without the wake word. It asks in its own
-  voice and not on the room's speakers, because it can only listen again after speaking itself. One without a speaker can't
-  be heard asking. The AI knows what you like only if you tick **Use what I like when the home picks
+  ten minutes plays that same recording. Say "Something else" within ten minutes for another one. The AI knows what you like only if you tick **Use what I like when the home picks
   music for me** on your own page. These two need an AI source under Entire Home; "Surprise me" doesn't.
+- **When the home asks you something**, answer without the wake word. The question plays on the room's speaker. Then the voice
+  assistant says "Go ahead." and its lights show that it is listening. You can turn the voice assistant's own volume down; it
+  still listens.
 - <a id="music-users"></a>**A Music Assistant user for each person**: each person signs in to Home Assistant with their own login
   and opens **Music Assistant** from the sidebar once. That creates their user there and links it. They needn't be an
   administrator. If nothing appears under **Settings → Users** in Music Assistant, check that **Allow user self-registration**

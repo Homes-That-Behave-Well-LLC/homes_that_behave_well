@@ -253,8 +253,8 @@ the current Posture is operational state, not configuration.
   Resume Volume, and a volume set or learned while merged is the Merged Place's only (DL-301).
 - While a voice assistant in the Place listens and answers, playing music there must drop by Duck % of its current volume
   and then return to it, unless somebody changed the volume meanwhile.
-- A spoken request's answer must play on the Place's chosen speaker at Announce Volume, with the voice assistant silent. If
-  that speaker is unavailable or fails, or no reply is possible without the voice assistant listening again, the voice
+- A spoken request's answer must play on the Place's chosen speaker at Announce Volume, with the voice assistant silent, except
+  for the few words it needs to listen again after a question (DL-321). If that speaker is unavailable or fails, the voice
   assistant must answer itself. An answer on a screen never moves to a speaker.
 
 ### A Merged Place's speakers as one (DL-301)

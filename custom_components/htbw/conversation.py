@@ -64,7 +64,7 @@ from .music_source import Item
 from .music_words import Pick, asks_another
 from .person_lifecycle import ACTOR_HOME_ASSISTANT
 from .person_setup import household_content
-from .room_audio import async_answer_in_place
+from .room_audio import async_answer_in_place, async_ask_in_place
 from .room_controls import async_control_by_words
 from .room_presence import likely_area
 from .security_levels import OWNER_GUEST, own_resource
@@ -77,6 +77,8 @@ _LOGGER = logging.getLogger(__name__)
 PARALLEL_UPDATES = 0
 
 _MASK = "\u2022\u2022\u2022\u2022"
+# What a voice device says itself after a question on the Place's speaker, so that it listens.
+_CUE = "Go ahead."
 _DONT_KNOW = "I don't know how to do that yet."
 _HEARD_KEPT = 50
 # Seconds in which "something else" means another pick (DL-319).
@@ -166,19 +168,19 @@ class BehavesWellAssistant(conversation.ConversationEntity):
             if user_input.context.user_id is None and said.aloud is not None:
                 text = said.aloud
             # On the Room's own speaker where there is one, and then the device stays quiet
-            # (DL-300). A question is the device's: it listens when its own voice stops.
-            elsewhere = (
-                user_input.context.user_id is None
-                and not said.more
-                and await async_answer_in_place(
-                    self.hass,
-                    self.entry,
-                    area_id=self._area(user_input),
-                    satellite_id=user_input.satellite_id,
-                    text=text,
-                )
+            # (DL-300). After a question it says a few words, because it listens again only when
+            # its own voice stops (DL-321).
+            say = async_ask_in_place if said.more else async_answer_in_place
+            elsewhere = user_input.context.user_id is None and await say(
+                self.hass,
+                self.entry,
+                area_id=self._area(user_input),
+                satellite_id=user_input.satellite_id,
+                text=text,
             )
-            response.async_set_speech("" if elsewhere else text)
+            if elsewhere:
+                text = _CUE if said.more else ""
+            response.async_set_speech(text)
             return conversation.ConversationResult(
                 response=response,
                 conversation_id=session.conversation_id,

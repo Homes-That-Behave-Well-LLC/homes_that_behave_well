@@ -340,8 +340,8 @@ Room Posture, general questions, the PIN and the fallback. Core 0.33.0 adds cale
   be used when that is High or better; otherwise it must ask. It must never replace a Room they named or a voice device's
   own, and must permit nothing (DL-319).
 - A pick must be said once, and before the music where the Person chose that (DL-319).
-- An answer that asks something must keep the conversation open, so that a voice device listens without its wake word, and
-  must be said by that device (DL-320).
+- An answer that asks something must keep the conversation open, so that a voice device listens without its wake word. It must
+  be asked on the Place's speaker where answers are, and the device must listen once that is over (DL-320, DL-321).
 - Music the home suggests must be something Music Assistant has. Accepted right after, or asked for by its name within ten
   minutes by the same Person in the same Place, exactly that one must be played (DL-320).
 - Asked for the last song in a Place, the answer must come from Home Assistant's own history of its speakers, must need the

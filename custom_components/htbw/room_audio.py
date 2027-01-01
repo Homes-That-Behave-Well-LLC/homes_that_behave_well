@@ -8,8 +8,10 @@ it stays quiet. Then each speaker goes back to the volume it had. None of it is 
 made of them, or else each by itself (DL-301).
 
 **When the speaker can't be used** (none is chosen, it is off or unavailable, or it can't play
-over what is playing), the voice assistant answers itself. So it does with a question it must
-hear the reply to, because it listens as soon as its own voice stops.
+over what is playing), the voice assistant answers itself.
+
+**A question** is played there too, to its end. A voice device listens again only after it said
+something itself, so it is then given a few words of its own, heard or not (DL-321).
 
 **Nothing stays low.** Listening lowers the music for 12 seconds at most, working out an
 answer for 45, and an answer for about as long as it takes to say. A volume somebody changes
@@ -502,6 +504,53 @@ async def async_say_first(
     if area_id is not None:
         await async_restore(hass, entry, active_place(entry, area_id))
     return True
+
+
+async def async_ask_in_place(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    *,
+    area_id: str | None,
+    satellite_id: str | None,
+    text: str,
+) -> bool:
+    """Ask something on the Place's speaker and wait until it's over, so the reply can be heard.
+
+    The music stays lowered: the voice assistant listens next, and its own states end this.
+    False when it must ask itself.
+    """
+    left = await _async_answer(hass, entry, area_id=area_id, satellite_id=satellite_id, text=text)
+    if left is None or area_id is None:
+        return False
+    place_id = active_place(entry, area_id)
+    audio = _audio(entry, place_id)
+    # Its end is planned anew first, so that the music isn't raised before the reply.
+    _end_after(hass, entry, place_id, audio, left + PROCESS_LIMIT)
+    await _async_wait(left)
+    audio.answering = False
+    await _async_lower_again(hass, entry, place_id, audio)
+    return True
+
+
+async def _async_lower_again(
+    hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str, audio: PlaceAudio
+) -> None:
+    """Lower the music a question was said over at Announce Volume, for the reply to be heard."""
+    if (volumes := _volumes(entry, place_id)) is None:
+        return
+    async with audio.lock:
+        for speaker, held in list(audio.speakers.items()):
+            state, level = hass.states.get(speaker), _level(hass, speaker)
+            lowered = round(held.before * (1 - volumes.duck / 100), 2)
+            if (
+                state is not None
+                and state.state == STATE_PLAYING
+                and level is not None
+                # One somebody changed meanwhile is theirs.
+                and abs(level - held.now) <= _NEAR
+                and held.now > lowered
+            ):
+                await _async_set(hass, entry, audio, speaker, lowered)
 
 
 # --- Volumes somebody asks for (DL-301) ---------------------------------------------------

@@ -994,9 +994,9 @@ async def test_a_suggestion_is_asked_about_and_remembered(
     async def _ask() -> None:
         talk.music.did.clear()
         said = await sound.ask("What should I listen to?")
-        assert said.continue_conversation
-        assert _said(said) == (
-            "You may like Cheek to Cheek by Fred Astaire. You like swing. Shall I play it?"
+        assert said.continue_conversation and _said(said) == "Go ahead."
+        assert sound.did[-1][2]["media_content_id"].endswith(
+            "|You may like Cheek to Cheek by Fred Astaire. You like swing. Shall I play it?"
         )
         assert all(name != "play_media" for name, _ in talk.music.did)
 
