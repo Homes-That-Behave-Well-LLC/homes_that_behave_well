@@ -23,7 +23,11 @@ from custom_components.htbw.change_history import (
     recorded,
 )
 from custom_components.htbw.commissioning import CommissioningError
-from custom_components.htbw.concierge_profiles import apply_profile, person_key
+from custom_components.htbw.concierge_profiles import (
+    ConciergeError,
+    apply_profile,
+    person_key,
+)
 from custom_components.htbw.household import async_commit
 from custom_components.htbw.household_roles import apply_role_changes, new_role_id
 from custom_components.htbw.person_setup import apply_setup
@@ -227,6 +231,15 @@ def test_a_personas_words_are_never_copied() -> None:
         _change("preferred_name", None, "Al"),
     ]
     assert _change("web_search", False, True) in _diff(contents[0], before, "home")
+    quiet = copy.deepcopy(named)
+    talk = {"say": True, "music": True, "room": False, "first": True}
+    apply_profile(quiet, key=key, changes={"music_talk": talk}, **WHO)
+    assert _diff(named, quiet, "person:alex") == [
+        _change("music_room", True, False),
+        _change("music_first", False, True),
+    ]
+    with pytest.raises(ConciergeError):
+        apply_profile(quiet, key=key, changes={"music_talk": {"say": True}}, **WHO)
     guest: dict[str, Any] = {}
     apply_profile(guest, key="guest", changes={"persona": words}, **WHO)
     assert _diff({}, guest, "home") == [_change("persona", "suggested", "own", "Guest")]

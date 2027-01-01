@@ -315,6 +315,12 @@ Room Posture, general questions, the PIN and the fallback. Core 0.33.0 adds cale
   (DL-301).
 - *Play my playlist* must play the playlist the Person chose in Setup from Music Assistant's. That and favorites must be
   played only for a known Person (DL-301).
+- Each Person must be able to choose what is said when they ask for music by voice in the Place they are in: nothing, or a
+  message with or without the music's name and the Place's. Until they choose, the whole message must be said (DL-302).
+- A Person must be able to have the music start only after that message has finished. If it can't be said there, the music
+  must not wait (DL-302).
+- Those choices must apply only to a Person known at Moderate or above. A problem, a question back and an answer about what
+  is playing must always be said, and a written answer must always be whole (DL-302).
 
 ---
 

@@ -26,6 +26,7 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
+from time import monotonic
 from typing import Any
 
 from homeassistant.components.media_player import (
@@ -425,6 +426,34 @@ async def _async_say(
     except HomeAssistantError, TimeoutError, ValueError:
         _LOGGER.debug("The answer couldn't be played on %s", speaker)
         return False
+    return True
+
+
+async def _async_wait(seconds: float) -> None:
+    await asyncio.sleep(seconds)
+
+
+async def async_say_first(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    *,
+    area_id: str | None,
+    satellite_id: str | None,
+    text: str,
+) -> bool:
+    """Say something on the Place's speaker and wait until it's over, before music starts there.
+
+    Some speakers report back once it has been said and others at once, so the time already
+    spent counts. False when it couldn't be said there.
+    """
+    began = monotonic()
+    if not await async_answer_in_place(
+        hass, entry, area_id=area_id, satellite_id=satellite_id, text=text
+    ):
+        return False
+    await _async_wait(max(0.0, _seconds(text) - (monotonic() - began)))
+    if area_id is not None:
+        await async_restore(hass, entry, active_place(entry, area_id))
     return True
 
 

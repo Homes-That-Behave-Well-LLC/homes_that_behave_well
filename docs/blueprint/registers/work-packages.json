@@ -3185,7 +3185,8 @@
     "DL-294",
     "DL-295",
     "DL-296",
-    "DL-301"
+    "DL-301",
+    "DL-302"
    ],
    "scope": "DL-69, DL-161",
    "tests": "Resolution tests",
@@ -3237,7 +3238,8 @@
     "DL-258",
     "DL-259",
     "DL-300",
-    "DL-301"
+    "DL-301",
+    "DL-302"
    ],
    "scope": "DL-28, DL-53, DL-54, DL-71, DL-97, DL-138, DL-142",
    "tests": "Delivery tests",

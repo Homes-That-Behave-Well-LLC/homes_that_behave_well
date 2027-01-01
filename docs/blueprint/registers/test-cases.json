@@ -4,8 +4,8 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1823,
-  "cited": 293,
+  "cases": 1833,
+  "cited": 303,
   "file_level_only": 1530
  },
  "entries": [
@@ -10445,6 +10445,174 @@
    "behaviour": "DL-301: one tool, with Rooms by name.",
    "cites": [
     "DL-301"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_music.py::test_as_much_is_said_as_they_chose",
+   "file": "tests/components/htbw/test_music.py",
+   "runner": "pytest",
+   "behaviour": "DL-302: about the music, and never about a problem or a question.",
+   "cites": [
+    "DL-302"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_music.py::test_their_playlist_is_named_without_the_room",
+   "file": "tests/components/htbw/test_music.py",
+   "runner": "pytest",
+   "behaviour": "DL-302: the words still make a sentence.",
+   "cites": [
+    "DL-302"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_music.py::test_the_music_waits_for_the_announcement",
+   "file": "tests/components/htbw/test_music.py",
+   "runner": "pytest",
+   "behaviour": "DL-302: said once, then the music at its own volume, and nothing over it.",
+   "cites": [
+    "DL-302"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_music.py::test_an_announcement_that_cannot_be_played_holds_nothing_up",
+   "file": "tests/components/htbw/test_music.py",
+   "runner": "pytest",
+   "behaviour": "DL-302: the music starts, and the voice assistant says it itself.",
+   "cites": [
+    "DL-302"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_music.py::test_everybody_else_hears_and_reads_all_of_it",
+   "file": "tests/components/htbw/test_music.py",
+   "runner": "pytest",
+   "behaviour": "DL-302: signed in, not known well enough, or about another Room.",
+   "cites": [
+    "DL-302"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_music.py::test_music_moved_here_is_said_as_they_chose",
+   "file": "tests/components/htbw/test_music.py",
+   "runner": "pytest",
+   "behaviour": "DL-302: only for the Place they are in.",
+   "cites": [
+    "DL-302"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_music.py::test_the_ai_source_is_as_quiet_about_music",
+   "file": "tests/components/htbw/test_music.py",
+   "runner": "pytest",
+   "behaviour": "DL-302: where the music was all there was to it.",
+   "cites": [
+    "DL-302"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_music.py::test_what_is_said_is_kept_through_a_restart",
+   "file": "tests/components/htbw/test_music.py",
+   "runner": "pytest",
+   "behaviour": "DL-302: with the playlist or without, and only for whoever may change the page.",
+   "cites": [
+    "DL-302"
    ],
    "components": [],
    "capabilities": [],
@@ -30374,6 +30542,27 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/my-playlist.test.mjs::DL-302: what is said is chosen beside the playlist, and only changes are saved",
+   "file": "tests/frontend/my-playlist.test.mjs",
+   "runner": "node:test",
+   "behaviour": "DL-302: what is said is chosen beside the playlist, and only changes are saved",
+   "cites": [
+    "DL-302"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/narrow-navigation.test.mjs::the wide header's navigation may shrink, so its own tab row scrolls instead of the page",
    "file": "tests/frontend/narrow-navigation.test.mjs",
    "runner": "node:test",
@@ -32037,6 +32226,27 @@
    "behaviour": "DL-291: a name and web search are ticked, then saved with the card",
    "cites": [
     "DL-291"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people-panel.test.mjs::DL-302: the music choices are ticked, kept beside a new playlist, and saved together",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "DL-302: the music choices are ticked, kept beside a new playlist, and saved together",
+   "cites": [
+    "DL-302"
    ],
    "components": [],
    "capabilities": [],
@@ -39941,7 +40151,7 @@
  ],
  "requirement_counts": {
   "REQUIREMENT": 461,
-  "UNRESOLVED": 721,
+  "UNRESOLVED": 731,
   "FEATURE-LEVEL ONLY": 641
  }
 }

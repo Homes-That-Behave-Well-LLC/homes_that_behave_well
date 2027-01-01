@@ -96,6 +96,7 @@ async def async_setup_entry(
 class _Said:
     text: str
     more: bool = False  # An answer is expected.
+    aloud: str | None = None  # What a voice request hears instead (DL-302).
 
 
 def _spoken(response: intent.IntentResponse) -> str:
@@ -143,6 +144,9 @@ class BehavesWellAssistant(conversation.ConversationEntity):
                 conversation.AssistantContent(agent_id=self.entity_id, content=said.text)
             )
             response = intent.IntentResponse(language=user_input.language)
+            text = said.text
+            if user_input.context.user_id is None and said.aloud is not None:
+                text = said.aloud
             # On the Room's own speaker where there is one, and then the device stays quiet
             # (DL-300). A question is the device's: it listens when its own voice stops.
             elsewhere = (
@@ -153,10 +157,10 @@ class BehavesWellAssistant(conversation.ConversationEntity):
                     self.entry,
                     area_id=self._area(user_input),
                     satellite_id=user_input.satellite_id,
-                    text=said.text,
+                    text=text,
                 )
             )
-            response.async_set_speech("" if elsewhere else said.text)
+            response.async_set_speech("" if elsewhere else text)
             return conversation.ConversationResult(
                 response=response,
                 conversation_id=session.conversation_id,
@@ -217,6 +221,7 @@ class BehavesWellAssistant(conversation.ConversationEntity):
                 band=who.identity.band,
                 match=who.match,
                 devices=who.devices,
+                satellite_id=user_input.satellite_id,
             )
         # "Which room?" is answered with just the room.
         if (asked := desk.waiting.pop(key, None)) is not None and self._is_room(text):
@@ -227,7 +232,7 @@ class BehavesWellAssistant(conversation.ConversationEntity):
             return _Said("What's your PIN?", more=True)
         if reply.which_room:
             desk.waiting[key] = text
-        return _Said(f"{thanks}{reply.text}", more=reply.which_room)
+        return _Said(f"{thanks}{reply.text}", more=reply.which_room, aloud=reply.aloud)
 
     def _is_room(self, text: str) -> bool:
         said = plain(text).removeprefix("in ").removeprefix("the ")
@@ -380,7 +385,9 @@ class BehavesWellAssistant(conversation.ConversationEntity):
             )
         if unavailable or (answer is None and not handling.answered):
             return Reply(Result.UNKNOWN)
-        return Reply(Result.ANSWERED, answer or "Done.")
+        # Only where the music was all there was to it: anything more is the AI source's to say.
+        aloud = handling.aloud if handling.calls == 1 else None
+        return Reply(Result.ANSWERED, answer or "Done.", aloud=aloud)
 
     async def _async_pass_on(
         self,

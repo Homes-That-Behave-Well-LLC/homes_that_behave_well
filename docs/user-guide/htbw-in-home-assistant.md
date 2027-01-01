@@ -539,8 +539,13 @@ A Place's Overview shows its presence sensors and Device Detectors under **Room 
     to your AI provider with each question. Guest is never called by a name.
   - **Search the web for my questions** appears once the home allows web search. A minor on their own can't change it; an
     administrator or a caretaker can.
-- **My playlist**: appears once the home uses **Music & Audio**. Choose one of Music Assistant's playlists, and "Play my
-  playlist" plays it. The Overview shows your choice.
+- **My Music**: appears once the home uses **Music & Audio**.
+  - **My playlist**: choose one of Music Assistant's playlists, and "Play my playlist" plays it. The Overview shows your
+    choice.
+  - **Say what it's doing when I ask for music**: turn it off to hear only the music. While it is on, **Name the music** and
+    **Name the room** decide how much is said.
+  - **Don't start the music until the announcement has finished**: the music then starts a few seconds later, with nothing
+    said over it.
 - **Device Trackers**: the watches and phones that show where the person is. An administrator can select
   **Add or remove devices** to change which ones are on the Home Assistant Person. That list starts with
   trackers for personal devices, from Private BLE Device and the Home Assistant app, and says which integration
@@ -663,6 +668,9 @@ Needs Home Assistant's **Music Assistant** integration. After adding it, select 
 - A genre plays a mix from your own Music Assistant library, so a genre with little in it gives a short mix.
 - "My playlist" and "my favorites" need BehavesWell to know who you are. Favorites are your own only if your Home Assistant
   user is linked to a user of your own in Music Assistant.
+- Each person chooses on their own page, under **My Music**, how much is said when they ask for music by voice, and whether
+  the music waits for it. This counts once BehavesWell knows who is asking, for music in the room they are in. Problems and
+  questions are always said, and Assist always shows the whole message.
 - **Moving music** takes the whole queue along. If music is already playing in the other room, nothing moves and it says so.
   Music started with AirPlay or a speaker's own app can't be moved, because Music Assistant doesn't have it. Ask for it by name
   in the other room instead. Pausing and volume still work for it.

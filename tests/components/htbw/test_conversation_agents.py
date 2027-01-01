@@ -476,6 +476,9 @@ async def test_a_preferred_name_is_the_persons_own_choice(client: Any) -> None:
         ({"web_search": "yes"}, False),
         ({"by_name": 1}, False),
         ({"preferred_name": "Not. A? Name"}, False),
+        ({"music_talk": {"say": False, "music": True, "room": True, "first": False}}, True),
+        ({"music_talk": {"say": False}}, False),
+        ({"music_talk": {"say": 1, "music": True, "room": True, "first": False}}, False),
         ({"other": True}, False),
     ],
 )
@@ -490,7 +493,7 @@ def test_stored_choices_fail_closed(change: dict[str, Any], fits: bool) -> None:
     }
     if fits:
         assert profiles({SECTION_CONCIERGE: {"people": {"a": stored}}})
-        if "by_name" in change:
+        if change:
             with pytest.raises(ValueError, match="Guest"):
                 profiles({SECTION_CONCIERGE: {"guest": stored}})
         return

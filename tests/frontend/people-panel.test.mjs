@@ -1100,6 +1100,33 @@ test("DL-291: a name and web search are ticked, then saved with the card", async
   assert.match(minor.html(), /data-concierge-tick="web_search"[^>]* disabled>/);
 });
 
+test("DL-302: the music choices are ticked, kept beside a new playlist, and saved together", async () => {
+  const opened = await openAt("/people/alex/setup", { isAdmin: true });
+  const { ha, panel } = opened;
+  const original = ha.hass.callWS;
+  const talk = { say: true, music: true, room: true, first: false };
+  const saves = [];
+  ha.hass.callWS = async (msg) => {
+    if (msg.type === "htbw/people/playlist/save") {
+      saves.push(msg);
+    }
+    return msg.type.startsWith("htbw/people/playlist/")
+      ? { offered: true, playlist: null, choices: [{ uri: "u", name: "Calm" }], talk: { ...talk, ...msg.talk } }
+      : original(msg);
+  };
+  await panel._loadPlaylist();
+  const tick = (name, checked) => panel._onChange({ target: Object.assign(new Element({ tag: "input", "data-music-talk": name }), { checked }) });
+  tick("room", false);
+  panel._onChange({ target: Object.assign(new Element({ tag: "select", "data-my-playlist": "" }), { value: "u" }) });
+  tick("first", true);
+  assert.equal(panel._playlistSource.isDirty(), true);
+  await panel._savePlaylist();
+  assert.deepEqual(saves, [{ type: "htbw/people/playlist/save", person_id: saves[0].person_id, uri: "u", talk: { say: true, music: true, room: false, first: true } }]);
+  tick("say", false);
+  panel._discardPlaylist();
+  assert.equal(panel._playlistSource.isDirty(), false);
+});
+
 test("DL-291: the web search box of the home is unsaved until Save", async () => {
   const { ha, panel, html } = await withSettings();
   ha.settings.ai_source = { chosen: ["p1"], web_search: false, choices: [{ id: "p1", name: "Synthetic AI", source: "x", available: true, web_search: true }] };

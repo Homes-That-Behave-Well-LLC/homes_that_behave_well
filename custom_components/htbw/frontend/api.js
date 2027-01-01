@@ -184,8 +184,9 @@ export function getPlaylist(hass, personId) {
   return hass.callWS({ type: "htbw/people/playlist/get", person_id: personId });
 }
 
-export function savePlaylist(hass, personId, uri) {
-  return hass.callWS({ type: "htbw/people/playlist/save", person_id: personId, uri });
+// ``changes``: { uri, talk }, either or both.
+export function savePlaylist(hass, personId, changes) {
+  return hass.callWS({ type: "htbw/people/playlist/save", person_id: personId, ...changes });
 }
 
 // Remove BehavesWell Setup, for the viewer's own Person (DL-228); resolves with the Person again.

@@ -4,13 +4,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { html } from "../../custom_components/htbw/frontend/html.js";
-import { playlistCard, playlistDirty, playlistOverview } from "../../custom_components/htbw/frontend/my-playlist.js";
+import { playlistCard, playlistChanges, playlistDirty, playlistOverview } from "../../custom_components/htbw/frontend/my-playlist.js";
 import { STRINGS } from "../../custom_components/htbw/frontend/strings.js";
 
 const T = STRINGS.people.playlist;
 const evening = { uri: "library://playlist/1", name: "Evening <b>" };
 const calm = { uri: "library://playlist/2", name: "Calm" };
-const view = (more = {}) => ({ offered: true, playlist: evening, choices: [calm, evening], ...more });
+const talk = { say: true, music: true, room: true, first: false };
+const view = (more = {}) => ({ offered: true, playlist: evening, choices: [calm, evening], talk, ...more });
 
 test("nothing is shown where the home uses no music", () => {
   for (const state of [null, undefined, {}, { view: { offered: false } }]) {
@@ -31,12 +32,12 @@ test("every playlist is a choice, escaped, with the saved one selected", () => {
 
 test("Save is offered only for a change, and choosing none is one", () => {
   for (const draft of [calm.uri, ""]) {
-    const state = { view: view(), draft };
+    const state = { view: view(), draft: { uri: draft } };
     assert.equal(playlistDirty(state), true);
     assert.doesNotMatch(String(playlistCard(state)), /data-action="playlist-save" disabled/);
     assert.match(String(playlistCard({ ...state, pending: true })), /data-action="playlist-save" disabled/);
   }
-  assert.equal(playlistDirty({ view: view(), draft: evening.uri }), false);
+  assert.equal(playlistDirty({ view: view(), draft: { uri: evening.uri } }), false);
   assert.equal(String(playlistOverview({ view: view({ playlist: null }) })), "");
 });
 
@@ -53,4 +54,24 @@ test("what happened is said", () => {
   assert.match(String(playlistCard({ view: view(), error: "not_known" })), /role="alert"/);
   assert.ok(String(playlistCard({ view: view(), error: "not_known" })).includes(String(html`${T.errors.unknown}`)));
   assert.match(String(playlistCard({ view: view(), saved: true })), /data-playlist-saved/);
+});
+
+test("DL-302: what is said is chosen beside the playlist, and only changes are saved", () => {
+  const tick = (card, name) => card.match(new RegExp(`<input [^>]*data-music-talk="${name}"[^>]*>`))[0];
+  const card = String(playlistCard({ view: view() }));
+  for (const name of Object.keys(talk)) {
+    assert.match(card, new RegExp(`for="music-talk-${name}"`));
+    assert.equal(/ checked/.test(tick(card, name)), talk[name], name);
+    assert.doesNotMatch(tick(card, name), / disabled/);
+  }
+  const quiet = { view: view(), draft: { talk: { say: false } } };
+  assert.deepEqual(playlistChanges(quiet), { talk: { ...talk, say: false } });
+  const off = String(playlistCard(quiet));
+  assert.doesNotMatch(tick(off, "say"), / disabled| checked/);
+  for (const name of ["music", "room", "first"]) {
+    assert.match(tick(off, name), / disabled/);
+  }
+  assert.match(tick(off, "music"), / checked/, "what was chosen is kept");
+  assert.deepEqual(playlistChanges({ view: view(), draft: { talk: { say: true } } }), {});
+  assert.deepEqual(playlistChanges({ view: view(), draft: { uri: "", talk: { first: true } } }), { uri: null, talk: { ...talk, first: true } });
 });

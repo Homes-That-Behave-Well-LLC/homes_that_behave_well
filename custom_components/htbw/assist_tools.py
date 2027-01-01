@@ -52,6 +52,8 @@ class Handling:
     identify: bool = False
     not_available: bool = False
     answered: bool = False
+    calls: int = 0
+    aloud: str | None = None
 
 
 HANDLING: ContextVar[Handling | None] = ContextVar("htbw_assist_handling", default=None)
@@ -73,6 +75,8 @@ class _Tool(llm.Tool):
     ) -> llm.ToolResult:
         """Do it as the asker, and keep whether it was refused."""
         reply = await self._async_reply(hass, self.parameters(tool_input.tool_args))
+        self.handling.calls += 1
+        self.handling.aloud = reply.aloud
         if reply.result is Result.REFUSED:
             self.handling.refused = True
             self.handling.identify |= reply.identify

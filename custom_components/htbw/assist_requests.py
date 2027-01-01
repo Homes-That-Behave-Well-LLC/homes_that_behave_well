@@ -111,6 +111,7 @@ class Reply:
 
     ``sources`` names what the answer was read from, for whoever asks where it came from.
     ``service`` is the kind of service that answered.
+    ``aloud`` is what a voice request hears instead, which may be nothing (DL-302).
     """
 
     result: Result
@@ -119,6 +120,7 @@ class Reply:
     which_room: bool = False
     sources: tuple[str, ...] = ()
     service: str = ""
+    aloud: str | None = None
 
 
 UNKNOWN = Reply(Result.UNKNOWN)
@@ -141,6 +143,7 @@ class Asker:
     # What told so, for "Who am I?": their own voice's Match Level, and whether devices did.
     match: str | None = None
     devices: bool = False
+    satellite_id: str | None = None
 
     @property
     def identity(self) -> CurrentIdentity:

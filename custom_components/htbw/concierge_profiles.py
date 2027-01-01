@@ -12,6 +12,7 @@ Each Person's Concierge configuration and the Guest profile's are household conf
                    "by_name": true,           (left out: never called by name)
                    "preferred_name": str,     (left out: the first word of the Person's name)
                    "playlist": {"uri", "name"}, (left out: no playlist of their own, DL-301)
+                   "music_talk": {"say", "music", "room", "first": bool}, (left out: DL-302)
                    "changed": {"at", "actor"}}},
         "guest": {the same; "minor_instructions" is always null, no names} | absent,
         "agents": {"person:<person_id>" | "guest": {
@@ -34,7 +35,7 @@ import hashlib
 import json
 import re
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass, fields
 from typing import Any
 
 from .preferred_voice import well_formed
@@ -67,6 +68,7 @@ _TEMPLATE_MARKS = ("{{", "{%", "{#")
 _TEXT_FIELDS = ("persona", "minor_instructions")
 _WEB, _BY_NAME, _NAME = "web_search", "by_name", "preferred_name"
 _PLAYLIST = "playlist"
+_TALK = "music_talk"
 # Only a name, never a sentence: it is put in what the AI is told.
 _A_NAME = re.compile(r"[^\W\d_][^\W_]*(?:[ .'\u2019-]{1,2}[^\W_]+)*\.?")
 NAME_MAX = 40
@@ -87,6 +89,16 @@ class ConciergeError(Exception):
 
 
 @dataclass(frozen=True, slots=True)
+class MusicTalk:
+    """What is said aloud when this Person asks for music (DL-302)."""
+
+    say: bool = True
+    music: bool = True
+    room: bool = True
+    first: bool = False  # Said before the music starts, not over it.
+
+
+@dataclass(frozen=True, slots=True)
 class ConciergeProfile:
     """One Person's or Guest's texts; None where the suggestion is used."""
 
@@ -97,6 +109,7 @@ class ConciergeProfile:
     by_name: bool = False
     preferred_name: str | None = None
     playlist: Mapping[str, str] | None = None
+    talk: MusicTalk = MusicTalk()
 
     def may_search(self, key: str, *, minor: bool) -> bool:
         """Whether this Person's, or Guest's, Concierge may search where the Home allows it."""
@@ -152,8 +165,16 @@ def _is_name(value: Any) -> bool:
     return isinstance(value, str) and len(value) <= NAME_MAX and bool(_A_NAME.fullmatch(value))
 
 
+def _is_talk(value: Any) -> bool:
+    return (
+        isinstance(value, dict)
+        and set(value) == {f.name for f in fields(MusicTalk)}
+        and all(isinstance(v, bool) for v in value.values())
+    )
+
+
 def _profile(raw: Any) -> ConciergeProfile:
-    if not isinstance(raw, dict) or set(raw) - {_WEB, _BY_NAME, _NAME, _PLAYLIST} != {
+    if not isinstance(raw, dict) or set(raw) - {_WEB, _BY_NAME, _NAME, _PLAYLIST, _TALK} != {
         *_TEXT_FIELDS,
         "voice",
         "changed",
@@ -172,6 +193,7 @@ def _profile(raw: Any) -> ConciergeProfile:
         or not isinstance(raw.get(_BY_NAME, False), bool)
         or (_NAME in raw and not _is_name(raw[_NAME]))
         or (_PLAYLIST in raw and not _strings(raw[_PLAYLIST], {"uri", "name"}))
+        or (_TALK in raw and not _is_talk(raw[_TALK]))
     ):
         raise ValueError("Malformed Concierge choice")
     return ConciergeProfile(
@@ -182,6 +204,7 @@ def _profile(raw: Any) -> ConciergeProfile:
         raw.get(_BY_NAME, False),
         raw.get(_NAME),
         raw.get(_PLAYLIST),
+        MusicTalk(**raw.get(_TALK, {})),
     )
 
 
@@ -201,7 +224,7 @@ def profiles(content: Mapping[str, Any]) -> dict[str, ConciergeProfile]:
     result = {person_key(person_id): _profile(raw) for person_id, raw in people.items()}
     if "guest" in section:
         result[KEY_GUEST] = guest = _profile(section["guest"])
-        if guest.by_name or guest.preferred_name or guest.playlist:
+        if guest.by_name or guest.preferred_name or guest.playlist or guest.talk != MusicTalk():
             raise ValueError("Malformed Guest profile")
     return result
 
@@ -264,9 +287,11 @@ def apply_profile(
         _BY_NAME,
         _NAME,
         _PLAYLIST,
+        _TALK,
     }:
         raise ConciergeError(ERR_INVALID)
-    if key == KEY_GUEST and set(changes) & {"minor_instructions", _BY_NAME, _NAME, _PLAYLIST}:
+    personal = {"minor_instructions", _BY_NAME, _NAME, _PLAYLIST, _TALK}
+    if key == KEY_GUEST and set(changes) & personal:
         raise ConciergeError(ERR_INVALID)
     held = profiles(content).get(key, NO_PROFILE)
     updated: dict[str, Any] = {
@@ -279,6 +304,7 @@ def apply_profile(
         _BY_NAME: held.by_name or None,
         _NAME: held.preferred_name,
         _PLAYLIST: held.playlist,
+        _TALK: asdict(held.talk) if held.talk != MusicTalk() else None,
     }
     suggested = {
         "persona": default_persona(key),
@@ -300,6 +326,11 @@ def apply_profile(
             if value is not None and not _strings(value, {"uri", "name"}):
                 raise ConciergeError(ERR_INVALID)
             chosen[field] = value
+            continue
+        if field == _TALK:
+            if not _is_talk(value):
+                raise ConciergeError(ERR_INVALID)
+            chosen[field] = value if value != asdict(MusicTalk()) else None
             continue
         if field == "voice":
             if value is not None and not well_formed(value):

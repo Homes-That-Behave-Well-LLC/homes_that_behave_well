@@ -1,4 +1,5 @@
-// A Person's own playlist, for "Play my playlist" (WP-60; DL-301). Pure functions from the
+// A Person's own playlist, for "Play my playlist", and what is said when they ask for music
+// (WP-60; DL-301, DL-302). Pure functions from the
 // backend's view and the unsaved choice to escaped markup. Shown only where the home uses Music
 // & Audio, to whoever may change the Person's page, which the backend decides.
 
@@ -9,11 +10,44 @@ import { STRINGS } from "./strings.js";
 const T = STRINGS.people.playlist;
 
 function chosen(state) {
-  return state.draft ?? state.view.playlist?.uri ?? "";
+  return state.draft?.uri ?? state.view.playlist?.uri ?? "";
+}
+
+function ticked(state, name) {
+  return state.draft?.talk?.[name] ?? state.view.talk[name];
+}
+
+// Only what differs from what is saved: { uri, talk }.
+export function playlistChanges(state) {
+  const changes = {};
+  if (!state?.view?.offered) {
+    return changes;
+  }
+  const { view } = state;
+  if (chosen(state) !== (view.playlist?.uri ?? "")) {
+    changes.uri = chosen(state) || null;
+  }
+  const names = Object.keys(view.talk);
+  if (names.some((name) => ticked(state, name) !== view.talk[name])) {
+    changes.talk = Object.fromEntries(names.map((name) => [name, ticked(state, name)]));
+  }
+  return changes;
 }
 
 export function playlistDirty(state) {
-  return Boolean(state?.view?.offered) && chosen(state) !== (state.view.playlist?.uri ?? "");
+  return Object.keys(playlistChanges(state)).length > 0;
+}
+
+// The last three are about what is said, so they wait for the first.
+function talkChoices(state, pending) {
+  const W = T.talk;
+  const box = (name) => {
+    const id = `music-talk-${name}`;
+    const off = pending || (name !== "say" && !ticked(state, "say"));
+    const help = W[name].help;
+    return html`<label class="care-permission" for="${id}"><input type="checkbox" id="${id}" data-music-talk="${name}"${help ? html` aria-describedby="${id}-help"` : ""}${ticked(state, name) ? html` checked` : ""}${off ? html` disabled` : ""}> <span class="setup-value">${W[name].label}</span></label>${help ? html`<p class="subject-meta" id="${id}-help">${help}</p>` : ""}`;
+  };
+  return html`<div class="concierge-field" role="group" aria-label="${W.title}">${box("say")}<div class="music-talk-parts">${box("music")}${box("room")}${box("first")}</div></div>`;
 }
 
 // ``state``: { view, draft, pending, error, saved } for this Person's page.
@@ -41,7 +75,7 @@ export function playlistCard(state) {
     "my-playlist-title",
     T.title,
     T.intro,
-    html`<div class="field-row"><label for="my-playlist">${T.label}</label><select id="my-playlist" class="care-select" data-my-playlist aria-describedby="my-playlist-help"${pending ? html` disabled` : ""}><option value=""${value ? "" : html` selected`}>${T.notChosen}</option>${options}</select></div><p class="subject-meta" id="my-playlist-help">${T.help}</p>${note ? html`<p class="notice" data-playlist-note>${note}</p>` : ""}${outcome}<p class="care-actions"><button type="button" class="button accent" data-action="playlist-save"${idle}>${T.save}</button> <button type="button" class="button plain" data-action="playlist-cancel"${idle}>${T.cancel}</button></p>`,
+    html`<div class="field-row"><label for="my-playlist">${T.label}</label><select id="my-playlist" class="care-select" data-my-playlist aria-describedby="my-playlist-help"${pending ? html` disabled` : ""}><option value=""${value ? "" : html` selected`}>${T.notChosen}</option>${options}</select></div><p class="subject-meta" id="my-playlist-help">${T.help}</p>${note ? html`<p class="notice" data-playlist-note>${note}</p>` : ""}${talkChoices(state, pending)}${outcome}<p class="care-actions"><button type="button" class="button accent" data-action="playlist-save"${idle}>${T.save}</button> <button type="button" class="button plain" data-action="playlist-cancel"${idle}>${T.cancel}</button></p>`,
   );
 }
 
@@ -49,6 +83,6 @@ export function playlistCard(state) {
 export function playlistOverview(state, link = "") {
   const held = state?.view?.offered ? state.view.playlist : null;
   return held
-    ? overviewCard("my-playlist-overview-title", T.overviewTitle, "", html`<dl class="setup-rows">${statusRow(T.title, html`<span class="setup-value" data-playlist-name>${held.name}</span>`)}</dl>`, link)
+    ? overviewCard("my-playlist-overview-title", T.overviewTitle, "", html`<dl class="setup-rows">${statusRow(T.label, html`<span class="setup-value" data-playlist-name>${held.name}</span>`)}</dl>`, link)
     : "";
 }

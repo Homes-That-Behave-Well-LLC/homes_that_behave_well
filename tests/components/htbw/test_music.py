@@ -19,11 +19,19 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import floor_registry as fr
 from pytest_homeassistant.common import MockConfigEntry, MockModule, mock_integration
 
-from custom_components.htbw import music_requests, music_source, room_volumes, speaker_groups
+from custom_components.htbw import (
+    conversation,
+    music_requests,
+    music_source,
+    room_audio,
+    room_volumes,
+    speaker_groups,
+)
 from custom_components.htbw.assist_requests import Asker, Result
 from custom_components.htbw.assist_tools import HANDLING, BehavesWellAPI, Handling
 from custom_components.htbw.const import STORE_TRUTH
 from custom_components.htbw.music_words import Act, MusicAsked, read_music
+from custom_components.htbw.policy_evaluation import CurrentIdentity, IdentityState
 from custom_components.htbw.room_volumes import Volumes
 from custom_components.htbw.websocket import (
     COMMAND_PLACES_GET,
@@ -32,7 +40,7 @@ from custom_components.htbw.websocket import (
     COMMAND_SETTINGS_CAPABILITIES_REFRESH,
 )
 
-from .test_assist import ALEX, House, _call, _ok, _permit, house  # noqa: F401
+from .test_assist import ALEX, House, _call, _ok, _permit, _tool, house  # noqa: F401
 from .test_room_volumes import SPEAKER, Sound, _add, _said, sound  # noqa: F401
 
 DEN, STUDY = "media_player.den_music", "media_player.study_music"
@@ -554,6 +562,232 @@ async def test_the_ai_source_uses_the_same_rules(music: Music) -> None:
         assert "Which room" in (await ask(hass, {"action": "move"})).text
     finally:
         HANDLING.reset(token)
+
+
+# What is said (DL-302) ------------------------------------------------------------------------
+
+TALK = {"say": True, "music": True, "room": True, "first": False}
+
+
+@dataclass
+class Talk:
+    """Alex, known by voice in the Den, and what the Den's speaker was given to say."""
+
+    music: Music
+    waited: list[float] = field(default_factory=list)
+    band: str = "high"
+
+    async def choose(self, **more: bool) -> None:
+        view = await _ok(
+            self.music.sound.house.alex,
+            {"type": COMMAND_PLAYLIST_SAVE, "person_id": ALEX, "talk": {**TALK, **more}},
+        )
+        assert view["talk"] == {**TALK, **more}
+
+    async def hear(self, text: str) -> str:
+        """Everything spoken, in order; the voice assistant itself must stay quiet."""
+        self.music.sound.did.clear()
+        assert _said(await self.music.sound.ask(text)) == ""
+        return " ".join(
+            d[2]["media_content_id"].rsplit("|", 1)[1]
+            for d in self.music.sound.did
+            if d[0] == "play"
+        )
+
+
+@pytest.fixture
+async def talk(music: Music, monkeypatch: pytest.MonkeyPatch) -> Talk:
+    made = Talk(music)
+
+    def _recognize(*_: Any) -> Any:
+        identity = CurrentIdentity(IdentityState.KNOWN, ALEX, made.band)
+        return SimpleNamespace(clear=False, identity=identity, match="high", devices=True)
+
+    async def _wait(seconds: float) -> None:
+        # Nothing plays until it has been said.
+        assert all(name != "play_media" for name, _ in music.did)
+        made.waited.append(seconds)
+
+    monkeypatch.setattr(conversation, "recognize_speaker", _recognize)
+    monkeypatch.setattr(room_audio, "_async_wait", _wait)
+    music.genres = ["Jazz"]
+    return made
+
+
+@pytest.mark.parametrize(
+    ("chosen", "play", "after", "volume", "pause"),
+    [
+        (
+            {},
+            "Playing Jazz in the Den.",
+            "Jazz plays next in the Den.",
+            "The volume in the Den is 30.",
+            "Paused in the Den.",
+        ),
+        (
+            {"room": False},
+            "Playing Jazz.",
+            "Jazz plays next.",
+            "The volume is 30.",
+            "Paused.",
+        ),
+        (
+            {"music": False},
+            "Playing in the Den.",
+            "That plays next in the Den.",
+            "The volume in the Den is 30.",
+            "Paused in the Den.",
+        ),
+        (
+            {"music": False, "room": False},
+            "Playing.",
+            "That plays next.",
+            "The volume is 30.",
+            "Paused.",
+        ),
+        ({"say": False}, "", "", "", ""),
+    ],
+)
+async def test_as_much_is_said_as_they_chose(  # noqa: PLR0913
+    talk: Talk, chosen: dict[str, bool], play: str, after: str, volume: str, pause: str
+) -> None:
+    """DL-302: about the music, and never about a problem or a question."""
+    await talk.choose(**chosen)
+    assert await talk.hear("Play jazz") == play
+    talk.music.queue(DEN)
+    assert await talk.hear("Play jazz next") == after
+    assert await talk.hear("Set the volume to 30") == volume
+    assert await talk.hear("Pause the music") == pause
+    assert talk.waited == []
+    assert "couldn't find" in await talk.hear("Play Nothing Like It")
+    talk.music.queue(DEN, media_title="Hello")
+    assert await talk.hear("What's playing?") == "Hello is playing in the Den."
+
+
+async def test_their_playlist_is_named_without_the_room(talk: Talk) -> None:
+    """DL-302: the words still make a sentence."""
+    talk.music.library = [_raw("playlist", "Evening")]
+    save = {"type": COMMAND_PLAYLIST_SAVE, "person_id": ALEX, "uri": "library://playlist/Evening"}
+    await _ok(talk.music.sound.house.alex, save)
+    await talk.choose(room=False)
+    assert await talk.hear("Play my playlist") == "Playing your playlist, Evening."
+    await talk.choose()
+    assert await talk.hear("Play my playlist") == "Playing your playlist, Evening, in the Den."
+
+
+async def test_the_music_waits_for_the_announcement(talk: Talk) -> None:
+    """DL-302: said once, then the music at its own volume, and nothing over it."""
+    sound = talk.music.sound  # noqa: F811
+    await sound.change("resume", 25)
+    await talk.choose(first=True)
+    assert await talk.hear("Play jazz") == "Playing Jazz in the Den."
+    assert len(talk.waited) == 1 and 3 < talk.waited[0] < 6
+    assert talk.music.last("play_media")["media_id"] == ["library://genre/Jazz"]
+    assert sound.level() == 0.25
+    await sound.later(60)
+    assert sound.level() == 0.25
+    # Stopped music goes on the same way.
+    talk.music.did.clear()
+    talk.music.queue(DEN, "idle", media_content_id="library://track/Hello")
+    assert await talk.hear("Resume the music") == "Playing again in the Den."
+    assert len(talk.waited) == 2
+    # What goes wrong afterwards is still said.
+    talk.music.did.clear()
+    talk.music.state(DEN, "idle", active_queue=None, media_content_id=None)
+    talk.music.fails = {"play_media"}
+    assert "couldn't play that" in await talk.hear("Play jazz")
+    # Where nothing is said there is nothing to wait for.
+    talk.music.fails = set()
+    talk.music.did.clear()
+    await talk.choose(first=True, say=False)
+    assert await talk.hear("Play jazz") == ""
+    assert len(talk.waited) == 3
+
+
+async def test_an_announcement_that_cannot_be_played_holds_nothing_up(talk: Talk) -> None:
+    """DL-302: the music starts, and the voice assistant says it itself."""
+    await talk.choose(first=True)
+    talk.music.sound.fails = True
+    said = _said(await talk.music.sound.ask("Play jazz"))
+    assert said == "Playing Jazz in the Den." and talk.waited == []
+    assert talk.music.last("play_media")
+
+
+async def test_everybody_else_hears_and_reads_all_of_it(
+    talk: Talk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """DL-302: signed in, not known well enough, or about another Room."""
+    await talk.choose(say=False)
+    assert (await talk.music.den("Play jazz")).aloud is None
+    assert await talk.music.sound.house.say("Play jazz in the den", "alex")
+    house = talk.music.sound.house  # noqa: F811
+    reading = await house.say("Play jazz in the den", "alex")
+    assert reading.text == "Playing Jazz in the Den."
+    await _study(talk.music)
+    assert await talk.hear("Play jazz in the study") == "Playing Jazz in the Study."
+    await _permit(house.sam, "music", ["household", "guest"], ["household", "guest"])
+    await _permit(house.sam, "media", ["household", "guest"], ["household", "guest"])
+    talk.band = "low"
+    assert await talk.hear("Play jazz") == "Playing Jazz in the Den."
+    talk.band = "high"
+
+    def _broken(_content: Any) -> Any:
+        raise ValueError("synthetic")
+
+    monkeypatch.setattr(music_requests, "profiles", _broken)
+    assert await talk.hear("Play jazz") == "Playing Jazz in the Den."
+
+
+async def test_music_moved_here_is_said_as_they_chose(talk: Talk) -> None:
+    """DL-302: only for the Place they are in."""
+    await _study(talk.music)
+    talk.music.queue(STUDY)
+    await talk.choose(room=False, first=True)
+    assert await talk.hear("Move the music from the study to the den") == "The music is now here."
+    assert len(talk.waited) == 1
+    talk.music.state(DEN, "idle")
+    talk.music.queue(DEN)
+    talk.music.state(STUDY, "idle", active_queue=None)
+    moved = await talk.hear("Move the music from the den to the study")
+    assert moved == "The music is now in the Study."
+
+
+async def test_the_ai_source_is_as_quiet_about_music(
+    talk: Talk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """DL-302: where the music was all there was to it."""
+    house = talk.music.sound.house  # noqa: F811
+    monkeypatch.setattr(
+        conversation.BehavesWellAssistant, "_agent", lambda *_: "conversation.synthetic"
+    )
+    await talk.choose(say=False)
+    more = False
+
+    async def _act(_agent: str, _text: str) -> str:
+        await _tool(house, "music", action="play", what="jazz")
+        if more:
+            await _tool(house, "get_room_values")
+        return "Here is some jazz, and more."
+
+    house.act = _act
+    assert await talk.hear("Something smooth would be lovely") == ""
+    more = True
+    assert await talk.hear("Something smooth would be lovely") == "Here is some jazz, and more."
+
+
+async def test_what_is_said_is_kept_through_a_restart(talk: Talk) -> None:
+    """DL-302: with the playlist or without, and only for whoever may change the page."""
+    house = talk.music.sound.house  # noqa: F811
+    await talk.choose(music=False, first=True)
+    assert await talk.music.hass.config_entries.async_reload(house.entry.entry_id)
+    await talk.music.hass.async_block_till_done()
+    get = {"type": COMMAND_PLAYLIST_GET, "person_id": ALEX}
+    assert (await _ok(house.alex, get))["talk"] == {**TALK, "music": False, "first": True}
+    await talk.choose()
+    save = {"type": COMMAND_PLAYLIST_SAVE, "person_id": "person.sam", "talk": TALK}
+    assert not (await _call(house.alex, save))["success"]
+    partial = {**save, "person_id": ALEX, "talk": {"say": False}}
+    assert not (await _call(house.alex, partial))["success"]
 
 
 # Two Rooms ------------------------------------------------------------------------------------

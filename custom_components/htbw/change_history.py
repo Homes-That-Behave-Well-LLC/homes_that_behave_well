@@ -27,7 +27,7 @@ from __future__ import annotations
 
 import copy
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from typing import Any
 
 from homeassistant.core import HomeAssistant
@@ -406,6 +406,12 @@ def _concierge(
                 new.playlist["name"] if new.playlist else None,
             )
         )
+    talked = asdict(new.talk)
+    result.extend(
+        change(f"music_{field}", said, talked[field])
+        for field, said in asdict(old.talk).items()
+        if said != talked[field]
+    )
     if old.voice != new.voice:
         result.append(
             change(

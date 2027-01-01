@@ -9,10 +9,13 @@ it can't know: which Place is meant, who asks and what they may do, and how loud
 - **How loud.** Music that starts where none was playing starts at the Resume Volume. Where some
   was playing, the volume stays as somebody had it.
 - **Never a guess.** Only something that carries the words asked for is played.
+- **What is said.** A known Person who asks by voice hears as much about it as they chose, and
+  before the music if they chose that (DL-302). A problem or a question is always said.
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import replace
 
 from homeassistant.components.media_player import (
@@ -39,7 +42,7 @@ from .assist_requests import (
     signed_in,
 )
 from .assist_words import plain, sentence, stems, the
-from .concierge_profiles import person_key, profiles
+from .concierge_profiles import MusicTalk, person_key, profiles
 from .function_permissions import OPERATION_CONTROL, OPERATION_VIEW
 from .models import HTBWConfigEntry
 from .music_source import (
@@ -70,7 +73,12 @@ from .music_words import (
 )
 from .person_setup import household_content
 from .posture_control import household_catalog
-from .room_audio import async_change_volume, async_start_at_resume, speakers_now
+from .room_audio import (
+    async_change_volume,
+    async_say_first,
+    async_start_at_resume,
+    speakers_now,
+)
 from .room_volumes import CAPABILITY as MEDIA
 from .room_volumes import place_speakers, speaker_group
 from .security_levels import BAND_MODERATE, BANDS, OWNER_HOME, OWNER_PLACE, own_resource
@@ -223,6 +231,57 @@ def _own_context(hass: HomeAssistant, asker: Asker) -> Context:
     return Context(user_id=account) if isinstance(account, str) else _context(hass, asker)
 
 
+# --- What is said (DL-302) ------------------------------------------------------------------
+
+# The words with the music named or not, and with the Room named or not.
+type _Words = Callable[[bool, bool], str]
+
+
+def _talk(
+    hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, room: Room
+) -> MusicTalk | None:
+    """What a known Person chose to hear; None for anybody else, and for another Room's music."""
+    here = room_of(hass, entry, asker.area_id)
+    if not asker.voice or here is None or here.place_id != room.place_id or _own(asker) is not None:
+        return None
+    try:
+        held = profiles(household_content(entry) or {}).get(person_key(asker.person_id or ""))
+    except ValueError:
+        return None
+    return held.talk if held is not None else None
+
+
+async def _async_tell_first(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    asker: Asker,
+    talk: MusicTalk | None,
+    words: _Words,
+) -> bool:
+    """Say it before the music starts, where they chose that; whether it was said."""
+    return (
+        talk is not None
+        and talk.say
+        and talk.first
+        and await async_say_first(
+            hass,
+            entry,
+            area_id=asker.area_id,
+            satellite_id=asker.satellite_id,
+            text=words(talk.music, talk.room),
+        )
+    )
+
+
+def _done(talk: MusicTalk | None, words: _Words, *, told: bool = False) -> Reply:
+    aloud = None
+    if told or (talk is not None and not talk.say):
+        aloud = ""
+    elif talk is not None and not (talk.music and talk.room):
+        aloud = words(talk.music, talk.room)
+    return Reply(Result.ANSWERED, words(True, True), aloud=aloud)
+
+
 # --- Choosing -------------------------------------------------------------------------------
 
 
@@ -295,6 +354,7 @@ async def _async_target(hass: HomeAssistant, entry: HTBWConfigEntry, room: Room)
 async def _async_start(
     hass: HomeAssistant,
     entry: HTBWConfigEntry,
+    asker: Asker,
     context: Context,
     room: Room,
     uris: list[str],
@@ -305,7 +365,6 @@ async def _async_start(
     similar: bool = False,
 ) -> Reply:
     place = the(room.names[0])
-    playing = _is_playing(hass, entry, room)
     if enqueue is not None:
         active = _active(hass, entry, room)
         if active is None or not has_queue(hass, active[0]):
@@ -318,7 +377,18 @@ async def _async_start(
         return Reply(
             Result.ANSWERED, f"Music Assistant can't play on the speaker in {place} right now."
         )
-    if not playing:
+    talk = _talk(hass, entry, asker, room)
+
+    def _words(music: bool, where: bool) -> str:
+        there = f" in {place}" if where else ""
+        if enqueue is not None:
+            when = "next" if enqueue == "next" else "later"
+            return f"{sentence(said) if music else 'That'} plays {when}{there}."
+        named = f" {said if where else said.rstrip(',')}" if music else ""
+        return f"Playing{named}{there}."
+
+    told = enqueue is None and await _async_tell_first(hass, entry, asker, talk, _words)
+    if not _is_playing(hass, entry, room):
         await async_start_at_resume(hass, entry, room.place_id)
     if not await async_play(
         hass, context, target, uris, shuffle=shuffle, enqueue=enqueue, similar=similar
@@ -326,9 +396,7 @@ async def _async_start(
         return Reply(Result.ANSWERED, f"I couldn't play that in {place}.")
     if enqueue is None:
         await async_new_music(hass, entry, room.place_id)
-        return Reply(Result.ANSWERED, f"Playing {said} in {place}.")
-    when = "next" if enqueue == "next" else "later"
-    return Reply(Result.ANSWERED, f"{sentence(said)} plays {when} in {place}.")
+    return _done(talk, _words, told=told)
 
 
 def _own(asker: Asker) -> Reply | None:
@@ -358,7 +426,7 @@ async def _async_play(
                 return Reply(Result.ANSWERED, "You have no favorite songs in Music Assistant yet.")
             uris = [i.uri for i in liked]
             return await _async_start(
-                hass, entry, context, room, uris, "your favorites", shuffle=asked.shuffle
+                hass, entry, asker, context, room, uris, "your favorites", shuffle=asked.shuffle
             )
         try:
             held = profiles(household_content(entry) or {}).get(person_key(asker.person_id or ""))
@@ -373,6 +441,7 @@ async def _async_play(
         return await _async_start(
             hass,
             entry,
+            asker,
             context,
             room,
             [mine["uri"]],
@@ -386,7 +455,9 @@ async def _async_play(
         now = state.attributes.get(ATTR_MEDIA_CONTENT_ID) if state is not None else None
         if active is None or not has_queue(hass, active[0]) or not isinstance(now, str):
             return Reply(Result.ANSWERED, f"I can't tell what's playing in {place}.")
-        return await _async_start(hass, entry, context, room, [now], "more like this", similar=True)
+        return await _async_start(
+            hass, entry, asker, context, room, [now], "more like this", similar=True
+        )
     item, answered = await _async_choose(hass, context, asked)
     if not answered:
         return Reply(Result.ANSWERED, _NOT_NOW)
@@ -396,6 +467,7 @@ async def _async_play(
     return await _async_start(
         hass,
         entry,
+        asker,
         context,
         room,
         [item.uri],
@@ -422,6 +494,7 @@ async def _async_control(
 ) -> Reply:
     place = the(room.names[0])
     context = _context(hass, asker)
+    talk = _talk(hass, entry, asker, room)
     user = asker.user.id if asker.user is not None else None
     if asked.act in (Act.VOLUME, Act.LOUDER, Act.QUIETER):
         step = STEP if asked.act is Act.LOUDER else -STEP
@@ -434,14 +507,13 @@ async def _async_control(
         )
         if level is None:
             return Reply(Result.ANSWERED, f"I can't change the volume in {place} right now.")
-        return Reply(Result.ANSWERED, f"The volume in {place} is {level}.")
+        return _done(
+            talk, lambda _music, where: f"The volume{f' in {place}' if where else ''} is {level}."
+        )
     active = _active(hass, entry, room)
-    if (
-        active is None
-        and asked.act is Act.RESUME
-        and (active := _stopped(hass, entry, room)) is not None
-    ):
-        await async_start_at_resume(hass, entry, room.place_id)
+    stopped = None
+    if active is None and asked.act is Act.RESUME:
+        active = stopped = _stopped(hass, entry, room)
     state = hass.states.get(active[0]) if active is not None else None
     if active is None or state is None:
         if asked.act is Act.RESUME:
@@ -460,9 +532,16 @@ async def _async_control(
         action, said = "shuffle_set", f"Shuffle is {'on' if on else 'off'}"
     else:
         action, said = _SERVICES[asked.act]
+
+    def _words(_music: bool, where: bool) -> str:
+        return f"{said}{f' in {place}' if where else ''}."
+
+    told = asked.act is Act.RESUME and await _async_tell_first(hass, entry, asker, talk, _words)
+    if stopped is not None:
+        await async_start_at_resume(hass, entry, room.place_id)
     if await async_act(hass, context, MEDIA_PLAYER_DOMAIN, action, data) is None:
         return Reply(Result.ANSWERED, f"The speaker in {place} couldn't do that.")
-    return Reply(Result.ANSWERED, f"{said} in {place}.")
+    return _done(talk, _words, told=told)
 
 
 async def _async_move(
@@ -488,11 +567,17 @@ async def _async_move(
         return Reply(
             Result.ANSWERED, f"Music Assistant can't play on the speaker in {there} right now."
         )
+    talk = _talk(hass, entry, asker, target)
+
+    def _words(_music: bool, where: bool) -> str:
+        return f"The music is now {f'in {there}' if where else 'here'}."
+
+    told = await _async_tell_first(hass, entry, asker, talk, _words)
     await async_start_at_resume(hass, entry, target.place_id)
     if not await async_move(hass, _context(hass, asker), active[0], player):
         return Reply(Result.ANSWERED, f"I couldn't move the music to {there}.")
     await async_new_music(hass, entry, target.place_id)
-    return Reply(Result.ANSWERED, f"The music is now in {there}.")
+    return _done(talk, _words, told=told)
 
 
 async def async_music(

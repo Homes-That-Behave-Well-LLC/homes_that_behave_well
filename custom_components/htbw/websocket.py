@@ -19,7 +19,7 @@ removes the Merged Place's own record.
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
-from dataclasses import replace
+from dataclasses import asdict, replace
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -59,7 +59,7 @@ from .commissioning import (
     unmerge_items,
     validate_name,
 )
-from .concierge_profiles import ConciergeError, person_key, profiles
+from .concierge_profiles import ConciergeError, MusicTalk, person_key, profiles
 from .consent import ConsentDecision, ConsentError
 from .const import DOMAIN, MERGED_ID_PREFIX, RECORD_PLACE, InteractionFunction
 from .conversation_agents import (
@@ -1536,6 +1536,7 @@ async def _async_send_playlist(
         {
             "offered": True,
             "playlist": dict(held.playlist) if held is not None and held.playlist else None,
+            "talk": asdict(held.talk if held is not None else MusicTalk()),
             "choices": None if found is None else [{"uri": p.uri, "name": p.name} for p in found],
         },
     )
@@ -1563,7 +1564,13 @@ async def ws_playlist_get(
     {
         probatio.Required("type"): COMMAND_PLAYLIST_SAVE,
         probatio.Required("person_id"): str,
-        probatio.Required("uri"): probatio.Any(str, None),
+        probatio.Optional("uri"): probatio.Any(str, None),
+        probatio.Optional("talk"): {
+            probatio.Required("say"): bool,
+            probatio.Required("music"): bool,
+            probatio.Required("room"): bool,
+            probatio.Required("first"): bool,
+        },
     }
 )
 @websocket_api.ws_require_user(allow_system_user=False)
@@ -1571,24 +1578,25 @@ async def ws_playlist_get(
 async def ws_playlist_save(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """Choose one of the playlists offered, or none; returns the same as reading it."""
+    """Choose a playlist offered, or none, and what is said; returns the same as reading it."""
     if (entry := household_entry(hass)) is None:
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
         return
     if not may_change_concierge(hass, entry, connection.user, msg["person_id"]):
         connection.send_error(msg["id"], ERR_NOT_ADMIN, "This is not available")
         return
-    chosen = None
-    if msg["uri"] is not None:
+    changes: dict[str, Any] = {"music_talk": msg["talk"]} if "talk" in msg else {}
+    if "uri" in msg:
+        changes["playlist"] = None
+    if msg.get("uri") is not None:
         found = await async_playlists(hass, connection.context(msg)) or []
         chosen = next(({"uri": p.uri, "name": p.name} for p in found if p.uri == msg["uri"]), None)
         if chosen is None or not music_offered(hass, entry):
             connection.send_error(msg["id"], "playlist_not_offered", "This is not available")
             return
+        changes["playlist"] = chosen
     try:
-        await async_save_concierge(
-            hass, entry, connection.user, msg["person_id"], changes={"playlist": chosen}
-        )
+        await async_save_concierge(hass, entry, connection.user, msg["person_id"], changes=changes)
     except ConciergeError as err:
         connection.send_error(msg["id"], err.code, "This change is not available")
         return

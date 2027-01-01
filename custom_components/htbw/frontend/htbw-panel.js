@@ -64,7 +64,7 @@ import { mergeDirty, mergeEligible, mergeProblem, toggleSelection, unmergeReady 
 import { nextActive, normalize } from "./combobox.js";
 import { changedDraft, levelsDirty, levelsPayload } from "./security-levels.js";
 import { pinReady } from "./assist-pin.js";
-import { playlistDirty } from "./my-playlist.js";
+import { playlistChanges, playlistDirty } from "./my-playlist.js";
 import { SUGGESTED_RELIABILITY, trackerChanges } from "./tracker-evidence.js";
 import { conciergeDirty, conciergePayload, conciergeText } from "./concierge.js";
 import { REVIEW_DECLINED, withAccessReview } from "./access-review.js";
@@ -436,6 +436,7 @@ section.vocabulary { max-width: 720px; }
 .room-form fieldset.group > legend { font-size: 16px; padding: 0 6px; }
 .role-status { margin: 4px 0 0; font-size: 14px; }
 .concierge-field { margin: 0 0 16px; }
+.music-talk-parts { padding-inline-start: 32px; }
 .concierge-voice { max-width: 100%; }
 .security-levels { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
 @media (max-width: 600px) { .security-levels .settings-operations { grid-template-columns: minmax(0, 1fr); } }
@@ -2144,6 +2145,11 @@ class HtbwPanel extends HTMLElement {
     }
   }
 
+  _draftPlaylist(change) {
+    const { key, view, draft } = this._playlist;
+    this._playlist = { key, view, draft: { ...draft, ...change } };
+  }
+
   _discardPlaylist() {
     if (this._playlist) {
       this._playlist = { key: this._playlist.key, view: this._playlist.view };
@@ -2165,7 +2171,7 @@ class HtbwPanel extends HTMLElement {
     this._render();
     let result;
     try {
-      result = { view: await savePlaylist(this._hass, key.slice("person:".length), draft || null), saved: true };
+      result = { view: await savePlaylist(this._hass, key.slice("person:".length), playlistChanges(state)), saved: true };
     } catch (err) {
       result = { view, draft, error: (err && err.code) || "unknown" };
     }
@@ -3331,9 +3337,17 @@ class HtbwPanel extends HTMLElement {
     }
     if (target.matches("select[data-my-playlist]")) {
       if (this._playlist && !this._playlist.pending) {
-        this._playlist = { key: this._playlist.key, view: this._playlist.view, draft: target.value };
+        this._draftPlaylist({ uri: target.value });
         this._render();
         this._focus("[data-my-playlist]");
+      }
+      return;
+    }
+    if (target.matches("input[data-music-talk]")) {
+      if (this._playlist && !this._playlist.pending) {
+        this._draftPlaylist({ talk: { ...this._playlist.draft?.talk, [target.dataset.musicTalk]: target.checked } });
+        this._renderKeepingFocus();
+        this._guard.sync();
       }
       return;
     }
