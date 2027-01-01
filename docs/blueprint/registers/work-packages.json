@@ -1524,16 +1524,26 @@
    "decisions": [
     "DEC-08",
     "DL-227",
-    "DL-228"
+    "DL-228",
+    "DL-298"
    ],
    "scope": "#226 scope item 3, corrected and extended by DL-227 and DL-228 (#267): People cards, Guest, Person Overview and Setup tabs, native Person administration (Add Person dialog, edit, Allow login; no native Person deletion, DL-228), native administration authorization, and the Person Setup reset contract allocated to later packages",
    "tests": "People, Person dialog and People panel tests; no person/delete from Core; non-admin refusal of native writes",
-   "acceptance": "Owner runtime",
+   "acceptance": {
+    "decision": "DL-298",
+    "disposition": "OWNER ACCEPTANCE: PASS",
+    "date": "2026-12-31",
+    "commit": "0b8d9ab36ad638291e6a31e5e73102c2cf923e2e",
+    "version": "0.39.0",
+    "checkpoint": "People pages and Add Person (HA-DEV, Owner runtime testing)",
+    "issue": "#267",
+    "evidence": "Owner: \"I have tested #267 - it passes\". The Owner did not list each test, so the Add Person failure path, the same-name confirmation (BW-REQ-2285) and the Local only and Administrator options (BW-REQ-2286) have automated evidence only."
+   },
    "issues": [
     "#226",
     "#267"
    ],
-   "status": "IN_PROGRESS",
+   "status": "COMPLETED",
    "track": "T2",
    "objective": "People Slice 3: native Person discovery as Places-style cards, the household Guest card, Person Overview and Setup tabs, and native Person creation and editing through Home Assistant's own commands (DL-227); Home Assistant keeps native Person deletion (DL-228).",
    "deliverables": [
@@ -1607,7 +1617,7 @@
      "not_covered": "BW-REQ-2283 (Guest configuration and treatment, WP-24), BW-REQ-2292 to BW-REQ-2296 (Remove BehavesWell Setup, WP-21 onward), BW-REQ-2298 (delivery allocation, a register record), BW-REQ-1776, BW-REQ-1857, BW-REQ-1858"
     }
    ],
-   "remaining_acceptance": "Carried into MA-2 (consolidated People acceptance; DL-229): BW-REQ-2285 Add Person failure path and same-name confirmation; BW-REQ-2286 Allow login Local only and Administrator options. Not retested where accepted by DL-229."
+   "remaining_acceptance": "None: #267 is accepted and closed (DL-298). What the Owner did not list separately is in the acceptance evidence."
   },
   {
    "id": "WP-21",
@@ -1651,15 +1661,25 @@
     "DL-264",
     "DL-265",
     "DL-271",
-    "DL-287"
+    "DL-287",
+    "DL-298"
    ],
    "scope": "#225",
    "tests": "Consent lifecycle tests",
-   "acceptance": "Owner runtime",
+   "acceptance": {
+    "decision": "DL-298",
+    "disposition": "OWNER ACCEPTANCE: PASS",
+    "date": "2026-12-31",
+    "commit": "0b8d9ab36ad638291e6a31e5e73102c2cf923e2e",
+    "version": "0.39.0",
+    "checkpoint": "Voice consent on a Person's page (HA-DEV, Owner runtime testing)",
+    "issue": "#225",
+    "evidence": "Owner: \"I have tested #225 a couple days ago and started my voiceprint over - it passed\". The acceptance covers what #225 delivered; the deviations recorded below keep their own packages."
+   },
    "issues": [
     "#225"
    ],
-   "status": "IN_PROGRESS",
+   "status": "COMPLETED",
    "track": "T3",
    "objective": "Person Setup and DL-56 consent records in htbw.trust; replaces the consent stub in voice_enrollment.py.",
    "deliverables": [
@@ -2336,15 +2356,25 @@
     "DL-273",
     "DL-276",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-298"
    ],
    "scope": "DL-139",
    "tests": "Association tests",
-   "acceptance": "Owner",
+   "acceptance": {
+    "decision": "DL-298",
+    "disposition": "OWNER ACCEPTANCE: PASS",
+    "date": "2026-12-31",
+    "commit": "0b8d9ab36ad638291e6a31e5e73102c2cf923e2e",
+    "version": "0.39.0",
+    "checkpoint": "A Person's calendar, email and other services (HA-DEV, Owner runtime testing)",
+    "issue": "#248",
+    "evidence": "Owner: \"I was able to get my calendar, email and shopping list including adding an item.\" and \"that all passes\"; on closing with the rest moved: \"No - reverse my decision I agree with moving what is left to #260\". The Extended Intelligence permission (BW-REQ-1366) is carried by WP-80."
+   },
    "issues": [
     "#248"
    ],
-   "status": "IN_PROGRESS",
+   "status": "COMPLETED",
    "track": "T3",
    "objective": "Person external-resource associations (DL-139), held in htbw.trust.",
    "deliverables": [
@@ -3507,16 +3537,26 @@
    "decisions": [
     "DL-274",
     "DL-275",
-    "DL-276"
+    "DL-276",
+    "DL-298"
    ],
    "scope": "#227, #228",
    "tests": "Visual canon tests",
-   "acceptance": "Owner approval of artwork",
+   "acceptance": {
+    "decision": "DL-298",
+    "disposition": "OWNER ACCEPTANCE: PASS",
+    "date": "2026-12-31",
+    "commit": "0b8d9ab36ad638291e6a31e5e73102c2cf923e2e",
+    "version": "0.39.0",
+    "checkpoint": "BehavesWell Core and Voice Evidence icons",
+    "issue": "#227, #228",
+    "evidence": "Owner: \"Yes, I accept #227, #228 and #226 as complete.\""
+   },
    "issues": [
     "#227",
     "#228"
    ],
-   "status": "APPROVED_NOT_BUILT",
+   "status": "COMPLETED",
    "track": "T3",
    "objective": "Product icons (#227, #228).",
    "deliverables": [
@@ -3612,7 +3652,8 @@
     "WP-83"
    ],
    "decisions": [
-    "DEC-10"
+    "DEC-10",
+    "DL-298"
    ],
    "scope": "Interface now, implementation later",
    "tests": "Contract tests (stubbed appliance)",
@@ -3629,7 +3670,19 @@
    ],
    "ha_dev_validation": "None required beyond confirming Core runs with no appliance (dormant)",
    "definition_of_done": "Stub contract tests pass; Owner acceptance; no appliance claim",
-   "blocking_decisions": []
+   "blocking_decisions": [],
+   "inherited_obligations": [
+    {
+     "obligation": "The permission on a Person's page for who may use Extended Intelligence, separate from general questions, is built with the connection. Every option that relies on Extended Intelligence is made available only once its connection is turned on in the integration's settings, as for Voice Evidence",
+     "requirements": [
+      "BW-REQ-1366"
+     ],
+     "from": "WP-25 (DL-298 clauses 2 and 3)",
+     "decision": "DL-298",
+     "status": "NOT BUILT",
+     "tracked_in": "#260"
+    }
+   ]
   },
   {
    "id": "WP-81",

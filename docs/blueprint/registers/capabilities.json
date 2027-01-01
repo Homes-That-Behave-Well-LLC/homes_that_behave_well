@@ -4114,11 +4114,11 @@
    "removal": "n/a",
    "readiness": {
     "defined": "yes",
-    "owner_approved": "partial",
-    "implemented": "no",
-    "automated_verified": "no",
-    "ha_dev_runtime_verified": "no",
-    "owner_accepted": "no",
+    "owner_approved": "yes",
+    "implemented": "yes",
+    "automated_verified": "yes",
+    "ha_dev_runtime_verified": "yes",
+    "owner_accepted": "yes",
     "release_ready": "no"
    },
    "issues": [
@@ -4147,7 +4147,8 @@
     }
    ],
    "release_conflicts": [],
-   "superseded_release_candidate": "1.0 FOUNDATION (proposed)"
+   "superseded_release_candidate": "1.0 FOUNDATION (proposed)",
+   "owner_acceptance_evidence": "DL-298 (2026-12-31): \"Yes, I accept #227, #228 and #226 as complete.\""
   },
   {
    "id": "CAP-180",

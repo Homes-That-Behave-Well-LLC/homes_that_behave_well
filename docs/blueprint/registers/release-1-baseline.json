@@ -102,14 +102,14 @@
   {
    "n": 12,
    "metric": "Work packages READY",
-   "value": 4,
+   "value": 3,
    "source": "this register",
    "rule": "no open blocking decision; every prerequisite COMPLETE"
   },
   {
    "n": 13,
    "metric": "Work packages WAITING",
-   "value": 27,
+   "value": 23,
    "source": "this register",
    "rule": "a prerequisite is not COMPLETE"
   },
@@ -137,7 +137,7 @@
   {
    "n": 17,
    "metric": "Work packages with Owner acceptance evidence",
-   "value": 12,
+   "value": 16,
    "source": "work-packages.json; capabilities.json",
    "rule": "a COMPLETED package with a recorded Owner acceptance, or a capability with recorded Owner acceptance (legacy, feature level; re-verified after refactoring)"
   },
@@ -158,7 +158,7 @@
   {
    "n": 20,
    "metric": "Known Release 2.0 dependencies (requirements)",
-   "value": 44,
+   "value": 45,
    "source": "this register",
    "rule": "R2-DEPENDENCY requirements (CAP-162) built in Release 1.0"
   }
@@ -437,7 +437,7 @@
    ],
    "prerequisites": [],
    "blocking_decisions": [],
-   "execution_status": "READY",
+   "execution_status": "COMPLETE",
    "existing_code": [],
    "legacy_changes": [],
    "gates": [],
@@ -1018,7 +1018,7 @@
     "WP-15"
    ],
    "blocking_decisions": [],
-   "execution_status": "IN PROGRESS",
+   "execution_status": "COMPLETE",
    "existing_code": [],
    "legacy_changes": [],
    "gates": [],
@@ -1182,7 +1182,7 @@
     "WP-20"
    ],
    "blocking_decisions": [],
-   "execution_status": "WAITING",
+   "execution_status": "COMPLETE",
    "existing_code": [
     "custom_components/htbw/voice_enrollment.py"
    ],
@@ -1311,7 +1311,7 @@
     "WP-21"
    ],
    "blocking_decisions": [],
-   "execution_status": "WAITING",
+   "execution_status": "IN PROGRESS",
    "existing_code": [
     "apps/htbw_voice_evidence/htbw_voice_evidence/__init__.py",
     "apps/htbw_voice_evidence/htbw_voice_evidence/__main__.py",
@@ -1361,7 +1361,7 @@
     "WP-21"
    ],
    "blocking_decisions": [],
-   "execution_status": "WAITING",
+   "execution_status": "IN PROGRESS",
    "existing_code": [
     "apps/htbw_voice_evidence/htbw_voice_evidence/match_levels.py"
    ],
@@ -1382,8 +1382,8 @@
     "CAP-022"
    ],
    "release": "R1-COMMITTED",
-   "requirements": 5,
-   "requirement_ids": "BW-REQ-1366, BW-REQ-1703 to BW-REQ-1706",
+   "requirements": 4,
+   "requirement_ids": "BW-REQ-1703 to BW-REQ-1706",
    "contracts": [],
    "issues": [
     "#248"
@@ -1392,7 +1392,7 @@
     "WP-21"
    ],
    "blocking_decisions": [],
-   "execution_status": "WAITING",
+   "execution_status": "COMPLETE",
    "existing_code": [],
    "legacy_changes": [],
    "gates": [
@@ -1882,8 +1882,8 @@
     "CAP-162"
    ],
    "release": "R2-DEPENDENCY",
-   "requirements": 44,
-   "requirement_ids": "BW-REQ-1143, BW-REQ-1614 to BW-REQ-1615, BW-REQ-2186 to BW-REQ-2218, BW-REQ-2234 to BW-REQ-2241",
+   "requirements": 45,
+   "requirement_ids": "BW-REQ-1143, BW-REQ-1366, BW-REQ-1614 to BW-REQ-1615, BW-REQ-2186 to BW-REQ-2218, BW-REQ-2234 to BW-REQ-2241",
    "contracts": [
     "docs/contracts/foundation-contract.md"
    ],
@@ -2151,7 +2151,7 @@
    "work_packages": [
     "WP-25"
    ],
-   "requirements": 5
+   "requirements": 4
   },
   {
    "id": "CAP-023",
@@ -2711,13 +2711,13 @@
    "work_packages": [
     "WP-80"
    ],
-   "requirements": 44
+   "requirements": 45
   },
   {
    "id": "CAP-170",
    "name": "Product iconography: Core square icon and Voice Evidence App icon",
-   "implemented": "no",
-   "owner_accepted": "no",
+   "implemented": "yes",
+   "owner_accepted": "yes",
    "classification": "NOT YET IMPLEMENTED",
    "modules": [],
    "work_packages": [
@@ -32635,22 +32635,22 @@
   },
   {
    "id": "BW-REQ-1366",
-   "feature": "CAP-022",
-   "component": "CMP-FND",
+   "feature": "CAP-162",
+   "component": "CMP-CORE",
    "contract": null,
    "work_packages": [
-    "WP-25"
+    "WP-80"
    ],
    "issues": [
-    "#248"
+    "#260"
    ],
-   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
+   "delivery": "RELEASE 2.0 DEPENDENCY (BUILT IN 1.0)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "PARTIAL",
+   "implementation": "NOT STARTED",
    "verification": [
-    "WP-25"
+    "WP-80"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -46460,11 +46460,11 @@
     "DEFINITION GAP"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-73"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-1984",

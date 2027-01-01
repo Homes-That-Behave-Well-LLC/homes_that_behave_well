@@ -52,7 +52,7 @@ Each requirement records its extraction confidence. Contract units and rules are
 | BW-FN-03 Places | CAP-004 Merged Places | 1.0 | 21 | 0 | yes | Not accepted | #226 |
 | BW-FN-04 People | CAP-020 People: native Person discovery and Add Person (Slice 3) | 1.0 | 21 | 1 | partial | Not accepted | #226 #267 |
 | BW-FN-04 People | CAP-021 Person Setup and consent records (DL-56) | 1.0 | 140 | 1 | partial | Not accepted | #225 |
-| BW-FN-04 People | CAP-022 Person-to-external-resource associations (email, calendar, personal sources, General Questions) | 1.0 | 5 | 0 | partial | Not accepted | — |
+| BW-FN-04 People | CAP-022 Person-to-external-resource associations (email, calendar, personal sources, General Questions) | 1.0 | 4 | 0 | partial | Not accepted | — |
 | BW-FN-04 People | CAP-023 Person interaction preferences (Continuity) | 1.0 | 58 | 0 | no | Not accepted | — |
 | BW-FN-04 People | CAP-024 Person Environmental Requirements (governed replacement for 'People Health') | 1.0 | 7 | 0 | no | Not accepted | — |
 | BW-FN-04 People | CAP-025 Delegated Access Grants (proxy) | 1.0 | 11 | 0 | partial | Not accepted | — |
@@ -100,10 +100,10 @@ Each requirement records its extraction confidence. Contract units and rules are
 | BW-FN-20 Installation, removal and data rights | CAP-130 Data portability and erasure | 1.0 | 43 | 0 | no | Not accepted | — |
 | BW-FN-21 Home Assistant quality and performance | CAP-140 Gold quality gate evidence (Platinum north star) | 1.0 | 61 | 0 | partial | Not accepted | #226 |
 | BW-FN-21 Home Assistant quality and performance | CAP-190 Performance targets and measurement | 1.0 | 94 | 94 | no | Not accepted | — |
-| BW-FN-22 Product identity and distribution | CAP-170 Product iconography: Core square icon and Voice Evidence App icon | 1.0 | 1 | 1 | no | Not accepted | #227 #228 |
+| BW-FN-22 Product identity and distribution | CAP-170 Product iconography: Core square icon and Voice Evidence App icon | 1.0 | 1 | 1 | yes | Owner accepted | #227 #228 |
 | BW-FN-22 Product identity and distribution | CAP-180 Distribution repository split (Marketplace Integration plus App) | Unassigned (unverified) | 1 | 1 | no | Not accepted | #210 |
 | BW-FN-23 Release 2.0 Extended Intelligence | CAP-160 Extended Intelligence request/answer through a versioned interface | 2.0 | 5 | 0 | no | Not accepted | #186 |
-| BW-FN-23 Release 2.0 Extended Intelligence | CAP-162 Core-side Extended Intelligence boundary: versioned IF-11 contract, authorization, governed context, correlation, unavailable handling | 1.0 | 44 | 0 | no | Not accepted | — |
+| BW-FN-23 Release 2.0 Extended Intelligence | CAP-162 Core-side Extended Intelligence boundary: versioned IF-11 contract, authorization, governed context, correlation, unavailable handling | 1.0 | 45 | 0 | no | Not accepted | — |
 | BW-FN-23 Release 2.0 Extended Intelligence | CAP-163 Extended Intelligence directional capability families | Exploratory | 1 | 1 | no | Not accepted | — |
 | BW-FN-23 Release 2.0 Extended Intelligence | CAP-161 Private coding AI appliance boundary | Unassigned | 1 | 1 | no | Not accepted | — |
 | BW-FN-24 Release 2.0 Advanced Analytics | CAP-165 Advanced Analytics | 2.0 | 1 | 1 | no | Not accepted | — |
@@ -118,9 +118,9 @@ Implementation status comes from the feature's readiness unless a requirement ha
 | AUTOMATED VERIFIED | 145 |
 | IMPLEMENTED | 484 |
 | NOT STARTED | 1251 |
-| OWNER ACCEPTED | 113 |
+| OWNER ACCEPTED | 114 |
 | OWNER RUNTIME VERIFIED | 30 |
-| PARTIAL | 549 |
+| PARTIAL | 548 |
 
 | Release 1.0 test coverage | Requirements |
 |---|---|
@@ -130,8 +130,8 @@ Implementation status comes from the feature's readiness unless a requirement ha
 
 | Runtime verification (all releases) | Requirements |
 |---|---|
-| AWAITING HA-DEV RUNTIME VERIFICATION | 1178 |
-| FEATURE-LEVEL HA-DEV RUNTIME VERIFIED | 44 |
+| AWAITING HA-DEV RUNTIME VERIFICATION | 1177 |
+| FEATURE-LEVEL HA-DEV RUNTIME VERIFIED | 45 |
 | NOT APPLICABLE (not implemented) | 1288 |
 | OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation)) | 2 |
 | OWNER RUNTIME VERIFIED (Core 0.18.0 Framework People review (HA-DEV, Owner runtime validation)) | 1 |
@@ -149,7 +149,7 @@ Implementation status comes from the feature's readiness unless a requirement ha
 | OWNER RUNTIME VERIFIED (WP-19A targeted runtime acceptance (HA-DEV, Owner runtime validation after an Owner restart)) | 7 |
 | OWNER RUNTIME VERIFIED (through BW-REQ-2078, DL-207; IC-2 (HA-DEV, Owner runtime validation)) | 1 |
 
-**Owner-accepted requirements: 113**, all through feature-level acceptance: CAP-003, CAP-008, CAP-009, CAP-010, CAP-011, CAP-013, CAP-020, CAP-021, CAP-032, CAP-041, CAP-110, CAP-112, CAP-115.
+**Owner-accepted requirements: 114**, all through feature-level acceptance: CAP-003, CAP-008, CAP-009, CAP-010, CAP-011, CAP-013, CAP-020, CAP-021, CAP-032, CAP-041, CAP-110, CAP-112, CAP-115, CAP-170.
 
 ## 5. Release 2.0 and its Release 1.0 Foundation dependencies (views C, J)
 
@@ -159,6 +159,7 @@ Implementation status comes from the feature's readiness unless a requirement ha
 | BW-REQ-1324 | CAP-160 | 2.0 (R2-COMMITTED) | Extends the existing provenance architecture to AI-assisted and document-grounded explanations. | — |
 | BW-REQ-1325 | CAP-160 | 2.0 (R2-COMMITTED) | A Reasoning Provider suggestion is never presented as household fact, restating OD-67 unchanged. | — |
 | BW-REQ-1326 | CAP-160 | 2.0 (R2-COMMITTED) | This source-class taxonomy is the provenance model Home Steward (DL-131) answers must use | — |
+| BW-REQ-1366 | CAP-162 | 1.0 (R2-DEPENDENCY) | Person Configuration carries two independent capability gates — Allow General Questions and Allow Home Stew... | — |
 | BW-REQ-1614 | CAP-162 | 1.0 (R2-DEPENDENCY) | Knowledge versus intent: Home Steward may substitute for asking a Person for already-authorized knowledge (... | — |
 | BW-REQ-1615 | CAP-162 | 1.0 (R2-DEPENDENCY) | Locality and product identity: local means household-controlled processing inside the governed Home network... | — |
 | BW-REQ-1801 | CAP-160 | 2.0 (R2-COMMITTED) | DL-131's boundary and non-authorities are unchanged; | — |
@@ -363,12 +364,12 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-1 | WP-18 | Integration Settings menu and Connected Storage Dependency Lock (DL-211) | R1-FOUNDATION | CAP-112 CAP-100 | 78 | — | COMPLETED |
 | PH-1 | WP-19 | Place Overview and Setup, Phase 1 (DL-214, DL-215) | R1-FOUNDATION | CAP-001 CAP-003 CAP-004 CAP-005 CAP-007 CAP-008 | 227 | — | COMPLETED |
 | PH-1 | WP-19A | Core-wide Unsaved Changes Protection: shared mechanism and the existing Places surfaces (DL-223) | R1-FOUNDATION | CAP-115 | 9 | DL-222 DL-223 DL-224 DL-225 | COMPLETED |
-| PH-2 | WP-20 | People Slice 3: Person discovery and Add Person | R1-FOUNDATION | CAP-020 | 21 | DEC-08 DL-227 DL-228 | IN_PROGRESS |
-| PH-2 | WP-21 | Person Setup and DL-56 consent records | R1-COMMITTED | CAP-021 | 140 | DEC-08 DL-56 DL-187 DL-228 DL-229 DL-230 DL-231 DL-232 DL-233 DL-234 DL-235 DL-237 DL-239 DL-240 DL-241 DL-244 DL-245 DL-254 DL-262 DL-263 DL-264 DL-265 DL-271 DL-287 | IN_PROGRESS |
+| PH-2 | WP-20 | People Slice 3: Person discovery and Add Person | R1-FOUNDATION | CAP-020 | 21 | DEC-08 DL-227 DL-228 DL-298 | COMPLETED |
+| PH-2 | WP-21 | Person Setup and DL-56 consent records | R1-COMMITTED | CAP-021 | 140 | DEC-08 DL-56 DL-187 DL-228 DL-229 DL-230 DL-231 DL-232 DL-233 DL-234 DL-235 DL-237 DL-239 DL-240 DL-241 DL-244 DL-245 DL-254 DL-262 DL-263 DL-264 DL-265 DL-271 DL-287 DL-298 | COMPLETED |
 | PH-2 | WP-22 | Voice enrollment (channel-aware) | R1-COMMITTED | CAP-031 CAP-032 | 252 | DL-231 DL-232 DL-233 DL-240 DL-244 DL-245 DL-255 DL-263 DL-264 DL-265 DL-266 DL-267 DL-292 DL-297 | IN_PROGRESS |
 | PH-2 | WP-23 | Identity Assertion and fusion engine | R1-COMMITTED | CAP-030 | 121 | DL-38 DL-39 DL-64 DL-268 DL-271 DL-280 DL-281 DL-282 DL-283 DL-284 DL-289 DL-293 DL-294 DL-295 DL-296 DL-297 | IN_PROGRESS |
 | PH-2 | WP-24 | Policy and disclosure evaluation; Delegated Access Grants | R1-COMMITTED | CAP-025 CAP-041 CAP-125 | 291 | DL-190 DL-231 DL-232 DL-233 DL-235 DL-236 DL-237 DL-238 DL-239 DL-240 DL-241 DL-245 DL-246 DL-247 DL-248 DL-249 DL-250 DL-251 DL-254 DL-256 DL-257 DL-258 DL-259 DL-260 DL-261 DL-262 DL-272 DL-273 DL-276 DL-289 DL-295 DL-296 | IN_PROGRESS |
-| PH-2 | WP-25 | Person external-resource associations (email, calendar, sources) | R1-COMMITTED | CAP-022 | 5 | DL-239 DL-242 DL-243 DL-244 DL-247 DL-248 DL-262 DL-264 DL-272 DL-273 DL-276 DL-277 DL-288 | IN_PROGRESS |
+| PH-2 | WP-25 | Person external-resource associations (email, calendar, sources) | R1-COMMITTED | CAP-022 | 4 | DL-239 DL-242 DL-243 DL-244 DL-247 DL-248 DL-262 DL-264 DL-272 DL-273 DL-276 DL-277 DL-288 DL-298 | COMPLETED |
 | PH-2 | WP-26 | Home identity and Home-owned resource associations | R1-COMMITTED | CAP-012 | 34 | DL-242 DL-243 DL-246 DL-247 DL-248 DL-252 DL-277 DL-288 | IN_PROGRESS |
 | PH-2 | WP-83 | General Reasoning authorization model (DL-93; OD-100) | R1-COMMITTED | CAP-042 | 27 | DL-239 DL-240 DL-242 DL-243 DL-262 DL-264 DL-272 DL-273 DL-276 DL-287 DL-291 | IN_PROGRESS |
 | PH-2 | WP-91 | Runtime voice matching and speaker plurality (DL-144, DL-147) | R1-COMMITTED | CAP-033 | 17 | DEC-01 DL-268 DL-269 DL-270 DL-292 DL-293 DL-294 DL-297 | IN_PROGRESS |
@@ -383,7 +384,7 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-4 | WP-40 | Truth current-state and historical Facts | R1-COMMITTED | CAP-050 CAP-051 CAP-052 | 188 | DL-246 | APPROVED_NOT_BUILT |
 | PH-4 | WP-41 | Automation interfaces (first governed entities and events) | R1-COMMITTED | CAP-122 | 31 | DEC-12 | APPROVED_NOT_BUILT |
 | PH-4 | WP-42 | Assessment-to-Platform artifact and reassessment (DL-22, DL-105, DL-107) | R1-COMMITTED | CAP-114 | 15 | — | APPROVED_NOT_BUILT |
-| PH-4 | WP-80 | Core-side Extended Intelligence boundary and IF-11 contract acceptance (Release 1.0 deliverable) | R2-DEPENDENCY | CAP-162 | 44 | DEC-10 | APPROVED_NOT_BUILT |
+| PH-4 | WP-80 | Core-side Extended Intelligence boundary and IF-11 contract acceptance (Release 1.0 deliverable) | R2-DEPENDENCY | CAP-162 | 45 | DEC-10 DL-298 | APPROVED_NOT_BUILT |
 | PH-5 | WP-50 | Asset absorption in Core (#222 IMPLEMENT NOW list) | R1-COMMITTED | CAP-060 CAP-061 CAP-062 CAP-063 | 62 | — | APPROVED_NOT_BUILT |
 | PH-5 | WP-51 | Asset Intelligence adoption (migration) | R1-COMMITTED | CAP-065 | 12 | DEC-17 | APPROVED_NOT_BUILT |
 | PH-5 | WP-52 | Person Environmental Requirements | R1-COMMITTED | CAP-024 | 7 | DEC-20 | APPROVED_NOT_BUILT |
@@ -394,7 +395,7 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-7 | WP-70 | Gold evidence completion and External Storage documentation | R1-FOUNDATION | CAP-100 CAP-120 CAP-121 CAP-140 | 88 | DL-253 | APPROVED_NOT_BUILT |
 | PH-7 | WP-71 | Data portability and erasure | R1-COMMITTED | CAP-130 | 43 | — | APPROVED_NOT_BUILT |
 | PH-7 | WP-72 | Complete removal contract | R1-FOUNDATION | CAP-131 | 25 | DEC-04 DL-231 DL-232 DL-233 | APPROVED_NOT_BUILT |
-| PH-7 | WP-73 | Product icons | R1-COMMITTED | CAP-170 | 1 | DL-274 DL-275 DL-276 | APPROVED_NOT_BUILT |
+| PH-7 | WP-73 | Product icons | R1-COMMITTED | CAP-170 | 1 | DL-274 DL-275 DL-276 DL-298 | COMPLETED |
 | PH-7 | WP-74 | Distribution repository split | UNVERIFIED | CAP-180 | 1 | — | FUTURE_EXTENSION |
 | PH-7 | WP-75 | Predecessor retirement criteria | R1-FOUNDATION | — | 0 | DEC-18 | UNRESOLVED |
 | PH-7 | WP-76 | Specialized App Standard conformance for Voice Evidence and Explainability (GAP-37) | R1-COMMITTED | CAP-032 CAP-091 | 279 | DEC-09 DL-240 | UNRESOLVED |

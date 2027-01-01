@@ -533,6 +533,7 @@ def carried(feature: str, dl: str, covered: dict[str, set[str]]) -> bool:
 # A decision clause whose feature the keyword match gets wrong, checked by hand: the clause's
 # subject decides, and the requirement keeps its identifier (DL-237 clause 6 (c)).
 CLAUSE_FEATURES: dict[tuple[str, str], str] = {
+    ("DL-93", "sentence 9"): "CAP-162",
     ("DL-235", "clause 2"): "CAP-041",
     ("DL-235", "clause 4"): "CAP-041",
     ("DL-237", "clause 1"): "CAP-041",
