@@ -53,11 +53,11 @@
    "NOT APPLICABLE": 7
   },
   "decision_units_carried_by_contracts": 79,
-  "with_requirement_level_tests": 290,
+  "with_requirement_level_tests": 291,
   "by_test_coverage": {
    "FEATURE-LEVEL ONLY": 616,
-   "NONE": 1735,
-   "REQUIREMENT-LEVEL": 290
+   "NONE": 1734,
+   "REQUIREMENT-LEVEL": 291
   },
   "by_runtime_verification": {
    "AWAITING HA-DEV RUNTIME VERIFICATION": 1187,
@@ -89,8 +89,8 @@
   },
   "release_1_by_test_coverage": {
    "FEATURE-LEVEL ONLY": 616,
-   "NONE": 1698,
-   "REQUIREMENT-LEVEL": 290
+   "NONE": 1697,
+   "REQUIREMENT-LEVEL": 291
   },
   "by_implementation": {
    "AUTOMATED VERIFIED": 156,
@@ -204682,7 +204682,7 @@
    }
   },
   {
-   "statement": "It must never name a spoken message or the television as a song. While a song plays, it must tell that one from the one before (DL-304).",
+   "statement": "It must never name a spoken message or the television as a song. While a song plays, it must tell that one from the one before (DL-304); asked only for the one before, it must name only that.",
    "feature": "CAP-080",
    "type": "PRODUCT",
    "source": {
@@ -204697,8 +204697,14 @@
    },
    "contract": "docs/contracts/concierge-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "79bd71068dedd4cd",
+   "key": "b6c43d03c007daaa",
    "id": "BW-REQ-2641",
+   "amendments": [
+    {
+     "previous_statement": "It must never name a spoken message or the television as a song. While a song plays, it must tell that one from the one before (DL-304).",
+     "similarity": 0.83
+    }
+   ],
    "status": "ACTIVE",
    "title": "It must never name a spoken message or the television as a song.",
    "function": "BW-FN-12",
@@ -204717,8 +204723,10 @@
     "WP-60"
    ],
    "native_ha": "Native Assist and conversation (DL-69) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_music.py::test_only_the_song_before_this_one_when_that_was_asked"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",

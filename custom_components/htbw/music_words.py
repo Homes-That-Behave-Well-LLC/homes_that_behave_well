@@ -41,11 +41,14 @@ class Act(StrEnum):
     SHUFFLE_OFF = "shuffle_off"
     PLAYING = "playing"
     LAST_PLAYED = "last_played"
+    PLAYED_BEFORE = "played_before"
     MOVE = "move"
 
 
 # Short words that mean the music only while there is some ("stop", "next").
 BARE = frozenset({Act.RESUME, Act.PAUSE, Act.STOP, Act.NEXT, Act.PREVIOUS})
+# What was played, from Home Assistant's history.
+PAST = frozenset({Act.LAST_PLAYED, Act.PLAYED_BEFORE})
 
 
 @dataclass(frozen=True, slots=True)
@@ -75,6 +78,7 @@ _MUSIC = (
 _IT = rf"(?:it|this|that|{_MUSIC})"
 _PIECE = r"(?:song|track|music|album|tune)"
 _HEARD = r"(?:(?:that )?(?:was |we |i |you )?(?:just )?(?:played|playing|heard|listened to))"
+_BEFORE = rf"(?:just |right )?before (?:(?:this|that) one|now|{_IT})"
 _KINDS = {
     **dict.fromkeys(("artist", "band", "singer"), ARTIST),
     **dict.fromkeys(("album", "record"), ALBUM),
@@ -106,10 +110,19 @@ _SIMPLE: tuple[tuple[str, Act], ...] = (
         Act.PLAYING,
     ),
     (
+        rf"(?:what|which) (?:was|is) (?:the )?(?:last )?(?:{_PIECE}|one|thing)(?: that| which)?"
+        rf"(?: {_HEARD}| came| was on)? {_BEFORE}"
+        rf"|(?:what|which) (?:{_PIECE} )?(?:played|came|was(?: (?:played|playing|on))?)(?: here)?"
+        rf" {_BEFORE}"
+        rf"|(?:what|which) (?:{_PIECE} )?did (?:we|i|you) (?:listen to|hear|play) {_BEFORE}"
+        rf"|what (?:was|is) (?:the )?previous {_PIECE}(?: {_HEARD})?",
+        Act.PLAYED_BEFORE,
+    ),
+    (
         rf"what (?:was|is) (?:the )?last {_PIECE}(?: {_HEARD})?"
         rf"|what (?:was|is) (?:the )?last thing {_HEARD}"
         rf"|(?:what|which) (?:{_PIECE} )?(?:played|was (?:played|playing))(?: here)?"
-        r"(?: last| before| earlier| before (?:this|that))?"
+        r"(?: last| before| earlier)?"
         rf"|(?:what|which) (?:{_PIECE} )?did (?:we|i|you) (?:last )?(?:listen to|hear|play)"
         r"(?: last| before| earlier)?",
         Act.LAST_PLAYED,
@@ -231,7 +244,7 @@ def read_music(text: str, rooms: Mapping[str, str]) -> MusicAsked | None:
             return MusicAsked(act, room=room, shuffle=shuffle or own != words, named=True)
     for pattern, act in _SIMPLE:
         if re.fullmatch(pattern, words) is not None:
-            named = act is Act.LAST_PLAYED or bool(
+            named = act in PAST or bool(
                 re.search(r"music|song|track|album|playlist|radio|podcast|play", words)
             )
             return MusicAsked(act, room=room, named=named)
@@ -244,4 +257,4 @@ def read_music(text: str, rooms: Mapping[str, str]) -> MusicAsked | None:
     return replace(asked, room=room, shuffle=shuffle or asked.shuffle)
 
 
-__all__ = ["BARE", "SEARCHED", "Act", "MusicAsked", "read_music"]
+__all__ = ["BARE", "PAST", "SEARCHED", "Act", "MusicAsked", "read_music"]

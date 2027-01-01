@@ -72,6 +72,7 @@ from .music_words import (
     ARTIST,
     AUDIOBOOK,
     GENRE,
+    PAST,
     PLAYLIST,
     PODCAST,
     RADIO,
@@ -115,7 +116,7 @@ _CHOOSING = {
     Act.SHUFFLE_OFF,
     Act.MOVE,
 }
-_ASKING = {Act.PLAYING, Act.LAST_PLAYED}
+_ASKING = {Act.PLAYING, *PAST}
 _WHICH_ROOM = Reply(Result.ANSWERED, "Which room do you mean?", which_room=True)
 _NOT_NOW = "Music Assistant isn't answering right now. Please try again in a moment."
 
@@ -177,7 +178,7 @@ def _refusal(
         return refused(UNSURE, asker)
     if act is Act.PLAYING:
         return refused("I can't tell you what's playing there.", asker)
-    if act is Act.LAST_PLAYED:
+    if act in PAST:
         return refused("I can't tell you what was played there.", asker)
     return refused("You can't change the music there.", asker)
 
@@ -529,8 +530,13 @@ def _playing(state: State, place: str) -> Reply:
     return Reply(Result.ANSWERED, f"{title}{by} is playing in {place}.{paused}")
 
 
-async def _async_last_played(hass: HomeAssistant, entry: HTBWConfigEntry, room: Room) -> Reply:
-    """From Home Assistant's own history, with what plays now told apart."""
+async def _async_last_played(
+    hass: HomeAssistant, entry: HTBWConfigEntry, room: Room, *, only_before: bool = False
+) -> Reply:
+    """From Home Assistant's own history, with what plays now told apart.
+
+    ``only_before``: they asked for the one before it, so what plays now isn't named.
+    """
     place = the(room.names[0])
     if not keeps_history(hass):
         return Reply(Result.ANSWERED, "Home Assistant isn't keeping a history, so I can't tell.")
@@ -541,15 +547,17 @@ async def _async_last_played(hass: HomeAssistant, entry: HTBWConfigEntry, room: 
     players = list(dict.fromkeys([*(t for s in speakers if (t := player_for(hass, s))), *speakers]))
     now = [found for p in players if (found := song(hass.states.get(p))) is not None]
     last = await async_last_song(hass, players, now)
-    current = f"{now[0].called} is playing in {place} now. " if now else ""
+    current = f"{now[0].called} is playing in {place} now. " if now and not only_before else ""
     if last is None:
-        before = " before that" if now else ""
+        before = f" before {'this one' if only_before else 'that'}" if now else ""
         return Reply(
             Result.ANSWERED,
             f"{current}I don't see any music in {place}{before} in the last few days.",
         )
     played, at = last
     when = when_was(at, dt_util.utcnow())
+    if now and only_before:
+        return Reply(Result.ANSWERED, f"Before this one it was {played.called}, {when}.")
     if now:
         return Reply(Result.ANSWERED, f"{current}Before that it was {played.called}, {when}.")
     return Reply(Result.ANSWERED, f"The last song in {place} was {played.called}, {when}.")
@@ -701,7 +709,7 @@ async def async_music(
     places = [room, target] if target is not None else [room]
     for place in places:
         # What was played is known without the speaker being there now.
-        there = place_speakers if asked.act is Act.LAST_PLAYED else speakers_now
+        there = place_speakers if asked.act in PAST else speakers_now
         if not there(hass, entry, place.place_id):
             return Reply(
                 Result.ANSWERED,
@@ -710,8 +718,9 @@ async def async_music(
             )
     if (no := _refusal(hass, entry, asker, asked.act, places)) is not None:
         return no
-    if asked.act is Act.LAST_PLAYED:
-        return await _async_last_played(hass, entry, room)
+    if asked.act in PAST:
+        only = asked.act is Act.PLAYED_BEFORE
+        return await _async_last_played(hass, entry, room, only_before=only)
     if target is not None:
         return await _async_move(hass, entry, asker, room, target)
     if asked.act in (

@@ -260,7 +260,8 @@ class MusicTool(_Tool):
     description = (
         "Play music, radio, podcasts and audiobooks in a room, control what is playing, tell what "
         "is playing, move it to another room, or tell the last song "
-        "played there (last_played). For play, give what: an artist, album, song, "
+        "played there (last_played) or only the one before what plays now (played_before). "
+        "For play, give what: an artist, album, song, "
         "playlist, station or genre by its name; add artist for a song or album of theirs. "
         "my_playlist and favorites are the person's own; house_playlist is the home's. Use music "
         "when they only want some music and don't say what. Name room only when they did. For "

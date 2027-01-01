@@ -708,7 +708,7 @@ Needs Home Assistant's **Music Assistant** integration. After adding it, select 
   the music waits for it. This counts once BehavesWell knows who is asking, for music in the room they are in. Otherwise the
   choices on Guest's page count. Problems and questions are always said, and Assist always shows the whole message.
 - **The last song**: "What was the last song played in the den?" It names the song, when it ended and, if one is playing now,
-  that one too. It looks in Home Assistant's own history, for up to 10 days; BehavesWell keeps no list of what you play. If it says that Home Assistant isn't keeping a history,
+  that one too. "What was the song before this one?" names only the earlier one. It looks in Home Assistant's own history, for up to 10 days; BehavesWell keeps no list of what you play. If it says that Home Assistant isn't keeping a history,
   see [Troubleshooting](#history).
 - **Moving music** takes the whole queue along. In the room you want it in, say "Move the music here". If music is playing in
   more than one other room, name the room it comes from: "Move the music from the den to the kitchen". If music is already playing in the other room, nothing moves and it says so.

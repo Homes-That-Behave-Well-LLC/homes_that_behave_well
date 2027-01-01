@@ -127,7 +127,21 @@ ROOMS = {"den": "den", "kitchen": "kitchen", "dining room": "dining"}
             "What played last in the kitchen?",
             MusicAsked(Act.LAST_PLAYED, "", room="kitchen", named=True),
         ),
-        ("What song was playing before this?", MusicAsked(Act.LAST_PLAYED, named=True)),
+        *(
+            (said, MusicAsked(Act.PLAYED_BEFORE, named=True))
+            for said in (
+                "What song was playing before this?",
+                "What was the song that played before this one?",
+                "What was the last song before this one?",
+                "What played just before this song?",
+                "What did we listen to before this?",
+                "What was the previous song?",
+            )
+        ),
+        (
+            "What was the song before this one in the den?",
+            MusicAsked(Act.PLAYED_BEFORE, room="den", named=True),
+        ),
         ("What did we last listen to in here?", MusicAsked(Act.LAST_PLAYED, named=True)),
         ("What was the last thing?", None),
         ("What playing", None),
@@ -1314,6 +1328,32 @@ async def test_what_plays_now_is_told_apart_from_the_last_song(
     past.add(DEN, "10T14:58", "playing", "Hello", media_artist="Adele")
     assert (await music.den(LAST)).text == (
         "Hello by Adele is playing in the Den now. Before that it was Skyfall by Adele, at 2:58 PM."
+    )
+
+
+async def test_only_the_song_before_this_one_when_that_was_asked(
+    music: Music, past: _History
+) -> None:
+    """BW-REQ-2641: what plays now isn't named again; with nothing playing it is the last song."""
+    before = "What was the song that played before this one?"
+    past.add(DEN, "10T14:50", "playing", "Skyfall", media_artist="Adele")
+    past.add(DEN, "10T14:58", "idle")
+    assert (await music.den(before)).text == (
+        "The last song in the Den was Skyfall by Adele, at 2:58 PM."
+    )
+    music.queue(DEN, media_title="Hello", media_artist="Adele")
+    past.add(DEN, "10T14:58", "playing", "Hello", media_artist="Adele")
+    only = "Before this one it was Skyfall by Adele, at 2:58 PM."
+    assert (await music.den(before)).text == only
+    # Typed, without a room: "this one" is what plays in the only Place with music.
+    nowhere = Asker(ALEX, music.sound.house.users["alex"])
+    asked = MusicAsked(Act.PLAYED_BEFORE, named=True)
+    entry = music.sound.house.entry
+    reply = await music_requests.async_music(music.hass, entry, nowhere, asked)
+    assert reply.text == only
+    past.kept[DEN].clear()
+    assert (await music.den(before)).text == (
+        "I don't see any music in the Den before this one in the last few days."
     )
 
 

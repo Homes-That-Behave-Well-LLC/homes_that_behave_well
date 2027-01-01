@@ -330,7 +330,7 @@ Room Posture, general questions, the PIN and the fallback. Core 0.33.0 adds cale
 - Asked for the last song in a Place, the answer must come from Home Assistant's own history of its speakers, must need the
   same permissions as what is playing there, and must store nothing (DL-304).
 - It must never name a spoken message or the television as a song. While a song plays, it must tell that one from the one
-  before (DL-304).
+  before (DL-304); asked only for the one before, it must name only that.
 - A request for lights, shades, fans, switches, thermostats or humidifiers must act on what the household gave that name in
   the Place. "All the lights" must be every light there, whatever each is called (DL-305).
 - In a Merged Place, naming one of its Rooms must control only that Room's devices. Naming the Merged Place, or no Room

@@ -8,6 +8,7 @@ Synthetic data only.
 
 from __future__ import annotations
 
+import re
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -389,6 +390,11 @@ async def test_who_am_i_says_who_and_why(house: House) -> None:
     assert not house.asked
 
 
+def _without_times(kept: Any) -> str:
+    """Everything kept but the times, whose fractions of a second can hold any four digits."""
+    return re.sub(r"datetime\.datetime\([^()]*\)|:\d\d\.\d+", "", str(kept))
+
+
 async def test_a_pin_is_masked_before_it_becomes_conversation(house: House) -> None:
     """Nothing Home Assistant keeps of the conversation has the digits."""
     assert (await _pin(house.alex, ALEX, PIN))["success"]
@@ -396,8 +402,8 @@ async def test_a_pin_is_masked_before_it_becomes_conversation(house: House) -> N
     assert given.text == "Thanks, Alex. What can I do for you?"
     logs = house.hass.data["conversation_chat_logs"]
     assert "\u2022\u2022\u2022\u2022" in str(logs[given.window].content)
-    assert PIN not in str(logs[given.window].content)
-    assert PIN not in str(house.trust)
+    assert PIN not in _without_times(logs[given.window].content)
+    assert PIN not in _without_times(house.trust)
 
 
 async def test_five_wrong_pins_wait_a_minute(house: House, freezer: Any) -> None:
