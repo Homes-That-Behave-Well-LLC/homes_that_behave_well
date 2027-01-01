@@ -118,7 +118,7 @@ function askedBy({ actor, request }) {
   const R = A.requests;
   const subject = actor.who === "person" ? actor.name : R.subjects[actor.who] ?? R.subjects.unknown;
   const asked = !request.voice ? R.typed(A.with[request.with] ?? "") : request.asked_in ? R.spokenIn(request.asked_in, request.device) : R.spoken(request.device);
-  return `${subject} ${asked}${request.account ? ` ${R.shared(request.account)}` : ""}${actor.who === "someone" ? ` ${R.notSaid}` : ""}`;
+  return `${subject} ${asked}${request.account ? ` ${R.shared(request.account)}` : ""}${request.followed ? ` ${R.followed}` : ""}${actor.who === "someone" ? ` ${R.notSaid}` : ""}`;
 }
 
 // How the home knew who asked, or why it didn't: never who it might have been.

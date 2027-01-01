@@ -143,6 +143,8 @@ class HTBWRuntimeData:
     lights: Any = None
     # Places whose speakers are changed for a moment now, by Place (``room_audio``).
     audio: dict[str, Any] = field(default_factory=dict)
+    # Whose music follows them from Room to Room (``music_follow``, DL-312); memory only.
+    followed: Any = None
     # One change to the Merged Places' speaker groups at a time (``speaker_groups``).
     groups_lock: Lock = field(default_factory=Lock)
     # Voices just heard, until the assistant receives their words; seconds, in memory only.

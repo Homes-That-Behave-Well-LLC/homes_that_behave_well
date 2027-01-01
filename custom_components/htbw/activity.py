@@ -414,6 +414,7 @@ def _requests(
                 "request": {
                     "place": made_by["place_name"],
                     "voice": made_by["voice"],
+                    "followed": made_by.get("followed", False),
                     "asked_in": None if hidden else made_by["asked_in"],
                     # Where it came from (DL-309); not in older records.
                     **{

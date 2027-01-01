@@ -1989,7 +1989,8 @@
     "DL-294",
     "DL-295",
     "DL-296",
-    "DL-297"
+    "DL-297",
+    "DL-312"
    ],
    "scope": "DL-38 deterministic fusion; four bands",
    "tests": "Fusion table tests",
@@ -3245,7 +3246,8 @@
     "DL-307",
     "DL-308",
     "DL-309",
-    "DL-310"
+    "DL-310",
+    "DL-312"
    ],
    "scope": "DL-69, DL-161",
    "tests": "Resolution tests",
@@ -3360,7 +3362,8 @@
     "DL-301",
     "DL-305",
     "DL-308",
-    "DL-310"
+    "DL-310",
+    "DL-312"
    ],
    "scope": "DL-122, DL-127, DL-128",
    "tests": "Restoration tests",

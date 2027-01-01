@@ -464,6 +464,7 @@ export const STRINGS = Object.freeze({
       spoken: (device) => `asked for this by voice${device ? `, on ${device}` : ""}.`,
       spokenIn: (place, device) => `asked for this by voice in ${place}${device ? `, on ${device}` : ""}.`,
       shared: (account) => `The screen was signed in as ${account}.`,
+      followed: "The request was for the music to follow from room to room.",
       notSaid: "Who is shown only to people in the household.",
       music: "Music",
       howTitle: "How it knew who asked",
@@ -1982,7 +1983,7 @@ export const STRINGS = Object.freeze({
         "probably did something. A device never decides alone.",
       help:
         "The devices are the ones on the Person in Home Assistant. To find one by voice, as in \"Where is my phone?\", the home " +
-        "must be Moderately sure who is asking.",
+        "must be Moderately sure who is asking. They also tell where your music goes, after you ask for it to follow you.",
       save: "Save Device Trackers",
       cancel: "Cancel",
       manage: "Add or remove devices",

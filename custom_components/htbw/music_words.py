@@ -43,6 +43,8 @@ class Act(StrEnum):
     LAST_PLAYED = "last_played"
     PLAYED_BEFORE = "played_before"
     MOVE = "move"
+    FOLLOW = "follow"
+    UNFOLLOW = "unfollow"
 
 
 # Short words that mean the music only while there is some ("stop", "next").
@@ -145,6 +147,16 @@ _MOVE = re.compile(
     rf"(?:move|transfer|send|take|bring|switch|put) {_IT}(?: from (?P<origin>.+?))?"
     r"(?: back)?(?: (?:to|into|in|over to) (?P<room>.+)|(?: over)? (?P<here>here))"
 )
+_FOLLOW = re.compile(
+    rf"(?:(?:have|make|let) {_IT} (?:follow|come with) me"
+    rf"|follow me(?: with {_IT})?|(?:take|bring) {_IT} (?:along )?with me"
+    rf"|{_MUSIC} follow me)(?: (?:around|everywhere|from room to room|around the house))?"
+    r"(?: (?:to|into) (?P<room>.+))?"
+)
+_UNFOLLOW = re.compile(
+    rf"(?:stop|don't|do not|quit) (?:{_IT} )?(?:from )?follow(?:ing)? me(?: with {_IT})?"
+    rf"|(?:leave|keep) {_IT} (?:in )?(?:here|this room)"
+)
 _WHERE = r"(?:in|on|to|into|at|for)"
 _MIXED = re.compile(
     r"(?:\s+(?:shuffled|on shuffle|with shuffle(?: on)?)"
@@ -227,6 +239,14 @@ def read_music(text: str, rooms: Mapping[str, str]) -> MusicAsked | None:
         if moved["origin"] and (origin := _room(moved["origin"], rooms)) is None:
             return None
         return MusicAsked(Act.MOVE, room=room, origin=origin, named=True)
+    if _UNFOLLOW.fullmatch(plain(said)) is not None:
+        return MusicAsked(Act.UNFOLLOW, named="follow" in plain(said))
+    if (follow := _FOLLOW.fullmatch(plain(said))) is not None:
+        if follow["room"] is None:
+            return MusicAsked(Act.FOLLOW, named=True)
+        # A Room they name is where it goes, once.
+        place = _room(follow["room"], rooms)
+        return MusicAsked(Act.MOVE, room=place, named=True) if place is not None else None
     # "... in the den and shuffle it", or "... shuffled in the den".
     said, last = _MIXED.subn("", said)
     room, said = _room_at_end(said, rooms)

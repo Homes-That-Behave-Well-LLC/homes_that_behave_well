@@ -21,17 +21,17 @@ Each requirement records its extraction confidence. Contract units and rules are
 |---|---|
 | Functions | 25 |
 | Features | 70 |
-| Numbered requirements (active) | 2654 |
-| Release 1.0 | 2617 |
+| Numbered requirements (active) | 2659 |
+| Release 1.0 | 2622 |
 | Release 2.0 | 6 |
 | Release 3.0 | 4 |
 | Exploratory | 1 |
 | Unassigned (open release, see section 9) | 26 |
-| Product requirements | 2600 |
+| Product requirements | 2605 |
 | Home Assistant quality requirements | 54 |
 | Definition gaps | 106 |
 | Compound (decompose) | 79 |
-| Extraction confidence HIGH / MEDIUM / LOW | 1802 / 273 / 572 |
+| Extraction confidence HIGH / MEDIUM / LOW | 1807 / 273 / 572 |
 | Decision units carried by contracts (not duplicated) | 79 |
 
 ## 3. Functions and features (view A)
@@ -94,7 +94,7 @@ Each requirement records its extraction confidence. Contract units and rules are
 | BW-FN-17 Stewardship and Asset Intelligence absorption | CAP-063 Custody, loans and care evidence | 1.0 | 9 | 0 | no | Not accepted | #222 |
 | BW-FN-17 Stewardship and Asset Intelligence absorption | CAP-064 Stewardship obligations | 1.0 | 74 | 0 | no | Not accepted | — |
 | BW-FN-17 Stewardship and Asset Intelligence absorption | CAP-065 Asset Intelligence adoption (one-time, authoritative, terminating) | 1.0 | 12 | 0 | no | Not accepted | #222 |
-| BW-FN-18 Continuity and Follow-Me | CAP-070 Experience restoration and Follow-Me | 1.0 | 68 | 0 | no | Not accepted | — |
+| BW-FN-18 Continuity and Follow-Me | CAP-070 Experience restoration and Follow-Me | 1.0 | 73 | 0 | no | Not accepted | — |
 | BW-FN-19 Diagnostics | CAP-120 Diagnostics with redaction | 1.0 | 1 | 1 | yes | Not accepted | — |
 | BW-FN-20 Installation, removal and data rights | CAP-131 Integration removal contract | 1.0 | 25 | 0 | partial | Not accepted | #226 |
 | BW-FN-20 Installation, removal and data rights | CAP-130 Data portability and erasure | 1.0 | 43 | 0 | no | Not accepted | — |
@@ -117,7 +117,7 @@ Implementation status comes from the feature's readiness unless a requirement ha
 |---|---|
 | AUTOMATED VERIFIED | 143 |
 | IMPLEMENTED | 485 |
-| NOT STARTED | 1284 |
+| NOT STARTED | 1289 |
 | OWNER ACCEPTED | 145 |
 | OWNER RUNTIME VERIFIED | 30 |
 | PARTIAL | 530 |
@@ -126,13 +126,13 @@ Implementation status comes from the feature's readiness unless a requirement ha
 |---|---|
 | FEATURE-LEVEL ONLY | 617 |
 | NONE | 1699 |
-| REQUIREMENT-LEVEL | 301 |
+| REQUIREMENT-LEVEL | 306 |
 
 | Runtime verification (all releases) | Requirements |
 |---|---|
 | AWAITING HA-DEV RUNTIME VERIFICATION | 1158 |
 | FEATURE-LEVEL HA-DEV RUNTIME VERIFIED | 76 |
-| NOT APPLICABLE (not implemented) | 1321 |
+| NOT APPLICABLE (not implemented) | 1326 |
 | OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation)) | 2 |
 | OWNER RUNTIME VERIFIED (Core 0.18.0 Framework People review (HA-DEV, Owner runtime validation)) | 1 |
 | OWNER RUNTIME VERIFIED (Core 0.18.0 Framework and Room Posture review (HA-DEV, Owner runtime validation)) | 13 |
@@ -244,10 +244,10 @@ Extended Intelligence's own design lives in the separate `home_steward` reposito
 
 | Test cases | Count |
 |---|---|
-| REQUIREMENT | 477 |
+| REQUIREMENT | 487 |
 | UNRESOLVED | 763 |
 | FEATURE-LEVEL ONLY | 646 |
-| Total | 1886 |
+| Total | 1896 |
 | Unclear purpose (name does not state the behaviour) | 2 |
 
 No test cites a requirement yet. Requirement-level links come only from explicit evidence: tests named in the Quality Scale assessment, and the curated map [registers/test-requirement-map.json](registers/test-requirement-map.json) (Merged Place recovery and diagnostics). Every other test is linked to its feature only. Annotating tests with `BW-REQ` references is work package WP-03; the builder picks them up automatically. Test files were not modified.
@@ -367,7 +367,7 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-2 | WP-20 | People Slice 3: Person discovery and Add Person | R1-FOUNDATION | CAP-020 | 21 | DEC-08 DL-227 DL-228 DL-298 | COMPLETED |
 | PH-2 | WP-21 | Person Setup and DL-56 consent records | R1-COMMITTED | CAP-021 | 140 | DEC-08 DL-56 DL-187 DL-228 DL-229 DL-230 DL-231 DL-232 DL-233 DL-234 DL-235 DL-237 DL-239 DL-240 DL-241 DL-244 DL-245 DL-254 DL-262 DL-263 DL-264 DL-265 DL-271 DL-287 DL-298 | COMPLETED |
 | PH-2 | WP-22 | Voice enrollment (channel-aware) | R1-COMMITTED | CAP-031 CAP-032 | 252 | DL-231 DL-232 DL-233 DL-240 DL-244 DL-245 DL-255 DL-263 DL-264 DL-265 DL-266 DL-267 DL-292 DL-297 DL-299 | COMPLETED |
-| PH-2 | WP-23 | Identity Assertion and fusion engine | R1-COMMITTED | CAP-030 | 121 | DL-38 DL-39 DL-64 DL-268 DL-271 DL-280 DL-281 DL-282 DL-283 DL-284 DL-289 DL-293 DL-294 DL-295 DL-296 DL-297 | IN_PROGRESS |
+| PH-2 | WP-23 | Identity Assertion and fusion engine | R1-COMMITTED | CAP-030 | 121 | DL-38 DL-39 DL-64 DL-268 DL-271 DL-280 DL-281 DL-282 DL-283 DL-284 DL-289 DL-293 DL-294 DL-295 DL-296 DL-297 DL-312 | IN_PROGRESS |
 | PH-2 | WP-24 | Policy and disclosure evaluation; Delegated Access Grants | R1-COMMITTED | CAP-025 CAP-041 CAP-125 | 291 | DL-190 DL-231 DL-232 DL-233 DL-235 DL-236 DL-237 DL-238 DL-239 DL-240 DL-241 DL-245 DL-246 DL-247 DL-248 DL-249 DL-250 DL-251 DL-254 DL-256 DL-257 DL-258 DL-259 DL-260 DL-261 DL-262 DL-272 DL-273 DL-276 DL-289 DL-295 DL-296 | IN_PROGRESS |
 | PH-2 | WP-25 | Person external-resource associations (email, calendar, sources) | R1-COMMITTED | CAP-022 | 4 | DL-239 DL-242 DL-243 DL-244 DL-247 DL-248 DL-262 DL-264 DL-272 DL-273 DL-276 DL-277 DL-288 DL-298 | COMPLETED |
 | PH-2 | WP-26 | Home identity and Home-owned resource associations | R1-COMMITTED | CAP-012 | 31 | DL-242 DL-243 DL-246 DL-247 DL-248 DL-252 DL-277 DL-288 DL-311 | COMPLETED |
@@ -389,9 +389,9 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-5 | WP-51 | Asset Intelligence adoption (migration) | R1-COMMITTED | CAP-065 | 12 | DEC-17 | APPROVED_NOT_BUILT |
 | PH-5 | WP-52 | Person Environmental Requirements | R1-COMMITTED | CAP-024 | 7 | DEC-20 | APPROVED_NOT_BUILT |
 | PH-5 | WP-53 | Stewardship obligations | R1-COMMITTED | CAP-064 | 74 | — | APPROVED_NOT_BUILT |
-| PH-6 | WP-60 | Concierge command resolution and Room Capability Model | R1-COMMITTED | CAP-080 | 152 | DL-236 DL-246 DL-285 DL-286 DL-287 DL-288 DL-289 DL-290 DL-291 DL-293 DL-294 DL-295 DL-296 DL-301 DL-302 DL-303 DL-304 DL-305 DL-306 DL-307 DL-308 DL-309 DL-310 | IN_PROGRESS |
+| PH-6 | WP-60 | Concierge command resolution and Room Capability Model | R1-COMMITTED | CAP-080 | 152 | DL-236 DL-246 DL-285 DL-286 DL-287 DL-288 DL-289 DL-290 DL-291 DL-293 DL-294 DL-295 DL-296 DL-301 DL-302 DL-303 DL-304 DL-305 DL-306 DL-307 DL-308 DL-309 DL-310 DL-312 | IN_PROGRESS |
 | PH-6 | WP-61 | Communication and delivery across surfaces | R1-COMMITTED | CAP-081 CAP-082 | 95 | DEC-12 DL-258 DL-259 DL-300 DL-301 DL-302 DL-303 DL-308 DL-310 | IN_PROGRESS |
-| PH-6 | WP-62 | Continuity: preferences, restoration, Follow-Me | R1-COMMITTED | CAP-023 CAP-070 | 126 | DL-239 DL-248 DL-251 DL-300 DL-301 DL-305 DL-308 DL-310 | IN_PROGRESS |
+| PH-6 | WP-62 | Continuity: preferences, restoration, Follow-Me | R1-COMMITTED | CAP-023 CAP-070 | 131 | DL-239 DL-248 DL-251 DL-300 DL-301 DL-305 DL-308 DL-310 DL-312 | IN_PROGRESS |
 | PH-7 | WP-70 | Gold evidence completion and External Storage documentation | R1-FOUNDATION | CAP-100 CAP-120 CAP-121 CAP-140 | 88 | DL-253 DL-311 | APPROVED_NOT_BUILT |
 | PH-7 | WP-71 | Data portability and erasure | R1-COMMITTED | CAP-130 | 43 | — | APPROVED_NOT_BUILT |
 | PH-7 | WP-72 | Complete removal contract | R1-FOUNDATION | CAP-131 | 25 | DEC-04 DL-231 DL-232 DL-233 | APPROVED_NOT_BUILT |

@@ -165,6 +165,17 @@ ROOMS = {"den": "den", "kitchen": "kitchen", "dining room": "dining"}
             "Shuffle the home playlist",
             MusicAsked(Act.HOUSE_PLAYLIST, shuffle=True, named=True),
         ),
+        ("Have the music follow me", MusicAsked(Act.FOLLOW, named=True)),
+        ("Follow me with the music", MusicAsked(Act.FOLLOW, named=True)),
+        ("Take this music with me", MusicAsked(Act.FOLLOW, named=True)),
+        (
+            "Follow me with the music to the den",
+            MusicAsked(Act.MOVE, room="den", named=True),
+        ),
+        ("Follow me with the music to the moon", None),
+        ("Stop following me", MusicAsked(Act.UNFOLLOW, named=True)),
+        ("Leave it here", MusicAsked(Act.UNFOLLOW)),
+        ("Leave the music here", MusicAsked(Act.UNFOLLOW)),
         ("play some songs later", MusicAsked(Act.PLAY, "songs", "songs", enqueue="add")),
     ],
 )

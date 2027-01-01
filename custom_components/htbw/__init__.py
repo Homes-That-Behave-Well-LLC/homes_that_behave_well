@@ -64,6 +64,7 @@ from .household import async_adopt_installation_settings, async_refresh_runtime
 from .household_energy import async_energy_manager
 from .light_levels import RuntimeLights, async_follow_lights
 from .models import HTBWConfigEntry, HTBWRuntimeData
+from .music_follow import Followed
 from .news_feed import async_listen
 from .panel import async_register_panel, async_register_static_frontend, async_remove_panel
 from .person_lifecycle import (
@@ -230,6 +231,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
     async_follow_lights(hass, entry)
     async_follow_listening(hass, entry)
     async_forget_old(hass, entry)
+    # Music follows nobody until they ask (DL-312).
+    runtime_data.followed = Followed()
+    entry.async_on_unload(runtime_data.followed.stop)
     # Each Merged Place's speakers as one group (DL-301).
     async_follow_groups(hass, entry)
     # The live capability view (DL-237), kept current by Home Assistant's registries. What is

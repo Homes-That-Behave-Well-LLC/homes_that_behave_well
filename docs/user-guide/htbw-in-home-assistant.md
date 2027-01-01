@@ -635,7 +635,7 @@ preferred.
 | News | "What's the latest news?" |
 | The weather | "What's the weather tomorrow?" "Will it rain this weekend?" |
 | A shopping or to-do list | "What's on the shopping list?" "Add milk, eggs to the shopping list" "Check milk off the shopping list" |
-| Music, with [Music Assistant](#music) | "Play jazz" "Play my playlist in the den" "Move this music to the kitchen" "What's playing?" "What was the last song played in the den?" |
+| Music, with [Music Assistant](#music) | "Play jazz" "Play my playlist in the den" "Move this music to the kitchen" "Have the music follow me" "What's playing?" "What was the last song played in the den?" |
 | Who it takes you for | "Who am I?" "What's my name?" |
 | General questions, when your role allows AI | "Why is the sky blue?" |
 
@@ -735,6 +735,16 @@ stops the first one.
   more than one other room, name the room it comes from: "Move the music from the den to the kitchen". If music is already playing in the other room, nothing moves and it says so.
   Music started with AirPlay or a speaker's own app can't be moved, because Music Assistant doesn't have it. Ask for it by name
   in the other room instead. Pausing and volume still work for it.
+- **Music that follows you**: while music plays, say "Have the music follow me", and "Leave it here" when it should stay. It goes
+  where your watch or phone is, so turn one on under **Device Trackers** on your page first; each room also needs something
+  that detects it ([Room tracking](room-tracking.md)) and a speaker.
+  - It waits until you have settled: about 10 to 15 seconds when two of your devices are in the new room, about 45 seconds with
+    one, and about 2 minutes when they are in different rooms. Then the more reliable one counts. If you call them equally
+    reliable, the music stays.
+  - It starts at the new room's Resume Volume, and nothing is announced. If music is already playing there, yours stays where
+    it was and the home says so once.
+  - It keeps following until you end it, somebody stops the music, asks for other music or moves it, or Home
+    Assistant restarts. Paused music doesn't move. Nobody is followed without asking for it.
 
 #### Who is asking
 
@@ -905,7 +915,7 @@ The App supports **amd64** and **aarch64** systems only.
   [Ask BehavesWell in Assist](#ask-behaveswell-in-assist). In a room with a speaker, it also lowers the music while you talk
   to a voice assistant, and plays the answer.
 - Devices are controlled one Place at a time; "all the lights in the house" isn't available yet.
-- Music doesn't follow you from room to room by itself yet; ask for it to be moved. Spoken requests that BehavesWell doesn't
+- Spoken requests that BehavesWell doesn't
   understand go to your AI source, which can play music by the same rules.
 - A recording of someone's voice could match it. That is why a voice alone never counts as more than Moderate. **2nd approval**
   and **Preferred voice** are not used for voice requests.

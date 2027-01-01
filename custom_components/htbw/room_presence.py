@@ -4,6 +4,8 @@ The first use of the Identity Fusion Function (``identity_fusion``) on live evid
 each tracker a Person allowed reports (DL-271), and whether the Room's own occupancy sensors
 detect anybody. It answers for this moment only: for the Person and their caretaker to see, and to
 tell who is speaking to a voice device there (``recognized_in``, DL-289), never above Moderate.
+Where a Person's own devices are also tells where music goes that they asked to follow them
+(``person_devices``, DL-312).
 
 **Every home has different sensors.** What is missing counts for nothing, for or against, and
 no integration is named here. A home with none gets "not known".
@@ -402,6 +404,31 @@ def best_readings(hass: HomeAssistant, entry: HTBWConfigEntry, person_id: str) -
         for person, tracker, reliability in allowed
         if person == person_id and reports_room(hass, tracker)
         for group in (device_group(hass, tracker),)
+    ]
+
+
+def person_devices(
+    hass: HomeAssistant, entry: HTBWConfigEntry, person_id: str
+) -> list[Reading] | None:
+    """This Person's allowed devices that are in a Room now, for music to follow them (DL-312).
+
+    One in a Room whose sensors detect nobody was left there, so it is left out. None when they
+    allow no device; one that only lost its Room for now is still allowed.
+    """
+    trust = trust_content(entry.runtime_data.stores) or {}
+    try:
+        found = _readings(hass, entry.runtime_data.room_trail, trust, dt_util.utcnow())
+    except ValueError:
+        return None
+    if all(r.person_id != person_id for r in found):
+        return None
+    return [
+        r
+        for r in found
+        if r.person_id == person_id
+        and r.room is not None
+        and r.since is None
+        and _detected(hass, entry, None, trust, r.room) != DETECTED_NOBODY
     ]
 
 

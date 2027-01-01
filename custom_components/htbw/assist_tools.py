@@ -265,7 +265,9 @@ class MusicTool(_Tool):
         "playlist, station or genre by its name; add artist for a song or album of theirs. "
         "my_playlist and favorites are the person's own; house_playlist is the home's. Use music "
         "when they only want some music and don't say what. Name room only when they did. For "
-        "move, room is where to (theirs when left out) and from_room where from."
+        "move, room is where to (theirs when left out) and from_room where from. Use follow only "
+        "when they ask for the music to go with them from room to room, and unfollow when it "
+        "should stay."
     )
     parameters = probatio.Schema(
         {

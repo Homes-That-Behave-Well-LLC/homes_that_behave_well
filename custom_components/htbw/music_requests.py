@@ -56,6 +56,7 @@ from .concierge_profiles import (
 )
 from .function_permissions import OPERATION_CONTROL, OPERATION_VIEW
 from .models import HTBWConfigEntry
+from .music_follow import Following, async_follow, async_unfollow, followed_in
 from .music_history import async_last_song, keeps_history, song
 from .music_source import (
     Item,
@@ -93,6 +94,7 @@ from .room_audio import (
     async_start_at_resume,
     speakers_now,
 )
+from .room_presence import best_readings
 from .room_volumes import CAPABILITY as MEDIA
 from .room_volumes import other_speakers, place_speakers, speaker_group
 from .security_levels import BAND_MODERATE, BANDS, OWNER_HOME, OWNER_PLACE, own_resource
@@ -118,7 +120,7 @@ _STARTING = {
     Act.FAVORITES,
     Act.MORE_LIKE_THIS,
 }
-_CHOOSING = {*_STARTING, Act.SHUFFLE_ON, Act.SHUFFLE_OFF, Act.MOVE}
+_CHOOSING = {*_STARTING, Act.SHUFFLE_ON, Act.SHUFFLE_OFF, Act.MOVE, Act.FOLLOW}
 _ASKING = {Act.PLAYING, *PAST}
 _WHICH_ROOM = Reply(Result.ANSWERED, "Which room do you mean?", which_room=True)
 _NOT_NOW = "Music Assistant isn't answering right now. Please try again in a moment."
@@ -468,6 +470,8 @@ async def _async_start(
     ):
         return Reply(Result.ANSWERED, f"I couldn't play that in {place}.")
     if enqueue is None:
+        # Other music doesn't follow anybody until they ask for it.
+        async_unfollow(entry, followed_in(entry, room.place_id))
         await async_new_music(hass, entry, room.place_id)
         async_note(hass, entry, asker, STARTED, room, what=title)
     return _done(talk, _words, told=told)
@@ -702,6 +706,8 @@ async def _async_control(
         await async_start_at_resume(hass, entry, room.place_id)
     if await async_act(hass, context, MEDIA_PLAYER_DOMAIN, action, data) is None:
         return Reply(Result.ANSWERED, f"The speaker in {place} couldn't do that.")
+    if asked.act is Act.STOP:
+        async_unfollow(entry, followed_in(entry, room.place_id))
     if (act := _RECORDED.get(asked.act)) is not None:
         async_note(hass, entry, asker, act, room, what=_title(state))
     return _done(talk, _words, told=told)
@@ -735,14 +741,144 @@ async def _async_move(
     def _words(_music: bool, where: bool) -> str:
         return f"The music is now {f'in {there}' if where else 'here'}."
 
-    what = _title(hass.states.get(active[0]))
     told = await _async_tell_first(hass, entry, asker, talk, _words)
-    await async_start_at_resume(hass, entry, target.place_id)
-    if not await async_move(hass, _context(hass, asker), active[0], player):
+    if not await _async_carry(hass, entry, asker, (origin, active[0]), (target, player)):
         return Reply(Result.ANSWERED, f"I couldn't move the music to {there}.")
-    await async_new_music(hass, entry, target.place_id)
-    async_note(hass, entry, asker, MOVED, origin, what=what, to=target)
+    # Where somebody put it is where it stays.
+    async_unfollow(entry, followed_in(entry, origin.place_id))
     return _done(talk, _words, told=told)
+
+
+async def _async_carry(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    asker: Asker,
+    origin: tuple[Room, str],
+    target: tuple[Room, str],
+    *,
+    followed: bool = False,
+) -> bool:
+    """Move the music with its queue, from one Room's player to another's."""
+    what = _title(hass.states.get(origin[1]))
+    await async_start_at_resume(hass, entry, target[0].place_id)
+    if not await async_move(hass, _context(hass, asker), origin[1], target[1]):
+        return False
+    await async_new_music(hass, entry, target[0].place_id)
+    async_note(hass, entry, asker, MOVED, origin[0], what=what, to=target[0], followed=followed)
+    return True
+
+
+# --- Music that follows somebody (DL-312) ---------------------------------------------------
+
+
+def _follow(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, room: Room | None) -> Reply:
+    """Have the music follow them from now on: theirs here, or the only one that plays."""
+    if (no := _own(asker)) is not None:
+        return no
+    if not best_readings(hass, entry, asker.person_id or ""):
+        return Reply(
+            Result.ANSWERED,
+            "I need a watch or phone of yours that tells me which room you're in. You can turn one "
+            "on under Device Trackers, on your page in BehavesWell.",
+        )
+    by_id = {r.place_id: r for r in rooms(hass, entry)}
+    playing = [r for r in by_id.values() if _is_playing(hass, entry, r)]
+    if room is not None:
+        playing = [r for r in playing if r.place_id == room.place_id] or playing
+    if len(playing) != 1:
+        return Reply(
+            Result.ANSWERED,
+            "Music is playing in more than one room. Ask me again in the room with the music you "
+            "want."
+            if playing
+            else "Nothing is playing that could follow you.",
+        )
+    origin = playing[0]
+    here = the(origin.names[0])
+    if (no := _refusal(hass, entry, asker, Act.FOLLOW, [origin])) is not None:
+        return no
+    active = _active(hass, entry, origin)
+    if active is None or not has_queue(hass, active[0]):
+        return Reply(
+            Result.ANSWERED,
+            "That music was started from a phone or another app, so it can't follow you.",
+        )
+    before = followed_in(entry, origin.place_id)
+    if before is not None and before.person_id != asker.person_id:
+        return Reply(Result.ANSWERED, f"The music in {here} is already following somebody else.")
+
+    def _music(place_id: str) -> tuple[bool, bool]:
+        found = {r.place_id: r for r in rooms(hass, entry)}.get(place_id)
+        if found is None:
+            return False, False
+        return _active(hass, entry, found) is not None, _is_playing(hass, entry, found)
+
+    async def _carry(following: Following, place_id: str) -> bool:
+        return await _async_take_along(hass, entry, following, place_id)
+
+    async_follow(hass, entry, asker, origin.place_id, _music, _carry)
+    return Reply(
+        Result.ANSWERED, 'The music will follow you. Say "Leave it here" when it should stay.'
+    )
+
+
+async def _async_take_along(
+    hass: HomeAssistant, entry: HTBWConfigEntry, following: Following, place_id: str
+) -> bool:
+    """Take the music to the Room they went to, if it may and can be there; nothing is said."""
+    asker = following.asker
+    by_id = {r.place_id: r for r in rooms(hass, entry)}
+    origin, target = by_id.get(following.place_id), by_id.get(place_id)
+    if (
+        origin is None
+        or target is None
+        or following.failed == place_id
+        or (asker.user is not None and not asker.user.is_active)
+        or not speakers_now(hass, entry, place_id)
+        or _refusal(hass, entry, asker, Act.MOVE, [origin, target]) is not None
+    ):
+        return False
+    if _is_playing(hass, entry, target):
+        if following.told != place_id:
+            following.told = place_id
+            await async_say_first(
+                hass,
+                entry,
+                area_id=target.areas[0],
+                # Without the voice assistant they asked, the home's own voice says it.
+                satellite_id=asker.satellite_id or "",
+                text="Music is already playing here, so I left yours where it was.",
+            )
+        return False
+    active = _active(hass, entry, origin)
+    player = await _async_target(hass, entry, target)
+    if active is None or not has_queue(hass, active[0]) or player is None:
+        return False
+    moved = await _async_carry(
+        hass, entry, asker, (origin, active[0]), (target, player), followed=True
+    )
+    # Not tried again until they have been somewhere else.
+    following.failed = None if moved else place_id
+    return moved
+
+
+def _unfollow(
+    hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, asked: MusicAsked, room: Room | None
+) -> Reply:
+    """Leave it where it is: their own, or what follows somebody from the Room they ask in."""
+    own = entry.runtime_data.followed.people.get(asker.person_id or "")
+    following = own or (followed_in(entry, room.place_id) if room is not None else None)
+    if following is None:
+        if not asked.named:
+            return UNKNOWN
+        return Reply(Result.ANSWERED, "The music isn't following anybody here.")
+    place = {r.place_id: r for r in rooms(hass, entry)}.get(following.place_id)
+    if own is None and place is not None:
+        if (no := _refusal(hass, entry, asker, asked.act, [place])) is not None:
+            return no
+    async_unfollow(entry, following)
+    where = f" in {the(place.names[0])}" if place is not None else " where it is"
+    return Reply(Result.ANSWERED, f"The music stays{where}.")
 
 
 async def async_music(
@@ -753,6 +889,10 @@ async def async_music(
         return UNKNOWN
     by_id = {r.place_id: r for r in rooms(hass, entry)}
     here = room_of(hass, entry, asker.area_id)
+    if asked.act is Act.FOLLOW:
+        return _follow(hass, entry, asker, by_id.get(asked.room or "") or here)
+    if asked.act is Act.UNFOLLOW:
+        return _unfollow(hass, entry, asker, asked, by_id.get(asked.room or "") or here)
     if asked.act is Act.MOVE and asked.room is None:
         if here is None:
             return Reply(Result.ANSWERED, "Which room should it move to? Please name it.")

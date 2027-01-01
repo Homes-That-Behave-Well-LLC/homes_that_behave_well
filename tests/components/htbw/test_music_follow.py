@@ -1,0 +1,311 @@
+"""Music that follows a Person from Room to Room (WP-62; DL-312, #257).
+
+Synthetic Rooms, devices and Music Assistant only.
+"""
+
+# The fixtures are imported by name and used as arguments.
+# ruff: noqa: F811
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any
+
+import pytest
+from freezegun.api import FrozenDateTimeFactory
+from homeassistant.helpers import area_registry as ar
+from pytest_homeassistant.common import async_fire_time_changed
+
+from custom_components.htbw import music_requests, room_presence
+from custom_components.htbw.assist_requests import Asker, Result
+from custom_components.htbw.music_follow import AGREED, ALONE, APART, where_they_went
+from custom_components.htbw.request_history import requests_made
+from custom_components.htbw.room_presence import DETECTED_NOBODY, Reading
+
+from .test_assist import ALEX, SAM, _permit, house  # noqa: F401
+from .test_music import DEN, STUDY, Music, _merge, _study, music  # noqa: F401
+from .test_room_volumes import sound  # noqa: F401
+from .test_tracker_evidence import AREA_SENSOR, WATCH, _tracked
+from .test_tracker_evidence import _choose as _allow
+from .test_voice_recognition import BAG, BAG_ROOM, _move, _second
+
+FOLLOWING = 'The music will follow you. Say "Leave it here" when it should stay.'
+
+
+@dataclass
+class Walk:
+    """Alex, with a watch and a bag in the Den, where music plays."""
+
+    music: Music
+    study: str
+    freezer: FrozenDateTimeFactory
+
+    @property
+    def followed(self) -> Any:
+        return self.music.sound.house.entry.runtime_data.followed
+
+    def carry(self, room: str | None, *sensors: str) -> None:
+        """Take both devices there, or only these; None: they lose their Room."""
+        for sensor in sensors or (AREA_SENSOR, BAG_ROOM):
+            if room is None:
+                self.music.hass.states.async_set(sensor, "unknown")
+            else:
+                _move(self.music.sound.house, sensor, room)
+
+    async def wait(self, seconds: float) -> None:
+        for _ in range(int(seconds // 5)):
+            self.freezer.tick(5)
+            async_fire_time_changed(self.music.hass)
+            await self.music.hass.async_block_till_done()
+
+    @property
+    def moves(self) -> int:
+        return sum(name == "transfer_queue" for name, _ in self.music.did)
+
+    def arrived(self, left: str = DEN, now: str = STUDY) -> None:
+        """Music Assistant reports the move."""
+        self.music.state(left, "idle", active_queue=None)
+        self.music.queue(now)
+
+
+@pytest.fixture
+async def walk(music: Music, freezer: FrozenDateTimeFactory) -> Walk:
+    study = await _study(music)
+    home = music.sound.house
+    _tracked(home.hass, ALEX)
+    _second(home, ALEX, WATCH)
+    made = Walk(music, study, freezer)
+    made.carry("Den")
+    assert (await _allow(home.alex, "very_high", ALEX))["success"]
+    assert (await _allow(home.alex, "high", ALEX, BAG))["success"]
+    music.queue(DEN, media_title="Song")
+    return made
+
+
+async def test_it_follows_there_and_back(walk: Walk) -> None:
+    """BW-REQ-2661: once their devices agree for a while, and until it is told to stay."""
+    assert (await walk.music.den("Have the music follow me")).text == FOLLOWING
+    await walk.wait(60)
+    assert walk.moves == 0
+    walk.carry("Study")
+    await walk.wait(10)
+    assert walk.moves == 0
+    await walk.wait(5)
+    assert walk.moves == 1
+    moved = walk.music.last("transfer_queue")
+    assert moved["source_player"] == DEN and moved["entity_id"] in (STUDY, [STUDY])
+    walk.arrived()
+    walk.carry("Den")
+    await walk.wait(20)
+    assert walk.moves == 2
+    walk.arrived(STUDY, DEN)
+    made = requests_made(walk.music.sound.house.entry)
+    assert [(m["act"], m["followed"], m["person"]) for m in made] == [("moved", True, ALEX)] * 2
+    assert (await walk.music.den("Leave it here")).text == "The music stays in the Den."
+    assert walk.followed.clock is None
+    walk.carry("Study")
+    await walk.wait(60)
+    assert walk.moves == 2
+
+
+async def test_it_waits_out_what_devices_lose_or_mistake(walk: Walk) -> None:
+    """BW-REQ-2662: a moment without a Room, one stray Room, and devices that disagree."""
+    await walk.music.den("Follow me with the music")
+    walk.carry("Study")
+    await walk.wait(5)
+    walk.carry("Den")
+    await walk.wait(30)
+    walk.carry(None)
+    await walk.wait(120)
+    assert walk.moves == 0
+    walk.carry("Study", BAG_ROOM)  # Only the bag says so.
+    await walk.wait(40)
+    assert walk.moves == 0
+    walk.carry("Den", AREA_SENSOR)  # The watch is more reliable, and is still here.
+    await walk.wait(200)
+    assert walk.moves == 0
+    walk.carry("Study", AREA_SENSOR)
+    walk.carry("Den", BAG_ROOM)  # The bag was left behind.
+    await walk.wait(115)
+    assert walk.moves == 0
+    await walk.wait(15)
+    assert walk.moves == 1
+
+
+def _reading(name: str, room: str | None, reliability: str, group: str | None = None) -> Reading:
+    return Reading(ALEX, name, room, None, False, reliability, group)
+
+
+def test_how_long_it_waits() -> None:
+    """BW-REQ-2662."""
+
+    def _went(*devices: Reading) -> tuple[str, float] | None:
+        return where_they_went(devices, lambda room: "both" if room in {"a", "b"} else room)
+
+    assert _went() is None
+    assert _went(_reading("x", None, "high")) is None
+    assert _went(_reading("x", "c", "high")) == ("c", ALONE)
+    assert _went(_reading("x", "c", "high", "one"), _reading("y", "c", "low", "one")) == (
+        "c",
+        ALONE,
+    )
+    assert _went(_reading("x", "c", "high"), _reading("y", "c", "low")) == ("c", AGREED)
+    assert _went(_reading("x", "a", "high"), _reading("y", "b", "low")) == ("both", AGREED)
+    assert _went(_reading("x", "a", "high"), _reading("y", "c", "low")) == ("both", APART)
+    assert _went(_reading("x", "a", "high"), _reading("y", "c", "high")) is None
+
+
+async def test_it_does_not_come_where_music_plays(
+    walk: Walk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """BW-REQ-2663: it says so there once, and comes when that music ends."""
+    said: list[tuple[Any, ...]] = []
+
+    async def _say(*_: Any, area_id: str, satellite_id: str, text: str) -> bool:
+        said.append((area_id, text))
+        return True
+
+    monkeypatch.setattr(music_requests, "async_say_first", _say)
+    await walk.music.den("Have the music follow me")
+    walk.music.queue(STUDY)
+    walk.carry("Study")
+    await walk.wait(60)
+    assert walk.moves == 0
+    assert said == [(walk.study, "Music is already playing here, so I left yours where it was.")]
+    walk.music.state(STUDY, "idle", active_queue=None)
+    await walk.wait(5)
+    assert walk.moves == 1
+
+
+async def test_what_ends_it(walk: Walk) -> None:
+    """BW-REQ-2664: stopping, other music, moving it, silence, and no device any more."""
+    den = walk.music.den
+
+    async def _again() -> None:
+        walk.music.queue(DEN)
+        assert (await den("Have the music follow me")).text == FOLLOWING
+        assert walk.followed.clock is not None
+
+    await _again()
+    await den("Stop the music")
+    assert not walk.followed.people
+    await _again()
+    walk.music.genres = ["Jazz"]
+    await den("Play jazz")
+    assert not walk.followed.people
+    await _again()
+    await den("Move this music to the study")
+    assert not walk.followed.people
+    await _again()
+    walk.music.state(DEN, "paused", active_queue="queue")
+    walk.carry("Study")
+    await walk.wait(300)
+    assert walk.followed.people and walk.moves == 1, "paused music waits, and stays"
+    walk.carry("Den")
+    walk.music.state(DEN, "idle", active_queue=None)
+    await walk.wait(50)
+    assert walk.followed.people
+    await walk.wait(20)
+    assert not walk.followed.people
+
+
+async def test_devices_no_longer_allowed_end_it(walk: Walk) -> None:
+    """BW-REQ-2664, BW-REQ-2665."""
+    den, house = walk.music.den, walk.music.sound.house
+    await den("Have the music follow me")
+    for tracker in (WATCH, BAG):
+        assert (await _allow(house.alex, None, ALEX, tracker))["success"]
+    await walk.wait(5)
+    assert not walk.followed.people
+    assert "I need a watch or phone" in (await den("Have the music follow me")).text
+
+
+async def test_when_it_cannot_follow(walk: Walk) -> None:
+    """BW-REQ-2661, BW-REQ-2665: it says why, and takes music only where they may play it."""
+    den, house = walk.music.den, walk.music.sound.house
+    ask = "Have the music follow me"
+
+    async def _as(asker: Asker, text: str = ask) -> Any:
+        return await music_requests.async_music_by_words(house.hass, house.entry, asker, text)
+
+    assert "know who you are" in (await _as(Asker(area_id=house.den))).text
+    assert "not sure enough" in (await _as(Asker(ALEX, voice=True, band="low"))).text
+    assert (await den("Leave it here")).result is Result.UNKNOWN
+    assert "isn't following anybody" in (await den("Stop following me")).text
+    walk.music.state(DEN, "idle", active_queue=None)
+    assert (await den(ask)).text == "Nothing is playing that could follow you."
+    walk.music.state(DEN, "playing", active_queue=None)
+    walk.music.sound.set("playing", 0.4)
+    assert "started from a phone" in (await den(ask)).text
+    walk.music.sound.set("idle", 0.4)
+    walk.music.queue(DEN)
+    walk.music.queue(STUDY)
+    assert "more than one room" in (await _as(Asker(ALEX, house.users["alex"]))).text
+    walk.music.state(STUDY, "idle", active_queue=None)
+    assert (await _as(Asker(ALEX, house.users["alex"]))).text == FOLLOWING
+    # Somebody else in the Den may let it stay, and can't have it follow them too.
+    walk.followed.people[SAM] = walk.followed.people.pop(ALEX)
+    walk.followed.people[SAM].person_id = SAM
+    assert "already following somebody else" in (await den(ask)).text
+    assert (await den("Leave it here")).text == "The music stays in the Den."
+    await den(ask)
+    walk.music.fails = {"transfer_queue"}
+    walk.carry("Study")
+    await walk.wait(60)
+    assert walk.moves == 1, "a move that failed isn't tried over and over"
+    walk.music.fails = set()
+    walk.carry("Den")
+    await walk.wait(20)
+    await _permit(house.sam, "music", ["household"], [], placements={"music": "home"})
+    assert "can't change the music" in (await den(ask)).text
+    walk.carry("Study")
+    await walk.wait(60)
+    assert walk.moves == 1, "they may no longer choose the music"
+
+
+async def test_a_device_left_behind_and_a_place_without_a_speaker(
+    walk: Walk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """BW-REQ-2662, BW-REQ-2663: an empty Room doesn't call the music."""
+    await walk.music.den("Have the music follow me")
+    monkeypatch.setattr(
+        room_presence,
+        "_detected",
+        lambda _h, _e, _u, _t, room: DETECTED_NOBODY if room == walk.study else None,
+    )
+    walk.carry("Study")
+    await walk.wait(60)
+    assert walk.moves == 0
+    walk.carry("Kitchen")
+    await walk.wait(60)
+    assert walk.moves == 0 and walk.followed.people
+
+
+async def test_rooms_merged_are_one_place(walk: Walk) -> None:
+    """BW-REQ-2661: walking on inside a Merged Place moves nothing."""
+    await walk.music.den("Have the music follow me")
+    assert ar.async_get(walk.music.hass).async_get_area(walk.study) is not None
+    merged = await _merge(walk.music, walk.study)
+    await walk.music.hass.async_block_till_done()
+    did = walk.moves
+    walk.music.queue(DEN)
+    walk.carry("Study")
+    await walk.wait(60)
+    assert walk.moves == did
+    assert walk.followed.people[ALEX].place_id == merged
+
+
+async def test_a_look_that_fails_is_tried_again(
+    walk: Walk, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """BW-REQ-2664: nothing ends because one look failed; unloading ends it."""
+    await walk.music.den("Have the music follow me")
+    with monkeypatch.context() as broken:
+        broken.setattr("custom_components.htbw.music_follow.person_devices", lambda *_: 1 / 0)
+        await walk.wait(5)
+    assert "couldn't follow somebody" in caplog.text
+    walk.carry("Study")
+    await walk.wait(20)
+    assert walk.moves == 1
+    walk.followed.stop()
+    assert walk.followed.clock is None and not walk.followed.people

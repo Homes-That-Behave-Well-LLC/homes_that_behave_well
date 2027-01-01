@@ -105,6 +105,7 @@ def _parse(raw: Any) -> dict[str, Any]:
         or raw["act"] not in ACTS
         or not all(raw.get(f) is None or isinstance(raw[f], str) for f in _MAYBE)
         or not all(isinstance(raw.get(f), bool) for f in ("voice", "devices"))
+        or not isinstance(raw.get("followed", False), bool)
         or (at := dt_util.parse_datetime(raw["at"])) is None
         or at.tzinfo is None
     ):
@@ -158,8 +159,12 @@ def async_note(
     *,
     what: str | None = None,
     to: Room | None = None,
+    followed: bool = False,
 ) -> None:
-    """Record it after the answer, so nobody waits for it."""
+    """Record it after the answer, so nobody waits for it.
+
+    ``followed``: nobody asked for this move, but for the music to follow them (DL-312).
+    """
     asked_in = room_of(hass, entry, asker.area_id)
     record = {
         "at": dt_util.utcnow().isoformat(),
@@ -170,6 +175,7 @@ def async_note(
         "to_name": _place(to) if to is not None else None,
         "what": what,
         "voice": asker.voice,
+        "followed": followed,
         "asked_in": _place(asked_in) if asked_in is not None and asker.voice else None,
         **_from(hass, asker),
         **_who(hass, asker),

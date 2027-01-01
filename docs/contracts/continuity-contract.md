@@ -143,6 +143,19 @@ Volume holds what was set by hand or learned, and for lights in Core 0.45.0 (DL-
 - Music must not move to a Place where music is already playing; the home must say so.
 - Music that isn't in Music Assistant's queue, such as AirPlay's, must be refused with that reason.
 
+### Music that follows a Person (DL-312)
+
+- Music must follow a known Person from Room to Room only after they asked for it, until it ends, and must never be
+  offered or started without being asked for.
+- The music must wait until the Person's allowed devices have settled in a Room: longer when only one names a Room, longest when
+  they disagree, and never while none is more reliable. A moment without a Room, or a device in a Room whose sensors detect nobody,
+  must not move it.
+- It must not go where music is already playing, and the home must say so there once; nor to a Room without a usable speaker.
+- It must end when the Person says so, when the music is stopped, replaced or moved by request, and when the Person
+  allows no device any more. Pausing must not end it, and paused music must not move.
+- Every move must pass the same permission checks as a request to move music there, and must be recorded as made because of
+  the request to follow.
+
 
 ---
 
