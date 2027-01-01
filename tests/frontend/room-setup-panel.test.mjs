@@ -1118,6 +1118,28 @@ test("DL-300: a Room's volumes are changed in place on its Overview, one at a ti
   assert.match(html(), /id="volume-announce"[^>]*value="40"/);
 });
 
+test("DL-300: a volume learned while the page is open appears by itself (BW-REQ-2614)", async () => {
+  const { ha, panel, html } = await openDen();
+  panel.route = { prefix: "/htbw", path: "/places/den/overview" };
+  ha.place.volumes = { available: true, can_control: true, resume: 34, duck: 50, announce: 40 };
+  await panel._loadData();
+  await settle();
+  let send = null;
+  panel._stopPresence();
+  ha.hass.connection = { ...ha.hass.connection, subscribeMessage: (changed) => ((send = changed), Promise.resolve(() => {})) };
+  panel._syncPresence();
+  const learned = { ...ha.place.volumes, resume: 44 };
+  send({ access: "none", volumes: learned });
+  assert.match(html(), /id="volume-resume"[^>]*value="44"/);
+  // One being changed here is left alone, and a message without volumes changes none.
+  panel._volumeChange = { key: panel._data.key, volume: "duck", pending: true, error: null, done: false };
+  send({ access: "none", volumes: { ...learned, resume: 50 } });
+  assert.match(html(), /id="volume-resume"[^>]*value="44"/);
+  panel._volumeChange = null;
+  send({ access: "unavailable" });
+  assert.match(html(), /id="volume-resume"[^>]*value="44"/);
+});
+
 test("DL-300: who may only view sees the volumes as text, and no volumes say nothing (BW-REQ-2614)", async () => {
   const { ha, panel, html } = await openDen();
   panel.route = { prefix: "/htbw", path: "/places/den/overview" };

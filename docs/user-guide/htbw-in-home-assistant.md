@@ -653,11 +653,13 @@ Needs Home Assistant's **Music Assistant** integration. After adding it, select 
 | A genre, station, podcast or audiobook | "Play jazz" "Play my jazz station" "Play the news podcast" |
 | Your own | "Play my playlist" "Play my playlist and shuffle it" "Play my favorites" |
 | More | "Play more like this" "Play Hello next" "Shuffle the dinner playlist" |
-| Control | "Pause" "Next" "Stop the music" "Turn it up" "Set the volume to 30" "Shuffle off" |
+| Control | "Pause" "Resume" "Next" "Stop the music" "Louder" "Quieter" "Set the volume to 30" "Shuffle off" |
 | Another room | "Play jazz in the kitchen" "Move this music to the kitchen" |
 
 - Without a room, it means the one you are in. In the Assist window it asks which room, unless only one is playing.
 - Music starts at the room's **Resume volume**. If music is already playing there, the volume stays as it is.
+- "Louder" is safer than "Turn it up", which a voice assistant can hear as "turn it off". If the music stops by mistake, say
+  "Resume".
 - A genre plays a mix from your own Music Assistant library, so a genre with little in it gives a short mix.
 - "My playlist" and "my favorites" need BehavesWell to know who you are. Favorites are your own only if your Home Assistant
   user is linked to a user of your own in Music Assistant.

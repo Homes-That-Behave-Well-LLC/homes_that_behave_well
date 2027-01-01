@@ -459,6 +459,24 @@ async def test_what_is_playing_and_its_controls(music: Music) -> None:
     assert (await words(music.hass, entry, asker, "play jazz")).which_room
 
 
+async def test_stopped_music_goes_on_when_asked(music: Music) -> None:
+    """DL-301: as paused music does, at the Resume Volume, while Music Assistant still has it."""
+    await music.sound.change("resume", 25)
+    music.queue(DEN, "idle", media_content_id="spotify://1")
+    for text in ("Resume", "Play some music"):
+        music.did.clear()
+        music.sound.set("idle", 0.6)
+        assert (await music.den(text)).text == "Playing again in the Den."
+        assert music.last("media_play")["entity_id"] in (DEN, [DEN])
+        assert music.sound.level() == 0.25
+    # Other short words are still not about music that was stopped.
+    assert (await music.den("pause")).result is Result.UNKNOWN
+    # Nothing is left to go on with.
+    music.queue(DEN, "idle", media_content_id=None)
+    assert (await music.den("Resume")).result is Result.UNKNOWN
+    assert "Nothing is paused" in (await music.den("Play some music")).text
+
+
 async def test_louder_and_quieter_are_kept_and_learned(music: Music) -> None:
     """DL-301: from what it was before it was lowered, and learned once it has held."""
     sound = music.sound  # noqa: F811

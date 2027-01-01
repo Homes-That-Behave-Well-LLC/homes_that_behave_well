@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1820,
-  "cited": 291,
-  "file_level_only": 1529
+  "cases": 1823,
+  "cited": 293,
+  "file_level_only": 1530
  },
  "entries": [
   {
@@ -10355,6 +10355,27 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
+   "id": "tests/components/htbw/test_music.py::test_stopped_music_goes_on_when_asked",
+   "file": "tests/components/htbw/test_music.py",
+   "runner": "pytest",
+   "behaviour": "DL-301: as paused music does, at the Resume Volume, while Music Assistant still has it.",
+   "cites": [
+    "DL-301"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
    "id": "tests/components/htbw/test_music.py::test_louder_and_quieter_are_kept_and_learned",
    "file": "tests/components/htbw/test_music.py",
    "runner": "pytest",
@@ -17959,6 +17980,27 @@
    "owner_acceptance": "not recorded",
    "requirements": [
     "BW-REQ-2615"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_volumes.py::test_an_open_page_is_told_a_learned_volume",
+   "file": "tests/components/htbw/test_room_volumes.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2614: with who is probably there, for whoever may see the volumes.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2614"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -37438,6 +37480,32 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/room-setup-panel.test.mjs::DL-300: a volume learned while the page is open appears by itself (BW-REQ-2614)",
+   "file": "tests/frontend/room-setup-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "DL-300: a volume learned while the page is open appears by itself (BW-REQ-2614)",
+   "cites": [
+    "DL-300"
+   ],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-003",
+    "CAP-007"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/room-setup-panel.test.mjs::DL-300: who may only view sees the volumes as text, and no volumes say nothing (BW-REQ-2614)",
    "file": "tests/frontend/room-setup-panel.test.mjs",
    "runner": "node:test",
@@ -39872,8 +39940,8 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 460,
-  "UNRESOLVED": 720,
-  "FEATURE-LEVEL ONLY": 640
+  "REQUIREMENT": 461,
+  "UNRESOLVED": 721,
+  "FEATURE-LEVEL ONLY": 641
  }
 }

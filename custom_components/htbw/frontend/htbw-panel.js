@@ -993,10 +993,21 @@ class HtbwPanel extends HTMLElement {
         return;
       }
       presence.view = view;
+      this._followVolumes(view);
       if (this._currentRoute().perspective !== "setup") {
         this._renderKeepingFocus();
       }
     }).catch(() => null);
+  }
+
+  // A volume learned while the page is open (DL-300). One being changed here is left alone.
+  _followVolumes(view) {
+    const place = this._data.state.data;
+    const typing = this.shadowRoot?.activeElement?.id?.startsWith("volume-");
+    if (view.volumes === undefined || !place || !("volumes" in place) || typing || this._volumeChange?.pending) {
+      return;
+    }
+    this._data = { ...this._data, state: { ...this._data.state, data: { ...place, volumes: view.volumes } } };
   }
 
   _stopPresence() {

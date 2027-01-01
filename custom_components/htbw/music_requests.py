@@ -21,7 +21,7 @@ from homeassistant.components.media_player import (
     ATTR_MEDIA_TITLE,
 )
 from homeassistant.components.media_player import DOMAIN as MEDIA_PLAYER_DOMAIN
-from homeassistant.const import ATTR_ENTITY_ID, STATE_PAUSED, STATE_PLAYING
+from homeassistant.const import ATTR_ENTITY_ID, STATE_IDLE, STATE_PAUSED, STATE_PLAYING
 from homeassistant.core import Context, HomeAssistant, State
 from homeassistant.helpers import entity_registry as er
 
@@ -183,6 +183,22 @@ def _active(hass: HomeAssistant, entry: HTBWConfigEntry, room: Room) -> tuple[st
                 return twin, speaker
             if _state(hass, speaker) == wanted:
                 return speaker, speaker
+    return None
+
+
+def _stopped(hass: HomeAssistant, entry: HTBWConfigEntry, room: Room) -> tuple[str, str] | None:
+    """As ``_active``, for music that was stopped and that Music Assistant can still go on with."""
+    for speaker in place_speakers(hass, entry, room.place_id):
+        twin = player_for(hass, speaker)
+        state = hass.states.get(twin) if twin is not None else None
+        if (
+            twin is not None
+            and state is not None
+            and state.state == STATE_IDLE
+            and has_queue(hass, twin)
+            and state.attributes.get(ATTR_MEDIA_CONTENT_ID)
+        ):
+            return twin, speaker
     return None
 
 
@@ -420,6 +436,12 @@ async def _async_control(
             return Reply(Result.ANSWERED, f"I can't change the volume in {place} right now.")
         return Reply(Result.ANSWERED, f"The volume in {place} is {level}.")
     active = _active(hass, entry, room)
+    if (
+        active is None
+        and asked.act is Act.RESUME
+        and (active := _stopped(hass, entry, room)) is not None
+    ):
+        await async_start_at_resume(hass, entry, room.place_id)
     state = hass.states.get(active[0]) if active is not None else None
     if active is None or state is None:
         if asked.act is Act.RESUME:
@@ -502,7 +524,12 @@ async def async_music(
             return Reply(Result.ANSWERED, "Which room is the music in? Please say it with both.")
         return _WHICH_ROOM
     # A short word such as "stop" is about the music only while there is some.
-    if not asked.named and asked.act is not Act.PLAY and _active(hass, entry, room) is None:
+    if (
+        not asked.named
+        and asked.act is not Act.PLAY
+        and _active(hass, entry, room) is None
+        and (asked.act is not Act.RESUME or _stopped(hass, entry, room) is None)
+    ):
         return UNKNOWN
     target = by_id.get(asked.room or "") if asked.act is Act.MOVE else None
     places = [room, target] if target is not None else [room]

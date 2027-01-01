@@ -1767,8 +1767,20 @@ def ws_room_presence_subscribe(
 def ws_place_presence_subscribe(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """Who is probably in a Place, while its page is open, as this account may know it (DL-281)."""
-    _follow_presence(hass, connection, msg, place_presence_view, msg["area_id"])
+    """Who is probably in a Place, while its page is open, as this account may know it (DL-281).
+
+    Its speaker's volumes come along, because one can be learned meanwhile (DL-300).
+    """
+
+    def _view(
+        hass: HomeAssistant, entry: HTBWConfigEntry, user: User, place_id: str
+    ) -> dict[str, Any]:
+        return {
+            **place_presence_view(hass, entry, user, place_id),
+            "volumes": volumes_view(hass, entry, place_id, user),
+        }
+
+    _follow_presence(hass, connection, msg, _view, msg["area_id"])
 
 
 def _follow_presence(

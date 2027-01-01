@@ -35,6 +35,7 @@ from custom_components.htbw.learned_behavior import (
 from custom_components.htbw.room_volumes import RoomVolumeError, Volumes
 from custom_components.htbw.websocket import (
     COMMAND_OVERVIEW_GET,
+    COMMAND_PLACE_PRESENCE,
     COMMAND_PLACE_VOLUME_SET,
     COMMAND_PLACES_GET,
     COMMAND_SETTINGS_CAPABILITIES_REFRESH,
@@ -369,6 +370,20 @@ def test_a_malformed_choice_learns_nothing_and_is_never_changed() -> None:
     for bad in ({"covers": {"on": True, "minutes": 2}}, {"media": {"on": True}}):
         with pytest.raises(ValueError, match="Invalid"):
             apply_learning({}, changes=bad, actor="a", at="b")
+
+
+async def test_an_open_page_is_told_a_learned_volume(sound: Sound) -> None:
+    """BW-REQ-2614: with who is probably there, for whoever may see the volumes."""
+    client, den = sound.house.alex, sound.house.den
+    await client.send_json_auto_id({"type": COMMAND_PLACE_PRESENCE, "area_id": den})
+    assert (await client.receive_json())["success"]
+    first = (await client.receive_json())["event"]["volumes"]
+    assert first["resume"] is None
+    sound.set("playing", 0.3)
+    sound.set("playing", 0.45)
+    await sound.later(121)
+    await sound.later(6)
+    assert (await client.receive_json())["event"]["volumes"] == {**first, "resume": 45}
 
 
 async def test_a_level_that_cannot_be_saved_is_not_learned(
