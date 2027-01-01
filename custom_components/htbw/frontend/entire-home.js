@@ -9,6 +9,7 @@
 import { activityColumn } from "./activity.js";
 import { frameworkSections } from "./framework-section.js";
 import { html } from "./html.js";
+import { homeMusicCard } from "./now-playing.js";
 import { setupOverviewCard } from "./overview.js";
 import { overviewCard, setupLink, statusRow } from "./places.js";
 import { securityLevelsCard } from "./security-levels.js";
@@ -141,7 +142,7 @@ function posturesCard(postures, link) {
 }
 
 // ``overview``: { view, events, usage } as the panel read it; ``live``: { hass }.
-export function renderEntireHomeOverview({ isAdmin = false, setupPath, overview = null, live = null, trust = null, assist = null, collapsed = new Set() }) {
+export function renderEntireHomeOverview({ isAdmin = false, setupPath, overview = null, live = null, trust = null, assist = null, presence = null, collapsed = new Set() }) {
   const link = (section) => setupLink(setupPath, section, isAdmin);
   const home = overview?.view?.home;
   const hass = live?.hass ?? null;
@@ -149,7 +150,7 @@ export function renderEntireHomeOverview({ isAdmin = false, setupPath, overview 
     "home-overview",
     {
       "operational-trust": isAdmin ? securityLevelsCard(trust, null, { editable: false, link: link(STRINGS.securityLevels.title) }) : "",
-      truth: energyCard(home?.energy, overview?.usage, hass, link(E.title)),
+      truth: [homeMusicCard(presence), energyCard(home?.energy, overview?.usage, hass, link(E.title))],
       // In Setup's order (DL-276): the two short cards first, then what the home's vocabulary holds.
       foundation: html`${assistCard(home, isAdmin, link(H.assist.title), assist)}${posturesCard(home?.postures, link(STRINGS.settings.posturesTitle))}${setupOverviewCard({
         id: "home-services-overview-title",

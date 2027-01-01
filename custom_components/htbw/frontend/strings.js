@@ -361,6 +361,18 @@ export const STRINGS = Object.freeze({
     setup: "Setup",
   }),
   // Entire Home (DL-273): the page for what belongs to the home. Its Setup's words are under settings.
+  nowPlaying: Object.freeze({
+    title: "Now playing",
+    homeTitle: "Music in the home",
+    music: "Music",
+    source: "From",
+    speaker: "Speaker",
+    speakers: "Speakers",
+    volume: "Volume now",
+    by: (title, artist) => `${title} by ${artist}`,
+    paused: (song) => `${song} (paused)`,
+    unknown: "Something is playing, but the speaker doesn't say what",
+  }),
   entireHome: Object.freeze({
     named: (name) => `Entire Home: ${name}`,
     title: "Entire Home",

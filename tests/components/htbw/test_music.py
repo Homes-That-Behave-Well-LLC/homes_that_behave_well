@@ -29,14 +29,16 @@ from custom_components.htbw import (
     room_volumes,
     speaker_groups,
 )
-from custom_components.htbw.assist_requests import Asker, Result
+from custom_components.htbw.assist_requests import Asker, Reply, Result
 from custom_components.htbw.assist_tools import HANDLING, BehavesWellAPI, Handling
 from custom_components.htbw.const import STORE_TRUTH
 from custom_components.htbw.music_words import Act, MusicAsked, read_music
 from custom_components.htbw.policy_evaluation import CurrentIdentity, IdentityState
 from custom_components.htbw.room_volumes import Volumes
 from custom_components.htbw.websocket import (
+    COMMAND_HOME_PLAYING,
     COMMAND_OVERVIEW_GET,
+    COMMAND_PLACE_PRESENCE,
     COMMAND_PLACES_GET,
     COMMAND_PLAYLIST_GET,
     COMMAND_PLAYLIST_SAVE,
@@ -514,7 +516,7 @@ async def test_their_own_music_needs_a_known_person(music: Music) -> None:
 async def test_what_is_playing_and_its_controls(music: Music) -> None:
     """DL-301: short words are about the music only while there is some."""
     assert (await music.den("stop")).result is Result.UNKNOWN
-    assert (await music.den("What's playing?")).text == "Nothing is playing in the Den."
+    assert (await music.den("What's playing?")).text == "I don't see any music playing in the Den."
     assert "Nothing is paused" in (await music.den("Play some music")).text
     music.queue(DEN, media_title="Hello", media_artist="Adele", media_content_id="spotify://1")
     assert (await music.den("What's playing?")).text == "Hello by Adele is playing in the Den."
@@ -1058,7 +1060,11 @@ async def test_music_moves_unless_some_is_playing_there(music: Music) -> None:
             )
         ).text
     )
-    assert (await music.den(move)).text == "Nothing is playing in the Den."
+    unseen = (await music.den(move)).text
+    assert unseen == (
+        "I don't see any music playing in the Den. If it was started from a phone, I can't see or "
+        "move it."
+    )
     await _ok(
         sam,
         {"type": "htbw/places/volumes/set", "area_id": study, "volume": "resume", "value": 15},
@@ -1093,7 +1099,7 @@ async def test_what_plays_is_told_for_each_room_when_none_is_known(music: Music)
     async def _ask(text: str) -> Any:
         return await music_requests.async_music_by_words(hass, house.entry, asker, text)
 
-    assert (await _ask("What's playing?")).text == "Nothing is playing."
+    assert (await _ask("What's playing?")).text == "I don't see any music playing."
     assert (await _ask("What is this?")).result is Result.UNKNOWN
     music.queue(DEN, "paused", media_title="Hello", media_artist="Adele")
     music.queue(STUDY, media_title="Satisfied", media_artist=None)
@@ -1762,3 +1768,68 @@ async def test_the_last_song_needs_a_history_a_room_and_permission(
     await _permit(house.sam, "media", ["household"], [])
     music.hass.config.components.remove("recorder")
     assert "isn't keeping a history" in (await music.den(LAST)).text
+
+
+async def test_the_pages_say_what_plays(music: Music) -> None:
+    """BW-REQ-2675, BW-REQ-2676: only with music, as the spoken question would tell them."""
+    study = await _study(music)
+    house, hass = music.sound.house, music.hass  # noqa: F811
+    alex = house.users["alex"]
+
+    def _view(place: str | None = None, user: Any = alex) -> Any:
+        return music_requests.playing_view(hass, house.entry, user, place)
+
+    assert _view() == []
+    music.queue(DEN, media_title="Hello", media_artist="Adele")
+    row = {
+        "place_id": house.den,
+        "name": "Den",
+        "title": "Hello",
+        "artist": "Adele",
+        "paused": False,
+        "source": None,
+        "volume": 40,
+        "speakers": [hass.states.get(SPEAKER).name],
+    }
+    assert _view() == _view(house.den) == [row]
+    assert _view(study) == []
+    music.state(STUDY_SPEAKER, "paused", source="AirPlay", media_title="Overture")
+    found = _view()
+    assert [r["name"] for r in found] == ["Den", "Study"]
+    assert (found[1]["paused"], found[1]["source"], found[1]["title"]) == (
+        True,
+        "AirPlay",
+        "Overture",
+    )
+    # Where they may not ask what plays, nothing is shown.
+    with pytest.MonkeyPatch.context() as patch:
+        real = music_requests._refusal  # noqa: SLF001
+
+        def _not_the_den(h: Any, e: Any, a: Any, act: Any, places: Any) -> Any:
+            if any(p.place_id == house.den for p in places):
+                return Reply(Result.REFUSED, "No.")
+            return real(h, e, a, act, places)
+
+        patch.setattr(music_requests, "_refusal", _not_the_den)
+        assert [r["name"] for r in _view()] == ["Study"]
+        patch.setattr(music_requests, "offered", lambda *_: False)
+        assert _view() == []
+    for command in (
+        {"type": COMMAND_HOME_PLAYING},
+        {"type": COMMAND_PLACE_PRESENCE, "area_id": house.den},
+    ):
+        await house.alex.send_json_auto_id(command)
+        assert (await house.alex.receive_json())["success"]
+        sent = (await house.alex.receive_json())["event"]["playing"]
+        assert sent[0] == row
+
+
+async def test_speakers_playing_as_one_are_each_named(music: Music) -> None:
+    """BW-REQ-2675."""
+    house, hass = music.sound.house, music.hass  # noqa: F811
+    await _amp(music)
+    assert (await _use(music, _TOGETHER))["success"]
+    (group_id,) = speaker_groups.groups(house.entry)
+    music.queue(f"media_player.{group_id}", media_title="Hello")
+    (row,) = music_requests.playing_view(hass, house.entry, house.users["alex"])
+    assert len(row["speakers"]) == 2 and row["title"] == "Hello"

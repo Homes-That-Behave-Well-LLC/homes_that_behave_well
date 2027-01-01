@@ -22,6 +22,7 @@ import {
   renderPlaceOverview,
   renderPlacesList,
 } from "./places.js";
+import { nowPlayingCard } from "./now-playing.js";
 import { placePresenceRow } from "./room-presence.js";
 import {
   isGuest,
@@ -235,7 +236,7 @@ function renderEntireHome(route, appState, context) {
   const content =
     currentPerspective(route).key === "setup"
       ? renderSettings(context.data ?? INITIAL, { isAdmin, settings: context.settings ?? null, form: context.form ?? null, trust: context.trust ?? null, levels: context.levels ?? null, collapsed })
-      : renderEntireHomeOverview({ isAdmin, setupPath: buildPath(HOME_SETUP), overview: context.overview ?? null, live: context.live ?? null, trust: context.trust ?? null, assist: context.assist ?? null, collapsed });
+      : renderEntireHomeOverview({ isAdmin, setupPath: buildPath(HOME_SETUP), overview: context.overview ?? null, live: context.live ?? null, trust: context.trust ?? null, assist: context.assist ?? null, presence: context.presence ?? null, collapsed });
   return html`<div class="title-row">${subjectIcon("entire-home", 32)}${heading(name ? STRINGS.entireHome.named(name) : STRINGS.destinations["entire-home"])}</div>
 ${renderPerspectives(route)}
 ${content}`;
@@ -274,6 +275,7 @@ function renderPlaces(route, appState, context) {
           volumeChange: context.volumeChange ?? null,
           lightChange: context.lightChange ?? null,
           who: placePresenceRow(context.presence ?? null),
+          playing: nowPlayingCard(context.presence ?? null),
           overview: context.overview ?? null,
           live: context.live ?? null,
           trust: context.trust ?? null,

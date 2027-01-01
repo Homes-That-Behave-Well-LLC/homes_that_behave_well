@@ -143,6 +143,16 @@ Volume holds what was set by hand or learned, and for lights in Core 0.45.0 (DL-
 - Music must not move to a Place where music is already playing; the home must say so.
 - Music that isn't in Music Assistant's queue, such as AirPlay's, must be refused with that reason.
 
+### What is playing (DL-317)
+
+- While a Place has music, its Overview must say under Truth what plays, on which speakers, at which volume and whether it is
+  paused, and where it comes from when that isn't Music Assistant. Entire Home's Overview must list each Place with music.
+  Without music, neither may be shown.
+- Each Place's music must be shown only to whoever may ask what plays there, by the same rule as the spoken question, and
+  must never say whom it follows.
+- Where no music is seen, the home must say that it sees none, not that there is none; asked to move it, it must say that
+  music started from a phone may be impossible to see or move.
+
 ### Music that follows a Person (DL-312)
 
 - Music must follow a known Person from Room to Room only after they asked for it, until it ends, and must never be

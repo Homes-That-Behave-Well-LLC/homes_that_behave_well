@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1914,
-  "cited": 327,
-  "file_level_only": 1587
+  "cases": 1920,
+  "cited": 328,
+  "file_level_only": 1592
  },
  "entries": [
   {
@@ -11121,6 +11121,49 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
+   "id": "tests/components/htbw/test_music.py::test_the_pages_say_what_plays",
+   "file": "tests/components/htbw/test_music.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2675, BW-REQ-2676: only with music, as the spoken question would tell them.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2675",
+    "BW-REQ-2676"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_music.py::test_speakers_playing_as_one_are_each_named",
+   "file": "tests/components/htbw/test_music.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2675.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2675"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
    "id": "tests/components/htbw/test_music_follow.py::test_it_follows_there_and_back",
    "file": "tests/components/htbw/test_music_follow.py",
    "runner": "pytest",
@@ -11166,7 +11209,7 @@
    "id": "tests/components/htbw/test_music_follow.py::test_how_long_it_waits",
    "file": "tests/components/htbw/test_music_follow.py",
    "runner": "pytest",
-   "behaviour": "BW-REQ-2662, BW-REQ-2666: by the level their page says for where they probably are.",
+   "behaviour": "BW-REQ-2662, BW-REQ-2674: by the level their page says for where they probably are.",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -11177,7 +11220,7 @@
    "owner_acceptance": "not recorded",
    "requirements": [
     "BW-REQ-2662",
-    "BW-REQ-2666"
+    "BW-REQ-2674"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -11188,7 +11231,7 @@
    "id": "tests/components/htbw/test_music_follow.py::test_times_chosen_by_number_of_devices_are_kept",
    "file": "tests/components/htbw/test_music_follow.py",
    "runner": "pytest",
-   "behaviour": "BW-REQ-2666: what was saved before the levels is High and Moderate.",
+   "behaviour": "BW-REQ-2674: what was saved before the levels is High and Moderate.",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -11198,7 +11241,7 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [
-    "BW-REQ-2666"
+    "BW-REQ-2674"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -11209,7 +11252,7 @@
    "id": "tests/components/htbw/test_music_follow.py::test_each_person_chooses_how_soon",
    "file": "tests/components/htbw/test_music_follow.py",
    "runner": "pytest",
-   "behaviour": "BW-REQ-2666: on their own page, kept through a restart, and never for Guest.",
+   "behaviour": "BW-REQ-2674: on their own page, kept through a restart, and never for Guest.",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -11219,7 +11262,7 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [
-    "BW-REQ-2666"
+    "BW-REQ-2674"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -32608,6 +32651,84 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/now-playing.test.mjs::without music neither card is there (DL-317)",
+   "file": "tests/frontend/now-playing.test.mjs",
+   "runner": "node:test",
+   "behaviour": "without music neither card is there (DL-317)",
+   "cites": [
+    "DL-317"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/now-playing.test.mjs::a Place says the song, its speaker and the volume now",
+   "file": "tests/frontend/now-playing.test.mjs",
+   "runner": "node:test",
+   "behaviour": "a Place says the song, its speaker and the volume now",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/now-playing.test.mjs::paused, from another app, several speakers, and a speaker that doesn't say",
+   "file": "tests/frontend/now-playing.test.mjs",
+   "runner": "node:test",
+   "behaviour": "paused, from another app, several speakers, and a speaker that doesn't say",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/now-playing.test.mjs::Entire Home lists each Place with music, and the section goes with it",
+   "file": "tests/frontend/now-playing.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Entire Home lists each Place with music, and the section goes with it",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/other-names.test.mjs::BW-REQ-2578: names are typed with commas, tidied, and kept once",
    "file": "tests/frontend/other-names.test.mjs",
    "runner": "node:test",
@@ -41851,8 +41972,8 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 497,
-  "UNRESOLVED": 770,
+  "REQUIREMENT": 499,
+  "UNRESOLVED": 774,
   "FEATURE-LEVEL ONLY": 647
  }
 }

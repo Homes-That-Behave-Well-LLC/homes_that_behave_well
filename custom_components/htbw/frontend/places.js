@@ -1459,7 +1459,7 @@ function vocabularyOverview(overview, live, setupPath, canChange) {
 // under Foundation. Activity & Evidence is beside them (DL-278).
 export function renderPlaceOverview(
   state,
-  { isAdmin, setupPath, dirty = false, postureChange = null, volumeChange = null, lightChange = null, overview = null, live = null, trust = null, who = "", collapsed = new Set() },
+  { isAdmin, setupPath, dirty = false, postureChange = null, volumeChange = null, lightChange = null, overview = null, live = null, trust = null, who = "", playing = "", collapsed = new Set() },
 ) {
   if (state.status === "error" && (!state.data || (state.error && state.error.kind === "not_found"))) {
     if (state.error && state.error.kind === "not_found") {
@@ -1493,7 +1493,7 @@ export function renderPlaceOverview(
           concierge: status,
           // How sure to be who asks for what is here; the backend tells administrators only.
           "operational-trust": securityLevelsCard(trust, null, { editable: false, link: setupLink(setupPath, STRINGS.securityLevels.title, canChange) }),
-          truth: environmentOverview(place, overview, live, setupPath, canChange, who),
+          truth: [playing, environmentOverview(place, overview, live, setupPath, canChange, who)],
           foundation: [
             room || canChange ? interactionOverview(place, setupPath, canChange, volumeChange) : "",
             lightsOverview(place, lightChange),

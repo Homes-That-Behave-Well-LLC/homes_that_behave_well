@@ -22,9 +22,11 @@ from typing import Any
 
 from homeassistant.auth.models import User
 from homeassistant.components.media_player import (
+    ATTR_INPUT_SOURCE,
     ATTR_MEDIA_ARTIST,
     ATTR_MEDIA_CONTENT_ID,
     ATTR_MEDIA_TITLE,
+    ATTR_MEDIA_VOLUME_LEVEL,
 )
 from homeassistant.components.media_player import DOMAIN as MEDIA_PLAYER_DOMAIN
 from homeassistant.const import ATTR_ENTITY_ID, STATE_IDLE, STATE_PAUSED, STATE_PLAYING
@@ -616,7 +618,56 @@ def _playing_anywhere(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker)
             said.append(_playing(state, the(room.names[0])).text)
     if found and not said:
         return refused("I can't tell you what's playing.", asker)
-    return Reply(Result.ANSWERED, " ".join(said) or "Nothing is playing.")
+    return Reply(Result.ANSWERED, " ".join(said) or "I don't see any music playing.")
+
+
+def _speakers_of(
+    hass: HomeAssistant, entry: HTBWConfigEntry, room: Room, speaker: str
+) -> list[str]:
+    """The names of what plays there: of each speaker, where they play as one."""
+    group = speaker_group(hass, entry, room.place_id)
+    used = [speaker]
+    if group is not None and speaker == group[1]:
+        used = [s for s in place_speakers(hass, entry, room.place_id) if s != speaker] or used
+    return [s.name for entity_id in used if (s := hass.states.get(entity_id)) is not None]
+
+
+def playing_view(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, place_id: str | None = None
+) -> list[dict[str, Any]]:
+    """What plays in this Place, or in every one, as "What's playing?" tells them (DL-317).
+
+    Only Places with music, and only those this signed-in user may ask about.
+    """
+    if not offered(hass, entry):
+        return []
+    asker = Asker(linked_person_id(hass, user), user)
+    view = []
+    for room in rooms(hass, entry):
+        if place_id is not None and room.place_id != place_id:
+            continue
+        active = _active(hass, entry, room)
+        state = hass.states.get(active[0]) if active is not None else None
+        if active is None or state is None:
+            continue
+        if _refusal(hass, entry, asker, Act.PLAYING, [room]) is not None:
+            continue
+        a = state.attributes
+        level = a.get(ATTR_MEDIA_VOLUME_LEVEL)
+        view.append(
+            {
+                "place_id": room.place_id,
+                "name": room.names[0],
+                "title": a.get(ATTR_MEDIA_TITLE) or None,
+                "artist": a.get(ATTR_MEDIA_ARTIST) or None,
+                "paused": state.state == STATE_PAUSED,
+                # Music Assistant's own needs no mention; anything else says where it comes from.
+                "source": None if has_queue(hass, active[0]) else a.get(ATTR_INPUT_SOURCE) or None,
+                "volume": round(level * 100) if isinstance(level, int | float) else None,
+                "speakers": _speakers_of(hass, entry, room, active[1]),
+            }
+        )
+    return sorted(view, key=lambda row: str(row["name"]).casefold())
 
 
 async def _async_last_played(
@@ -685,7 +736,7 @@ async def _async_control(
                 f"Nothing is paused in {place}. Tell me what to play, such as an artist, a "
                 "playlist or a genre.",
             )
-        return Reply(Result.ANSWERED, f"Nothing is playing in {place}.")
+        return Reply(Result.ANSWERED, f"I don't see any music playing in {place}.")
     if asked.act is Act.PLAYING:
         return _playing(state, place)
     data: dict[str, object] = {ATTR_ENTITY_ID: active[0]}
@@ -724,7 +775,11 @@ async def _async_move(
         return Reply(Result.ANSWERED, f"That's already in {there}.")
     active = _active(hass, entry, origin)
     if active is None:
-        return Reply(Result.ANSWERED, f"Nothing is playing in {here}.")
+        return Reply(
+            Result.ANSWERED,
+            f"I don't see any music playing in {here}. If it was started from a phone, I can't see "
+            "or move it.",
+        )
     if _is_playing(hass, entry, target):
         return Reply(
             Result.ANSWERED, f"Music is already playing in {there}, so I can't move it there."
@@ -794,7 +849,7 @@ def _follow(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, room: Roo
             "Music is playing in more than one room. Ask me again in the room with the music you "
             "want."
             if playing
-            else "Nothing is playing that could follow you.",
+            else "I don't see any music playing that could follow you.",
         )
     origin = playing[0]
     here = the(origin.names[0])

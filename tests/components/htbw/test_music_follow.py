@@ -153,7 +153,7 @@ def _reading(name: str, room: str | None, reliability: str, group: str | None = 
 
 
 def test_how_long_it_waits() -> None:
-    """BW-REQ-2662, BW-REQ-2666: by the level their page says for where they probably are."""
+    """BW-REQ-2662, BW-REQ-2674: by the level their page says for where they probably are."""
     chosen = FollowAfter(20, 30, 180)
 
     def _went(*devices: Reading) -> tuple[str, float] | None:
@@ -181,7 +181,7 @@ def test_how_long_it_waits() -> None:
 
 
 def test_times_chosen_by_number_of_devices_are_kept() -> None:
-    """BW-REQ-2666: what was saved before the levels is High and Moderate."""
+    """BW-REQ-2674: what was saved before the levels is High and Moderate."""
     old = {
         "persona": None,
         "minor_instructions": None,
@@ -196,7 +196,7 @@ def test_times_chosen_by_number_of_devices_are_kept() -> None:
 
 
 async def test_each_person_chooses_how_soon(walk: Walk) -> None:
-    """BW-REQ-2666: on their own page, kept through a restart, and never for Guest."""
+    """BW-REQ-2674: on their own page, kept through a restart, and never for Guest."""
     house = walk.music.sound.house
     save = {"type": COMMAND_PLAYLIST_SAVE, "person_id": ALEX}
     view = await _ok(house.alex, {"type": COMMAND_PLAYLIST_GET, "person_id": ALEX})
@@ -312,7 +312,7 @@ async def test_when_it_cannot_follow(walk: Walk) -> None:
     assert (await den("Leave it here")).result is Result.UNKNOWN
     assert "isn't following anybody" in (await den("Stop following me")).text
     walk.music.state(DEN, "idle", active_queue=None)
-    assert (await den(ask)).text == "Nothing is playing that could follow you."
+    assert (await den(ask)).text == "I don't see any music playing that could follow you."
     walk.music.state(DEN, "playing", active_queue=None)
     walk.music.sound.set("playing", 0.4)
     assert "started from a phone" in (await den(ask)).text

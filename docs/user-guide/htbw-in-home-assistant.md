@@ -742,6 +742,13 @@ stops the first one.
   more than one other room, name the room it comes from: "Move the music from the den to the kitchen". If music is already playing in the other room, nothing moves and it says so.
   Music started with AirPlay or a speaker's own app can't be moved, because Music Assistant doesn't have it. Ask for it by name
   in the other room instead. Pausing and volume still work for it.
+- **Seeing what plays**: while there is music, a room's **Overview** has **Now playing** under **Truth**: the song, the speaker
+  and its volume. **Entire Home** has **Music in the home**, with a line for each room with music. You see the rooms where you
+  may ask "What's playing?", and neither is there without music.
+- **AirPlay and other apps**: BehavesWell knows only what a speaker reports to Home Assistant. Sonos speakers report AirPlay, so it is
+  shown and lowered while you speak, but it can't be moved. Some other speakers look idle while a phone plays to them. Then
+  the home says it doesn't see any music, can't lower it, and may start other music over it. Asking for music by voice
+  avoids this.
 - **Music that follows you**: while music plays, say "Have the music follow me", and "Leave it here" or "Stay here" when it should stay. It goes
   where your watch or phone is, so turn one on under **Device Trackers** on your page first; each room also needs something
   that detects it ([Room tracking](room-tracking.md)) and a speaker.

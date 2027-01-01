@@ -1869,5 +1869,8 @@ test("an open Place follows who is probably there (DL-281)", async () => {
   panel.route = { path: "/places/den" };
   await settle();
   assert.deepEqual(followed, [{ type: "htbw/places/room_presence/subscribe", area_id: "den" }]);
+  panel.route = { path: "/entire-home" };
+  await settle();
+  assert.deepEqual(followed.slice(1), [{ type: "htbw/home/playing/subscribe" }], "and Entire Home what plays (DL-317)");
   panel.disconnectedCallback();
 });

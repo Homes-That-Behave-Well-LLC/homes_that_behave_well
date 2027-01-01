@@ -90,7 +90,7 @@ from .interaction import (
 from .inventory import build_inventory
 from .light_levels import LightLevelError, async_set_light, lights_view
 from .models import HTBWConfigEntry
-from .music_requests import async_stop_following, following_view
+from .music_requests import async_stop_following, following_view, playing_view
 from .music_requests import offered as music_offered
 from .music_source import Item, async_playlists
 from .operational_trust_setup import async_save_operational_trust, operational_trust_view
@@ -187,6 +187,7 @@ COMMAND_VOICE_LEARNING = "htbw/people/voice_learning/save"
 COMMAND_ASSIST_ADD = "htbw/assist/add"
 COMMAND_ROOM_PRESENCE = "htbw/people/room_presence/subscribe"
 COMMAND_FOLLOW_STOP = "htbw/people/follow/stop"
+COMMAND_HOME_PLAYING = "htbw/home/playing/subscribe"
 COMMAND_PLACE_PRESENCE = "htbw/places/room_presence/subscribe"
 ROOM_PRESENCE_INTERVAL = timedelta(seconds=5)
 COMMAND_VOICE_CAPTURE = "htbw/people/voice_identity/capture"
@@ -293,6 +294,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_room_presence_subscribe,
         ws_follow_stop,
         ws_place_presence_subscribe,
+        ws_home_playing_subscribe,
         ws_place_postures_setup,
         ws_place_posture_set,
         ws_place_volume_set,
@@ -1889,7 +1891,7 @@ def ws_place_presence_subscribe(
     """Who is probably in a Place, while its page is open, as this account may know it (DL-281).
 
     Its speaker's volumes and its lights' levels come along, because one can be learned
-    meanwhile (DL-300, DL-305).
+    meanwhile (DL-300, DL-305), and what plays there (DL-317).
     """
 
     def _view(
@@ -1899,9 +1901,26 @@ def ws_place_presence_subscribe(
             **place_presence_view(hass, entry, user, place_id),
             "volumes": volumes_view(hass, entry, place_id, user),
             "lights": lights_view(hass, entry, place_id, user),
+            "playing": playing_view(hass, entry, user, place_id),
         }
 
     _follow_presence(hass, connection, msg, _view, msg["area_id"])
+
+
+@websocket_api.websocket_command({probatio.Required("type"): COMMAND_HOME_PLAYING})
+@websocket_api.ws_require_user(allow_system_user=False)
+@callback
+def ws_home_playing_subscribe(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """What plays in each Place, while Entire Home is open, as this account may ask (DL-317)."""
+
+    def _view(
+        hass: HomeAssistant, entry: HTBWConfigEntry, user: User, _home: str
+    ) -> dict[str, Any]:
+        return {"playing": playing_view(hass, entry, user)}
+
+    _follow_presence(hass, connection, msg, _view, "home")
 
 
 def _follow_presence(

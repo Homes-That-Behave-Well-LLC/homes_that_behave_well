@@ -213,6 +213,10 @@ export function getOperationalTrust(hass, subject) {
 
 // What is set up there, as this viewer may see it on the Overview (DL-273).
 // Where a Person probably is, for as long as their page is open (DL-280). Resolves to its stop.
+export function followHomePlaying(hass, _home, changed) {
+  return hass.connection.subscribeMessage(changed, { type: "htbw/home/playing/subscribe" });
+}
+
 export function followPlacePresence(hass, areaId, changed) {
   return hass.connection.subscribeMessage(changed, { type: "htbw/places/room_presence/subscribe", area_id: areaId });
 }
