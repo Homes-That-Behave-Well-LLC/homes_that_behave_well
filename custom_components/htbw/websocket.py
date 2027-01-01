@@ -1651,8 +1651,9 @@ async def ws_playlist_get(
             probatio.Required("first"): bool,
         },
         probatio.Optional("follow_after"): {
-            probatio.Required("several"): probatio.In(FOLLOW_CHOICES),
-            probatio.Required("one"): probatio.In(FOLLOW_CHOICES),
+            probatio.Required("high"): probatio.In(FOLLOW_CHOICES),
+            probatio.Required("moderate"): probatio.In(FOLLOW_CHOICES),
+            probatio.Required("low"): probatio.In(FOLLOW_CHOICES),
         },
     }
 )

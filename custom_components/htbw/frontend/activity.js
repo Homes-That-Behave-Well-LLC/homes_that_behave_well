@@ -66,7 +66,7 @@ function valueText(change, value) {
     const [kind, ...numbers] = value.split(" ");
     return colorText({ [kind]: kind === "hs" ? numbers.map(Number) : Number(numbers[0]) });
   }
-  if (field === "follow_several" || field === "follow_one") {
+  if (field.startsWith("follow_")) {
     return STRINGS.people.playlist.follow.seconds(value);
   }
   if (field.startsWith("volume_") || field === "light_level") {

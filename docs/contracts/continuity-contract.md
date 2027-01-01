@@ -150,9 +150,9 @@ Volume holds what was set by hand or learned, and for lights in Core 0.45.0 (DL-
 - The music must wait until the Person's allowed devices have settled in a Room: longer when only one names a Room, longest when
   they disagree, and never while none is more reliable. A moment without a Room, or a device in a Room whose sensors detect nobody,
   must not move it.
-- Each Person must be able to choose, in their own settings, how long it waits when two or more of their devices name
-  another Room, and when only one does; the Overview must show both. While the devices disagree it must still wait at least
-  2 minutes (DL-313).
+- Each Person must be able to choose, in their own settings, how long it waits in another Room when the level for where
+  they probably are is High, Moderate and Low; the Overview must show each. The level must be the one their page shows, by the
+  same rule (DL-313, DL-316).
 - It must not go where music is already playing, and the home must say so there once; nor to a Room without a usable speaker.
 - It must end when the Person says so, when the music is stopped, replaced or moved by request, and when the Person
   allows no device any more. Pausing must not end it, and paused music must not move.

@@ -573,9 +573,9 @@ A Place's Overview shows its presence sensors and Device Detectors under **Room 
     **Name the room** decide how much is said.
   - **Don't start the music until the announcement has finished**: the music then starts a few seconds later, with nothing
     said over it.
-  - **Follow Timing**: how long your devices must be in another room before [music that follows you](#music) comes along, from
-    10 seconds to 2 minutes. There is one time for when two or more devices are there, and one for when only one is. The
-    Overview shows both. Guest has no Follow Timing, because music can only follow someone the home knows.
+  - **Follow Timing**: how long you must be in another room before [music that follows you](#music) comes along, from
+    10 seconds to 5 minutes. There is one time for each level of how sure the home is that you're there: **High**,
+    **Moderate** and **Low**. The Overview shows all three. Guest has no Follow Timing, because music can only follow someone the home knows.
 - **Device Trackers**: the watches and phones that show where the person is. An administrator can select
   **Add or remove devices** to change which ones are on the Home Assistant Person. That list starts with
   trackers for personal devices, from Private BLE Device and the Home Assistant app, and says which integration
@@ -745,11 +745,15 @@ stops the first one.
 - **Music that follows you**: while music plays, say "Have the music follow me", and "Leave it here" or "Stay here" when it should stay. It goes
   where your watch or phone is, so turn one on under **Device Trackers** on your page first; each room also needs something
   that detects it ([Room tracking](room-tracking.md)) and a speaker.
-  - It waits until you have settled: about 10 to 15 seconds when two of your devices are in the new room, and about 45 seconds
-    with one. Change either under **Follow Timing**, on your **My Music** card. A shorter time moves the music sooner, but
-    it may follow a device that is placed in the wrong room for a moment.
-  - When your devices are in different rooms it waits at least 2 minutes. Then the more reliable one counts. If you call them
-    equally reliable, the music stays.
+  - It waits until you have settled. How long depends on how sure the home is that you're there, which is the level under
+    **Where you probably are** on your page:
+    - **High**, two or more of your devices are in the new room: 10 seconds.
+    - **Moderate**, only one is: 45 seconds.
+    - **Low**, your devices are in different rooms, or one keeps switching: 2 minutes. Then the more reliable device counts. If
+      you call them equally reliable, the music stays.
+  - Change these under **Follow Timing**, on your **My Music** card. It looks every 5 seconds, so a move can come a few
+    seconds later. A shorter time moves the music sooner, but it may follow a device that is placed in the wrong room for a
+    moment.
   - It starts at the new room's Resume Volume, and nothing is announced. If music is already playing there, yours stays where
     it was and the home says so once.
   - While it is on, your own page's **Overview** has **Follow me** under **Continuity**. It says where your music is playing and,

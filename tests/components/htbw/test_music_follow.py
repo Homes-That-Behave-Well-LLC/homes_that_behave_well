@@ -8,18 +8,19 @@ Synthetic Rooms, devices and Music Assistant only.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 import pytest
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.helpers import area_registry as ar
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant.common import async_fire_time_changed
 
 from custom_components.htbw import music_requests, room_presence
 from custom_components.htbw.assist_requests import Asker, Result
-from custom_components.htbw.concierge_profiles import FollowAfter
-from custom_components.htbw.music_follow import APART, where_they_went
+from custom_components.htbw.concierge_profiles import FollowAfter, person_key, profiles
+from custom_components.htbw.music_follow import where_they_went
 from custom_components.htbw.music_requests import following_view
 from custom_components.htbw.request_history import requests_made
 from custom_components.htbw.room_presence import DETECTED_NOBODY, Reading
@@ -148,34 +149,50 @@ async def test_it_waits_out_what_devices_lose_or_mistake(walk: Walk) -> None:
 
 
 def _reading(name: str, room: str | None, reliability: str, group: str | None = None) -> Reading:
-    return Reading(ALEX, name, room, None, False, reliability, group)
+    return Reading(ALEX, name, room, None, False, reliability, group or name)
 
 
 def test_how_long_it_waits() -> None:
-    """BW-REQ-2662."""
+    """BW-REQ-2662, BW-REQ-2666: by the level their page says for where they probably are."""
+    chosen = FollowAfter(20, 30, 180)
 
     def _went(*devices: Reading) -> tuple[str, float] | None:
         return where_they_went(
-            devices, lambda room: "both" if room in {"a", "b"} else room, FollowAfter()
+            ALEX,
+            devices,
+            lambda room: "both" if room in {"a", "b"} else room,
+            chosen,
+            dt_util.utcnow(),
         )
 
     assert _went() is None
     assert _went(_reading("x", None, "high")) is None
-    assert _went(_reading("x", "c", "high")) == ("c", 45)
-    assert _went(_reading("x", "c", "high", "one"), _reading("y", "c", "low", "one")) == (
-        "c",
-        45,
-    )
-    assert _went(_reading("x", "c", "high"), _reading("y", "c", "low")) == ("c", 10)
-    assert _went(_reading("x", "a", "high"), _reading("y", "b", "low")) == ("both", 10)
-    assert _went(_reading("x", "a", "high"), _reading("y", "c", "low")) == ("both", APART)
+    assert _went(_reading("x", "c", "very_high")) == ("c", 30), "one alone is Moderate at most"
+    same = (_reading("x", "c", "high", "one"), _reading("y", "c", "low", "one"))
+    assert _went(*same) == ("c", 30), "two trackers of one device are one"
+    assert _went(_reading("x", "c", "high"), _reading("y", "c", "very_high")) == ("c", 20)
+    unknown = [replace(_reading(n, "c", "high"), group=None) for n in ("x", "y")]
+    assert _went(*unknown) == ("c", 30), "not known to be two devices"
+    assert _went(_reading("x", "a", "high"), _reading("y", "b", "high")) == ("both", 20)
+    assert _went(_reading("x", "a", "very_high"), _reading("y", "c", "high")) == ("both", 180)
     assert _went(_reading("x", "a", "high"), _reading("y", "c", "high")) is None
-    one, two = _reading("x", "c", "high"), _reading("y", "c", "low")
-    away = _reading("y", "a", "low")
-    for chosen in (FollowAfter(20, 30), FollowAfter(120, 20)):
-        assert where_they_went([one], str, chosen) == ("c", chosen.one)
-        assert where_they_went([one, two], str, chosen) == ("c", chosen.several)
-        assert where_they_went([one, away], str, chosen) == ("c", APART)
+    assert _went(_reading("x", "c", "low")) == ("c", 180)
+    assert _went(replace(_reading("x", "c", "high"), switching=True)) == ("c", 180)
+
+
+def test_times_chosen_by_number_of_devices_are_kept() -> None:
+    """BW-REQ-2666: what was saved before the levels is High and Moderate."""
+    old = {
+        "persona": None,
+        "minor_instructions": None,
+        "voice": None,
+        "changed": {"at": "2026-01-01T00:00:00+00:00", "actor": "user"},
+        "follow_after": {"several": 20, "one": 60},
+    }
+    held = profiles({"concierge": {"people": {ALEX: old}}})[person_key(ALEX)]
+    assert held.follow == FollowAfter(20, 60, 120)
+    with pytest.raises(ValueError):
+        profiles({"concierge": {"people": {ALEX: {**old, "follow_after": {"one": 60}}}}})
 
 
 async def test_each_person_chooses_how_soon(walk: Walk) -> None:
@@ -183,10 +200,14 @@ async def test_each_person_chooses_how_soon(walk: Walk) -> None:
     house = walk.music.sound.house
     save = {"type": COMMAND_PLAYLIST_SAVE, "person_id": ALEX}
     view = await _ok(house.alex, {"type": COMMAND_PLAYLIST_GET, "person_id": ALEX})
-    assert view["follow_after"] == {"several": 10, "one": 45} and 20 in view["follow_choices"]
-    sooner = {"several": 10, "one": 20}
+    assert view["follow_after"] == {"high": 10, "moderate": 45, "low": 120}
+    assert 20 in view["follow_choices"]
+    sooner = {"high": 10, "moderate": 20, "low": 120}
     assert (await _ok(house.alex, {**save, "follow_after": sooner}))["follow_after"] == sooner
-    for wrong in ({**save, "follow_after": {**sooner, "one": 7}}, {**save, "follow_after": None}):
+    for wrong in (
+        {**save, "follow_after": {**sooner, "moderate": 7}},
+        {**save, "follow_after": None},
+    ):
         assert not (await _call(house.alex, wrong))["success"]
     guest = {"type": COMMAND_PLAYLIST_SAVE, "person_id": None}
     assert not (await _call(house.sam, {**guest, "follow_after": sooner}))["success"]
@@ -196,7 +217,7 @@ async def test_each_person_chooses_how_soon(walk: Walk) -> None:
     seen = await _ok(house.alex, {"type": COMMAND_OVERVIEW_GET, "subject": f"person:{ALEX}"})
     made = [c for i in seen["activity"]["items"] for c in i["changes"]]
     waits = [(c["field"], c["before"], c["after"]) for c in made if "follow_" in c["field"]]
-    assert waits == [("follow_one", 45, 20)]
+    assert waits == [("follow_moderate", 45, 20)]
     # Only the watch names a Room: 20 seconds instead of 45.
     await walk.music.den("Have the music follow me")
     walk.carry(None, BAG_ROOM)
@@ -209,7 +230,7 @@ async def test_each_person_chooses_how_soon(walk: Walk) -> None:
     await house.hass.async_block_till_done()
     view = await _ok(house.alex, {**save, "uri": None})
     assert view["follow_after"] == sooner
-    first = {"several": 10, "one": 45}
+    first = {"high": 10, "moderate": 45, "low": 120}
     assert (await _ok(house.alex, {**save, "follow_after": first}))["follow_after"] == first
 
 

@@ -13,7 +13,7 @@ Each Person's Concierge configuration and the Guest profile's are household conf
                    "preferred_name": str,     (left out: the first word of the Person's name)
                    "playlist": {"uri", "name"}, (left out: no playlist of their own, DL-301)
                    "music_talk": {"say", "music", "room", "first": bool}, (left out: DL-302)
-                   "follow_after": {"several", "one": int}, (left out: DL-313)
+                   "follow_after": {"high", "moderate", "low": int}, (left out: DL-316)
                    "changed": {"at", "actor"}}},
         "guest": {the same; "minor_instructions" is always null, no names; its playlist is the
                   house playlist (DL-303)} | absent,
@@ -73,7 +73,9 @@ _PLAYLIST = "playlist"
 _TALK = "music_talk"
 _FOLLOW = "follow_after"
 # Seconds in another Room before music that follows them comes along (DL-313).
-FOLLOW_CHOICES = (10, 20, 30, 45, 60, 120)
+FOLLOW_CHOICES = (10, 20, 30, 45, 60, 120, 180, 300)
+# What was chosen by the number of devices reads as the level they reached (DL-316).
+_BY_DEVICES = {"several": "high", "one": "moderate"}
 # Only a name, never a sentence: it is put in what the AI is told.
 _A_NAME = re.compile(r"[^\W\d_][^\W_]*(?:[ .'\u2019-]{1,2}[^\W_]+)*\.?")
 NAME_MAX = 40
@@ -105,14 +107,15 @@ class MusicTalk:
 
 @dataclass(frozen=True, slots=True)
 class FollowAfter:
-    """Seconds in another Room before this Person's music follows (DL-313).
+    """Seconds in another Room before this Person's music follows, by how sure it is (DL-316).
 
-    ``several``: two or more of their devices name it; ``one``: only one does. Both start with
-    engineering values, from how real devices changed Rooms (DL-312).
+    The level is the one their page says for where they probably are. All start with engineering
+    values, from how real devices changed Rooms (DL-312).
     """
 
-    several: int = 10
-    one: int = 45
+    high: int = 10
+    moderate: int = 45
+    low: int = 120
 
 
 @dataclass(frozen=True, slots=True)
@@ -194,7 +197,7 @@ def _is_talk(value: Any) -> bool:
 def _is_follow(value: Any) -> bool:
     return (
         isinstance(value, dict)
-        and set(value) == {f.name for f in fields(FollowAfter)}
+        and set(value) in ({f.name for f in fields(FollowAfter)}, set(_BY_DEVICES))
         and all(type(v) is int and v in FOLLOW_CHOICES for v in value.values())
     )
 
@@ -234,7 +237,7 @@ def _profile(raw: Any) -> ConciergeProfile:
         raw.get(_NAME),
         raw.get(_PLAYLIST),
         MusicTalk(**raw.get(_TALK, {})),
-        FollowAfter(**raw.get(_FOLLOW, {})),
+        FollowAfter(**{_BY_DEVICES.get(k, k): v for k, v in raw.get(_FOLLOW, {}).items()}),
     )
 
 

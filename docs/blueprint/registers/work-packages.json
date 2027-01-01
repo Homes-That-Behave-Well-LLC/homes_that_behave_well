@@ -3368,7 +3368,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "scope": "DL-122, DL-127, DL-128",
    "tests": "Restoration tests",

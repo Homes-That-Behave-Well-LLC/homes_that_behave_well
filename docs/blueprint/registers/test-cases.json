@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1913,
+  "cases": 1914,
   "cited": 327,
-  "file_level_only": 1586
+  "file_level_only": 1587
  },
  "entries": [
   {
@@ -11166,7 +11166,7 @@
    "id": "tests/components/htbw/test_music_follow.py::test_how_long_it_waits",
    "file": "tests/components/htbw/test_music_follow.py",
    "runner": "pytest",
-   "behaviour": "BW-REQ-2662.",
+   "behaviour": "BW-REQ-2662, BW-REQ-2666: by the level their page says for where they probably are.",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -11176,7 +11176,29 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [
-    "BW-REQ-2662"
+    "BW-REQ-2662",
+    "BW-REQ-2666"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_music_follow.py::test_times_chosen_by_number_of_devices_are_kept",
+   "file": "tests/components/htbw/test_music_follow.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2666: what was saved before the levels is High and Moderate.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2666"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -32023,12 +32045,12 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/my-playlist.test.mjs::DL-313: how soon music follows is two choices, shown on the Overview too, and never for Guest",
+   "id": "tests/frontend/my-playlist.test.mjs::DL-316: how soon music follows is a choice for each level, shown on the Overview too, and never for Guest",
    "file": "tests/frontend/my-playlist.test.mjs",
    "runner": "node:test",
-   "behaviour": "DL-313: how soon music follows is two choices, shown on the Overview too, and never for Guest",
+   "behaviour": "DL-316: how soon music follows is a choice for each level, shown on the Overview too, and never for Guest",
    "cites": [
-    "DL-313"
+    "DL-316"
    ],
    "components": [],
    "capabilities": [],
@@ -41829,7 +41851,7 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 496,
+  "REQUIREMENT": 497,
   "UNRESOLVED": 770,
   "FEATURE-LEVEL ONLY": 647
  }

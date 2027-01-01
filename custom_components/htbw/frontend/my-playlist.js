@@ -23,8 +23,8 @@ function ticked(state, name) {
   return state.draft?.talk?.[name] ?? state.view.talk[name];
 }
 
-// Seconds before music that follows them comes along: { several, one } devices (DL-313).
-const WAITS = ["several", "one"];
+// Seconds before music that follows them comes along, by how sure it is where they are (DL-316).
+const WAITS = ["high", "moderate", "low"];
 function waits(state) {
   return { ...state.view.follow_after, ...state.draft?.follow_after };
 }
@@ -115,6 +115,6 @@ export function playlistOverview(state, link = "", { guest = false } = {}) {
   }
   const W = T.follow;
   const name = html`<span class="setup-value" data-playlist-name>${held ? held.name : T.notChosen}</span>`;
-  const timing = timed ? statusRow(W.title, html`${WAITS.map((w) => html`<div class="setup-value" data-follow-timing="${w}">${W.overview[w](W.seconds(view.follow_after[w]))}</div>`)}`) : "";
+  const timing = timed ? statusRow(W.title, html`<ul class="references plain">${WAITS.map((w) => html`<li data-follow-timing="${w}">${W[w]}: ${W.seconds(view.follow_after[w])}</li>`)}</ul>`) : "";
   return overviewCard("my-playlist-overview-title", T.overviewTitle, "", html`<dl class="setup-rows">${statusRow(wordsFor(guest).label, name)}${timing}</dl>`, link);
 }

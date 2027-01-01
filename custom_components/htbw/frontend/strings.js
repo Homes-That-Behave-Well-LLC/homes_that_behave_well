@@ -441,7 +441,7 @@ export const STRINGS = Object.freeze({
   // What was changed (DL-278). Each kind gets what it is called and the capabilities it is about.
   activity: Object.freeze({
     title: "Activity & Evidence",
-    intro: "What was changed in BehavesWell, and music it was asked to start, stop or move, newest first. Select one for its details.",
+    intro: "What was changed in BehavesWell, and music it was asked to start, stop, move or have follow somebody, newest first. Select one for its details.",
     cannotRead: "What was changed can't be read right now.",
     older: (n) => (n === 1 ? "Show 1 older change" : `Show ${n} older changes`),
     more: (n) => `Only the latest ${n} are shown.`,
@@ -555,6 +555,9 @@ export const STRINGS = Object.freeze({
       music_room: "Names the room",
       music_place: "Room",
       music_first: "Starts the music after the announcement",
+      follow_high: "Follow Timing when the level is High",
+      follow_moderate: "Follow Timing when the level is Moderate",
+      follow_low: "Follow Timing when the level is Low",
       follow_several: "Follow Timing with two or more devices",
       follow_one: "Follow Timing with one device",
       volume_resume: "Resume volume",
@@ -1932,17 +1935,15 @@ export const STRINGS = Object.freeze({
       intro: "Your playlist, what the home says when you ask for music by voice, and how soon music follows you.",
       follow: Object.freeze({
         title: "Follow Timing",
-        several: "With two or more devices",
-        one: "With one device",
-        overview: Object.freeze({
-          several: (time) => `${time} with two or more devices`,
-          one: (time) => `${time} with one device`,
-        }),
+        high: "High",
+        moderate: "Moderate",
+        low: "Low",
         seconds: (n) => (n < 60 ? `${n} seconds` : n === 60 ? "1 minute" : `${n / 60} minutes`),
         help:
-          "How long your devices must be in another room before your music comes along. Say \"Have the music follow me\" to start. " +
-          "A shorter time moves it sooner, but a device can be placed in the wrong room for a moment. When your devices are in " +
-          "different rooms, it waits at least 2 minutes.",
+          "How long you must be in another room before your music comes along, by how sure the home is that you're there. " +
+          "It's the same level as Where you probably are. High: two or more of your devices are there. Moderate: only one " +
+          "is. Low: your devices are in different rooms, or one keeps switching. Say \"Have the music follow me\" to start. " +
+          "A shorter time moves it sooner, but a device can be placed in the wrong room for a moment.",
       }),
       label: "My playlist",
       notChosen: "Not chosen",

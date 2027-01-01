@@ -5,12 +5,11 @@ without being asked for. There is no time limit (DL-128). It is kept in memory o
 restart of Home Assistant the music stays where it is.
 
 **When it moves.** Devices lose their Room for seconds at a time, and now and then name a wrong
-one, so the music waits until their devices have settled:
-
-- two or more that all name the new Room, or only one that names a Room at all: each as long as
-  the Person chose (``FollowAfter``, DL-313);
-- they name different Rooms: the one their Person calls more reliable counts, after ``APART``
-  seconds at least. When none is more reliable, the music stays.
+one, so the music waits until their devices have settled. How long is the Person's own choice, by
+how sure it is where they are (``FollowAfter``, DL-316). That is the level their page says, by the
+same rule (``probable_rooms``): High when two or more devices name the new Room, Moderate for only
+one, Low when they name different Rooms or one keeps switching. While nothing tells two Rooms
+apart, the music stays.
 
 A device in a Room whose sensors detect nobody was left there and doesn't count. Seconds without
 any Room neither count nor start the wait over.
@@ -23,7 +22,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Awaitable, Callable, Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
@@ -32,17 +31,15 @@ from homeassistant.util import dt as dt_util
 
 from .assist_requests import Asker
 from .concierge_profiles import NO_PROFILE, FollowAfter, person_key, profiles
-from .evidence_points import points
 from .models import HTBWConfigEntry
 from .person_setup import household_content
-from .room_presence import Reading, person_devices
+from .room_presence import Reading, person_devices, probable_rooms
 from .room_volumes import active_place
+from .security_levels import BAND_HIGH, BAND_LOW, BAND_MODERATE, BAND_VERY_HIGH
 
 _LOGGER = logging.getLogger(__name__)
 
 EVERY = timedelta(seconds=5)
-# An engineering value, from how real devices changed Rooms (DL-312); not the household's.
-APART = 120
 # Between two songs nothing plays for a moment; longer than this, the music was stopped.
 SILENT = 60.0
 
@@ -95,23 +92,25 @@ class Followed:
 
 
 def where_they_went(
-    devices: Iterable[Reading], place_of: Callable[[str], str], chosen: FollowAfter
+    person_id: str,
+    devices: Iterable[Reading],
+    place_of: Callable[[str], str],
+    chosen: FollowAfter,
+    at: datetime,
 ) -> tuple[str, float] | None:
     """The Place a Person's devices name, and how long to wait for it; None when they can't."""
-    best: dict[str, int] = {}
-    known: dict[str, str] = {}
-    for device in devices:
-        if device.room is not None:
-            place = place_of(device.room)
-            # Two trackers of one device are one.
-            known[device.group or device.entity_id] = place
-            best[place] = max(best.get(place, 0), points(device.reliability))
-    if not best:
+    named = [replace(d, room=place_of(d.room)) for d in devices if d.room is not None]
+    places = {d.room: None for d in named if d.room is not None}
+    found, level = probable_rooms(person_id, named, places, at)
+    if level is None or len(found) != 1:
         return None
-    if len(best) == 1:
-        return next(iter(best)), chosen.several if len(known) > 1 else chosen.one
-    first, second = sorted(best, key=lambda place: best[place], reverse=True)[:2]
-    return (first, max(APART, chosen.several, chosen.one)) if best[first] > best[second] else None
+    waits = {
+        BAND_VERY_HIGH: chosen.high,
+        BAND_HIGH: chosen.high,
+        BAND_MODERATE: chosen.moderate,
+        BAND_LOW: chosen.low,
+    }
+    return found[0], waits[level]
 
 
 def _chosen(entry: HTBWConfigEntry, person_id: str) -> FollowAfter:
@@ -194,7 +193,13 @@ async def _async_look(
         async_unfollow(entry, following)
         return
     chosen = _chosen(entry, following.person_id)
-    went = where_they_went(devices, lambda room: active_place(entry, room), chosen)
+    went = where_they_went(
+        following.person_id,
+        devices,
+        lambda room: active_place(entry, room),
+        chosen,
+        dt_util.utcnow(),
+    )
     if went is None:
         return
     place, wait = went

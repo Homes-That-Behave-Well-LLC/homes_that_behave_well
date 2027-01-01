@@ -19,10 +19,10 @@
   "OWNER ACCEPTED",
   "RELEASE READY"
  ],
- "next_number": 2674,
+ "next_number": 2675,
  "counts": {
   "active": 2667,
-  "superseded": 6,
+  "superseded": 7,
   "by_release": {
    "1.0": 2630,
    "2.0": 6,
@@ -53,11 +53,11 @@
    "NOT APPLICABLE": 7
   },
   "decision_units_carried_by_contracts": 79,
-  "with_requirement_level_tests": 314,
+  "with_requirement_level_tests": 313,
   "by_test_coverage": {
    "FEATURE-LEVEL ONLY": 617,
-   "NONE": 1736,
-   "REQUIREMENT-LEVEL": 314
+   "NONE": 1737,
+   "REQUIREMENT-LEVEL": 313
   },
   "by_runtime_verification": {
    "AWAITING HA-DEV RUNTIME VERIFICATION": 1162,
@@ -89,8 +89,8 @@
   },
   "release_1_by_test_coverage": {
    "FEATURE-LEVEL ONLY": 617,
-   "NONE": 1699,
-   "REQUIREMENT-LEVEL": 314
+   "NONE": 1700,
+   "REQUIREMENT-LEVEL": 313
   },
   "by_implementation": {
    "AUTOMATED VERIFIED": 147,
@@ -22717,7 +22717,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -22794,7 +22795,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -22866,7 +22868,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -22940,7 +22943,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -23012,7 +23016,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -23084,7 +23089,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -23167,7 +23173,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -23250,7 +23257,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -23333,7 +23341,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -23418,7 +23427,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -23501,7 +23511,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -23584,7 +23595,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -23667,7 +23679,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -23742,7 +23755,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -23819,7 +23833,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -23891,7 +23906,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -23965,7 +23981,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -24037,7 +24054,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -24109,7 +24127,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -24181,7 +24200,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -24255,7 +24275,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -24330,7 +24351,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -24404,7 +24426,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -24478,7 +24501,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -24555,7 +24579,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -24627,7 +24652,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -24702,7 +24728,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -24774,7 +24801,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -24846,7 +24874,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -24918,7 +24947,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -24990,7 +25020,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -25064,7 +25095,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -25136,7 +25168,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -25208,7 +25241,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -25280,7 +25314,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -25354,7 +25389,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -25426,7 +25462,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -25498,7 +25535,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -25570,7 +25608,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -25642,7 +25681,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -25714,7 +25754,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -25786,7 +25827,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -25858,7 +25900,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -25930,7 +25973,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -26002,7 +26046,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -26074,7 +26119,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -26146,7 +26192,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -26220,7 +26267,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -26292,7 +26340,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -26364,7 +26413,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -26438,7 +26488,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -26510,7 +26561,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -26582,7 +26634,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -26654,7 +26707,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -26726,7 +26780,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -26798,7 +26853,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -26870,7 +26926,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -26942,7 +26999,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -27016,7 +27074,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -27090,7 +27149,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -27162,7 +27222,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -27234,7 +27295,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -27306,7 +27368,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -27378,7 +27441,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -27450,7 +27514,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -27522,7 +27587,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -27594,7 +27660,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -27668,7 +27735,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -27740,7 +27808,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -27812,7 +27881,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -27884,7 +27954,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -27956,7 +28027,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -28030,7 +28102,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -28102,7 +28175,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -107415,7 +107489,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -107492,7 +107567,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -107569,7 +107645,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -107644,7 +107721,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -107720,7 +107798,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -107795,7 +107874,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -107873,7 +107953,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -107949,7 +108030,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -111873,7 +111955,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -111950,7 +112033,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -112026,7 +112110,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -112102,7 +112187,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -112178,7 +112264,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -112254,7 +112341,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -112329,7 +112417,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -112404,7 +112493,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -112481,7 +112571,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -112557,7 +112648,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -120394,7 +120486,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -120477,7 +120570,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -120556,7 +120650,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -120633,7 +120728,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -120712,7 +120808,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -120792,7 +120889,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -120867,7 +120965,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -120943,7 +121042,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -121018,7 +121118,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -121096,7 +121197,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -121175,7 +121277,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -121251,7 +121354,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -121327,7 +121431,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -121403,7 +121508,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -151761,7 +151867,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -151840,7 +151947,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -151919,7 +152027,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -151998,7 +152107,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -152077,7 +152187,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -152156,7 +152267,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -152235,7 +152347,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -187500,7 +187613,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -187572,7 +187686,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -187644,7 +187759,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -187716,7 +187832,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -187788,7 +187905,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -188122,7 +188240,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -205897,7 +206016,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -205973,7 +206093,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -206049,7 +206170,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -206125,7 +206247,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -207362,7 +207485,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -207794,7 +207918,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -208685,7 +208810,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -208922,7 +209048,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -209000,7 +209127,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -209077,7 +209205,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -209155,7 +209284,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -209243,7 +209373,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -209284,7 +209415,7 @@
      "similarity": 0.68
     }
    ],
-   "status": "ACTIVE",
+   "status": "SUPERSEDED",
    "title": "Each Person must be able to choose, in their own settings, how long it waits when two or more of their devi...",
    "function": "BW-FN-18",
    "product": "BehavesWell Core",
@@ -209328,20 +209459,9 @@
     "DL-314",
     "DL-315"
    ],
-   "requirement_class": "CONFIRMED REQUIREMENT",
-   "architecture": {
-    "responsibility": "FR-10",
-    "responsibilities": [
-     "FR-10",
-     "FR-04"
-    ],
-    "role": "R1 home",
-    "coverage": "HOME",
-    "conditions": [],
-    "amended_by": [],
-    "duplicate_of": null,
-    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
-   }
+   "requirement_class": "SUPERSEDED",
+   "architecture": null,
+   "superseded_reason": "Source text no longer present in the governed source"
   },
   {
    "statement": "The household must be able to choose where a Place plays music (*Play Media*) apart from where it speaks (*Spoken response output*), from the same speakers. Until it does, music must play on the speaker for spoken answers, and the page must say so.",
@@ -209768,7 +209888,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -209845,7 +209966,8 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -209922,7 +210044,85 @@
     "DL-312",
     "DL-313",
     "DL-314",
-    "DL-315"
+    "DL-315",
+    "DL-316"
+   ],
+   "requirement_class": "CONFIRMED REQUIREMENT",
+   "architecture": {
+    "responsibility": "FR-10",
+    "responsibilities": [
+     "FR-10",
+     "FR-04"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Each Person must be able to choose, in their own settings, how long it waits in another Room when the level for where they probably are is High, Moderate and Low; the Overview must show each. The level must be the one their page shows, by the same rule (DL-313, DL-316).",
+   "feature": "CAP-070",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/continuity-contract.md",
+    "section": "Household control of learned values > Music that follows a Person (DL-312)",
+    "line": 153,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/continuity-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "a331a9f6cd22af8f",
+   "id": "BW-REQ-2674",
+   "status": "ACTIVE",
+   "title": "Each Person must be able to choose, in their own settings, how long it waits in another Room when the level...",
+   "function": "BW-FN-18",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-CNT",
+   "decisions": [
+    "DL-312",
+    "DL-313",
+    "DL-316"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-62"
+   ],
+   "native_ha": "Native media players and Assist satellites as targets (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DL-239",
+    "DL-248",
+    "DL-251",
+    "DL-300",
+    "DL-301",
+    "DL-305",
+    "DL-308",
+    "DL-310",
+    "DL-312",
+    "DL-313",
+    "DL-314",
+    "DL-315",
+    "DL-316"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {

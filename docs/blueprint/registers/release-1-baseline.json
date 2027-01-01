@@ -1824,7 +1824,7 @@
    ],
    "release": "R1-COMMITTED",
    "requirements": 135,
-   "requirement_ids": "BW-REQ-0321 to BW-REQ-0394, BW-REQ-1389 to BW-REQ-1396, BW-REQ-1455 to BW-REQ-1464, BW-REQ-1560 to BW-REQ-1573, BW-REQ-1984 to BW-REQ-1990, BW-REQ-2422 to BW-REQ-2426, BW-REQ-2430, BW-REQ-2625 to BW-REQ-2628, BW-REQ-2642, BW-REQ-2647, BW-REQ-2658, BW-REQ-2661 to BW-REQ-2666, BW-REQ-2671 to BW-REQ-2673",
+   "requirement_ids": "BW-REQ-0321 to BW-REQ-0394, BW-REQ-1389 to BW-REQ-1396, BW-REQ-1455 to BW-REQ-1464, BW-REQ-1560 to BW-REQ-1573, BW-REQ-1984 to BW-REQ-1990, BW-REQ-2422 to BW-REQ-2426, BW-REQ-2430, BW-REQ-2625 to BW-REQ-2628, BW-REQ-2642, BW-REQ-2647, BW-REQ-2658, BW-REQ-2661 to BW-REQ-2665, BW-REQ-2671 to BW-REQ-2674",
    "contracts": [
     "docs/contracts/continuity-contract.md"
    ],
@@ -61531,27 +61531,6 @@
    "owner_acceptance": "NOT ACCEPTED"
   },
   {
-   "id": "BW-REQ-2666",
-   "feature": "CAP-070",
-   "component": "CMP-CNT",
-   "contract": "docs/contracts/continuity-contract.md",
-   "work_packages": [
-    "WP-62"
-   ],
-   "issues": [
-    "#257"
-   ],
-   "delivery": "NOT YET IMPLEMENTED",
-   "cross_cutting": false,
-   "blocking": [],
-   "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
-   "verification": [
-    "WP-62"
-   ],
-   "owner_acceptance": "NOT ACCEPTED"
-  },
-  {
    "id": "BW-REQ-2667",
    "feature": "CAP-003",
    "component": "CMP-FND",
@@ -61724,6 +61703,27 @@
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-62"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2674",
+   "feature": "CAP-070",
+   "component": "CMP-CNT",
+   "contract": "docs/contracts/continuity-contract.md",
+   "work_packages": [
+    "WP-62"
+   ],
+   "issues": [
+    "#257"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-62"
