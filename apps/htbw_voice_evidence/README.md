@@ -54,6 +54,7 @@ Port 8099, internal network only. Every route requires `Authorization: Bearer <a
 | `POST /v1/enrollments/delete` | D | Delete one person's data, or the whole household's |
 | `POST /v1/accuracy/samples`, `GET /v1/accuracy`, `POST /v1/accuracy/delete` | Accuracy test | Score a command, report counts and Match Levels, delete results |
 | `POST /v1/accuracy/keep`, `POST /v1/voiceprints/reset` | Training | Add the commands read to the Voiceprint; go back to the enrollment phrases |
+| `POST /v1/voiceprints/learn` | Learning | Add a request compared within the last minute to its person's Voiceprint: `{"person_id", "request_id"}` |
 
 `POST /v1/enrollments` takes `{"person_id": "...", "recordings": [ten base64 strings]}`, each raw 16 kHz
 16-bit mono PCM, or `{"person_id": "...", "saved": true}` to use the ten saved phrases. It answers

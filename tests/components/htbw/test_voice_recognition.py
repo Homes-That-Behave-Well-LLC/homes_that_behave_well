@@ -124,20 +124,27 @@ async def test_two_people_there_is_nobody(heard: House) -> None:
     assert "can't tell you" in (await heard.say("What's the temperature?", None)).text
 
 
-async def test_their_devices_must_agree(heard: House) -> None:
-    """One in another Room: nobody, even when the other is called more reliable."""
+async def test_the_more_reliable_device_tells(heard: House) -> None:
+    """DL-296: one elsewhere counts as much as its Person relies on it."""
     _second(heard, SAM, WATCH, PHONE)
     _move(heard, BAG_ROOM, "Office")
     assert (await _allow(heard.sam, "low", SAM, BAG))["success"]
-    assert recognized_in(heard.hass, heard.entry, heard.den).person_id is None
+    for bag, told in (
+        ("low", (SAM, "moderate")),
+        ("high", (SAM, "low")),
+        ("very_high", (None, None)),
+    ):
+        assert (await _allow(heard.sam, bag, SAM, BAG))["success"]
+        who = recognized_in(heard.hass, heard.entry, heard.den)
+        assert (who.person_id, who.band) == told, bag
     _move(heard, BAG_ROOM, "Den")
     who = recognized_in(heard.hass, heard.entry, heard.den)
     assert (who.person_id, who.band) == (SAM, "moderate"), "two devices, and still Moderate"
 
 
-async def test_less_sure_than_needed_says_so(heard: House, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_less_sure_than_needed_says_so(heard: House) -> None:
     """The role permits it and the evidence is short: that is what is said."""
-    monkeypatch.setattr(room_presence, "VOICE_LIMIT", "low")
+    assert (await _allow(heard.sam, "low", SAM))["success"]
     assert (await heard.say("Where is my watch?", None)).text == UNSURE
     on = {
         "type": COMMAND_SETTINGS_ROLES_SAVE,

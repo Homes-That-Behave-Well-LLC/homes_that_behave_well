@@ -287,6 +287,12 @@ needs its own approval (DL-175).
   an administrator sees what is left to do.
 - **Deviations: none** (DL-294).
 
+### Learn from everyday requests (DL-297)
+
+- **People > Setup > Identity > Voice Identity** has one checkbox below its buttons, with its own Save and Cancel, and the
+  same warning before leaving as every card. It appears only for somebody enrolled, with an App that can do it.
+- When a caretaker decides and the reader can't change it, the checkbox is disabled and says so. **Deviations: none.**
+
 ### What each level takes (DL-295)
 
 - **People > Setup > Operational Trust > Confirm who is asking** first lists where a person can ask: signed in (*Every
@@ -294,6 +300,8 @@ needs its own approval (DL-175).
   possible with what is set up now, and why).
 - Below it, *On a voice assistant: what each level takes* lists, for each level, the least that is enough, in the person's
   own device names. Any one bullet is enough.
+- A level no allowed device is rated high enough for says which rating it needs. A missing voiceprint and voice recognition
+  that is off are said apart (DL-296).
 - A level above what voice can reach says so beside its list, tied to it with `aria-describedby`. It never changes or
   blocks the choice.
 - Shown only to that person and their caretaker. **Deviations: none**; plain tables and theme colors.

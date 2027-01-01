@@ -103,6 +103,14 @@ def with_commands(voiceprint: np.ndarray, trials: Sequence[Trial]) -> np.ndarray
     return np.concatenate([enrolled, np.array(added, dtype=enrolled.dtype)])
 
 
+def with_learned(voiceprint: np.ndarray, vector: np.ndarray) -> np.ndarray:
+    """One more phrase after what was added before; the oldest added one makes room (DL-269)."""
+    enrolled = enrolled_part(voiceprint)
+    room = VOICEPRINT_MAX_ELEMENTS - len(enrolled)
+    added = [*voiceprint[len(enrolled) :], vector][-room:]
+    return np.concatenate([enrolled, np.array(added, dtype=enrolled.dtype)])
+
+
 def matches(voiceprint: np.ndarray, trials: Sequence[Trial]) -> list[tuple[float, float]]:
     """For each command: similarity to the enrollment phrases, and with those read before it."""
     found = []

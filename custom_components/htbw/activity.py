@@ -211,6 +211,8 @@ def _person(
             continue
         for raw in consent.history:
             yield _event(raw, f"consent_{raw.get('event')}", basis=raw.get("basis"))
+        for raw in consent.learning:
+            yield _event(raw, str(raw["event"]), basis=raw.get("basis"))
         deletion = consent.deletion
         if deletion and deletion.get("status") == "deleted" and deletion.get("completed_at"):
             yield _Event(deletion["completed_at"], "voice_deleted", ACTOR_BEHAVESWELL)

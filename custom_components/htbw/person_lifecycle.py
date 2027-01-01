@@ -47,7 +47,7 @@ from __future__ import annotations
 
 import copy
 import logging
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
@@ -566,6 +566,14 @@ async def async_decide(
 
     result = await stores.async_commit(STORE_TRUST, _record_only)
     if not result.verified:
+        raise ConsentError(ERR_NOT_SAVED)
+
+
+async def async_commit_consent(
+    entry: HTBWConfigEntry, change: Callable[[dict[str, Any]], None]
+) -> None:
+    """Commit one change beside a consent; raises ``ConsentError`` unless it was saved."""
+    if not (await _require_stores(entry).async_commit(STORE_TRUST, change)).verified:
         raise ConsentError(ERR_NOT_SAVED)
 
 

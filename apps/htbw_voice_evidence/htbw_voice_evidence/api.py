@@ -284,6 +284,30 @@ async def handle_accuracy_keep(request: web.Request) -> web.Response:
     return await _for_one_person(request, lambda runtime, person: runtime.keep_commands(person))
 
 
+async def handle_voiceprint_learn(request: web.Request) -> web.Response:
+    """Continued learning (DL-269): ``{"person_id", "request_id"}``.
+
+    ``request_id`` names a comparison answered within the last minute. BehavesWell Core sends it
+    only for a Person who chose this, when more than the voice shows that they asked. Answers
+    ``{"person_id", "outcome", "reason_code", "added"}``; no sound is sent or kept.
+    """
+    try:
+        body = await request.json()
+    except ValueError:
+        return web.json_response({"error": "invalid_request"}, status=400)
+    if not isinstance(body, dict) or set(body) != {"person_id", "request_id"}:
+        return web.json_response({"error": "invalid_request"}, status=400)
+    request_id = body["request_id"]
+    if not isinstance(request_id, str) or not 0 < len(request_id) <= MAX_REQUEST_ID_LENGTH:
+        return web.json_response({"error": "invalid_request"}, status=400)
+    try:
+        validate_person_id(body["person_id"])
+    except InvalidPersonIdError:
+        return web.json_response({"error": "invalid_person_id"}, status=400)
+    runtime = request.app[RUNTIME_KEY]
+    return web.json_response(await asyncio.to_thread(runtime.learn, body["person_id"], request_id))
+
+
 async def handle_voiceprint_reset(request: web.Request) -> web.Response:
     """Put one Person's Voiceprint back to its enrollment phrases (DL-269)."""
     return await _for_one_person(request, lambda runtime, person: runtime.forget_added(person))
@@ -309,4 +333,5 @@ def create_app(runtime: EvidenceRuntime) -> web.Application:
     app.router.add_post("/v1/accuracy/delete", handle_accuracy_delete)
     app.router.add_post("/v1/accuracy/keep", handle_accuracy_keep)
     app.router.add_post("/v1/voiceprints/reset", handle_voiceprint_reset)
+    app.router.add_post("/v1/voiceprints/learn", handle_voiceprint_learn)
     return app

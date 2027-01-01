@@ -20,9 +20,13 @@ installations, settings and stored Voiceprints are unaffected by the rename.
   when the person chooses. It keeps the results and a voiceprint of each command, never the sound, and deletes them with
   the Voiceprint.
 - **Comparison.** When voice recognition is set up in BehavesWell Core 0.37.0 or later, it compares the voice of each
-  request, and then forgets the sound. It compares a voice with every enrolled Voiceprint and give
+  request, and then forgets the sound. It compares a voice with every enrolled Voiceprint and gives
   each a Match Level. How close a voice must be depends on the household's language; a language that hasn't been measured
   gets the strictest limits. English, Spanish, Catalan, Gujarati and Tamil have been measured.
+
+- **Learning.** If a person turns it on in BehavesWell Core 0.39.0 or later, a request that clearly matched them can be
+  added to their Voiceprint. For that, the voice numbers of the latest requests stay in memory for a minute. The ten
+  enrollment phrases always stay, with the latest 30 added.
 
 People enroll, train and delete their voice in BehavesWell Core, on their own page under **People**. This App has
 no page of its own for that.

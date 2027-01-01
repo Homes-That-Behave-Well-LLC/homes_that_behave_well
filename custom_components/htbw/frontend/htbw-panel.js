@@ -39,6 +39,7 @@ import {
   refreshCapabilities,
   saveSettings,
   saveTrackers,
+  saveVoiceLearning,
   setCaretakerPermissions,
   setPlacePosture,
   setPostureParticipation,
@@ -722,6 +723,8 @@ class HtbwPanel extends HTMLElement {
     this._voice = null;
     // The Device Trackers card: what isn't saved yet, or how saving ended (DL-271, DL-287).
     this._tracker = null;
+    // The learning choice on the Voice Identity card, until saved (DL-297).
+    this._learning = null;
     // A PIN being typed or saved: held only while its Person's page is open (DL-287).
     this._pin = null;
     // Adding BehavesWell Core to Assist, or how it ended (DL-286).
@@ -792,6 +795,13 @@ class HtbwPanel extends HTMLElement {
       discard: () => this._discardTrackers(),
       afterFailure: () => this._focus("[data-tracker-error]") ?? this._focus("#tracker-evidence-title"),
     };
+    // Learning from everyday requests, on a Person's Voice Identity card (DL-297).
+    this._learningSource = {
+      isDirty: () => this._learningIsDirty(),
+      save: () => this._saveLearning(),
+      discard: () => this._discardLearning(),
+      afterFailure: () => this._focus("[data-learning-error]") ?? this._focus("#voice-learning-title"),
+    };
     // Operational Trust, on a Place's, a Person's or Guest's Setup tab or Settings (DL-259).
     this._levelsSource = {
       isDirty: () => this._levelsAreDirty(),
@@ -802,6 +812,7 @@ class HtbwPanel extends HTMLElement {
     this._guard.register(this._levelsSource);
     this._guard.register(this._conciergeSource);
     this._guard.register(this._trackerSource);
+    this._guard.register(this._learningSource);
     this._guard.register(this._setupSource);
     this._guard.register(this._mergeSource);
     this._guard.register(this._careSource);
@@ -1008,6 +1019,7 @@ class HtbwPanel extends HTMLElement {
       this._levels = null;
       this._overview = null;
       this._tracker = null;
+      this._learning = null;
       this._pin = null;
       this._assist = null;
       this._reset = null;
@@ -1537,6 +1549,7 @@ class HtbwPanel extends HTMLElement {
       notice: this._notice,
       voice: this._voice,
       tracker: this._tracker,
+      learning: this._learning,
       pin: this._pin,
       assist: this._assist,
       care: this._care,
@@ -2298,7 +2311,7 @@ class HtbwPanel extends HTMLElement {
       return;
     }
     await this._guard.leave(() => this._confirmReset(person), {
-      sources: [this._careSource, this._setupSource, this._conciergeSource, this._trackerSource, this._levelsSource],
+      sources: [this._careSource, this._setupSource, this._conciergeSource, this._trackerSource, this._learningSource, this._levelsSource],
     });
   }
 
@@ -2376,6 +2389,57 @@ class HtbwPanel extends HTMLElement {
     return Boolean(result.saved);
   }
 
+  _learningIsDirty() {
+    const person = this._currentPerson();
+    const view = person?.voice_identity?.learning;
+    return Boolean(view) && this._learning?.personId === person.person_id && (this._learning.draft ?? view.on) !== view.on;
+  }
+
+  _onLearningChange(target) {
+    const person = this._currentPerson();
+    if (!person || this._learning?.pending) {
+      return;
+    }
+    this._learning = { personId: person.person_id, draft: target.checked };
+    this._render();
+    this._focus("input[data-voice-learn]");
+  }
+
+  _discardLearning() {
+    this._learning = null;
+    this._render();
+  }
+
+  // Resolves true once the backend has confirmed it; a refusal keeps the choice on the page.
+  async _saveLearning() {
+    if (this._learning?.pending) {
+      return false;
+    }
+    if (!this._learningIsDirty()) {
+      return true;
+    }
+    const { personId, draft } = this._learning;
+    const key = `person:${personId}`;
+    this._learning = { personId, draft, pending: true };
+    this._render();
+    let result;
+    try {
+      const person = await saveVoiceLearning(this._hass, personId, draft);
+      result = { saved: true };
+      if (this._data.key === key) {
+        this._data = { key, state: { ...this._data.state, status: "ready", data: person } };
+      }
+    } catch (err) {
+      result = { draft, error: (err && err.code) || "unknown" };
+    }
+    if (this._data.key === key) {
+      this._learning = { personId, ...result };
+      this._render();
+      this._focusQuietly(result.saved ? "[data-learning-saved]" : "[data-learning-error]", "#voice-learning-title");
+    }
+    return Boolean(result.saved);
+  }
+
   _onPinInput(target) {
     const personId = this._currentPerson()?.person_id;
     if (!personId) {
@@ -2428,6 +2492,10 @@ class HtbwPanel extends HTMLElement {
   }
 
   _onTrackerChange(target) {
+    if (target.matches("input[data-voice-learn]")) {
+      this._onLearningChange(target);
+      return true;
+    }
     if (target.matches("input[data-tracker-name]")) {
       this._onTrackerInput(target);
       return true;
@@ -2463,6 +2531,7 @@ class HtbwPanel extends HTMLElement {
     // Every card on the page may have changed, also when the reset stopped part way.
     this._voice = null;
     this._tracker = null;
+    this._learning = null;
     this._pin = null;
     this._concierge = null;
     this._connections = null;
@@ -2933,6 +3002,11 @@ class HtbwPanel extends HTMLElement {
       } else if (action.dataset.action === "trackers-cancel") {
         this._discardTrackers();
         this._focus("input[data-tracker-name]");
+      } else if (action.dataset.action === "learning-save") {
+        this._saveLearning();
+      } else if (action.dataset.action === "learning-cancel") {
+        this._discardLearning();
+        this._focus("input[data-voice-learn]");
       } else if (action.dataset.action === "assist-pin-save") {
         this._savePin(this._pin?.draft?.pin ?? "");
       } else if (action.dataset.action === "assist-pin-remove") {
@@ -3047,7 +3121,7 @@ class HtbwPanel extends HTMLElement {
     }
     // Caretaker permissions being chosen (DL-233) stay while the same Person is shown.
     if (!samePerson) {
-      sources.push(this._careSource, this._trackerSource);
+      sources.push(this._careSource, this._trackerSource, this._learningSource);
     }
     // So does how sure to be who asks, while the same Place's Setup tab, Person or Guest is shown.
     const samePage = target !== null && dataKeyFor(target) === this._data.key;

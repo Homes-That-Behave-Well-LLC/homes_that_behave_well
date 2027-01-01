@@ -114,6 +114,10 @@ Owner-approved 2026-12-28.
   (DL-269).
 - A Voiceprint must hold at most 40 voice elements; the ten from enrollment must always be kept (DL-269).
 - Continued learning must keep no recording of an everyday request (DL-269).
+- Continued learning must be off until the Person, or the caretaker who may enroll them, turns it on; the Person must
+  always be able to turn it off, and it must end with their voice consent (DL-297).
+- An everyday request may join a Voiceprint only when the voice matched High or better, the request is High or better, and
+  nobody else's allowed device is in the Place (DL-297).
 - Continued learning must be a choice explained where consent is given, must be resettable to the ten
   enrollment phrases, and must be deleted with the Voiceprint (DL-269).
 - A Person's Home Assistant tracker must not be used as evidence of who they are until the Person, or a
@@ -144,8 +148,8 @@ Owner-approved 2026-12-28.
   likelier one (DL-280).
 - A probable Room must never permit or refuse anything (DL-280), except that it may tell whose voice request it is
   (DL-289).
-- A voice request may be taken as a Person's only when that Person alone is probably in the voice assistant's Place and
-  none of their allowed devices reports another Room; otherwise nobody is recognized (DL-289).
+- Without a voice to compare, a voice request may be taken as a Person's only when that Person alone is probably in the
+  voice assistant's Place; otherwise nobody is recognized (DL-289, DL-296).
 - Devices alone must never make a voice request surer than Moderate (DL-289).
 - The sound of a voice request must reach the chosen speech-to-text service unchanged and without waiting for the
   comparison; a missing, late or failed comparison must leave the request as it would be without one (DL-293).
@@ -154,8 +158,13 @@ Owner-approved 2026-12-28.
 - A voice must be matched to its request by exactly the words returned for it, within seconds and once; when two requests
   said the same words at once, neither voice may count (DL-294).
 - A voice match alone must never make a voice request surer than Moderate; it must reach High only when the Person's
-  devices agree, and must never be surer than its own Match Level (DL-293).
-- A device its Person allowed that reports another Room must lower how sure a voice match makes the request (DL-293).
+  device is there too, and must never be surer than its own Match Level (DL-293, DL-296).
+- How sure a voice request is must be the average of the points of the voice match and of the Person's most reliable device
+  in the Place, with Low 20, Moderate 30, High 40 and Very High 50, each level needing its own points (DL-296).
+- Another device in the Place, or one less reliable elsewhere, must never lower that result (DL-296).
+- A device in a Room whose occupancy sensors detect nobody must count neither for nor against anybody (DL-296).
+- A device its Person allowed that reports another Room must lower the result by one level when it is rated above Low and
+  at least as reliable as their best device in the Place (DL-296).
 - When two People's voices match alike, more than one voice is heard, or the devices' only Person clearly does not match,
   nobody may be recognized (DL-293).
 - How well a voice matched may be told only as a Match Level, and only to the Person it recognized (DL-293).
@@ -776,7 +785,7 @@ and later phases' to decide, within these semantics.
 | **Identity fuses; nobody else does** | Truth, Operational Trust, Concierge, Communication, and reasoning providers **never fuse identity evidence** and never re-weight it |
 | **Deterministic** | The same inputs, at the same evaluation time, under the same **Fusion Policy version**, produce the same result |
 | **Monotonic** | An eligible supporting observation never lowers a result; a contradicting one never raises it |
-| **Stepped, never summed or averaged** | Support is set by one anchor family and raised by bounded corroboration steps. **Percentages are never added, averaged, or multiplied together** |
+| **Stepped, never summed or averaged** | Support is set by one anchor family and raised by bounded corroboration steps. **Percentages are never added, averaged, or multiplied together**. One exception, for who makes a voice request only: the points of DL-296 |
 | **Ceilinged by what the source can establish** | A family never contributes above the highest level it can reach **for that assertion purpose** |
 | **One contribution per correlation family** | Additional observations in a family may improve observation quality; they never become a second confirmation |
 | **Absence is neutral** | Fewer available sources produce a **lower ceiling**, never a penalty, and never a denominator effect |

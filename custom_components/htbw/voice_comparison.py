@@ -45,11 +45,13 @@ CORRELATION = "voice"
 class VoiceComparison:
     """One group of observations for each stretch of speech; each is identified on its own.
 
-    ``reason`` says why there is no comparison, and is None when there is one.
+    ``reason`` says why there is no comparison, and is None when there is one. ``request_id``
+    names one the App answered, for a minute (DL-297).
     """
 
     speech: tuple[tuple[Observation, ...], ...]
     reason: str | None = None
+    request_id: str | None = None
 
 
 def _none(observed_at: datetime, reason: str, condition: Condition) -> VoiceComparison:
@@ -153,5 +155,6 @@ async def async_compare_voice(
                 for person_id, level in sorted(levels.items())
             )
             for levels, degraded in complete
-        )
+        ),
+        request_id=request_id,
     )

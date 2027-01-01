@@ -532,6 +532,8 @@ export const STRINGS = Object.freeze({
       consent_confirmed: () => "Voice consent confirmed after a restore",
       consent_declined: () => "Voice consent declined",
       consent_withdrawn: () => "Voice consent ended",
+      learning_on: () => "Learning from everyday requests turned on",
+      learning_off: () => "Learning from everyday requests turned off",
       voice_deleted: () => "Voice data deleted",
       connected: (name, [kind]) => `${name} connected (${kind})`,
       disconnected: (name, [kind]) => `${name} disconnected (${kind})`,
@@ -826,7 +828,7 @@ export const STRINGS = Object.freeze({
         off: "Devices show who is in the room, not who is speaking. To reach High, an administrator turns on voice recognition in Entire Home.",
         voiceOff: "The voice is enrolled, but an administrator has to turn on voice recognition in Entire Home.",
         voice: "A voice alone could be a recording. To reach High, turn on a device under Device Trackers.",
-        both: "It takes a close voice match with a device in the same room.",
+        both: "How far it goes depends on how closely the voice matches and on how reliable the device in the room is rated.",
       }),
       where: "How the home knows who is asking",
       whereColumn: "Where they ask",
@@ -846,10 +848,17 @@ export const STRINGS = Object.freeze({
       inRoom: (names) => `${names.join(" and ")} in the room`,
       voiceMatch: (level) => (level === "Very high" ? "a Very high voice match" : `a ${level} or better voice match`),
       and: " and ",
-      notYet: " (voice not set up yet)",
-      another: "Needs another device turned on under Device Trackers. One rated Low doesn't add to a voice match.",
+      notEnrolled: " (no voiceprint yet)",
+      notCompared: " (voice recognition is off in Entire Home)",
+      // No device they turned on is rated high enough for this level (DL-296).
+      needsDevice: Object.freeze({
+        high: "Needs a device rated Moderate or better under Device Trackers.",
+        very_high: "Needs a device rated Very High under Device Trackers.",
+      }),
       signedIn: "None of this applies when signed in or with a PIN.",
-      elsewhere: "A device of theirs in a different room lowers the level.",
+      elsewhere:
+        "Only the most reliable device in the room counts. A device of theirs in a different room lowers the level only when " +
+        "it is rated at least as reliable, and not when that room's presence sensor detects nobody.",
       over: "Higher than a voice request can reach now, so a voice assistant won't answer this. A login in the app or a PIN on a shared tablet still will.",
     }),
     administrators: "You can see these, but not change them.",
@@ -1146,7 +1155,7 @@ export const STRINGS = Object.freeze({
 
         household_energy: "The electricity, solar, battery, gas and water use the home's meters record. It can only be viewed.",
 
-        shared_trackers: "Finds things that have a tracker and are on no Person, such as a bag or a pet's collar: \"Where's the camera bag?\" It can only be viewed. A Person's own devices are only for them and their caretaker.",
+        shared_trackers: "Finds things that have a tracker and are on no Person, such as a bag or a pet's collar: \"Where's the camera bag?\" It can only be viewed. These settings never apply to a Person's own phone or watch: those are only for them and their caretaker, and by voice the home must be Moderately sure it's them.",
         room_posture: "A Place's current Room Posture, such as Night, which the home can follow later.",
 
       }),
@@ -1694,7 +1703,7 @@ export const STRINGS = Object.freeze({
       titleFor: (person) => `Where ${person} probably is`,
       intro: "Worked out from the devices allowed in Setup and the room's own sensors.",
       note:
-        "This is a likelihood, not proof. It also tells whose voice request it is, never surer than Moderate. " +
+        "This is a likelihood, not proof. The devices also help tell whose voice request it is. " +
         "People without an allowed tracker can't be counted.",
       unavailable: "This can't be worked out right now.",
       room: "Room",
@@ -1764,7 +1773,9 @@ export const STRINGS = Object.freeze({
         "A watch or phone is evidence of who is in a room. BehavesWell needs evidence like this whenever it must know " +
         "who somebody is without them being signed in, such as before it reads out a calendar, and to explain who " +
         "probably did something. A device never decides alone.",
-      help: "The devices are the ones on the Person in Home Assistant.",
+      help:
+        "The devices are the ones on the Person in Home Assistant. To find one by voice, as in \"Where is my phone?\", the home " +
+        "must be Moderately sure who is asking.",
       save: "Save Device Trackers",
       cancel: "Cancel",
       manage: "Add or remove devices",
@@ -1778,7 +1789,8 @@ export const STRINGS = Object.freeze({
       reliabilityFor: (person) => `How reliably does it show where ${person} is?`,
       reliabilityHelp:
         "This is your own judgment, not a measurement. For example, Very High for a watch that is always worn, or " +
-        "High for a phone that is nearly always carried. Two devices in the same room make each other's evidence stronger.",
+        "High for a phone that is nearly always carried. Keep Very High for something that is never lent or left behind: " +
+        "with a Very high voice match, it lets a voice request reach Very high.",
       reliabilityLater: "You can set this once the device is turned on above.",
       levels: Object.freeze({
         low: "Low: often left somewhere else",
@@ -1830,6 +1842,37 @@ export const STRINGS = Object.freeze({
       testBlockers: Object.freeze({
         no_assistant: "Training a voiceprint needs a voice assistant that is connected and that you can control.",
         app_update_needed: "Training a voiceprint needs a newer version of the Voice Evidence app.",
+      }),
+      // Learning from everyday requests (DL-297).
+      learning: Object.freeze({
+        title: "Learn from everyday requests",
+        self: Object.freeze({
+          allow: () => "Keep improving my voiceprint from what I ask voice assistants",
+          when: () =>
+            "A request is added only when your voice is a High or better match, a device of yours is in the room " +
+            "and nobody else's device is.",
+        }),
+        delegated: Object.freeze({
+          allow: (name) => `Keep improving ${name}'s voiceprint from what they ask voice assistants`,
+          when: (name) =>
+            `A request is added only when ${name}'s voice is a High or better match, a device of theirs is in the ` +
+            "room and nobody else's device is.",
+        }),
+        kept:
+          "The 10 enrollment phrases always stay, and the latest 30 added phrases join them. No sound is kept. " +
+          "To undo it, open Train your voiceprint and select Take out added phrases.",
+        save: "Save",
+        cancel: "Cancel",
+        cancelLabel: "Cancel the change to learning from everyday requests",
+        working: "Saving…",
+        saved: "Saved.",
+        caretaker: "A caretaker chooses this.",
+        errors: Object.freeze({
+          not_saved: "The change couldn't be saved. Nothing changed.",
+          learning_unavailable: "The Voice Evidence app can't do this right now. Nothing changed.",
+          caretaker_required: "A caretaker has to turn this on. Nothing changed.",
+          unknown: "The change couldn't be saved. Try again.",
+        }),
       }),
       profile: "Voice profile",
       // What the phrases were recorded with (DL-144), and by whom when a caretaker did it.
@@ -2028,7 +2071,7 @@ export const STRINGS = Object.freeze({
         "never keeps it.",
       use: () =>
         "After that, your voice when you speak to the home may be compared with it, as one piece " +
-        "of evidence that it's you.",
+        "of evidence that it's you. Your voiceprint doesn't learn from what you ask unless you turn that on afterward.",
       recordings: Object.freeze({
         retain: () =>
           "This home keeps your ten recordings, so your voice profile can be rebuilt when " +
@@ -2053,7 +2096,7 @@ export const STRINGS = Object.freeze({
         "stands. BehavesWell Core never keeps it.",
       use: (name) =>
         `After that, ${name}'s voice when they speak to the home may be compared with it, as one ` +
-        "piece of evidence of who is speaking.",
+        "piece of evidence of who is speaking. The voiceprint doesn't learn from what they ask unless you turn that on afterward.",
       recordings: Object.freeze({
         retain: (name) =>
           `This home keeps ${name}'s ten recordings, so the voice profile can be rebuilt when ` +

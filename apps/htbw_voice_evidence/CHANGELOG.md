@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.0
+
+- **Learning from everyday requests** (issue #163, DL-269, DL-297), with BehavesWell Core 0.39.0. It is off until a person
+  turns it on.
+  - `POST /v1/voiceprints/learn` adds a request that was just compared to its person's Voiceprint. BehavesWell Core names
+    the request; no sound is sent again.
+  - The App checks for itself that the voice matched that person High or better, and nobody else as well. It must also
+    still match the ten enrollment phrases, so a Voiceprint can't drift away from them.
+  - The ten enrollment phrases always stay, with the latest 30 added. `POST /v1/voiceprints/reset` takes them out.
+  - The voice numbers of the last 8 compared requests are held in memory for a minute, then forgotten. The sound is never
+    stored.
+
 ## 0.6.0
 
 - **Train your voiceprint** (issue #164, DL-292), with BehavesWell Core 0.36.0:

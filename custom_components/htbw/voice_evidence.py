@@ -308,6 +308,8 @@ CAPABILITY_ENROLLMENT_RESUME = "enrollment_resume"
 CAPABILITY_ACCURACY_TEST = "accuracy_test"
 # ... and when it says how each command matched and can add them to the Voiceprint (DL-292).
 CAPABILITY_TRAINING = "voiceprint_training"
+# ... and when it can add a request it just compared to a Voiceprint (DL-269).
+CAPABILITY_LEARNING = "continued_learning"
 # ... and when its Match Levels are calibrated, so it can answer Contract C (DL-268).
 CAPABILITY_COMPARISON = "comparison"
 
@@ -586,6 +588,10 @@ class VoiceEvidenceManager:
         return self.status is not None and {CAPABILITY_ACCURACY_TEST, CAPABILITY_TRAINING} <= set(
             self.status.optional_capabilities
         )
+
+    def supports_learning(self) -> bool:
+        """Whether the installed App can add an everyday request to a Voiceprint (DL-269)."""
+        return self.status is not None and CAPABILITY_LEARNING in self.status.optional_capabilities
 
     def current_voiceprints(self) -> frozenset[str]:
         """The People a comparison must answer for; empty when that is not known."""

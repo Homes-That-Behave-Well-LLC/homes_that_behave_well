@@ -83,6 +83,7 @@ from .voice_enrollment import (
     enrollment_readiness,
     household_enrollment_blocker,
 )
+from .voice_learning import learning_view
 
 # Shown in place of a Person-specific Voice Identity step to anyone but that Person.
 VOICE_IDENTITY_PRIVATE = "private"
@@ -344,6 +345,7 @@ def _voice_identity(
             "progress": _progress(entry, person_id),
             "captured": _captured(hass, entry, person_id),
             "accuracy": accuracy_offer(hass, entry, user, person_id),
+            "learning": learning_view(hass, entry, user, person_id),
             "blocker": readiness.blocker.value if readiness.blocker is not None else None,
             "consent": _own_consent(entry, person_id, hass),
         }
@@ -356,6 +358,7 @@ def _voice_identity(
             "progress": _progress(entry, person_id),
             "captured": _captured(hass, entry, person_id),
             "accuracy": accuracy_offer(hass, entry, user, person_id),
+            "learning": learning_view(hass, entry, user, person_id),
             "blocker": household.value if household is not None else None,
             "consent": delegated,
         }

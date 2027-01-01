@@ -56,6 +56,7 @@ from .person_setup import household_content
 from .security_levels import OWNER_GUEST, own_resource
 from .speaker import recognize_speaker
 from .stt import async_heard_voice, claim_voice
+from .voice_learning import learn_from
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -192,6 +193,8 @@ class BehavesWellAssistant(conversation.ConversationEntity):
             # Nobody signed in: a voice device. The voice and who is there tell whose request it is.
             voice = await async_heard_voice(heard)
             who = recognize_speaker(self.hass, self.entry, area_id, voice)
+            if who.clear and voice is not None and who.identity.person_id is not None:
+                learn_from(self.hass, self.entry, who.identity.person_id, voice)
             asker = Asker(
                 who.identity.person_id,
                 voice=True,

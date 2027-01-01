@@ -136,6 +136,7 @@ from .voice_accuracy import (
     async_test_command,
 )
 from .voice_enrollment import async_capture_phrase
+from .voice_learning import async_save_learning
 
 COMMAND_APP_INFO = "htbw/app/info"
 COMMAND_PLACES_LIST = "htbw/places/list"
@@ -153,6 +154,7 @@ COMMAND_PEOPLE_GET = "htbw/people/get"
 COMMAND_VOICE_CONSENT = "htbw/people/voice_identity/consent"
 COMMAND_TRACKERS_SAVE = "htbw/people/tracker_evidence/save"
 COMMAND_PIN_SAVE = "htbw/people/pin/save"
+COMMAND_VOICE_LEARNING = "htbw/people/voice_learning/save"
 COMMAND_ASSIST_ADD = "htbw/assist/add"
 COMMAND_ROOM_PRESENCE = "htbw/people/room_presence/subscribe"
 COMMAND_PLACE_PRESENCE = "htbw/places/room_presence/subscribe"
@@ -225,6 +227,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_voice_consent,
         ws_trackers_save,
         ws_pin_save,
+        ws_voice_learning,
         ws_assist_add,
         ws_voice_capture,
         ws_accuracy_agree,
@@ -443,6 +446,29 @@ async def ws_trackers_save(
         msg,
         lambda entry: async_save_trackers(
             hass, entry, connection.user, msg["person_id"], msg["changes"]
+        ),
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_VOICE_LEARNING,
+        probatio.Required("person_id"): str,
+        probatio.Required("on"): bool,
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.async_response
+async def ws_voice_learning(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Whether everyday requests may join the Person's voiceprint (DL-297)."""
+    await _async_person_change(
+        hass,
+        connection,
+        msg,
+        lambda entry: async_save_learning(
+            hass, entry, connection.user, msg["person_id"], msg["on"]
         ),
     )
 

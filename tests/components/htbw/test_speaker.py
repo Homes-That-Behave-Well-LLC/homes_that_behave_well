@@ -15,6 +15,7 @@ from homeassistant.util import dt as dt_util
 from custom_components.htbw import conversation as assistant
 from custom_components.htbw import room_presence, speaker
 from custom_components.htbw.consent import ConsentState
+from custom_components.htbw.home_resources import NamedResources
 from custom_components.htbw.identity_fusion import Condition, Observation, Source
 from custom_components.htbw.policy_evaluation import IdentityState
 from custom_components.htbw.speaker import Speaker, recognize_speaker
@@ -23,7 +24,7 @@ from custom_components.htbw.voice_comparison import VoiceComparison
 from custom_components.htbw.websocket import COMMAND_OPERATIONAL_TRUST_GET
 
 from .test_assist import ALEX, SAM, House, _ok, house  # noqa: F401
-from .test_tracker_evidence import AREA_SENSOR, WATCH
+from .test_tracker_evidence import AREA_SENSOR, WATCH, _register
 from .test_tracker_evidence import _choose as _allow
 from .test_voice_recognition import BAG, BAG_ROOM, _move, _second, heard  # noqa: F401
 
@@ -66,7 +67,10 @@ def _told(found: Speaker) -> tuple[Any, ...]:
     ],
 )
 async def test_voice_and_a_device_agree(heard: House, match: str, here: str, alone: str) -> None:
-    """High needs both; the voice alone, or a match that is only Moderate, is never more."""
+    """High needs both; the voice alone, or a match that is only Moderate, is never more.
+
+    The watch is rated High, so a Very High match with it is High too: 45 points.
+    """
     assert _told(_who(heard, {SAM: match})) == (SAM, here, match, True)
     # Without the device's evidence: the voice alone.
     assert (await _allow(heard.sam, None, SAM))["success"]
@@ -78,7 +82,55 @@ async def test_a_device_elsewhere_speaks_against_it(heard: House) -> None:
     assert _told(_who(heard, {SAM: "very_high"})) == (SAM, "low", "very_high", False)
 
 
-async def test_two_devices_never_pass_the_match(heard: House) -> None:
+@pytest.mark.parametrize(
+    ("watch", "bag", "level"),
+    [
+        ("very_high", "high", "very_high"),
+        ("high", "moderate", "high"),
+        ("high", "high", "moderate"),
+        ("high", "very_high", "moderate"),
+        ("low", "low", "moderate"),
+    ],
+)
+async def test_devices_that_disagree_are_weighed(
+    heard: House, watch: str, bag: str, level: str
+) -> None:
+    """One elsewhere lowers it only when it is as reliable as the best one in the Room.
+
+    One called Low never does.
+    """
+    _second(heard, SAM, WATCH)
+    _move(heard, BAG_ROOM, "Office")
+    assert (await _allow(heard.sam, watch, SAM))["success"]
+    assert (await _allow(heard.sam, bag, SAM, BAG))["success"]
+    assert _told(_who(heard, {SAM: "very_high"})) == (SAM, level, "very_high", True)
+
+
+@pytest.mark.parametrize(("detected", "level"), [("off", "high"), ("on", "moderate")])
+async def test_a_device_in_an_empty_room_says_nothing(
+    heard: House, monkeypatch: pytest.MonkeyPatch, detected: str, level: str
+) -> None:
+    """DL-296: left where nobody is, it neither lowers here nor tells anybody there."""
+    _second(heard, SAM, WATCH)
+    _move(heard, BAG_ROOM, "Office")
+    assert (await _allow(heard.sam, "very_high", SAM, BAG))["success"]
+    office = heard.hass.states.get(BAG_ROOM)
+    assert office is not None
+    room = office.attributes["area_id"]
+    sensor = _register(heard.hass, "binary_sensor.office_presence", None)
+    heard.hass.states.async_set(
+        "binary_sensor.office_presence", detected, {"device_class": "occupancy"}
+    )
+    there = {f"place:{room}": [NamedResources("Presence", "occupancy", (sensor,))]}
+    monkeypatch.setattr(
+        room_presence, "subject_vocabulary", lambda *a: ("place", there.get(a[-1], []))
+    )
+    assert _told(_who(heard, {SAM: "very_high"})) == (SAM, level, "very_high", True)
+    asked_there = recognize_speaker(heard.hass, heard.entry, room, None)
+    assert asked_there.identity.person_id == (None if detected == "off" else SAM)
+
+
+async def test_more_devices_never_pass_the_match(heard: House) -> None:
     _second(heard, SAM, "device_tracker.synthetic_watch")
     _move(heard, BAG_ROOM, "Den")
     assert (await _allow(heard.sam, "very_high", SAM, BAG))["success"]
@@ -87,8 +139,8 @@ async def test_two_devices_never_pass_the_match(heard: House) -> None:
 
 
 async def test_without_a_clear_voice_the_devices_tell(heard: House) -> None:
-    """As before, up to Moderate; not when it clearly isn't their voice."""
-    assert _told(_who(heard, {SAM: "low"})) == (SAM, "moderate", "low", True)
+    """Up to Moderate, and not when it clearly isn't their voice. A Low match stays Low (DL-296)."""
+    assert _told(_who(heard, {SAM: "low"})) == (SAM, "low", "low", True)
     assert _told(_who(heard, {ALEX: "no_match"})) == (SAM, "moderate", None, True)
     assert _told(_who(heard, {SAM: "no_match"})) == (None, None, None, False)
     for voice in (None, _voice({}, reason="unavailable")):
@@ -125,6 +177,33 @@ async def test_unreadable_choices_leave_the_voice_alone(
     assert _told(_who(heard, {SAM: "very_high"})) == (SAM, "moderate", "very_high", False)
     nowhere = recognize_speaker(heard.hass, heard.entry, None, _voice({SAM: "high"}))
     assert nowhere.identity.band == "moderate"
+
+
+async def test_what_may_teach_a_voiceprint(heard: House, monkeypatch: pytest.MonkeyPatch) -> None:
+    """DL-297: a close voice and their own device, with nobody else's device there."""
+    taught: list[str] = []
+    monkeypatch.setattr(assistant, "learn_from", lambda *a: taught.append(a[2]))
+    assert _who(heard, {SAM: "high"}).clear
+    assert not _who(heard, {SAM: "moderate"}).clear
+    assert not _who(heard, {SAM: "low"}).clear
+    assert not recognize_speaker(heard.hass, heard.entry, heard.den, None).clear
+
+    async def _heard(_: Any) -> VoiceComparison:
+        return _voice({SAM: "high"})
+
+    monkeypatch.setattr(assistant, "async_heard_voice", _heard)
+    await heard.say("Who am I?", None)
+    assert taught == [SAM]
+    _second(heard, ALEX)
+    _move(heard, BAG_ROOM, "Den")
+    assert (await _allow(heard.alex, "low", ALEX, BAG))["success"]
+    found = _who(heard, {SAM: "high"})
+    assert (found.identity.band, found.clear) == ("high", False), "answered, and not learned from"
+    await heard.say("Who am I?", None)
+    assert taught == [SAM]
+    _move(heard, BAG_ROOM, "Office")
+    assert (await _allow(heard.sam, None, SAM))["success"]
+    assert not _who(heard, {SAM: "very_high"}).clear, "a voice alone"
 
 
 async def test_who_am_i_says_how_well_the_voice_matched(
@@ -208,7 +287,7 @@ async def test_the_most_a_voice_request_can_reach(
         {"voice": None, "devices": ["Watch"]},
     ], "either is enough"
     assert ways["high"] == [{"voice": "high", "devices": ["Watch"]}], "both, in their own words"
-    assert ways["very_high"] == [], "one device is not enough"
+    assert ways["very_high"] == [], "the watch is rated High"
     enrolled[0] = True
     assert _level() == "moderate", "enrolled, but voices are not compared"
     compared[0] = True
@@ -216,7 +295,7 @@ async def test_the_most_a_voice_request_can_reach(
     _second(heard, SAM, WATCH)
     _move(heard, BAG_ROOM, "Office")
     assert (await _allow(heard.sam, "very_high", SAM, BAG))["success"]
-    assert _level() == "very_high"
+    assert _level() == "very_high", "one rated Very High is enough"
     for tracker in (WATCH, BAG):
         assert (await _allow(heard.sam, None, SAM, tracker))["success"]
     assert _level() == "moderate", "a voice alone"

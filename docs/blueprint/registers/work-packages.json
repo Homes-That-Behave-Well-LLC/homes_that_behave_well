@@ -1828,7 +1828,8 @@
     "DL-265",
     "DL-266",
     "DL-267",
-    "DL-292"
+    "DL-292",
+    "DL-297"
    ],
    "scope": "#163",
    "tests": "App and Core tests",
@@ -1956,7 +1957,9 @@
     "DL-289",
     "DL-293",
     "DL-294",
-    "DL-295"
+    "DL-295",
+    "DL-296",
+    "DL-297"
    ],
    "scope": "DL-38 deterministic fusion; four bands",
    "tests": "Fusion table tests",
@@ -2029,7 +2032,8 @@
     "DL-273",
     "DL-276",
     "DL-289",
-    "DL-295"
+    "DL-295",
+    "DL-296"
    ],
    "scope": "DL-34, DL-57, DL-126",
    "tests": "Policy precedence tests",
@@ -3139,7 +3143,8 @@
     "DL-291",
     "DL-293",
     "DL-294",
-    "DL-295"
+    "DL-295",
+    "DL-296"
    ],
    "scope": "DL-69, DL-161",
    "tests": "Resolution tests",
@@ -3877,7 +3882,8 @@
     "DL-270",
     "DL-292",
     "DL-293",
-    "DL-294"
+    "DL-294",
+    "DL-297"
    ],
    "scope": "#164-#167",
    "tests": "Validation required (#166)",

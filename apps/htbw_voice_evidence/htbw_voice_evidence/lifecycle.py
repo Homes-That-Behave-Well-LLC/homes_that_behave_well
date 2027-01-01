@@ -20,11 +20,22 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .accuracy import Trial, enrolled_part, from_json, to_json, with_commands, with_trial
+from .accuracy import (
+    Trial,
+    enrolled_part,
+    from_json,
+    to_json,
+    with_commands,
+    with_learned,
+    with_trial,
+)
+from .comparison import similarity
 from .const import ENROLLMENT_RECORDING_COUNT
 from .encoder import Encoder, EncoderError, EncoderInputError, validate_embedding
 from .features import AudioContractError, pcm_s16le_to_array
+from .heard import Heard
 from .logs import get_logger, log_event
+from .match_levels import MatchLevel, MatchLevelMapper
 from .storage import (
     ArtifactIntegrityError,
     BiometricWritesBlockedError,
@@ -370,6 +381,27 @@ class VoiceprintLifecycle:
                 return 0
             old = self._store.load_embeddings(record)
             return self._replace_elements(record, with_commands(old, saved))
+
+    def learn(self, person_id: str, heard: Heard, mapper: MatchLevelMapper) -> int | None:
+        """Add a request this Person just made; returns how many phrases are added, or None.
+
+        None when it isn't close enough to the enrollment phrases alone: whatever was added
+        since must never carry the Voiceprint away from them (DL-269).
+        """
+        validate_person_id(person_id)
+        with self._lock:
+            record = self._changeable(person_id)
+            if record.compatibility_id != heard.compatibility_id:
+                return None
+            old = self._store.load_embeddings(record)
+            level = mapper.map(
+                similarity(heard.vector, enrolled_part(old)),
+                language=heard.language,
+                seconds=heard.seconds,
+            )
+            if level < MatchLevel.MODERATE:
+                return None
+            return self._replace_elements(record, with_learned(old, heard.vector))
 
     def forget_added(self, person_id: str) -> None:
         """Put the Voiceprint back to its enrollment phrases alone; idempotent."""

@@ -256,7 +256,31 @@ function voiceBlocker(identity) {
 // is only ever in the Person's own data, or in a currently authorized caretaker's, marked
 // delegated (DL-187, DL-232), so an administrator sees the button but can't use it. A
 // deletion is never shown as done until the app confirms it.
-function voiceIdentityCard(person, id, voice = null) {
+// Whether everyday requests may join the voiceprint (DL-297): only for somebody enrolled, with
+// the card's own Save. ``state``: { draft, pending, error, saved } for this Person's page.
+function voiceLearning(person, delegated, state) {
+  const view = person.voice_identity?.learning;
+  if (!view) {
+    return "";
+  }
+  const T = P.voiceIdentity.learning;
+  const { draft = view.on, pending = false, error = null, saved = false } = state ?? {};
+  const words = delegated ? T.delegated : T.self;
+  const outcome = error
+    ? html`<p class="notice warning-box" role="alert" tabindex="-1" data-learning-error>${T.errors[error] ?? T.errors.unknown}</p>`
+    : pending
+      ? html`<p class="subject-meta" role="status">${T.working}</p>`
+      : saved
+        ? html`<p class="success" role="status" tabindex="-1" data-learning-saved>${T.saved}</p>`
+        : "";
+  const idle = pending || draft === view.on ? html` disabled` : "";
+  const actions = view.can_change
+    ? html`<p class="care-actions"><button type="button" class="button accent" data-action="learning-save"${idle}>${T.save}</button> <button type="button" class="button plain" data-action="learning-cancel" aria-label="${T.cancelLabel}"${idle}>${T.cancel}</button></p>`
+    : html`<p class="subject-meta" data-learning-caretaker>${T.caretaker}</p>`;
+  return html`<div data-voice-learning><h4 class="care-heading" id="voice-learning-title" tabindex="-1">${T.title}</h4><label class="care-permission" for="voice-learning"><input type="checkbox" id="voice-learning" data-voice-learn aria-describedby="voice-learning-help"${draft ? html` checked` : ""}${pending || !view.can_change ? html` disabled` : ""}> ${words.allow(person.name)}</label><div id="voice-learning-help" class="subject-meta"><p>${words.when(person.name)}</p><p>${T.kept}</p></div>${outcome}${actions}</div>`;
+}
+
+function voiceIdentityCard(person, id, voice = null, learning = null) {
   const identity = person.voice_identity ?? {};
   const { consent = null, enrollment = null } = identity;
   const T = P.voiceIdentity;
@@ -328,7 +352,7 @@ function voiceIdentityCard(person, id, voice = null) {
   if (busy) {
     parts.push(html`<p role="status" class="subject-meta">${C.working}</p>`);
   }
-  return overviewCard(id, T.title, T.intro, html`${parts}<p class="consent-actions">${buttons}</p>`);
+  return overviewCard(id, T.title, T.intro, html`${parts}<p class="consent-actions">${buttons}</p>${voiceLearning(person, delegated, learning)}`);
 }
 
 // People by name, each a link to their page.
@@ -737,7 +761,7 @@ function signInText(account) {
 // Stewardship, the Persona and its conversation agent under Concierge, Voice Identity and its consent under Identity, and Home Assistant's own
 // Person (edited in the Person dialog) and the Person's own devices and services (DL-139, DL-244, DL-247) under Foundation. A responsibility with nothing
 // built has no section. The backend says who may change the page (DL-262). Sign-in details are shown to administrators only.
-export function renderPersonSetup(state, { isAdmin, notice = null, voice = null, tracker = null, pin = null, care = null, concierge = null, connections = null, trust = null, levels = null, form = null, reset = null, collapsed = new Set() }) {
+export function renderPersonSetup(state, { isAdmin, notice = null, voice = null, tracker = null, pin = null, learning = null, care = null, concierge = null, connections = null, trust = null, levels = null, form = null, reset = null, collapsed = new Set() }) {
   const waiting = notReady(state);
   if (waiting) {
     return waiting;
@@ -768,7 +792,7 @@ export function renderPersonSetup(state, { isAdmin, notice = null, voice = null,
     {
       concierge: canChange ? conciergeCard(concierge) : "",
       stewardship: careCard(person, isAdmin, isAdmin || Boolean(person.care && person.care.can_choose_caretakers), care && care.personId === person.person_id ? care : null),
-      identity: html`${voiceIdentityCard(person, "person-voice-title", voice && voice.personId === person.person_id ? voice : null)}${trackerEvidenceCard(person, tracker && tracker.personId === person.person_id ? tracker : null, isAdmin)}${assistPinCard(person, pin && pin.personId === person.person_id ? pin : null)}`,
+      identity: html`${voiceIdentityCard(person, "person-voice-title", voice && voice.personId === person.person_id ? voice : null, learning && learning.personId === person.person_id ? learning : null)}${trackerEvidenceCard(person, tracker && tracker.personId === person.person_id ? tracker : null, isAdmin)}${assistPinCard(person, pin && pin.personId === person.person_id ? pin : null)}`,
       // How sure to be who asks for each of their own (DL-248, DL-259).
       "operational-trust": securityLevelsCard(trust, levels, { editable: canChange }),
       foundation: html`${native}${connectionsCard(connections, form, person)}`,

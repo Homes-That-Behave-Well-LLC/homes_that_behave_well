@@ -32,6 +32,11 @@ export function saveTrackers(hass, personId, changes) {
   return hass.callWS({ type: "htbw/people/tracker_evidence/save", person_id: personId, changes });
 }
 
+// Whether a Person's everyday requests may join their voiceprint (DL-297).
+export function saveVoiceLearning(hass, personId, on) {
+  return hass.callWS({ type: "htbw/people/voice_learning/save", person_id: personId, on });
+}
+
 // A Person's PIN for shared screens, or null to remove it (DL-287). The answer never has it.
 export function savePin(hass, personId, pin) {
   return hass.callWS({ type: "htbw/people/pin/save", person_id: personId, pin });

@@ -33,6 +33,7 @@ from .encoder import (
 )
 from .external_storage import discover_branch, valid_root_id
 from .fsutil import read_json
+from .heard import Heard, HeardRequests
 from .lifecycle import (
     EncoderUnavailableError,
     EnrollmentCardinalityError,
@@ -160,6 +161,7 @@ class EvidenceRuntime:
         self._loop: asyncio.AbstractEventLoop | None = None
         self.model_ready = asyncio.Event()
         self.last_migration: list[Any] = []
+        self.heard = HeardRequests()
 
     # Encoder access -----------------------------------------------------------------
     @property
@@ -311,6 +313,7 @@ class EvidenceRuntime:
             await asyncio.sleep(interval)
             await self.refresh_external_storage()
             await self.expire_drafts()
+            self.heard.forget_old()
 
     async def expire_drafts(self) -> None:
         """Delete unfinished enrollments whose time has passed (DL-264)."""
@@ -597,7 +600,11 @@ class EvidenceRuntime:
                 const.CAPABILITY_ENROLLMENT_RESUME,
                 const.CAPABILITY_ACCURACY_TEST,
                 *(
-                    [const.CAPABILITY_COMPARISON, const.CAPABILITY_TRAINING]
+                    [
+                        const.CAPABILITY_COMPARISON,
+                        const.CAPABILITY_TRAINING,
+                        const.CAPABILITY_LEARNING,
+                    ]
                     if identity and self._mapper_factory(identity.compatibility_id).calibrated
                     else []
                 ),
@@ -705,14 +712,14 @@ class EvidenceRuntime:
             "request_id": request_id,
             "compatibility_id": encoder.identity.compatibility_id if encoder else None,
         }
-        outcome, reason, matches = self._compare(encoder, pcm, language)
+        outcome, reason, matches = self._compare(encoder, request_id, pcm, language)
         log_event(_LOGGER, logging.INFO, "contract_c_comparison", outcome=outcome, reason=reason)
         if matches is None:
             return {**answer, "outcome": outcome, "reason_code": reason}
         return {**answer, "results": [{"matches": matches}]}
 
     def _compare(
-        self, encoder: Encoder | None, pcm: bytes, language: str | None
+        self, encoder: Encoder | None, request_id: str, pcm: bytes, language: str | None
     ) -> tuple[str, str | None, list[dict[str, str]] | None]:
         status, reason = self.availability()
         if encoder is None or status != "available":
@@ -734,8 +741,9 @@ class EvidenceRuntime:
                 return const.OUTCOME_UNAVAILABLE, MatchLevelUncalibratedError.reason_code, None
             if not any(pcm):
                 raise EncoderInputError("the sample is silent")
+            vector = encoder.embed(pcm)
             levels = compare(
-                encoder.embed(pcm),
+                vector,
                 {record.person_id: self.store.load_embeddings(record) for record in current},
                 mapper,
                 language=language,
@@ -751,6 +759,7 @@ class EvidenceRuntime:
             )
         except (StorageError, OSError, ValueError):
             return const.OUTCOME_COMPARISON_FAILED, const.REASON_ENROLLMENT_STORAGE_ERROR, None
+        self.heard.add(request_id, Heard(vector, _seconds(pcm), language, active, levels))
         return (
             "compared",
             None,
@@ -894,6 +903,48 @@ class EvidenceRuntime:
         """Take everything added to the Voiceprint out again (blocking; DL-269)."""
         return self._change_voiceprint(person_id, "reset", keep=False)
 
+    def learn(self, person_id: str, request_id: str) -> dict[str, Any]:
+        """Add a request just compared to the Voiceprint of who made it (blocking; DL-269).
+
+        BehavesWell Core says who asked, from more than the voice. The App still refuses one that
+        didn't clearly match that Person. A request can be used once, within a minute.
+        """
+        heard = self.heard.take(request_id)
+        status, reason = self.availability()
+        outcome, added = "not_changed", None
+        if self.lifecycle is None or status != "available":
+            outcome = const.OUTCOME_UNAVAILABLE
+        elif heard is None:
+            reason = const.REASON_NOT_HEARD
+        elif not heard.clearly(person_id):
+            reason = const.REASON_NOT_CLEAR
+        else:
+            try:
+                mapper = self._mapper_factory(heard.compatibility_id)
+                added = self.lifecycle.learn(person_id, heard, mapper)
+                if added is None:
+                    reason = const.REASON_NOT_CLEAR
+                else:
+                    outcome = "learned"
+            except VoiceprintNotFoundError:
+                reason = const.REASON_NO_CURRENT_VOICEPRINT
+            except (
+                EncoderUnavailableError,
+                EncoderError,
+                MatchLevelUncalibratedError,
+                StorageError,
+                OSError,
+                ValueError,
+            ):
+                reason = const.REASON_ENROLLMENT_STORAGE_ERROR
+        log_event(_LOGGER, logging.INFO, "voiceprint_learning", outcome=outcome, reason=reason)
+        return {
+            "person_id": person_id,
+            "outcome": outcome,
+            "reason_code": reason,
+            "added": added,
+        }
+
     def _change_voiceprint(self, person_id: str, done: str, *, keep: bool) -> dict[str, Any]:
         status, reason = self.availability()
         if self.lifecycle is None or status != "available":
@@ -933,6 +984,7 @@ class EvidenceRuntime:
         Works whenever the Voice Identity branch is attached: deletion needs no model
         or encoder. Never reports ``deleted`` while biometric evidence remains.
         """
+        self.heard.clear()
         if self.lifecycle is None or not self.storage_ok:
             return {
                 "person_id": person_id,
@@ -956,6 +1008,7 @@ class EvidenceRuntime:
         Needs the attached Voice Identity branch: without it, what exists there cannot
         be deleted or verified, so the result is ``delete_failed`` - never ``deleted``.
         """
+        self.heard.clear()
         if self.lifecycle is None or not self.storage_ok:
             return {
                 "scope": "household",

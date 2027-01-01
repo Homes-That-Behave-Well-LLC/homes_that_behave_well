@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Final
 
-APP_VERSION: Final = "0.6.0"
+APP_VERSION: Final = "0.7.0"
 CONTRACT_VERSION: Final = "1.0"
 
 DEFAULT_PORT: Final = 8099
@@ -28,6 +28,8 @@ CAPABILITY_COMPARISON: Final = "comparison"
 CAPABILITY_ACCURACY_TEST: Final = "accuracy_test"
 # ... and says how each command matched, and can keep them in the Voiceprint (DL-292).
 CAPABILITY_TRAINING: Final = "voiceprint_training"
+# ... and adds a request it just compared to the Voiceprint of whoever asked (DL-269).
+CAPABILITY_LEARNING: Final = "continued_learning"
 # A Voiceprint holds its enrollment phrases and at most this many in all (DL-269).
 VOICEPRINT_MAX_ELEMENTS: Final = 40
 # How many commands BehavesWell Core has each Person read at each distance.
@@ -94,6 +96,8 @@ REASON_UNSUPPORTED_SAMPLE: Final = "unsupported_audio"
 MAX_REQUEST_ID_LENGTH: Final = 128
 MAX_LANGUAGE_LENGTH: Final = 35
 REASON_NOTHING_TO_KEEP: Final = "nothing_to_keep"
+REASON_NOT_HEARD: Final = "not_heard"
+REASON_NOT_CLEAR: Final = "not_clear"
 # Voice Identity branch in HTBW Connected Storage (DL-151 Decision 7, #212).
 REASON_EXTERNAL_STORAGE_NOT_PROVISIONED: Final = "external_storage_not_provisioned"
 REASON_EXTERNAL_STORAGE_AMBIGUOUS: Final = "external_storage_ambiguous"

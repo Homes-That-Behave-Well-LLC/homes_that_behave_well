@@ -1434,7 +1434,7 @@ test("DL-295: a level a voice request can't reach says so, and why", async () =>
     [{ level: "moderate", enrolled: false, compared: false, devices: true }, "devices", /the most this can reach now is Moderate\. Devices show who is in the room, not who is speaking\. To reach High, use Voice Enrollment\./],
     [{ level: "moderate", enrolled: true, compared: false, devices: true }, "off", /an administrator turns on voice recognition/],
     [{ level: "moderate", enrolled: true, compared: true, devices: false }, "voice", /A voice alone could be a recording/],
-    [{ level: "high", enrolled: true, compared: true, devices: true }, "both", /is High\. It takes a close voice match/],
+    [{ level: "high", enrolled: true, compared: true, devices: true }, "both", /is High\. How far it goes depends on how closely the voice matches/],
     [{ level: null, enrolled: true, compared: false, devices: false }, "voiceOff", /can&#39;t tell who this is yet\. The voice is enrolled/],
     [{ level: null, enrolled: false, compared: false, devices: false }, "nothing", /turn on a device under Device Trackers or use Voice Enrollment/],
   ];
@@ -1452,9 +1452,11 @@ test("DL-295: a level a voice request can't reach says so, and why", async () =>
   const table = (await withTrust("/people/alex/setup", { reach: { ...cases[0][0], levels } })).html();
   assert.ok(!table.includes('data-reach-level="low"'), "said once when the same gives Moderate");
   assert.match(table, /data-reach-level="moderate"><th scope="row">Moderate<\/th><td><ul[^>]*><li>Watch in the room<\/li>/);
-  assert.match(table, /My &lt;Watch&gt; in the room and a High or better voice match \(voice not set up yet\)/);
-  assert.match(table, /data-reach-level="very_high">.*?Needs another device/s);
+  assert.match(table, /My &lt;Watch&gt; in the room and a High or better voice match \(no voiceprint yet\)/);
+  assert.match(table, /data-reach-level="very_high">.*?Needs a device rated Very High under Device Trackers/s);
   assert.ok(!table.includes("My <Watch>"));
+  const off = (await withTrust("/people/alex/setup", { reach: { ...cases[1][0], levels } })).html();
+  assert.match(off, /a High or better voice match \(voice recognition is off in Entire Home\)/);
   assert.match(table, /data-ask-where="app">.*?Their login<\/td><td>Every level<.*?data-ask-where="kiosk">.*?Their PIN<\/td><td>Every level<.*?data-ask-where="voice">.*?Up to Moderate, with what is set up now</s);
   const { panel, html } = await withTrust("/people/alex/setup", { reach: cases[0][0] });
   const over = () => (html().match(/data-level-over/g) ?? []).length;
@@ -1620,6 +1622,56 @@ async function withTrackers() {
   const name = (id, value) => panel._onTrackerInput({ dataset: { trackerName: id }, value });
   return { ...opened, trackers, sent, server, press, tick, level, name };
 }
+
+test("DL-297: learning from everyday requests waits for Save, and a refusal keeps the choice", async () => {
+  const opened = await withTrackers();
+  const { html, panel, press } = opened;
+  assert.ok(!html().includes("data-voice-learning"), "nothing to choose before enrolling");
+  const person = panel._currentPerson();
+  const show = (learning, more = {}) => {
+    person.voice_identity = { ...person.voice_identity, ...more, learning };
+    panel._render();
+  };
+  const sent = [];
+  let refuse = null;
+  const original = panel._hass.callWS;
+  panel._hass.callWS = async (msg) => {
+    if (msg.type !== "htbw/people/voice_learning/save") {
+      return original(msg);
+    }
+    sent.push(msg);
+    if (refuse) {
+      throw { code: refuse };
+    }
+    return { ...person, voice_identity: { ...person.voice_identity, learning: { on: msg.on, can_change: true } } };
+  };
+  const idle = /data-action="learning-save" disabled/;
+  const tick = (checked) => change(panel, { tag: "input", "data-voice-learn": "", checked });
+  show({ on: false, can_change: true });
+  assert.match(html(), /nobody else&#39;s device is/);
+  assert.match(html(), idle);
+  tick(true);
+  assert.ok(!idle.test(html()));
+  assert.deepEqual(sent, [], "nothing is saved before Save");
+  assert.equal(panel._guard.dirtySources(panel._departing("/people")).length, 1);
+  await press("learning-cancel");
+  assert.match(html(), idle);
+  tick(true);
+  refuse = "not_saved";
+  await press("learning-save");
+  assert.match(html(), /data-learning-error>The change couldn&#39;t be saved\. Nothing changed/);
+  assert.match(html(), /data-voice-learn[^>]* checked/);
+  refuse = null;
+  assert.equal(await panel._learningSource.save(), true);
+  assert.deepEqual(sent.at(-1), { type: "htbw/people/voice_learning/save", person_id: "alex", on: true });
+  assert.match(html(), /data-learning-saved/);
+  assert.equal(await panel._learningSource.save(), true, "nothing left to save");
+  assert.equal(sent.length, 2);
+  panel._currentPerson().voice_identity.learning = { on: false, can_change: false };
+  panel._render();
+  assert.match(html(), /data-voice-learn[^>]* disabled/);
+  assert.match(html(), /data-learning-caretaker/);
+});
 
 const SAVE_IDLE = /data-action="trackers-save" disabled/;
 

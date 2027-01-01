@@ -1,107 +1,58 @@
 """Whose voice request it is: the voice and the devices together (WP-23, #165; DL-289, DL-293).
 
 A voice device is signed in to nobody. What tells who speaks is how close the voice came to each
-enrolled voiceprint and which devices a Person allowed are in that Place. Both go through the
-Identity Fusion Function; this module only holds the policy and what follows from its answer.
+enrolled voiceprint and which devices a Person allowed are in that Place. ``evidence_points``
+says how sure the two together make it (DL-296); this module says whose request it is.
 
-- **The voice alone is never more than Moderate.** It may be a recording, and in a home with one
-  voiceprint there is nobody to compare it with. Each of the Person's devices in the Place raises
-  it by one level, and each that is somewhere else lowers it by one.
-- **Never surer than the match itself**: a High match never gives Very High.
-- **A voice that matched nobody well** leaves the devices alone to tell, up to Moderate, as
-  before. When it clearly isn't the voice of the one Person whose devices are there, it is nobody.
+- **The surest Person is it**; two alike are nobody.
+- **A voice that matched nobody** leaves the devices alone to tell, up to Moderate. When it
+  clearly isn't the voice of the one Person whose devices are there, it is nobody.
+- **A weak match is nobody** while the devices say it is somebody whose voice can't be compared.
 - **Anything unclear is nobody**, and is treated as Guest.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import timedelta
 from itertools import combinations
 from typing import Any
 
 from homeassistant.auth.models import User
 from homeassistant.core import HomeAssistant
-from homeassistant.util import dt as dt_util
 
 from .assist_setup import voices_compared
 from .consent import ConsentState
-from .identity_fusion import (
-    IDENTITY_BANDS,
-    AssertionState,
-    Condition,
-    FusionPolicy,
-    Observation,
-    Purpose,
-    PurposeRule,
-    Source,
-    SourceRule,
-    fuse,
-)
+from .evidence_points import POINTS, points, request_level
+from .identity_fusion import IDENTITY_BANDS, Condition
 from .models import HTBWConfigEntry
 from .policy_evaluation import CurrentIdentity, IdentityState
 from .room_presence import (
-    REMEMBERED,
+    DevicesSeen,
     Reading,
     best_readings,
-    device_observations,
-    devices_reach,
-    recognized_in,
+    devices_seen,
+    told_by_devices,
 )
-from .security_levels import BAND_HIGH, BAND_LOW, BAND_MODERATE, BAND_VERY_HIGH
+from .security_levels import BAND_LOW, BAND_MODERATE
 from .tracker_evidence import device_names, may_see_trackers
 from .voice_comparison import VoiceComparison
 from .voice_enrollment import voice_identity_consent
 
-NO_MATCH = "no_match"
-# The most each match can give, whatever else agrees. A lower match tells nobody apart.
-_MOST = {"moderate": BAND_MODERATE, "high": BAND_HIGH, "very_high": BAND_VERY_HIGH}
-
-# Engineering starting values, not measured in this home (DL-293; OD-16). A new version is a new
-# decision.
-SPEAKER_POLICY = FusionPolicy(
-    version="speaker-1",
-    bands={BAND_LOW: 1, BAND_MODERATE: 2, BAND_HIGH: 3, BAND_VERY_HIGH: 4},
-    purposes={
-        Purpose.SPEAKER_ATTRIBUTION: PurposeRule(
-            minimum=1,
-            separation=1,
-            required=frozenset({Source.VOICE}),
-            sources={
-                Source.VOICE: SourceRule(
-                    ceiling=4,
-                    alone=2,
-                    ages=((timedelta(minutes=2), 0),),
-                    matches={NO_MATCH: 0, "low": 0, "moderate": 2, "high": 3, "very_high": 4},
-                    degraded=1,
-                ),
-                Source.DEVICE: SourceRule(
-                    ceiling=3,
-                    alone=0,
-                    ages=((timedelta(seconds=30), 0), (REMEMBERED, 2)),
-                    # One its Person calls Low neither raises nor lowers: it is often elsewhere.
-                    reliabilities={
-                        BAND_LOW: 0,
-                        BAND_MODERATE: 2,
-                        BAND_HIGH: 3,
-                        BAND_VERY_HIGH: 3,
-                    },
-                    degraded=2,
-                    contradiction=1,
-                ),
-            },
-        )
-    },
-)
+_WEAK = frozenset({BAND_LOW, BAND_MODERATE})
 
 
 @dataclass(frozen=True, slots=True)
 class Speaker:
-    """Who is speaking, and what told so. ``match`` is that Person's own voice match, if any."""
+    """Who is speaking, and what told so. ``match`` is that Person's own voice match, if any.
+
+    ``clear``: High or better by a close voice and their own device, with nobody else's device
+    there, so the request may teach their voiceprint (DL-297).
+    """
 
     identity: CurrentIdentity
     match: str | None = None
     devices: bool = False
+    clear: bool = False
 
 
 def recognize_speaker(
@@ -111,86 +62,50 @@ def recognize_speaker(
     voice: VoiceComparison | None,
 ) -> Speaker:
     """Who is asking a voice device in this Area, from the voice and the allowed devices."""
-    by_devices = recognized_in(hass, entry, area_id)
-    compared = voice is not None and voice.reason is None
-    if voice is None or not compared:
+    devices = devices_seen(hass, entry, area_id)
+    by_devices = told_by_devices(devices)
+    if voice is None or voice.reason is not None:
         return Speaker(by_devices, devices=by_devices.person_id is not None)
     if len(voice.speech) != 1:
         # Two voices in one request: whose it is can't be told.
         return Speaker(CurrentIdentity(IdentityState.AMBIGUOUS))
-    (speech,) = voice.speech
     matches = {
-        seen.person_id: seen.match
-        for seen in speech
+        seen.person_id: (seen.match, points(seen.match, fewer=int(seen.degraded)))
+        for seen in voice.speech[0]
         if seen.condition is Condition.OBSERVED and seen.person_id and seen.match
     }
-    if not any(match in _MOST for match in matches.values()):
-        own = matches.get(by_devices.person_id or "")
-        if by_devices.person_id is None or own == NO_MATCH:
+    found = {}
+    for person_id, (_, matched) in matches.items():
+        theirs = devices.get(person_id, DevicesSeen())
+        if matched and (band := request_level(matched, theirs.here, theirs.elsewhere)):
+            found[person_id] = band
+    if not found:
+        if by_devices.person_id is None or by_devices.person_id in matches:
             return Speaker(CurrentIdentity())
-        return Speaker(by_devices, own, devices=True)
-    devices = device_observations(hass, entry, area_id)
-    answer = fuse(
-        Purpose.SPEAKER_ATTRIBUTION,
-        (*speech, *devices),
-        policy=SPEAKER_POLICY,
-        people=frozenset(matches),
-        at=dt_util.utcnow(),
+        return Speaker(by_devices, devices=True)
+    best = max(found.values(), key=IDENTITY_BANDS.index)
+    surest = [person_id for person_id, band in found.items() if band == best]
+    match = matches[surest[0]][0]
+    others = by_devices.person_id not in {None, *matches} or (
+        match == BAND_LOW and by_devices.state is IdentityState.AMBIGUOUS
     )
-    if answer.state is AssertionState.AMBIGUOUS:
+    if len(surest) > 1 or (match in _WEAK and others):
         return Speaker(CurrentIdentity(IdentityState.AMBIGUOUS))
-    if answer.person_id is None or answer.band is None:
-        return Speaker(CurrentIdentity())
-    match = matches[answer.person_id]
-    if match == "moderate" and by_devices.person_id not in {None, *matches}:
-        # The devices say it is somebody whose voice couldn't be compared, and the match is weak.
-        return Speaker(CurrentIdentity(IdentityState.AMBIGUOUS))
-    band = min(answer.band, _MOST[match], key=IDENTITY_BANDS.index)
+    present = {person_id for person_id, theirs in devices.items() if theirs.here}
     return Speaker(
-        CurrentIdentity(IdentityState.KNOWN, answer.person_id, band),
+        CurrentIdentity(IdentityState.KNOWN, surest[0], best),
         match,
-        any(
-            f.level and f.observation.source is Source.DEVICE and not f.observation.contradicts
-            for f in answer.findings
-            if f.observation.person_id == answer.person_id
-        ),
+        surest[0] in present,
+        # High needs both a close voice and a device of theirs.
+        clear=best not in _WEAK and present == {surest[0]},
     )
 
 
-def _way(readings: tuple[Reading, ...], match: str | None, person_id: str) -> str | None:
-    """How sure those devices in the Room, and a voice that matched this well, would make it."""
-    at = dt_util.utcnow()
-    if match is None:
-        return devices_reach(list(readings), at)
-    seen = [
-        Observation(
-            Source.VOICE,
-            at,
-            person_id=person_id,
-            condition=Condition.OBSERVED,
-            match=match,
-            correlation="voice",
-        ),
-        *(
-            Observation(
-                Source.DEVICE,
-                at,
-                person_id=person_id,
-                condition=Condition.OBSERVED,
-                correlation=reading.group,
-                reliability=reading.reliability,
-            )
-            for reading in readings
-        ),
-    ]
-    band = fuse(
-        Purpose.SPEAKER_ATTRIBUTION,
-        seen,
-        policy=SPEAKER_POLICY,
-        people=frozenset({person_id}),
-        at=at,
-    ).band
-    return min(band, _MOST[match], key=IDENTITY_BANDS.index) if band is not None else None
+def _way(readings: tuple[Reading, ...], match: str | None) -> str | None:
+    """How sure the best of those devices in the Room, and a voice that matched so, make it."""
+    return request_level(
+        points(match), max((points(reading.reliability) for reading in readings), default=0)
+    )
 
 
 def voice_reach(
@@ -198,8 +113,8 @@ def voice_reach(
 ) -> dict[str, Any] | None:
     """What it takes for a voice request to be this Person's, level by level (DL-295).
 
-    Every combination of up to two of their allowed devices and a voice match is tried against
-    the rules a real request goes through, and the least that is enough is kept. ``level`` is
+    Each of their allowed devices, or none, is tried with each voice match against the rules a
+    real request goes through, and the least that is enough is kept. ``level`` is
     the most they can reach with what is set up now. For them and their caretaker; None for
     anybody else, because it tells what they allowed.
     """
@@ -213,13 +128,13 @@ def voice_reach(
     )
     compared = voices_compared(hass, entry)
     readings = best_readings(hass, entry, person_id)
-    voices: tuple[str | None, ...] = (None, *_MOST)
+    voices: tuple[str | None, ...] = (None, *POINTS)
     reached = [
         (IDENTITY_BANDS.index(band), voices.index(match), devices)
-        for count in range(3)
+        for count in range(2)
         for devices in combinations(readings, count)
         for match in voices
-        if (band := _way(devices, match, person_id)) is not None
+        if (band := _way(devices, match)) is not None
     ]
     names = device_names(hass, entry, person_id)
     levels = []

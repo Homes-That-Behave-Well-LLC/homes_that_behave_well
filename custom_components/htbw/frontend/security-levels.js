@@ -123,11 +123,11 @@ function waysTable({ levels = [], enrolled, compared }) {
   const way = ({ voice, devices }) => {
     const parts = [devices.length ? R.inRoom(devices) : "", voice ? R.voiceMatch(L.levels[voice]) : ""].filter(Boolean);
     const found = parts.join(R.and);
-    return html`<li>${found.charAt(0).toUpperCase()}${found.slice(1)}${voice && !(enrolled && compared) ? R.notYet : ""}</li>`;
+    return html`<li>${found.charAt(0).toUpperCase()}${found.slice(1)}${!voice ? "" : !enrolled ? R.notEnrolled : compared ? "" : R.notCompared}</li>`;
   };
   const rows = shown.map(
     ({ level, ways }) =>
-      html`<tr data-reach-level="${level}"><th scope="row">${L.levels[level]}</th><td>${ways.length ? html`<ul>${ways.map(way)}</ul>` : R.another}</td></tr>`,
+      html`<tr data-reach-level="${level}"><th scope="row">${L.levels[level]}</th><td>${ways.length ? html`<ul>${ways.map(way)}</ul>` : (R.needsDevice[level] ?? "")}</td></tr>`,
   );
   return html`<h4 class="care-heading">${R.heading}</h4><table class="reach-table" data-voice-ways><thead><tr><th scope="col">${R.sureColumn}</th><th scope="col">${R.needsColumn}</th></tr></thead><tbody>${rows}</tbody></table><p class="subject-meta">${R.elsewhere} ${R.signedIn}</p>`;
 }

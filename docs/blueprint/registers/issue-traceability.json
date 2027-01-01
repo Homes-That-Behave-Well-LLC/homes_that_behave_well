@@ -4584,12 +4584,17 @@
     "BW-REQ-2599",
     "BW-REQ-2600",
     "BW-REQ-2601",
-    "BW-REQ-2602",
     "BW-REQ-2603",
     "BW-REQ-2604",
     "BW-REQ-2605",
     "BW-REQ-2606",
-    "BW-REQ-2607"
+    "BW-REQ-2607",
+    "BW-REQ-2608",
+    "BW-REQ-2609",
+    "BW-REQ-2610",
+    "BW-REQ-2611",
+    "BW-REQ-2612",
+    "BW-REQ-2613"
    ],
    "work_packages": [
     "WP-21",

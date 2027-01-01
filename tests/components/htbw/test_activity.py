@@ -23,6 +23,7 @@ from custom_components.htbw.consent import (
     DeletionStatus,
     apply_decision,
     record_deletion_result,
+    record_learning,
 )
 from custom_components.htbw.const import STORE_TRUST
 from custom_components.htbw.posture_control import stored_postures
@@ -280,6 +281,10 @@ async def test_voice_consent_and_trackers_are_part_of_a_persons_activity(
             actor=actor,
             at=at(2),
         )
+    learning = copy.deepcopy(trust)
+    record_learning(learning, ALEX, on=True, at=at(3), actor=actor, basis="self")
+    with patch("custom_components.htbw.activity.trust_content", return_value=learning):
+        assert (await _found(home.alex))[0] == ("learning_on", None, "you")
     tracker = next(k for k, raw in trust["identity_evidence"].items() if raw["person"] == ALEX)
     withdraw(trust, [tracker], actor="home_assistant", at=at(3), basis="tracker_removed")
     key = apply_decision(

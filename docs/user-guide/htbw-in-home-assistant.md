@@ -351,9 +351,8 @@ approval**. The choice appears under **Operational Trust** on the Setup page whe
 - **Signed in to the app, or with a PIN on a shared tablet or kiosk,** it is certain who is asking. That is enough for
   every level.
 - **On a voice assistant** BehavesWell goes by the devices people allowed under **Device Trackers** and by their
-  [voice](#recognize-voices). Devices alone, or a voice alone, reach **Moderate** at most. **High** takes both: a device in
-  the room and a High voice match. **Very High** takes two devices in the room and a Very High match. Something with a 2nd
-  approval can't be asked by voice yet. When nobody is recognized, the request counts as Guest, who is never given something that confirms who
+  [voice](#recognize-voices). Devices alone, or a voice alone, reach **Moderate** at most. **High** and **Very High** take
+  both: see [how sure it is](#recognize-voices). Something with a 2nd approval can't be asked by voice yet. When nobody is recognized, the request counts as Guest, who is never given something that confirms who
   is asking.
 
 On your own page in **People**, or that of someone you are the caretaker of, **Setup** shows this for you: the most a voice
@@ -528,12 +527,15 @@ A Place's Overview shows its presence sensors and Device Detectors under **Room 
   trackers for personal devices, from Private BLE Device and the Home Assistant app, and says which integration
   each comes from; **Show all** lists every other one. See [Set up room tracking](room-tracking.md). For each, tick **Use this to
   help recognize me and explain what happened**, then say how reliably it shows where you are, from *Low: often
-  left somewhere else* to *Very High: always worn or carried*. The box is available only for a tracker that
+  left somewhere else* to *Very High: always worn or carried*. Keep Very High for something that is never lent or left
+  behind: with a Very High voice match, it lets a voice request reach Very High. The box is available only for a tracker that
   reports which room it is in, for example through Bermuda BLE Trilateration; Home or Away is not enough. **What do you
   call it?** is the name you use to ask Assist where it is. Select **Save Device Trackers** when you are done; it is
   available once something has changed. Only
   the person or their caretaker can see and choose this. The box is used for **Where you probably are**,
   **Who is probably here** and knowing who asks a voice assistant; asking Assist where your own device is works without it.
+  On a voice assistant, "Where is my phone?" is answered once the home is Moderately sure it's you. **Things with a
+  tracker** in Entire Home doesn't change that: it is for things that are on no person, such as a bag or a pet's collar.
 - **PIN for shared screens**: 4 to 8 digits that tell Assist who you are on a shared tablet. Only the person can set it,
   or their caretaker if they have one. An administrator can remove it but never sees it. See
   [Ask BehavesWell in Assist](#ask-behaveswell-in-assist).
@@ -625,8 +627,8 @@ preferred.
 - **On a voice assistant** BehavesWell looks at which allowed devices are in that room and, once
   [set up](#recognize-voices), at whose voice it is. The request is then that person's, with their role, their own
   calendar and mail, and their devices. Devices alone count as Moderate at most.
-  - If devices of two people are there, or one of the person's devices is in another room, nobody is picked and the request
-    is Guest's, unless a voice tells who it is.
+  - If devices of two people are there, or the person's most reliable device is in another room, nobody is picked and the
+    request is Guest's, unless a voice tells who it is.
   - **A visitor without a device can't be noticed.** If you are in the room, a visitor's request can be taken for yours.
     Set anything you don't want said aloud then, such as your calendar, to **High**.
   - The voice assistant must be assigned to an Area in Home Assistant.
@@ -644,17 +646,38 @@ Needs the App, and at least one person with a [Voiceprint](#voice-enrollment). A
 What you say still goes to the service you chose, which turns it into words. BehavesWell passes a copy to the App on your
 own system, which compares it with every Voiceprint. The sound is then forgotten.
 
-| What BehavesWell finds | How sure it is |
-|---|---|
-| Your voice matches High or Very high, and a device of yours is in the room | High; with two such devices and a Very high match it can be Very high |
-| Your voice matches, but no device says where you are | Moderate at most |
-| Your voice matches, but your device is in another room | One level lower |
-| Your voice doesn't match well, but only your devices are in the room | Moderate, as without voices |
-| It clearly isn't your voice, although only your devices are there; or two voices fit equally well | Nobody: the request is Guest's |
+**How sure it is** comes from two things: how well your voice matched, and how reliable you said your best device in the
+room is. Each counts Low 20, Moderate 30, High 40 or Very High 50. The average decides the level:
+
+| Your voice matched | Your best device in the room | How sure it is |
+|---|---|---|
+| Very High (50) | Very High (50) | Very High |
+| Very High (50) | High (40) | High, because 45 is less than 50 |
+| High (40) | High or Very High | High |
+| High (40) | Moderate (30) | Moderate |
+| Moderate (30) | Any | Moderate |
+| Low (20) | Any | Low |
+| Any above Low | None | Moderate at most |
+| Not compared, because you aren't enrolled or the App is off | Any above Low | Moderate at most |
+
+- It is never surer than your voice match, because somebody else could be wearing your watch.
+- More devices in the room never lower it. Only the best one counts.
+- A device in **another room** lowers it by one level, but only when you rated it above Low and at least as reliable as
+  your best one in the room. With your watch on, a phone you left elsewhere doesn't matter.
+- If that other room's presence sensor detects nobody, the device there is ignored. So is one in the room you ask from.
+- When it clearly isn't your voice, although only your devices are there, or when two people fit equally well, nobody is
+  recognized and the request is Guest's.
 
 Ask **"Who am I?"** on a voice assistant to hear who it thinks you are and how well your voice matched. Short requests are
 harder to recognize. If the App is off or slow, requests still work, only without the voice. To stop, set
-**Speech-to-text** back to your service. Everyday requests don't change your Voiceprint yet.
+**Speech-to-text** back to your service.
+
+**Learn from everyday requests.** Your Voiceprint changes from what you ask only if you turn this on, under **Voice
+Identity** on your own Setup page. It needs Voice Evidence App 0.7.0. A request is added only when your voice matched High
+or better, a device of yours is in the room and nobody else's is. Your ten enrollment phrases always stay, with the latest
+30 added phrases. No sound is kept. To undo it, open **Train your voiceprint** and select **Take out added phrases**. If you
+train again and select **Keep these phrases**, they replace what was learned. It ends when your voice consent ends, and after
+a restored backup it waits until you confirm that consent.
 
 **The fallback.** A request BehavesWell refuses is never passed on. One it doesn't recognize is passed on only if the person
 asking may use everything that assistant can reach, because BehavesWell can't check what it does. If not, BehavesWell says

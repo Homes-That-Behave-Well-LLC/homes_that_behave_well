@@ -48,6 +48,7 @@ from homeassistant.util import dt as dt_util
 from .authorization import linked_person_id
 from .commissioning import merged_by_area, merged_record, parse_merged
 from .const import MERGED_ID_PREFIX
+from .evidence_points import points, request_level
 from .function_permissions import (
     OPERATION_VIEW,
     OPERATIONS,
@@ -77,6 +78,7 @@ from .tracker_evidence import (
     SENSOR_DOMAIN,
     current_room,
     device_group,
+    device_names,
     may_see_trackers,
     person_state,
     reports_room,
@@ -86,10 +88,8 @@ from .tracker_evidence import (
 )
 from .tracker_records import tracker_permissions
 
-# The most a voice request is believed to be somebody's because their devices are there (DL-289).
-VOICE_LIMIT = BAND_MODERATE
-
 REMEMBERED = timedelta(minutes=2)
+JUST_LOST = timedelta(seconds=30)
 # Any Room, for what evidence could show at best.
 _SOMEWHERE = "somewhere"
 TRAIL_KEPT = timedelta(minutes=5)
@@ -113,7 +113,7 @@ ROOM_PRESENCE_POLICY = FusionPolicy(
                 Source.DEVICE: SourceRule(
                     ceiling=3,
                     alone=2,
-                    ages=((timedelta(seconds=30), 0), (REMEMBERED, 2)),
+                    ages=((JUST_LOST, 0), (REMEMBERED, 2)),
                     reliabilities={
                         BAND_LOW: 1,
                         BAND_MODERATE: 2,
@@ -405,88 +405,73 @@ def best_readings(hass: HomeAssistant, entry: HTBWConfigEntry, person_id: str) -
     ]
 
 
-def devices_reach(readings: list[Reading], at: datetime) -> str | None:
-    """The most those devices alone can make of a voice request."""
-    if not readings:
-        return None
-    _, band = probable_rooms(readings[0].person_id, readings, {_SOMEWHERE: None}, at)
-    return min(band, VOICE_LIMIT, key=_BANDS.index) if band is not None else None
+@dataclass(frozen=True, slots=True)
+class DevicesSeen:
+    """The points of a Person's best device in a Place, and of their best one elsewhere."""
+
+    here: int = 0
+    elsewhere: int = 0
 
 
-def device_observations(
+def devices_seen(
     hass: HomeAssistant, entry: HTBWConfigEntry, area_id: str | None
-) -> list[Observation]:
-    """What each allowed device says about its Person being in this Area's Place (DL-293).
+) -> dict[str, DevicesSeen]:
+    """What each Person's allowed devices say about them being in this Area's Place (DL-296).
 
-    One that is somewhere else speaks against it; one that is nowhere says nothing.
+    One in a Room whose sensors detect nobody was left there, so it says nothing; nor does one
+    that is nowhere. One that lost its Room, or keeps switching, counts two levels less.
     """
     trust = trust_content(entry.runtime_data.stores)
     if area_id is None or trust is None:
-        return []
+        return {}
     at = dt_util.utcnow()
     try:
         readings = _readings(hass, entry.runtime_data.room_trail, trust, at)
     except ValueError:
-        return []
-    here = _place(entry, area_id)
+        return {}
+    place = _place(entry, area_id)
     empty = {
-        room: _detected(hass, entry, None, trust, room) == DETECTED_NOBODY
-        for room in {r.room for r in readings if r.room in here and r.room is not None}
+        room
+        for room in {r.room for r in readings if r.room is not None}
+        if _detected(hass, entry, None, trust, room) == DETECTED_NOBODY
     }
-    return [
-        Observation(
-            Source.DEVICE,
-            observed_at=reading.since or at,
-            person_id=reading.person_id,
-            condition=Condition.OBSERVED if reading.room else Condition.NOT_OBSERVED,
-            contradicts=reading.room is not None and reading.room not in here,
-            correlation=reading.group,
-            degraded=reading.switching or empty.get(reading.room or "", False),
-            reliability=reading.reliability,
+    found: dict[str, DevicesSeen] = {}
+    for reading in readings:
+        if reading.room is None or reading.room in empty:
+            continue
+        lost = reading.since is not None and at - reading.since > JUST_LOST
+        counted = points(reading.reliability, fewer=2 if lost or reading.switching else 0)
+        seen = found.get(reading.person_id, DevicesSeen())
+        found[reading.person_id] = (
+            DevicesSeen(max(seen.here, counted), seen.elsewhere)
+            if reading.room in place
+            else DevicesSeen(seen.here, max(seen.elsewhere, counted))
         )
-        for reading in readings
-    ]
+    return found
+
+
+def told_by_devices(seen: Mapping[str, DevicesSeen]) -> CurrentIdentity:
+    """Who is speaking to a voice device, as far as allowed devices tell (DL-289, DL-296).
+
+    Somebody only when exactly one Person is probably there: one whose more reliable device is
+    elsewhere probably is too. Devices show who is there, not who speaks, so they never give more
+    than Moderate. A visitor without a device is never seen. Anything unclear is nobody.
+    """
+    nearby = [p for p, devices in seen.items() if devices.here >= max(devices.elsewhere, 1)]
+    if len(nearby) > 1:
+        return CurrentIdentity(IdentityState.AMBIGUOUS)
+    for person_id in nearby:
+        devices = seen[person_id]
+        if (band := request_level(0, devices.here, devices.elsewhere)) is not None:
+            return CurrentIdentity(IdentityState.KNOWN, person_id, band)
+    return CurrentIdentity()
 
 
 def recognized_in(
     hass: HomeAssistant, entry: HTBWConfigEntry, area_id: str | None
 ) -> CurrentIdentity:
-    """Who is speaking to a voice device in this Area, as far as allowed devices tell (DL-289).
-
-    ``speaker`` adds the voice to it (DL-293).
-
-    Somebody only when exactly one Person is probably in that Place and none of their devices is
-    anywhere else. Devices show who is there, not who speaks, so they never give more than
-    ``VOICE_LIMIT``. A visitor without a device is never seen. Anything unclear is nobody.
-    """
-    trust = trust_content(entry.runtime_data.stores)
-    if area_id is None or trust is None:
-        return CurrentIdentity()
-    at = dt_util.utcnow()
-    try:
-        readings = _readings(hass, entry.runtime_data.room_trail, trust, at)
-    except ValueError:
-        return CurrentIdentity()
-    here = _place(entry, area_id)
-    detected = {
-        room: _detected(hass, entry, None, trust, room)
-        for room in {r.room for r in readings if r.room is not None}
-    }
-    nearby: list[tuple[str, str | None]] = []
-    for person_id in sorted({r.person_id for r in readings}):
-        own = [r for r in readings if r.person_id == person_id]
-        theirs = {r.room for r in own if r.room is not None}
-        rooms, band = probable_rooms(
-            person_id, own, {room: detected[room] for room in detected if room in theirs}, at
-        )
-        if not here.isdisjoint(rooms):
-            nearby.append((person_id, band if theirs <= here else None))
-    if len(nearby) > 1:
-        return CurrentIdentity(IdentityState.AMBIGUOUS)
-    if not nearby or nearby[0][1] is None:
-        return CurrentIdentity()
-    person_id, band = nearby[0]
-    return CurrentIdentity(IdentityState.KNOWN, person_id, min(band, VOICE_LIMIT, key=_BANDS.index))
+    """``told_by_devices`` for this Area; ``speaker`` adds the voice to it (DL-293)."""
+    return told_by_devices(devices_seen(hass, entry, area_id))
 
 
 def room_presence_view(
@@ -520,10 +505,7 @@ def room_presence_view(
         area = areas.async_get_area(room) if room is not None else None
         return area.name if area is not None else None
 
-    def _label(entity_id: str) -> str:
-        state = hass.states.get(entity_id)
-        return state.name if state is not None else entity_id
-
+    names = device_names(hass, entry, person_id)
     others: dict[str, Any] | None = None
     if len(rooms) == 1:
         everyone = frozenset(r.person_id for r in readings)
@@ -542,7 +524,7 @@ def room_presence_view(
         "others": others,
         "trackers": [
             {
-                "name": _label(r.entity_id),
+                "name": names.get(r.entity_id, r.entity_id),
                 "room": _name(r.room),
                 "remembered": r.since is not None,
                 "switching": r.switching,
@@ -624,12 +606,12 @@ def place_presence_view(
         if not rooms or here.isdisjoint(theirs):
             continue
         trackers = []
+        names = device_names(hass, entry, person_id)
         for r in own:
-            state = hass.states.get(r.entity_id)
             area = areas.async_get_area(r.room) if r.room is not None else None
             trackers.append(
                 {
-                    "name": state.name if state is not None else r.entity_id,
+                    "name": names.get(r.entity_id, r.entity_id),
                     "room": area.name if area is not None else None,
                     "here": r.room in here,
                     "remembered": r.since is not None,

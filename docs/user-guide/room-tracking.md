@@ -114,7 +114,7 @@ Bermuda should then show an **Area** sensor for it with the name of a room.
 4. Under **What do you call it?**, type a simple name for it, such as *Watch*. You can then ask
    "Where is my watch?" *My Watch* and *Alex's Watch* work too.
 5. Say how reliably it shows where the person is: *Very High* for a watch that is always worn, *High* for a phone that is
-   nearly always carried.
+   nearly always carried. Don't choose *Very High* for something that is sometimes lent or left behind.
 6. Select **Save Device Trackers**.
 
 You don't need to add Bermuda's tracker for the same device. BehavesWell Core finds the room either way, and counts both as
@@ -129,8 +129,9 @@ one device.
 - **Ask Assist** "Where is my watch?", if BehavesWell Core is your assistant there. See
   [Ask BehavesWell in Assist](htbw-in-home-assistant.md#ask-behaveswell-in-assist).
 
-The levels are a likelihood, not proof. They also tell a voice assistant
-in that room who is asking, never surer than Moderate.
+The levels are a likelihood, not proof. The devices also help a voice assistant
+in that room tell who is asking: up to Moderate alone, and higher together with a
+[recognized voice](htbw-in-home-assistant.md#recognize-voices).
 
 ## If something isn't right
 

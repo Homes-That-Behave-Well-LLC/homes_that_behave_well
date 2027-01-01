@@ -17,6 +17,7 @@ a Voiceprint for the Person and BehavesWell may use it as eligible identity evid
                      "acting", "authority"}, ...],
         "capture": [{"index", "at", "actor", "acting", "caretaker", "channel",
                      "microphone", "device_id", "area_id"}, ...],
+        "learning": [{"event": "learning_on" | "learning_off", "at", "actor", "basis"}, ...],
         "deletion": null | {"status": "pending" | "deleted" | "failed" | "not_required",
                             "requested_at", "completed_at", "reason", "trigger"}}}}
 
@@ -78,6 +79,10 @@ SURFACE_VOICE_ENROLLMENT = "voice_enrollment"
 CHANNEL_BROWSER = "browser"
 CHANNEL_VOICE_ASSISTANT = "voice_assistant"
 CAPTURE = "capture"
+# Whether everyday requests may join the Voiceprint (DL-269, DL-297), newest last; absent is off.
+LEARNING = "learning"
+LEARNING_ON = "learning_on"
+LEARNING_OFF = "learning_off"
 _MICROPHONE_LENGTH = 120
 
 
@@ -152,6 +157,7 @@ class ConsentRecord:
     history: tuple[Mapping[str, Any], ...]
     deletion: Mapping[str, Any] | None
     capture: tuple[Any, ...] = ()
+    learning: tuple[Mapping[str, Any], ...] = ()
 
     @property
     def deletion_status(self) -> DeletionStatus | None:
@@ -200,7 +206,11 @@ def _record(key: Any, raw: Any) -> ConsentRecord:
         or not (deletion is None or isinstance(deletion, dict))
     ):
         raise ValueError("Malformed consent record")
-    capture = raw.get(CAPTURE)
+    capture, learning = raw.get(CAPTURE), raw.get(LEARNING, [])
+    if not isinstance(learning, list) or not all(
+        isinstance(e, dict) and e.get("event") in (LEARNING_ON, LEARNING_OFF) for e in learning
+    ):
+        raise ValueError("Malformed consent record")
     return ConsentRecord(
         key,
         person_id,
@@ -210,6 +220,7 @@ def _record(key: Any, raw: Any) -> ConsentRecord:
         tuple(history),
         deletion,
         tuple(capture) if isinstance(capture, list) else (),
+        tuple(learning),
     )
 
 
@@ -305,6 +316,7 @@ def apply_decision(
     if decision is not ConsentDecision.CONFIRM:
         # It describes one enrollment: a new one starts empty, and a deleted one keeps none.
         stored.pop(CAPTURE, None)
+        stored.pop(LEARNING, None)
     if decision is ConsentDecision.WITHDRAW and not existing.deletion_outstanding:
         # DL-43: withdrawal triggers deletion; the floor records that it was triggered.
         # A deletion already under way simply continues.
@@ -341,6 +353,34 @@ def record_capture(content: dict[str, Any], person_id: str, phrases: list[dict[s
     kept = {p["index"]: p for p in captured(record)}
     kept.update({p["index"]: p for p in phrases})
     stored[CAPTURE] = [kept[index] for index in sorted(kept)]
+
+
+def learning_on(record: ConsentRecord | None) -> bool:
+    """Whether everyday requests may join the Voiceprint: only as last chosen, under consent."""
+    return (
+        record is not None
+        and record.state is ConsentState.GRANTED
+        and bool(record.learning)
+        and record.learning[-1]["event"] == LEARNING_ON
+    )
+
+
+def record_learning(
+    content: dict[str, Any], person_id: str, *, on: bool, at: str, actor: str, basis: str
+) -> None:
+    """Record the choice beside the consent it rests on; the same choice again changes nothing."""
+    record = find(content, person_id)
+    if record is None or record.state is not ConsentState.GRANTED:
+        raise ConsentError(f"not_allowed_when_{current_state(record).value}")
+    if learning_on(record) is on:
+        return
+    event = {
+        "event": LEARNING_ON if on else LEARNING_OFF,
+        "at": at,
+        "actor": actor,
+        "basis": basis,
+    }
+    content[SECTION_CONSENT][record.key][LEARNING] = [*record.learning, event]
 
 
 def captured(record: ConsentRecord | None) -> list[dict[str, Any]]:
