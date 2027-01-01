@@ -329,6 +329,13 @@ Room Posture, general questions, the PIN and the fallback. Core 0.33.0 adds cale
   without one, it must play the house playlist where one is chosen (DL-303).
 - The house playlist must be chosen by an administrator from what the home itself may use, never from a Person's private
   playlists, and playing it must need the same permissions as other music (DL-303).
+- *Surprise me* must play one of Music Assistant's genres, chosen by chance, with the same permissions as other music
+  (DL-318).
+- Asked to pick music, the home's AI source must choose it and play it only through BehavesWell's own music tool. Asked only
+  what to listen to, it must name something and play nothing (DL-318).
+- A Person's favorites, playlist name and recent music requests may be given to the AI source only with such a request, only
+  for that Person known at Moderate or above, and only once they turned it on themselves. It must start off, nobody else may
+  be offered it, and it must never include another Person's or plays whose owner isn't known (DL-318).
 - Asked for the last song in a Place, the answer must come from Home Assistant's own history of its speakers, must need the
   same permissions as what is playing there, and must store nothing (DL-304).
 - It must never name a spoken message or the television as a song. While a song plays, it must tell that one from the one

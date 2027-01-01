@@ -36,6 +36,7 @@ from custom_components.htbw.assist_setup import AssistSetupError, async_add_to_a
 from custom_components.htbw.assist_tools import HANDLING
 from custom_components.htbw.const import STORE_TRUST
 from custom_components.htbw.home_resources import NamedResources
+from custom_components.htbw.music_words import Pick
 from custom_components.htbw.posture_control import PostureControlError
 from custom_components.htbw.websocket import (
     COMMAND_ASSIST_ADD,
@@ -652,6 +653,24 @@ async def test_the_ai_hears_a_name_only_from_whoever_chose_it(ai: House) -> None
     assert (await _pin(ai.sam, SAM, PIN))["success"]
     asked = await ai.say("Who am I?", "tablet")
     assert (await ai.say(PIN, "tablet", asked.window)).text.startswith("Thanks, Sammy.")
+
+
+async def test_a_pick_is_told_to_the_ai_with_whoever_asked(
+    ai: House, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """DL-318: only with a request to pick music, and as the Person who made it."""
+
+    async def _about(_hass: Any, _entry: Any, asker: Any, pick: Pick) -> str:
+        return f"{pick} for {asker.person_id}"
+
+    monkeypatch.setattr(assistant, "async_about", _about)
+    monkeypatch.setattr(
+        assistant, "picks", lambda _h, _e, text: Pick.PLAY if "Pick" in text else None
+    )
+    await ai.say("Pick something for me to listen to", "alex")
+    assert ai.told is not None and f"play for {ALEX}" in ai.told
+    await ai.say("Tell me a joke", "alex")
+    assert ai.told is None
 
 
 async def test_what_the_ai_cannot_do_is_never_said_in_its_own_code(ai: House) -> None:

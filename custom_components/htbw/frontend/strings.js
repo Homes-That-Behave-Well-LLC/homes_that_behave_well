@@ -579,6 +579,7 @@ export const STRINGS = Object.freeze({
       light_color: "Resume color",
       web_search: "Searches the web",
       by_name: "Called by name",
+      share_taste: "What I like is used when the home picks music",
       preferred_name: "Preferred name",
       assist_fallback: "Passed to when BehavesWell doesn't know",
       speech_to_text: "Speech-to-text service for voice recognition",
@@ -1972,6 +1973,13 @@ export const STRINGS = Object.freeze({
           label: "Don't start the music until the announcement has finished",
           help: "The music starts a few seconds later, and nothing is said over it.",
         }),
+      }),
+      taste: Object.freeze({
+        label: "Use what I like when the home picks music for me",
+        help:
+          "Say \"Pick something for me to listen to\". Your favorite songs, your playlist's name and what you asked for in the " +
+          "last 10 days are sent to the home's AI service with that request. Without this, it picks without knowing what you " +
+          "like. The favorites are your own only if your Home Assistant account is linked to your own Music Assistant user.",
       }),
       guest: Object.freeze({
         title: "Music",

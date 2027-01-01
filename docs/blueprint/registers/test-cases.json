@@ -4,8 +4,8 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1920,
-  "cited": 328,
+  "cases": 1925,
+  "cited": 333,
   "file_level_only": 1592
  },
  "entries": [
@@ -570,6 +570,27 @@
    "behaviour": "DL-291: their own agent, once they ask to be called by name; never at a shared screen.",
    "cites": [
     "DL-291"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_assist.py::test_a_pick_is_told_to_the_ai_with_whoever_asked",
+   "file": "tests/components/htbw/test_assist.py",
+   "runner": "pytest",
+   "behaviour": "DL-318: only with a request to pick music, and as the Person who made it.",
+   "cites": [
+    "DL-318"
    ],
    "components": [],
    "capabilities": [],
@@ -10349,6 +10370,69 @@
     "BW-REQ-0496",
     "BW-REQ-2633"
    ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_music.py::test_who_picks_the_music",
+   "file": "tests/components/htbw/test_music.py",
+   "runner": "pytest",
+   "behaviour": "DL-318: a pick is for the AI source; a surprise is BehavesWell's own.",
+   "cites": [
+    "DL-318"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_music.py::test_a_surprise_is_a_genre_by_chance",
+   "file": "tests/components/htbw/test_music.py",
+   "runner": "pytest",
+   "behaviour": "DL-318: as the household's own \"Surprise me\" always did.",
+   "cites": [
+    "DL-318"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_music.py::test_what_they_like_is_shared_only_when_they_chose_it",
+   "file": "tests/components/htbw/test_music.py",
+   "runner": "pytest",
+   "behaviour": "DL-318: their own favorites and requests, for a known Person who chose it.",
+   "cites": [
+    "DL-318"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -32109,6 +32193,27 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/my-playlist.test.mjs::DL-318: sharing what they like is theirs alone to choose",
+   "file": "tests/frontend/my-playlist.test.mjs",
+   "runner": "node:test",
+   "behaviour": "DL-318: sharing what they like is theirs alone to choose",
+   "cites": [
+    "DL-318"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/narrow-navigation.test.mjs::the wide header's navigation may shrink, so its own tab row scrolls instead of the page",
    "file": "tests/frontend/narrow-navigation.test.mjs",
    "runner": "node:test",
@@ -41973,7 +42078,7 @@
  ],
  "requirement_counts": {
   "REQUIREMENT": 499,
-  "UNRESOLVED": 774,
+  "UNRESOLVED": 779,
   "FEATURE-LEVEL ONLY": 647
  }
 }

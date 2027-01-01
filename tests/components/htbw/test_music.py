@@ -10,6 +10,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from types import ModuleType, SimpleNamespace
 from typing import Any
+from unittest.mock import Mock
 
 import pytest
 from homeassistant.config_entries import ConfigEntryState
@@ -23,6 +24,7 @@ from pytest_homeassistant.common import MockConfigEntry, MockModule, mock_integr
 
 from custom_components.htbw import (
     conversation,
+    music_picks,
     music_requests,
     music_source,
     room_audio,
@@ -32,7 +34,7 @@ from custom_components.htbw import (
 from custom_components.htbw.assist_requests import Asker, Reply, Result
 from custom_components.htbw.assist_tools import HANDLING, BehavesWellAPI, Handling
 from custom_components.htbw.const import STORE_TRUTH
-from custom_components.htbw.music_words import Act, MusicAsked, read_music
+from custom_components.htbw.music_words import Act, MusicAsked, Pick, read_music, read_pick
 from custom_components.htbw.policy_evaluation import CurrentIdentity, IdentityState
 from custom_components.htbw.room_volumes import Volumes
 from custom_components.htbw.websocket import (
@@ -511,6 +513,82 @@ async def test_their_own_music_needs_a_known_person(music: Music) -> None:
     for command in (get, {**save, "uri": None}):
         refused = await _call(house.alex, {**command, "person_id": "person.sam"})
         assert not refused["success"]
+
+
+def test_who_picks_the_music() -> None:
+    """DL-318: a pick is for the AI source; a surprise is BehavesWell's own."""
+    rooms = {"den": "den"}
+    for text in (
+        "Pick something for me to listen to",
+        "Please pick some music in the den",
+        "Play something I like",
+        "Find me something else to listen to",
+        "Play something else",
+    ):
+        assert read_pick(text, rooms) is Pick.PLAY, text
+        assert read_music(text, rooms) is None, text
+    for text in ("What should I listen to?", "Recommend some music", "Suggest an album for me"):
+        assert read_pick(text, rooms) is Pick.SUGGEST, text
+    for text in ("Play something", "Play Something by the Beatles", "Play jazz", "Play music"):
+        assert read_pick(text, rooms) is None, text
+        assert read_music(text, rooms) is not None, text
+    asked = read_music("Surprise me in the den", rooms)
+    assert asked is not None and asked.act is Act.SURPRISE and asked.room == "den" and asked.named
+
+
+async def test_a_surprise_is_a_genre_by_chance(music: Music) -> None:
+    """DL-318: as the household's own "Surprise me" always did."""
+    assert (await music.den("Surprise me")).text == "I couldn't find any genres in your music."
+    music.genres = ["Jazz"]
+    assert (await music.den("Surprise me")).text == "Playing Jazz in the Den."
+    assert music.last("play_media")["media_id"] == ["library://genre/Jazz"]
+    assert music.last("play_media")["shuffle"] is True
+    music.fails = {"genres"}
+    assert "isn't answering" in (await music.den("Surprise me")).text
+
+
+async def test_what_they_like_is_shared_only_when_they_chose_it(music: Music) -> None:
+    """DL-318: their own favorites and requests, for a known Person who chose it."""
+    house = music.sound.house  # noqa: F811
+    hass, entry = music.hass, house.entry
+    alex = Asker(ALEX, house.users["alex"], area_id=house.den)
+    music.library = [_raw("track", "Hello", "Adele", favorite=True), _raw("track", "Other", "X")]
+    music.found = [_raw("track", "Skyfall", "Adele")]
+
+    async def _about(asker: Asker, pick: Pick = Pick.PLAY) -> str:
+        return await music_picks.async_about(hass, entry, asker, pick) or ""
+
+    plain = await _about(alex)
+    assert "music tool" in plain and "Hello" not in plain
+    assert "don't play it" in await _about(alex, Pick.SUGGEST)
+    get = {"type": COMMAND_PLAYLIST_GET, "person_id": ALEX}
+    save = {"type": COMMAND_PLAYLIST_SAVE, "person_id": ALEX, "share_taste": True}
+    assert (await _ok(house.alex, get))["share_taste"] is False
+    # Not an administrator's to see or choose for somebody else.
+    assert "share_taste" not in await _ok(house.sam, get)
+    assert not (await _call(house.sam, save))["success"]
+    assert (await _ok(house.alex, save))["share_taste"] is True
+    empty, music.library = music.library, []
+    assert await _about(alex) == plain
+    music.library = empty
+    await music.den("Play Skyfall")
+    await hass.async_block_till_done()
+    told = await _about(alex)
+    assert "Hello by Adele" in told and "Skyfall by Adele" in told and "Other" not in told
+    assert music.users[-1] == house.users["alex"].id
+    for other in (
+        Asker(area_id=house.den, voice=True),
+        Asker(ALEX, voice=True, area_id=house.den, band="low"),
+        Asker("person.sam", house.users["sam"], area_id=house.den),
+    ):
+        assert await _about(other) == plain
+    with pytest.MonkeyPatch.context() as broken:
+        broken.setattr(music_picks, "requests_made", Mock(side_effect=ValueError))
+        told = await _about(alex)
+    assert "Hello by Adele" in told and "Skyfall" not in told
+    with pytest.MonkeyPatch.context() as broken:
+        broken.setattr(music_requests, "household_content", Mock(return_value={"concierge": 1}))
+        assert music_requests.chosen_by(entry, alex) is None
 
 
 async def test_what_is_playing_and_its_controls(music: Music) -> None:

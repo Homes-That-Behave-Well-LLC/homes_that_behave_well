@@ -65,6 +65,7 @@ from .music_history import async_last_song, keeps_history, song
 from .music_source import (
     Item,
     async_act,
+    async_any_genre,
     async_genre,
     async_library,
     async_move,
@@ -87,7 +88,9 @@ from .music_words import (
     TRACK,
     Act,
     MusicAsked,
+    Pick,
     read_music,
+    read_pick,
 )
 from .person_setup import household_content
 from .posture_control import household_catalog
@@ -123,6 +126,7 @@ _STARTING = {
     Act.HOUSE_PLAYLIST,
     Act.FAVORITES,
     Act.MORE_LIKE_THIS,
+    Act.SURPRISE,
 }
 _CHOOSING = {*_STARTING, Act.SHUFFLE_ON, Act.SHUFFLE_OFF, Act.MOVE, Act.FOLLOW}
 _ASKING = {Act.PLAYING, *PAST}
@@ -280,7 +284,7 @@ def _context(hass: HomeAssistant, asker: Asker) -> Context:
     return Context(user_id=asker.user.id if asker.user is not None else None)
 
 
-def _own_context(hass: HomeAssistant, asker: Asker) -> Context:
+def own_context(hass: HomeAssistant, asker: Asker) -> Context:
     """The known Person's own account, which has their favorites and private playlists."""
     person = hass.states.get(asker.person_id or "")
     account = person.attributes.get("user_id") if person is not None else None
@@ -304,6 +308,14 @@ def _chosen(entry: HTBWConfigEntry, asker: Asker | None) -> ConciergeProfile:
     known = asker is not None and _own(asker) is None
     key = person_key(asker.person_id or "") if asker is not None and known else KEY_GUEST
     return profiles(household_content(entry) or {}).get(key, NO_PROFILE)
+
+
+def chosen_by(entry: HTBWConfigEntry, asker: Asker) -> ConciergeProfile | None:
+    """What this Person chose; None unless it is known well enough who asks."""
+    try:
+        return _chosen(entry, asker) if _own(asker) is None else None
+    except ValueError:
+        return None
 
 
 # --- What is said (DL-302) ------------------------------------------------------------------
@@ -505,7 +517,7 @@ async def _async_play(
         if not house and (unknown := _own(asker)) is not None:
             return unknown
         # The house playlist was chosen from what the home itself may use.
-        context = Context() if house else _own_context(hass, asker)
+        context = Context() if house else own_context(hass, asker)
         if asked.act is Act.FAVORITES:
             liked = await async_library(
                 hass, context, TRACK, favorite=True, limit=_FAVORITES, order_by="random"
@@ -566,7 +578,12 @@ async def _async_play(
             title=f"Music like {_title(state) or 'what was playing'}",
             similar=True,
         )
-    item, answered = await _async_choose(hass, context, asked)
+    if asked.act is Act.SURPRISE:
+        # As the household's "Surprise me" always did: a genre by chance.
+        item, answered = await async_any_genre(hass)
+        asked = replace(asked, what="any genres", shuffle=True)
+    else:
+        item, answered = await _async_choose(hass, context, asked)
     if not answered:
         return Reply(Result.ANSWERED, _NOT_NOW)
     if item is None:
@@ -1018,6 +1035,7 @@ async def async_music(
         Act.MY_PLAYLIST,
         Act.HOUSE_PLAYLIST,
         Act.FAVORITES,
+        Act.SURPRISE,
         Act.LAST_PLAYED,
     ):
         # Nobody has to name the only Place with music. What is paused elsewhere counts only
@@ -1077,6 +1095,11 @@ def _room_names(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, str]:
     return {plain(n).removeprefix("the "): r.place_id for r in rooms(hass, entry) for n in r.names}
 
 
+def picks(hass: HomeAssistant, entry: HTBWConfigEntry, text: str) -> Pick | None:
+    """Whether the home is to pick the music itself."""
+    return read_pick(text, _room_names(hass, entry)) if offered(hass, entry) else None
+
+
 async def async_music_by_words(
     hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, text: str
 ) -> Reply:
@@ -1103,4 +1126,12 @@ async def async_music_named(
     return await async_music(hass, entry, asker, asked)
 
 
-__all__ = ["async_music", "async_music_by_words", "async_music_named", "offered"]
+__all__ = [
+    "async_music",
+    "async_music_by_words",
+    "async_music_named",
+    "chosen_by",
+    "offered",
+    "own_context",
+    "picks",
+]

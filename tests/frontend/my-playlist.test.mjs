@@ -102,3 +102,14 @@ test("DL-316: how soon music follows is a choice for each level, shown on the Ov
     assert.doesNotMatch(String(shown({ view: view() }, { guest: true })), /Follow Timing/);
   }
 });
+
+test("DL-318: sharing what they like is theirs alone to choose", () => {
+  assert.doesNotMatch(String(playlistCard({ view: view() })), /data-music-share/);
+  const state = { view: view({ share_taste: false }) };
+  assert.match(String(playlistCard(state)), /<input [^>]*data-music-share[^>]*>/);
+  assert.doesNotMatch(String(playlistCard(state)).match(/<input [^>]*data-music-share[^>]*>/)[0], / checked/);
+  assert.deepEqual(playlistChanges(state), {});
+  const draft = { ...state, draft: { share_taste: true } };
+  assert.deepEqual(playlistChanges(draft), { share_taste: true });
+  assert.match(String(playlistCard(draft)).match(/<input [^>]*data-music-share[^>]*>/)[0], / checked/);
+});

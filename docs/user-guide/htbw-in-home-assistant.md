@@ -573,6 +573,9 @@ A Place's Overview shows its presence sensors and Device Detectors under **Room 
     **Name the room** decide how much is said.
   - **Don't start the music until the announcement has finished**: the music then starts a few seconds later, with nothing
     said over it.
+  - **Use what I like when the home picks music for me** starts off, and only you see it, on your own page. With it, your favorite songs, your
+    playlist's name and what you asked for in the last 10 days go to your AI provider when you ask the home to pick music,
+    and with no other question.
   - **Follow Timing**: how long you must be in another room before [music that follows you](#music) comes along, from
     10 seconds to 5 minutes. There is one time for each level of how sure the home is that you're there: **High**,
     **Moderate** and **Low**. The Overview shows all three. Guest has no Follow Timing, because music can only follow someone the home knows.
@@ -718,6 +721,7 @@ stops the first one.
 | A genre, station, podcast or audiobook | "Play jazz" "Play my jazz station" "Play the news podcast" |
 | Just some music | "Play music" "Play the house playlist" |
 | Your own | "Play my playlist" or "Play my list" "Play my playlist and shuffle it" "Play my favorites" |
+| Let the home choose | "Surprise me" "Pick something for me to listen to" "Play something I like" "What should I listen to?" |
 | More | "Play more like this" "Play Hello next" "Shuffle the dinner playlist" |
 | Control | "Pause" "Resume" "Next" "Stop the music" "Louder" "Quieter" "Set the volume to 30" "Shuffle off" |
 | Another room | "Play jazz in the kitchen" "Move this music to the kitchen" |
@@ -731,7 +735,15 @@ stops the first one.
 - "Play music" continues paused music. Otherwise it plays your own playlist if the home knows who you are and you chose one,
   or else the **House playlist** from Guest's page. After "Stop", say "Resume" to go on where it stopped.
 - "My playlist" and "my favorites" need BehavesWell to know who you are. Favorites are your own only if your Home Assistant
-  user is linked to a user of your own in Music Assistant.
+  user is linked to a user of your own in Music Assistant. [Here is how](#music-users).
+- **Letting the home choose**: "Surprise me" plays one of your library's genres by chance. "Pick something for me to listen to"
+  has the home's AI choose, play it and say what it found, with your name if you chose **Refer to me by name**. "What should
+  I listen to?" only suggests something. The AI knows what you like only if you tick **Use what I like when the home picks
+  music for me** on your own page. These two need an AI source under Entire Home; "Surprise me" doesn't.
+- <a id="music-users"></a>**A Music Assistant user for each person**: each person signs in to Home Assistant with their own login
+  and opens **Music Assistant** from the sidebar once. That creates their user there and links it. They needn't be an
+  administrator. If nothing appears under **Settings → Users** in Music Assistant, check that **Allow user self-registration**
+  is on there. What each person marks as a favorite while signed in as themselves is then their own.
 - Each person chooses on their own page, under **My Music**, how much is said when they ask for music by voice, and whether
   the music waits for it. This counts once BehavesWell knows who is asking, for music in the room they are in. Otherwise the
   choices on Guest's page count. Problems and questions are always said, and Assist always shows the whole message.

@@ -3483,6 +3483,14 @@ class HtbwPanel extends HTMLElement {
       }
       return;
     }
+    if (target.matches("input[data-music-share]")) {
+      if (this._playlist && !this._playlist.pending) {
+        this._draftPlaylist({ share_taste: target.checked });
+        this._renderKeepingFocus();
+        this._guard.sync();
+      }
+      return;
+    }
     if (target.matches("input[data-music-talk]")) {
       if (this._playlist && !this._playlist.pending) {
         this._draftPlaylist({ talk: { ...this._playlist.draft?.talk, [target.dataset.musicTalk]: target.checked } });

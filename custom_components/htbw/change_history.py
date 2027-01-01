@@ -399,6 +399,8 @@ def _concierge(
         result.append(change("web_search", *searched, name=name))
     if old.by_name != new.by_name:
         result.append(change("by_name", old.by_name, new.by_name))
+    if old.share_taste != new.share_taste:
+        result.append(change("share_taste", old.share_taste, new.share_taste))
     if old.preferred_name != new.preferred_name:
         result.append(change("preferred_name", old.preferred_name, new.preferred_name))
     if old.playlist != new.playlist:

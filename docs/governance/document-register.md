@@ -2124,6 +2124,8 @@ bringing the total to 186: `../models/communication.md` and
 
 **Revised 2027-01-01 (what is playing in every room, DL-306; Issue #254).** No new Markdown file. `decision-ledger.md` records DL-306; `../contracts/concierge-contract.md` gains the obligation; `../user-guide/htbw-in-home-assistant.md` describes it. `../blueprint/release-1-implementation-baseline.md` is version 1.06.0.
 
+**Revised 2027-01-01 (music the home picks, DL-318; Issue #254).** No new Markdown file. `decision-ledger.md` records DL-318; `../contracts/concierge-contract.md` gains three clauses; `../user-guide/htbw-in-home-assistant.md` describes it and how each person gets a Music Assistant user. `../blueprint/release-1-implementation-baseline.md` is version 1.18.0.
+
 **Revised 2027-01-01 (music requests in Activity & Evidence, DL-307; Issues #234 and #254).** No new Markdown file. `decision-ledger.md` records DL-307; `../contracts/foundation-contract.md` gains four obligations; `../user-guide/htbw-in-home-assistant.md` describes them. `../blueprint/release-1-implementation-baseline.md` is version 1.07.0.
 
 **Revised 2027-01-01 (a Room's speakers together, DL-308; Issues #254, #256 and #257).** No new Markdown file. `decision-ledger.md` records DL-308; `../contracts/room-configuration-contract.md` gains four obligations and `../contracts/continuity-contract.md` one; `../user-guide/htbw-in-home-assistant.md` describes them. `../blueprint/release-1-implementation-baseline.md` is version 1.08.0.

@@ -1615,6 +1615,13 @@ async def _async_send_playlist(
                 if msg["person_id"] is not None
                 else {}
             ),
+            # Only theirs to choose, so nobody else is offered it (DL-318).
+            **(
+                {"share_taste": held.share_taste}
+                if msg["person_id"] is not None
+                and linked_person_id(hass, connection.user) == msg["person_id"]
+                else {}
+            ),
             "choices": None if found is None else [{"uri": p.uri, "name": p.name} for p in found],
         },
     )
@@ -1657,6 +1664,7 @@ async def ws_playlist_get(
             probatio.Required("moderate"): probatio.In(FOLLOW_CHOICES),
             probatio.Required("low"): probatio.In(FOLLOW_CHOICES),
         },
+        probatio.Optional("share_taste"): bool,
     }
 )
 @websocket_api.ws_require_user(allow_system_user=False)
@@ -1674,6 +1682,11 @@ async def ws_playlist_save(
     changes: dict[str, Any] = {"music_talk": msg["talk"]} if "talk" in msg else {}
     if "follow_after" in msg:
         changes["follow_after"] = msg["follow_after"]
+    if "share_taste" in msg:
+        if linked_person_id(hass, connection.user) != msg["person_id"]:
+            connection.send_error(msg["id"], ERR_NOT_ADMIN, "This is not available")
+            return
+        changes["share_taste"] = msg["share_taste"]
     if "uri" in msg:
         changes["playlist"] = None
     if msg.get("uri") is not None:

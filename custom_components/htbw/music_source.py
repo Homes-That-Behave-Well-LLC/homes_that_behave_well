@@ -14,6 +14,7 @@ its speakers with Home Assistant's own ``media_player.join``.
 from __future__ import annotations
 
 import logging
+import random
 from dataclasses import dataclass
 from typing import Any
 
@@ -235,6 +236,19 @@ async def async_genre(hass: HomeAssistant, name: str) -> Item | None:
     except Exception:  # noqa: BLE001 - nothing it does is promised
         _LOGGER.debug("Music Assistant's genres couldn't be read", exc_info=True)
     return None
+
+
+async def async_any_genre(hass: HomeAssistant) -> tuple[Item | None, bool]:
+    """One of Music Assistant's genres by chance, and whether they could be read at all."""
+    try:
+        found = await _client(hass).music.get_library_genres(  # type: ignore[union-attr]
+            content_type="music", hide_empty=True
+        )
+        genres = [Item("genre", str(g.uri), str(g.name)) for g in found if g.uri]
+    except Exception:  # noqa: BLE001 - nothing it does is promised
+        _LOGGER.debug("Music Assistant's genres couldn't be read", exc_info=True)
+        return None, False
+    return (random.choice(genres) if genres else None), True  # noqa: S311
 
 
 def in_sync(hass: HomeAssistant, members: list[str]) -> dict[str, set[str]] | None:

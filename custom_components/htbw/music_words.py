@@ -28,6 +28,7 @@ class Act(StrEnum):
     HOUSE_PLAYLIST = "house_playlist"
     MY_PLAYLIST = "my_playlist"
     FAVORITES = "favorites"
+    SURPRISE = "surprise"  # A genre by chance (DL-318).
     MORE_LIKE_THIS = "more_like_this"
     RESUME = "resume"
     PAUSE = "pause"
@@ -45,6 +46,13 @@ class Act(StrEnum):
     MOVE = "move"
     FOLLOW = "follow"
     UNFOLLOW = "unfollow"
+
+
+class Pick(StrEnum):
+    """What is wanted of the home's AI source: to play what it picks, or only to say it."""
+
+    PLAY = "play"
+    SUGGEST = "suggest"
 
 
 # Short words that mean the music only while there is some ("stop", "next").
@@ -134,6 +142,11 @@ _SIMPLE: tuple[tuple[str, Act], ...] = (
     (r"play my (?:play ?list|list|music)", Act.MY_PLAYLIST),
     (r"play the (?:house|home|household) playlist", Act.HOUSE_PLAYLIST),
     (
+        r"surprise me(?: with (?:some |a )?(?:music|song|genre|something))?"
+        r"|play (?:me )?(?:a surprise|something random|(?:a )?random (?:music|genre))",
+        Act.SURPRISE,
+    ),
+    (
         r"play|(?:play|put on)(?: some| the| a little)? music"
         r"|(?:play|put on) (?:something|anything)",
         Act.MUSIC,
@@ -159,6 +172,21 @@ _UNFOLLOW = re.compile(
     rf"|(?:have |make |let )?{_IT} (?:should )?stays? (?:right )?here"
 )
 _WHERE = r"(?:in|on|to|into|at|for)"
+_SOME = r"(?:something|some music|music|a song|an album|an artist|some songs)"
+_PICKS: tuple[tuple[str, Pick], ...] = (
+    (
+        rf"(?:pick|choose|find|select) (?:me )?{_SOME}(?: else)?(?: (?:for me|for us))?"
+        r"(?: (?:to (?:listen to|play|hear)|(?:that )?(?:i|we)(?: would| will| might| may)? like))?"
+        rf"|play (?:me )?{_SOME} (?:else|(?:that |you think )?(?:i|we)"
+        r"(?: would| will| might| may)? (?:like|enjoy|love))",
+        Pick.PLAY,
+    ),
+    (
+        r"what (?:music )?(?:should|could|can) (?:i|we) (?:listen to|play)"
+        rf"|(?:recommend|suggest) (?:me )?{_SOME}(?: else)?(?: for me)?(?: to (?:listen to|play))?",
+        Pick.SUGGEST,
+    ),
+)
 _MIXED = re.compile(
     r"(?:\s+(?:shuffled|on shuffle|with shuffle(?: on)?)"
     r"|,?\s+(?:and |then |and then )shuffle(?: (?:it|them))?)$",
@@ -228,6 +256,12 @@ def _to_play(said: str) -> MusicAsked | None:
     )
 
 
+def read_pick(text: str, rooms: Mapping[str, str]) -> Pick | None:
+    """Whether the home is to pick the music, which is for its AI source (DL-318)."""
+    words = plain(_room_at_end(_said(text), rooms)[1])
+    return next((pick for pattern, pick in _PICKS if re.fullmatch(pattern, words)), None)
+
+
 def read_music(text: str, rooms: Mapping[str, str]) -> MusicAsked | None:
     """What was asked of the music, or None. ``rooms`` gives a Place for each plain name."""
     said = _said(text)
@@ -265,17 +299,17 @@ def read_music(text: str, rooms: Mapping[str, str]) -> MusicAsked | None:
             return MusicAsked(act, room=room, shuffle=shuffle or own != words, named=True)
     for pattern, act in _SIMPLE:
         if re.fullmatch(pattern, words) is not None:
-            named = act in PAST or bool(
+            named = act in {*PAST, Act.SURPRISE} or bool(
                 re.search(r"music|song|track|album|playlist|radio|podcast|play", words)
             )
             return MusicAsked(act, room=room, named=named)
     level = _LEVEL.fullmatch(words)
     if level is not None and "volume" in words.split() and int(level["level"]) <= 100:
         return MusicAsked(Act.VOLUME, room=room, level=int(level["level"]), named=True)
-    asked = _to_play(said)
+    asked = _to_play(said) if read_pick(text, rooms) is None else None
     if asked is None:
         return None
     return replace(asked, room=room, shuffle=shuffle or asked.shuffle)
 
 
-__all__ = ["BARE", "PAST", "SEARCHED", "Act", "MusicAsked", "read_music"]
+__all__ = ["BARE", "PAST", "SEARCHED", "Act", "MusicAsked", "Pick", "read_music", "read_pick"]

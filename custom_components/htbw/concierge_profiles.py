@@ -14,6 +14,7 @@ Each Person's Concierge configuration and the Guest profile's are household conf
                    "playlist": {"uri", "name"}, (left out: no playlist of their own, DL-301)
                    "music_talk": {"say", "music", "room", "first": bool}, (left out: DL-302)
                    "follow_after": {"high", "moderate", "low": int}, (left out: DL-316)
+                   "share_taste": true,       (left out: kept from the AI source, DL-318)
                    "changed": {"at", "actor"}}},
         "guest": {the same; "minor_instructions" is always null, no names; its playlist is the
                   house playlist (DL-303)} | absent,
@@ -72,6 +73,7 @@ _WEB, _BY_NAME, _NAME = "web_search", "by_name", "preferred_name"
 _PLAYLIST = "playlist"
 _TALK = "music_talk"
 _FOLLOW = "follow_after"
+_SHARE = "share_taste"
 # Seconds in another Room before music that follows them comes along (DL-313).
 FOLLOW_CHOICES = (10, 20, 30, 45, 60, 120, 180, 300)
 # What was chosen by the number of devices reads as the level they reached (DL-316).
@@ -131,6 +133,7 @@ class ConciergeProfile:
     playlist: Mapping[str, str] | None = None
     talk: MusicTalk = MusicTalk()
     follow: FollowAfter = FollowAfter()
+    share_taste: bool = False
 
     def may_search(self, key: str, *, minor: bool) -> bool:
         """Whether this Person's, or Guest's, Concierge may search where the Home allows it."""
@@ -204,7 +207,7 @@ def _is_follow(value: Any) -> bool:
 
 def _profile(raw: Any) -> ConciergeProfile:
     if not isinstance(raw, dict) or set(raw) - {
-        *(_WEB, _BY_NAME, _NAME, _PLAYLIST, _TALK, _FOLLOW)
+        *(_WEB, _BY_NAME, _NAME, _PLAYLIST, _TALK, _FOLLOW, _SHARE)
     } != {
         *_TEXT_FIELDS,
         "voice",
@@ -222,6 +225,7 @@ def _profile(raw: Any) -> ConciergeProfile:
     if (
         not isinstance(raw.get(_WEB, False), bool)
         or not isinstance(raw.get(_BY_NAME, False), bool)
+        or not isinstance(raw.get(_SHARE, False), bool)
         or (_NAME in raw and not _is_name(raw[_NAME]))
         or (_PLAYLIST in raw and not _strings(raw[_PLAYLIST], {"uri", "name"}))
         or (_TALK in raw and not _is_talk(raw[_TALK]))
@@ -238,6 +242,7 @@ def _profile(raw: Any) -> ConciergeProfile:
         raw.get(_PLAYLIST),
         MusicTalk(**raw.get(_TALK, {})),
         FollowAfter(**{_BY_DEVICES.get(k, k): v for k, v in raw.get(_FOLLOW, {}).items()}),
+        raw.get(_SHARE, False),
     )
 
 
@@ -257,7 +262,12 @@ def profiles(content: Mapping[str, Any]) -> dict[str, ConciergeProfile]:
     result = {person_key(person_id): _profile(raw) for person_id, raw in people.items()}
     if "guest" in section:
         result[KEY_GUEST] = guest = _profile(section["guest"])
-        if guest.by_name or guest.preferred_name or guest.follow != FollowAfter():
+        if (
+            guest.by_name
+            or guest.preferred_name
+            or guest.share_taste
+            or guest.follow != FollowAfter()
+        ):
             raise ValueError("Malformed Guest profile")
     return result
 
@@ -322,9 +332,10 @@ def apply_profile(
         _PLAYLIST,
         _TALK,
         _FOLLOW,
+        _SHARE,
     }:
         raise ConciergeError(ERR_INVALID)
-    personal = {"minor_instructions", _BY_NAME, _NAME, _FOLLOW}
+    personal = {"minor_instructions", _BY_NAME, _NAME, _FOLLOW, _SHARE}
     if key == KEY_GUEST and set(changes) & personal:
         raise ConciergeError(ERR_INVALID)
     held = profiles(content).get(key, NO_PROFILE)
@@ -336,6 +347,7 @@ def apply_profile(
     chosen: dict[str, Any] = {
         _WEB: held.web_search,
         _BY_NAME: held.by_name or None,
+        _SHARE: held.share_taste or None,
         _NAME: held.preferred_name,
         _PLAYLIST: held.playlist,
         _TALK: asdict(held.talk) if held.talk != MusicTalk() else None,
@@ -346,7 +358,7 @@ def apply_profile(
         "minor_instructions": DEFAULT_MINOR_INSTRUCTIONS,
     }
     for field, value in changes.items():
-        if field in (_WEB, _BY_NAME):
+        if field in (_WEB, _BY_NAME, _SHARE):
             if value is not None and not isinstance(value, bool):
                 raise ConciergeError(ERR_INVALID)
             chosen[field] = value if field == _WEB else value or None

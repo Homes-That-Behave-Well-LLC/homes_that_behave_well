@@ -51,7 +51,8 @@ from .concierge_profiles import KEY_GUEST, agents, person_key
 from .conversation_agents import FUNCTION_AI_CONVERSATION, async_sync_agents, called
 from .function_permissions import OPERATION_CONTROL
 from .models import HTBWConfigEntry
-from .music_requests import async_music_by_words
+from .music_picks import async_about
+from .music_requests import async_music_by_words, picks
 from .person_lifecycle import ACTOR_HOME_ASSISTANT
 from .person_setup import household_content
 from .room_audio import async_answer_in_place
@@ -361,6 +362,13 @@ class BehavesWellAssistant(conversation.ConversationEntity):
                 )
         if self._heard_news.get(conversation_id) == (asker.person_id, asker.band):
             about.append(_HEARD_NEWS)
+        pick = picks(self.hass, self.entry, text)
+        # Their taste goes only to their own agent, never to Guest's (DL-318).
+        known = asker if agent is not None else replace(asker, person_id=None, band=None)
+        if pick is not None and (
+            (told := await async_about(self.hass, self.entry, known, pick)) is not None
+        ):
+            about.append(told)
         if asker.voice:
             about.append("The answer is read aloud: no links, lists or markup.")
         if agent is None and asker.band is not None:
@@ -394,6 +402,8 @@ class BehavesWellAssistant(conversation.ConversationEntity):
             return Reply(Result.UNKNOWN)
         # Only where the music was all there was to it: anything more is the AI source's to say.
         aloud = handling.aloud if handling.calls == 1 else None
+        if pick is not None and aloud:
+            aloud = None  # What was picked is the answer, unless they chose to hear nothing.
         return Reply(Result.ANSWERED, answer or "Done.", aloud=aloud)
 
     async def _async_pass_on(

@@ -29,7 +29,7 @@ function waits(state) {
   return { ...state.view.follow_after, ...state.draft?.follow_after };
 }
 
-// Only what differs from what is saved: { uri, talk, follow_after }.
+// Only what differs from what is saved: { uri, talk, follow_after, share_taste }.
 export function playlistChanges(state) {
   const changes = {};
   if (!state?.view?.offered) {
@@ -46,7 +46,14 @@ export function playlistChanges(state) {
   if (view.follow_choices && WAITS.some((name) => waits(state)[name] !== view.follow_after[name])) {
     changes.follow_after = waits(state);
   }
+  if (typeof view.share_taste === "boolean" && shares(state) !== view.share_taste) {
+    changes.share_taste = shares(state);
+  }
   return changes;
+}
+
+function shares(state) {
+  return state.draft?.share_taste ?? state.view.share_taste;
 }
 
 export function playlistDirty(state) {
@@ -75,6 +82,14 @@ function followChoice(state, pending) {
   return html`<div class="concierge-field" role="group" aria-labelledby="music-follow-title"><p class="setup-label" id="music-follow-title">${W.title}</p>${WAITS.map(row)}<p class="subject-meta" id="music-follow-help">${W.help}</p></div>`;
 }
 
+// Whether the AI source may know what they like when it picks music for them (DL-318).
+function tasteChoice(state, pending) {
+  if (typeof state.view.share_taste !== "boolean") {
+    return "";
+  }
+  return html`<div class="concierge-field"><label class="care-permission" for="music-share-taste"><input type="checkbox" id="music-share-taste" data-music-share aria-describedby="music-share-taste-help"${shares(state) ? html` checked` : ""}${pending ? html` disabled` : ""}> <span class="setup-value">${T.taste.label}</span></label><p class="subject-meta" id="music-share-taste-help">${T.taste.help}</p></div>`;
+}
+
 // ``state``: { view, draft, pending, error, saved } for this Person's page, or Guest's.
 export function playlistCard(state, { guest = false } = {}) {
   if (!state?.view?.offered) {
@@ -101,7 +116,7 @@ export function playlistCard(state, { guest = false } = {}) {
     "my-playlist-title",
     words.title,
     words.intro,
-    html`<div class="field-row"><label for="my-playlist">${words.label}</label><select id="my-playlist" class="care-select" data-my-playlist aria-describedby="my-playlist-help"${pending ? html` disabled` : ""}><option value=""${value ? "" : html` selected`}>${T.notChosen}</option>${options}</select></div><p class="subject-meta" id="my-playlist-help">${words.help}</p>${note ? html`<p class="notice" data-playlist-note>${note}</p>` : ""}${talkChoices(state, pending, words.talk)}${followChoice(state, pending)}${outcome}<p class="care-actions"><button type="button" class="button accent" data-action="playlist-save"${idle}>${T.save}</button> <button type="button" class="button plain" data-action="playlist-cancel"${idle}>${T.cancel}</button></p>`,
+    html`<div class="field-row"><label for="my-playlist">${words.label}</label><select id="my-playlist" class="care-select" data-my-playlist aria-describedby="my-playlist-help"${pending ? html` disabled` : ""}><option value=""${value ? "" : html` selected`}>${T.notChosen}</option>${options}</select></div><p class="subject-meta" id="my-playlist-help">${words.help}</p>${note ? html`<p class="notice" data-playlist-note>${note}</p>` : ""}${talkChoices(state, pending, words.talk)}${tasteChoice(state, pending)}${followChoice(state, pending)}${outcome}<p class="care-actions"><button type="button" class="button accent" data-action="playlist-save"${idle}>${T.save}</button> <button type="button" class="button plain" data-action="playlist-cancel"${idle}>${T.cancel}</button></p>`,
   );
 }
 
