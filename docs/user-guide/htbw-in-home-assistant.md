@@ -681,7 +681,8 @@ Needs Home Assistant's **Music Assistant** integration. After adding it, select 
   the music waits for it. This counts once BehavesWell knows who is asking, for music in the room they are in. Otherwise the
   choices on Guest's page count. Problems and questions are always said, and Assist always shows the whole message.
 - **The last song**: "What was the last song played in the den?" It names the song, when it ended and, if one is playing now,
-  that one too. It looks in Home Assistant's own history, for up to 10 days; BehavesWell keeps no list of what you play.
+  that one too. It looks in Home Assistant's own history, for up to 10 days; BehavesWell keeps no list of what you play. If it says that Home Assistant isn't keeping a history,
+  see [Troubleshooting](#history).
 - **Moving music** takes the whole queue along. In the room you want it in, say "Move the music here". If music is playing in
   more than one other room, name the room it comes from: "Move the music from the den to the kitchen". If music is already playing in the other room, nothing moves and it says so.
   Music started with AirPlay or a speaker's own app can't be moved, because Music Assistant doesn't have it. Ask for it by name
@@ -917,6 +918,18 @@ Problems you can fix appear under **Settings** > **System** > **Repairs**:
 | **External Storage is read-only** | Check the storage's own permissions. |
 | **External Storage write failed** | Check free space and connectivity on the storage. |
 | **External Storage's BehavesWell Core folder could not be verified** | This can happen after restoring an old backup onto newer storage; open a bug report if it does not clear on its own. |
+
+### History
+
+"What was the last song played in the den?" and where a lost thing was last seen come from Home Assistant's own history.
+Most homes have it, because `default_config:` in `configuration.yaml` turns it on. If yours has neither that nor
+`history:`, add this line, with no spaces in front of it, and restart Home Assistant:
+
+```yaml
+history:
+```
+
+The history starts empty, so give it a few songs first.
 
 ### After restoring a backup
 

@@ -5,6 +5,7 @@ Synthetic speakers that do what Home Assistant's media_player actions say, and n
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass, field
 from datetime import timedelta
 from pathlib import Path
@@ -667,3 +668,21 @@ async def test_a_speaker_that_goes_while_lowered_is_left_alone(sound: Sound) -> 
     await sound.satellite("listening")
     await sound.satellite("idle")
     assert sound.level() == 0.4
+
+
+async def test_a_long_answer_is_not_said_twice(
+    sound: Sound, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """BW-REQ-2618: some speakers report back only once all of it has been said."""
+    monkeypatch.setattr(room_audio, "PLAY_LIMIT", 0.05)
+
+    async def _slow(call: ServiceCall) -> None:
+        sound.did.append(("play", call.data["entity_id"], dict(call.data)))
+        await asyncio.sleep(0.3)
+
+    sound.hass.services.async_register("media_player", "play_media", _slow)
+    assert _said(await sound.ask()) == ""
+    assert [d[0] for d in sound.did].count("play") == 1
+    # A speaker that never reports back: the voice assistant says it after all.
+    monkeypatch.setattr(room_audio, "_seconds", lambda _text: 0.0)
+    assert _said(await sound.ask()) != ""

@@ -354,14 +354,16 @@ async def async_answer_in_place(
         return False
     audio = _audio(entry, place_id)
     audio.answering = True
-    _end_after(hass, entry, place_id, audio, PLAY_LIMIT + _seconds(text))
+    # Music Assistant's players report back only once all of it has been said.
+    limit = PLAY_LIMIT + _seconds(text)
+    _end_after(hass, entry, place_id, audio, limit)
     try:
         media = _speech(hass, assistant, text)
     except HomeAssistantError, ValueError:
         said = [False]
     else:
         said = await asyncio.gather(
-            *(_async_say(hass, entry, audio, s, media, volumes.announce) for s in speakers)
+            *(_async_say(hass, entry, audio, s, media, volumes.announce, limit) for s in speakers)
         )
     if not any(said):
         audio.answering = False
@@ -399,6 +401,7 @@ async def _async_say(
     speaker: str,
     media: str,
     announce: int,
+    limit: float,
 ) -> bool:
     found = er.async_get(hass).async_get(speaker)
     # Where an announcement has a volume of its own, the music keeps its lowered one.
@@ -410,7 +413,7 @@ async def _async_say(
         if extra is None:
             async with audio.lock:
                 await _async_set(hass, entry, audio, speaker, announce / 100)
-        async with asyncio.timeout(PLAY_LIMIT):
+        async with asyncio.timeout(limit):
             await hass.services.async_call(
                 MEDIA_PLAYER_DOMAIN,
                 SERVICE_PLAY_MEDIA,

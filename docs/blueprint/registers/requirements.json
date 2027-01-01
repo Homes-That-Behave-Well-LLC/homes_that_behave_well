@@ -202577,6 +202577,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [
+    "tests/components/htbw/test_room_volumes.py::test_a_long_answer_is_not_said_twice",
     "tests/components/htbw/test_room_volumes.py::test_the_answer_is_on_the_speaker_and_the_device_is_quiet",
     "tests/components/htbw/test_room_volumes.py::test_the_device_answers_when_the_speaker_cannot",
     "tests/components/htbw/test_room_volumes.py::test_the_voice_is_that_of_the_devices_own_assistant",
