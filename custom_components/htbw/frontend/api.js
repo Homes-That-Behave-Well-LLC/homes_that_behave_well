@@ -251,8 +251,8 @@ export function setPlacePosture(hass, areaId, postureId) {
 }
 
 // One of a Place's three volumes (DL-300); resolves with them all as they are now.
-export function setPlaceVolume(hass, areaId, volume, value) {
-  return hass.callWS({ type: "htbw/places/volumes/set", area_id: areaId, volume, value });
+export function setPlaceVolume(hass, areaId, volume, value, speaker = null) {
+  return hass.callWS({ type: "htbw/places/volumes/set", area_id: areaId, volume, value, ...(speaker ? { speaker } : {}) });
 }
 
 // The level or the color one light comes back to (DL-305); resolves with them all.

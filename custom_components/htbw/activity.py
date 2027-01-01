@@ -436,7 +436,19 @@ def _volumes(
             ACTOR_BEHAVESWELL if learned else raw["user"],
             name=raw["volume"],
             basis=BASIS_LEARNED if learned else None,
-            changes=(change(f"volume_{raw['volume']}", raw["was"], raw["now"]),),
+            changes=(
+                change(
+                    f"volume_{raw['volume']}",
+                    raw["was"],
+                    raw["now"],
+                    # Whose it is, where a Room uses several together (DL-308).
+                    name=(
+                        state.name
+                        if (state := hass.states.get(raw.get("speaker", ""))) is not None
+                        else raw.get("speaker")
+                    ),
+                ),
+            ),
         )
 
 

@@ -134,6 +134,8 @@ Volume holds what was set by hand or learned, and for lights in Core 0.45.0 (DL-
 - A Merged Place has a music, duck and message volume of its own. They start as the average of its Rooms',
   are changed and learned for the Merged Place only, and end at Unmerge; each Room keeps its own
   throughout (DL-301).
+- Where a Room uses its speakers together, each must have a Resume Volume of its own, set by hand or learned with the
+  balance they have then, and the Room's must be their average (DL-308).
 
 ### Moving music between Places (DL-301)
 

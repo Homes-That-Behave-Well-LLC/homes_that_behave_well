@@ -26,7 +26,7 @@ again, or stops playing, before then.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import asdict, dataclass, field, replace
 from datetime import UTC, datetime
 from typing import Any
@@ -52,6 +52,7 @@ from .commissioning import (
     union_groups,
 )
 from .const import (
+    MERGED_ID_PREFIX,
     STORE_TRUTH,
     InteractionFunction,
     ReferenceType,
@@ -63,7 +64,7 @@ from .function_permissions import (
     FunctionOutcome,
     evaluate_function,
 )
-from .interaction import ROLE_SOURCES, project_role
+from .interaction import ROLE_SOURCES, project_role, role_together
 from .learned_behavior import learning_for
 from .models import HTBWConfigEntry
 from .music_source import player_named
@@ -106,6 +107,8 @@ class Volumes:
     resume: int | None = None
     duck: int = 50
     announce: int = 40
+    # Each speaker's own Resume Volume, where a Room uses several together (DL-308).
+    speakers: Mapping[str, int] = field(default_factory=dict)
 
 
 @dataclass(slots=True)
@@ -149,15 +152,19 @@ def _level(value: Any) -> bool:
 def _parse(raw: Any) -> Volumes:
     if not (
         isinstance(raw, dict)
-        and set(raw) == {*VOLUMES, "history"}
+        and set(raw) - {"speakers"} == {*VOLUMES, "history"}
         and (raw["resume"] is None or _level(raw["resume"]))
         and _level(raw["duck"])
         and _level(raw["announce"])
         and isinstance(raw["history"], list)
-        and all(isinstance(e, dict) and set(e) == _EVENT_FIELDS for e in raw["history"])
+        and all(
+            isinstance(e, dict) and set(e) - {"speaker"} == _EVENT_FIELDS for e in raw["history"]
+        )
+        and isinstance(speakers := raw.get("speakers", {}), dict)
+        and all(isinstance(s, str) and _level(n) for s, n in speakers.items())
     ):
         raise ValueError("Malformed Room volumes")
-    return Volumes(raw["resume"], raw["duck"], raw["announce"])
+    return Volumes(raw["resume"], raw["duck"], raw["announce"], dict(speakers))
 
 
 def truth_section(entry: HTBWConfigEntry, name: str) -> Mapping[str, Any] | None:
@@ -216,12 +223,17 @@ async def _write(
     entry: HTBWConfigEntry,
     place_id: str,
     volume: str,
-    value: int,
+    value: int | Mapping[str, int],
     *,
     user: str | None,
     learned: bool,
     check: Callable[[], None],
+    of: Iterable[str] = (),
 ) -> None:
+    """Save one volume, or Resume Volumes by speaker, whose average is then the Room's.
+
+    ``of``: every speaker the Room uses together.
+    """
     stores = entry.runtime_data.stores
     store = None if stores is None else stores.stores.get(STORE_TRUTH)
     if stores is None or store is None or store.condition is not StoreCondition.READY:
@@ -236,22 +248,30 @@ async def _write(
             held = _held(entry, section, place_id)
         except ValueError as err:
             raise RoomVolumeError(ERR_UNAVAILABLE) from err
-        was = getattr(held, volume)
-        if was == value:
+        # What is different: for which speaker, what it was and is.
+        changes: list[tuple[str | None, int | None, int]]
+        if isinstance(value, int):
+            changes = [(None, getattr(held, volume), value)]
+            new = replace(held, **{volume: value})  # type: ignore[arg-type]
+        else:
+            changes = [(s, held.speakers.get(s, held.resume), n) for s, n in value.items()]
+            speakers = {**held.speakers, **value}
+            levels = [n for s in of if (n := speakers.get(s, held.resume)) is not None]
+            new = replace(held, resume=_average(levels), speakers=speakers)
+        changes = [c for c in changes if c[1] != c[2]]
+        if not changes:
             return
+        event = {"at": datetime.now(UTC).isoformat(), "user": user, "learned": learned}
+        events = [
+            {**event, "volume": volume, "was": was, "now": now}
+            | ({"speaker": speaker} if speaker is not None else {})
+            for speaker, was, now in changes
+        ]
         history = section[place_id]["history"] if place_id in section else []
-        event = {
-            "at": datetime.now(UTC).isoformat(),
-            "user": user,
-            "learned": learned,
-            "volume": volume,
-            "was": was,
-            "now": value,
-        }
-        section[place_id] = {
-            **asdict(replace(held, **{volume: value})),
-            "history": [*history, event][-HISTORY_LIMIT:],
-        }
+        data = asdict(new)
+        if not data["speakers"]:
+            del data["speakers"]
+        section[place_id] = {**data, "history": [*history, *events][-HISTORY_LIMIT:]}
 
     result = await stores.async_commit(STORE_TRUTH, _apply)
     if not result.verified:
@@ -282,7 +302,12 @@ def _speaker(hass: HomeAssistant, holders: list[Holder]) -> str | None:
 
 
 def _entity(hass: HomeAssistant, name: str, reference: str) -> str | None:
-    if FIELD_REFERENCES[name][1] is not ReferenceType.DEVICE_ID:
+    return speaker_entity(hass, FIELD_REFERENCES[name][1], reference)
+
+
+def speaker_entity(hass: HomeAssistant, kind: ReferenceType, reference: str) -> str | None:
+    """A speaker's entity, by it or by its device; None where a device has none, or several."""
+    if kind is not ReferenceType.DEVICE_ID:
         return reference
     players = [
         e.entity_id
@@ -292,25 +317,76 @@ def _entity(hass: HomeAssistant, name: str, reference: str) -> str | None:
     return players[0] if len(players) == 1 else None
 
 
-def place_speakers(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> dict[str, str]:
-    """Every speaker a Place uses, each with whose level it has: a Room's, or the Place's.
+def _chosen(hass: HomeAssistant, holder: Holder) -> list[str]:
+    """The speaker a Room uses, or those it uses together (DL-308)."""
+    both = role_together(
+        hass,
+        InteractionFunction.SPOKEN_RESPONSE_OUTPUT,
+        union_groups([holder]),
+        holder.assignments,
+    )
+    speakers = [s for name, reference in both if (s := _entity(hass, name, reference))]
+    if speakers:
+        return list(dict.fromkeys(speakers))
+    one = _speaker(hass, [holder])
+    return [one] if one is not None else []
 
-    A Merged Place uses the speaker chosen in each of its Rooms (DL-301). Unreadable setup has
-    no speaker.
+
+def chosen_speakers(
+    hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str, *, grouped: bool = True
+) -> dict[str, str]:
+    """Every speaker the household chose for a Place, each with whose level it has.
+
+    A Merged Place uses those chosen in each of its Rooms (DL-301). ``grouped`` False leaves
+    out all but the first of those a Room uses together: apart they would echo.
+    ``ValueError`` and its like where the setup is unreadable.
     """
-    try:
-        holders = _holders(hass, entry, place_id)
-        if placements(household_content(entry) or {}).get(CAPABILITY, SCOPE_PLACE) != SCOPE_PLACE:
-            return {}
-    except KeyError, TypeError, ValueError:
+    holders = _holders(hass, entry, place_id)
+    if placements(household_content(entry) or {}).get(CAPABILITY, SCOPE_PLACE) != SCOPE_PLACE:
         return {}
     found: dict[str, str] = {}
     for holder in holders:
-        if (speaker := _speaker(hass, [holder])) is not None:
+        speakers = _chosen(hass, holder)
+        for speaker in speakers if grouped else speakers[:1]:
             found.setdefault(speaker, holder.key)
-    if not found and (speaker := _speaker(hass, holders)) is not None:
-        found[speaker] = place_id
+    if not found and (one := _speaker(hass, holders)) is not None:
+        found[one] = place_id
     return found
+
+
+def place_speakers(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> dict[str, str]:
+    """Every speaker a Place uses now, each with whose level it has: a Room's, or the Place's.
+
+    Those one Room uses together are all used once their group works. Unreadable setup has no
+    speaker.
+    """
+    try:
+        return chosen_speakers(
+            hass, entry, place_id, grouped=speaker_group(hass, entry, place_id) is not None
+        )
+    except KeyError, TypeError, ValueError:
+        return {}
+
+
+def room_together(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> list[str]:
+    """The speakers one Room uses together (DL-308); empty where it uses one, or none."""
+    if place_id.startswith(MERGED_ID_PREFIX):
+        return []
+    try:
+        speakers = list(chosen_speakers(hass, entry, place_id))
+    except KeyError, TypeError, ValueError:
+        return []
+    return speakers if len(speakers) > 1 else []
+
+
+def resume_of(
+    hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str, speaker: str
+) -> int | None:
+    """One speaker's Resume Volume: its own where its Room uses several, else the Room's."""
+    volumes = room_volumes(entry, place_id)
+    if speaker in volumes.speakers and speaker in room_together(hass, entry, place_id):
+        return volumes.speakers[speaker]
+    return volumes.resume
 
 
 def other_speakers(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> list[str]:
@@ -332,7 +408,7 @@ def other_speakers(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -
 def speaker_group(
     hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str
 ) -> tuple[str, str] | None:
-    """BehavesWell's own group for a Merged Place: its identifier and its entity, while it works."""
+    """BehavesWell's own group for a Place: its identifier and its entity, while it works."""
     for group_id, held in (truth_section(entry, SECTION_SPEAKER_GROUPS) or {}).items():
         if isinstance(held, dict) and held.get("place") == place_id:
             player = player_named(hass, group_id)
@@ -341,7 +417,7 @@ def speaker_group(
 
 
 def place_speaker(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> str | None:
-    """What a Place is heard on, by entity_id: its speaker, or the group of a Merged Place's."""
+    """What a Place is heard on, by entity_id: its speaker, or its speakers' group."""
     speakers = place_speakers(hass, entry, place_id)
     if len(speakers) > 1 and (group := speaker_group(hass, entry, place_id)) is not None:
         return group[1]
@@ -393,11 +469,21 @@ def volumes_view(
         volumes = room_volumes(entry, place_id)
     except ValueError:
         return {"available": False}
-    return {
+    view = {
         "available": True,
         "can_control": can_control,
-        **asdict(volumes),
+        **{name: getattr(volumes, name) for name in VOLUMES},
     }
+    if together := room_together(hass, entry, place_id):
+        view["speakers"] = [
+            {
+                "id": s,
+                "name": state.name if (state := hass.states.get(s)) is not None else s,
+                "resume": volumes.speakers.get(s, volumes.resume),
+            }
+            for s in together
+        ]
+    return view
 
 
 async def async_set_volume(
@@ -407,20 +493,35 @@ async def async_set_volume(
     place_id: str,
     volume: str,
     value: int,
+    speaker: str | None = None,
 ) -> None:
-    """Change one of a Place's volumes (control of the speaker). ``RoomVolumeError``."""
-    if volume not in VOLUMES or not _level(value):
+    """Change one of a Place's volumes (control of the speaker). ``RoomVolumeError``.
+
+    ``speaker``: the one whose own Resume Volume it is, where a Room uses several together.
+    """
+    if volume not in VOLUMES or not _level(value) or (speaker and volume != "resume"):
         raise RoomVolumeError(ERR_INVALID)
 
     def _check() -> None:
         if not _may(hass, entry, user, OPERATION_CONTROL):
             raise RoomVolumeError(ERR_NOT_AUTHORIZED)
-        if place_speaker(hass, entry, place_id) is None:
+        if place_speaker(hass, entry, place_id) is None or (
+            speaker is not None and speaker not in room_together(hass, entry, place_id)
+        ):
             raise RoomVolumeError(ERR_NO_SPEAKER)
 
     _check()
     # Asked again as it is saved: the speaker or the permission may have changed.
-    await _write(entry, place_id, volume, value, user=user.id, learned=False, check=_check)
+    await _write(
+        entry,
+        place_id,
+        volume,
+        value if speaker is None else {speaker: value},
+        user=user.id,
+        learned=False,
+        check=_check,
+        of=room_together(hass, entry, place_id),
+    )
 
 
 # --- Learning ---------------------------------------------------------------------------
@@ -501,8 +602,20 @@ async def _async_learn(
     place_id = _place_of(hass, entry, speaker)
     if place_id is None or learning_for(household_content(entry), CAPABILITY) is None:
         return
+    # Speakers used together keep the balance they have now, each its own level.
+    together = room_together(hass, entry, place_id)
+    levels = {s: n for s in together if (n := _percent(hass.states.get(s))) is not None}
     try:
-        await _write(entry, place_id, "resume", level, user=user, learned=True, check=lambda: None)
+        await _write(
+            entry,
+            place_id,
+            "resume",
+            levels or level,
+            user=user,
+            learned=True,
+            check=lambda: None,
+            of=together,
+        )
     except RoomVolumeError:
         # Nothing was learned; the Resume Volume stays as it was and the next change counts.
         return

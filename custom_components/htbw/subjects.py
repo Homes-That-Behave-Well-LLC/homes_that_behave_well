@@ -60,7 +60,7 @@ from .const import (
 from .environment import area_environment, merged_environment
 from .foundation import reference_exists
 from .home_resources import NamedResources, owner_offers
-from .interaction import ROLE_SOURCES, project_role
+from .interaction import ROLE_SOURCES, project_role, role_together
 from .models import HTBWConfigEntry, RoomInteractionFunctionAssignment
 from .person_setup import household_content
 from .placement import entity_place, placements
@@ -181,10 +181,14 @@ def _function_summary(
         missing = False
         if selected is not None:
             missing = not reference_exists(hass, FIELD_REFERENCES[selected[0]][1], selected[1])
+        # Used together by one Room (DL-308): a choice like any other.
+        both = role_together(hass, function, groups, assignments) if len(holders) == 1 else []
+        if both:
+            missing = any(not reference_exists(hass, FIELD_REFERENCES[f][1], r) for f, r in both)
         summary[function.value] = {
-            "count": int(selected is not None),
+            "count": int(selected is not None or bool(both)),
             "missing": int(missing),
-            "choose": selected is None and len(candidates) > 1,
+            "choose": selected is None and not both and len(candidates) > 1,
         }
     return summary
 

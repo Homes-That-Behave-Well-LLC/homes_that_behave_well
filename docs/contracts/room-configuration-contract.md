@@ -269,6 +269,16 @@ the current Posture is operational state, not configuration.
   for, and each must play the answer.
 - A Merged Place's page must say when its group isn't ready, and which speakers can't play along.
 
+### A Room's speakers together (DL-308)
+
+- A household must be able to use all of a Room's speakers together for answers and music, and that must be offered and
+  saved only while Music Assistant says all of them can play in sync, whatever their make. Otherwise Setup must say why not.
+- A Room whose speakers are used together must have one speaker group, which BehavesWell makes and names after the Area.
+  Music playing on one of them must continue on all.
+- Until that group works, only one of the Room's speakers must be used, and the page must say so.
+- When a Room's speakers are used apart again, music must go on on the speaker used then and the group must be removed.
+  While the Room is merged, its speakers must be in the Merged Place's group instead.
+
 ## The six questions Room Configuration answers
 
 1. What do you call this?

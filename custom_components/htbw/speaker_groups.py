@@ -1,13 +1,15 @@
-"""One speaker group for each Merged Place, made and removed by BehavesWell (DL-301).
+"""Speaker groups BehavesWell makes and removes, for Merged Places and Rooms (DL-301, DL-308).
 
 When Places are merged, BehavesWell has Music Assistant make a group of the speakers chosen in
 each Room, so that music and answers are heard on all of them together. Nobody sets anything up
 in Music Assistant. When they are unmerged the group is removed, and only ever one recorded here.
+A Room whose speakers the household chose to use together has one too, where Music Assistant says
+they can play in sync, until they are used apart or the Room is merged.
 
 .. code-block:: text
 
     htbw.truth: {"speaker_groups": {"<Music Assistant's identifier>": {
-        "place": "<merged_id>", "name": str, "members": [identifiers, in order],
+        "place": "<merged_id or area_id>", "name": str, "members": [identifiers, in order],
         "origin": "<identifier>" | null}}}
 
 - **Music from before the merge** is given to the group when one Room alone was playing some;
@@ -31,6 +33,7 @@ from homeassistant.components.media_player import ATTR_GROUP_MEMBERS
 from homeassistant.components.media_player import DOMAIN as MEDIA_PLAYER_DOMAIN
 from homeassistant.const import ATTR_ENTITY_ID, STATE_PLAYING
 from homeassistant.core import Context, HomeAssistant
+from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers.event import async_track_time_interval
 
 from .commissioning import merged_places
@@ -42,7 +45,9 @@ from .music_source import (
     async_move,
     async_remove_group,
     group_gone,
+    grouped_or_off,
     has_queue,
+    in_sync,
     player_for,
     player_id,
     player_named,
@@ -52,7 +57,10 @@ from .room_audio import async_restore, async_start_at_resume
 from .room_volumes import (
     SECTION_ROOM_VOLUMES,
     SECTION_SPEAKER_GROUPS,
+    active_place,
+    chosen_speakers,
     place_speakers,
+    room_together,
     speaker_group,
     truth_section,
 )
@@ -127,8 +135,20 @@ def _playing(hass: HomeAssistant, player: str | None) -> bool:
     return state is not None and state.state == STATE_PLAYING
 
 
+def _rooms(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, str]:
+    """The Rooms that use several speakers together now, by name; not one that is merged."""
+    areas = ar.async_get(hass)
+    return {
+        record.key: area.name
+        for record in entry.runtime_data.records
+        if (area := areas.async_get_area(record.key)) is not None
+        and active_place(entry, record.key) == record.key
+        and len(chosen_speakers(hass, entry, record.key)) > 1
+    }
+
+
 async def async_align(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:
-    """Make and remove groups until they are what the Merged Places need."""
+    """Make and remove groups until they are what the Places need."""
     async with entry.runtime_data.groups_lock:
         try:
             held = groups(entry)
@@ -138,15 +158,18 @@ async def async_align(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:
         if any(m is None for _, m in merged_places(entry)):
             return  # Unreadable: nothing is taken for gone.
         await _async_forget_volumes(entry, places)
+        try:
+            places |= (rooms := _rooms(hass, entry))
+            speakers = {p: chosen_speakers(hass, entry, p) for p in places}
+        except KeyError, TypeError, ValueError:
+            return
         hass.data[_KNOWN] = set(held)
         if source(hass) is None:
             return
         wanted = {}
         for place_id, name in places.items():
             members = tuple(
-                dict.fromkeys(
-                    m for s in place_speakers(hass, entry, place_id) if (m := player_id(hass, s))
-                )
+                dict.fromkeys(m for s in speakers[place_id] if (m := player_id(hass, s)))
             )
             if len(members) > 1:
                 wanted[place_id] = (name, members)
@@ -156,7 +179,10 @@ async def async_align(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:
                 continue
             kept.add(group.place_id)
         for place_id, (name, members) in wanted.items():
-            if place_id not in kept:
+            # In one Room, speakers out of sync would echo.
+            if place_id not in kept and (
+                place_id not in rooms or sync_problem(hass, list(speakers[place_id])) is None
+            ):
                 await _async_make(hass, entry, Group(place_id, name, members))
         hass.data[_KNOWN] = set(truth_section(entry, SECTION_SPEAKER_GROUPS) or {})
 
@@ -182,6 +208,10 @@ async def _async_keep(
         await async_restore(hass, entry, group.place_id)
     if not gone and player is not None and _playing(hass, player):
         origin = player_named(hass, group.origin) if group.origin is not None else None
+        if not group.place_id.startswith(MERGED_ID_PREFIX):
+            # Used apart again: it plays on in the Room, on the speaker used now.
+            now = next(iter(place_speakers(hass, entry, group.place_id)), None)
+            origin = player_for(hass, now) if now is not None else None
         if origin is None or not await async_move(hass, Context(), player, origin):
             stop = {ATTR_ENTITY_ID: player}
             await async_act(hass, Context(), MEDIA_PLAYER_DOMAIN, "media_stop", stop)
@@ -232,7 +262,7 @@ async def _async_forget_volumes(entry: HTBWConfigEntry, places: dict[str, str]) 
 
 
 async def async_new_music(hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str) -> None:
-    """New music was asked for in a Merged Place: it ends there, with the group."""
+    """New music was asked for in a Place with a group: it ends there, with the group."""
     try:
         held = next(((g, r) for g, r in groups(entry).items() if r.place_id == place_id), None)
     except ValueError:
@@ -263,17 +293,72 @@ async def async_remove_all(hass: HomeAssistant) -> None:
         await async_remove_group(hass, group_id)
 
 
+def _named(hass: HomeAssistant, speaker: str) -> str:
+    state = hass.states.get(speaker)
+    return state.name if state is not None else speaker
+
+
+def sync_problem(hass: HomeAssistant, speakers: list[str]) -> tuple[str, list[str]] | None:
+    """Why these can't play in sync, and which of them it is about; None when they can (DL-308).
+
+    ``music_assistant``: there is none. ``missing``: it doesn't have them. ``unknown``: it says
+    nothing now, as while they are grouped or off. ``apart``: they can't.
+    """
+    if source(hass) is None:
+        return "music_assistant", speakers
+    members = {s: m for s in speakers if (m := player_id(hass, s)) is not None}
+    if len(members) < len(speakers):
+        return "missing", [s for s in speakers if s not in members]
+    can = in_sync(hass, list(members.values()))
+    if can is None:
+        return "unknown", speakers
+    best: list[str] = []
+    for first in speakers:
+        fit = [first]
+        for other in speakers:
+            if all(members[other] in can[members[f]] for f in fit):
+                fit.append(other)
+        best = max(best, fit, key=len)
+    if len(best) == len(speakers):
+        return None
+    if unsure := [s for s in speakers if grouped_or_off(hass, members[s])]:
+        return "unknown", unsure
+    return "apart", speakers if len(best) == 1 else [s for s in speakers if s not in best]
+
+
+def together_choice(
+    hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str, speakers: list[str]
+) -> dict[str, Any] | None:
+    """Whether a Room may use all these speakers together, for Setup; None with fewer than two."""
+    if place_id.startswith(MERGED_ID_PREFIX) or len(speakers) < 2:
+        return None
+    chosen = room_together(hass, entry, place_id)
+    everyone = set(chosen) == set(speakers)
+    problem = None if everyone else sync_problem(hass, speakers)
+    return {
+        "chosen": [_named(hass, s) for s in chosen],
+        "all": everyone,
+        "offered": problem is None,
+        "reason": problem[0] if problem is not None else None,
+        "about": [_named(hass, s) for s in problem[1]] if problem is not None else [],
+    }
+
+
 def together_view(
     hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str
 ) -> dict[str, Any] | None:
-    """How a Merged Place's speakers work as one; None while it has fewer than two."""
-    speakers = place_speakers(hass, entry, place_id)
-    if not place_id.startswith(MERGED_ID_PREFIX) or len(speakers) < 2:
+    """How a Place's speakers work as one; None while it uses fewer than two together."""
+    merged = place_id.startswith(MERGED_ID_PREFIX)
+    speakers = (
+        list(place_speakers(hass, entry, place_id))
+        if merged
+        else room_together(hass, entry, place_id)
+    )
+    if len(speakers) < 2:
         return None
 
     def _name(speaker: str) -> str:
-        state = hass.states.get(speaker)
-        return state.name if state is not None else speaker
+        return _named(hass, speaker)
 
     group = speaker_group(hass, entry, place_id)
     state = hass.states.get(group[1]) if group is not None else None
@@ -290,6 +375,8 @@ def together_view(
         "grouped": group is not None,
         "left_out": left_out if source(hass) is not None else [],
         "music_assistant": source(hass) is not None,
+        # A Room's are used one at a time until its group works.
+        "until": None if merged else _name(speakers[0]),
     }
 
 
@@ -301,5 +388,7 @@ __all__ = [
     "async_new_music",
     "async_remove_all",
     "groups",
+    "sync_problem",
+    "together_choice",
     "together_view",
 ]

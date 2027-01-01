@@ -87,7 +87,7 @@ can enroll their voice. With a room tracker a person allows, it shows them which
 knows whose request it is when they ask a voice assistant there. With the App it also compares the voice. Chosen as Home Assistant's assistant, it answers in Assist and on voice devices: where something
 is, what a room's devices say, its Room Posture, calendars, mail counts, news, weather, shopping and to-do lists, and
 general questions, each by what the person's role allows. With Music Assistant it also plays music by request, in the room or
-wherever it is asked to, and moves it between rooms. Spoken answers play on the room's chosen speaker, with the
+wherever it is asked to, and moves it between rooms. Spoken answers play on the room's chosen speaker, or on all its speakers together where they can play in sync, with the
 music lowered meanwhile. The home can let its AI service search the web, and each person
 can ask to be called by name. It turns
 a room's lights, shades, fans and thermostat on, off, up and down by request, and each light comes back to the level it was

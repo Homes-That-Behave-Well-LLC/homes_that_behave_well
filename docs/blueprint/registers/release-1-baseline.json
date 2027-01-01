@@ -25,21 +25,21 @@
   {
    "n": 1,
    "metric": "Total active requirements",
-   "value": 2647,
+   "value": 2652,
    "source": "requirements.json",
    "rule": "status ACTIVE"
   },
   {
    "n": 2,
    "metric": "Release 1.0 requirements",
-   "value": 2610,
+   "value": 2615,
    "source": "requirements.json",
    "rule": "release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY)"
   },
   {
    "n": 3,
    "metric": "Release 1.0 requirements already implemented (in whole or part)",
-   "value": 1331,
+   "value": 1335,
    "source": "requirements.json implementation.status",
    "rule": "implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table)"
   },
@@ -53,7 +53,7 @@
   {
    "n": 5,
    "metric": "Requirements not yet implemented",
-   "value": 1117,
+   "value": 1118,
    "source": "this register",
    "rule": "delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency)"
   },
@@ -67,7 +67,7 @@
   {
    "n": 7,
    "metric": "Cross-cutting or shared requirements",
-   "value": 736,
+   "value": 740,
    "source": "this register",
    "rule": "mapped to more than one Release 1.0 work package"
   },
@@ -458,8 +458,8 @@
     "CAP-112"
    ],
    "release": "R1-FOUNDATION",
-   "requirements": 198,
-   "requirement_ids": "BW-REQ-0049 to BW-REQ-0075, BW-REQ-0091 to BW-REQ-0123, BW-REQ-0128 to BW-REQ-0144, BW-REQ-0146 to BW-REQ-0151, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1821 to BW-REQ-1824, BW-REQ-1828, BW-REQ-1830 to BW-REQ-1833, BW-REQ-1835 to BW-REQ-1836, BW-REQ-1917 to BW-REQ-1921, BW-REQ-1976, BW-REQ-2044 to BW-REQ-2090, BW-REQ-2242 to BW-REQ-2263, BW-REQ-2323 to BW-REQ-2328, BW-REQ-2336 to BW-REQ-2338, BW-REQ-2614 to BW-REQ-2615, BW-REQ-2617 to BW-REQ-2624",
+   "requirements": 202,
+   "requirement_ids": "BW-REQ-0049 to BW-REQ-0075, BW-REQ-0091 to BW-REQ-0123, BW-REQ-0128 to BW-REQ-0144, BW-REQ-0146 to BW-REQ-0151, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1821 to BW-REQ-1824, BW-REQ-1828, BW-REQ-1830 to BW-REQ-1833, BW-REQ-1835 to BW-REQ-1836, BW-REQ-1917 to BW-REQ-1921, BW-REQ-1976, BW-REQ-2044 to BW-REQ-2090, BW-REQ-2242 to BW-REQ-2263, BW-REQ-2323 to BW-REQ-2328, BW-REQ-2336 to BW-REQ-2338, BW-REQ-2614 to BW-REQ-2615, BW-REQ-2617 to BW-REQ-2624, BW-REQ-2654 to BW-REQ-2657",
    "contracts": [
     "docs/contracts/foundation-contract.md",
     "docs/contracts/room-configuration-contract.md"
@@ -724,8 +724,8 @@
     "CAP-008"
    ],
    "release": "R1-FOUNDATION",
-   "requirements": 237,
-   "requirement_ids": "BW-REQ-0049 to BW-REQ-0137, BW-REQ-0144, BW-REQ-0146 to BW-REQ-0151, BW-REQ-1136 to BW-REQ-1137, BW-REQ-1228 to BW-REQ-1234, BW-REQ-1243 to BW-REQ-1245, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1338 to BW-REQ-1344, BW-REQ-1348 to BW-REQ-1354, BW-REQ-1777 to BW-REQ-1778, BW-REQ-1812 to BW-REQ-1814, BW-REQ-1821 to BW-REQ-1856, BW-REQ-1859 to BW-REQ-1894, BW-REQ-2264 to BW-REQ-2272, BW-REQ-2323 to BW-REQ-2328, BW-REQ-2336 to BW-REQ-2338, BW-REQ-2614 to BW-REQ-2615, BW-REQ-2617 to BW-REQ-2624",
+   "requirements": 241,
+   "requirement_ids": "BW-REQ-0049 to BW-REQ-0137, BW-REQ-0144, BW-REQ-0146 to BW-REQ-0151, BW-REQ-1136 to BW-REQ-1137, BW-REQ-1228 to BW-REQ-1234, BW-REQ-1243 to BW-REQ-1245, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1338 to BW-REQ-1344, BW-REQ-1348 to BW-REQ-1354, BW-REQ-1777 to BW-REQ-1778, BW-REQ-1812 to BW-REQ-1814, BW-REQ-1821 to BW-REQ-1856, BW-REQ-1859 to BW-REQ-1894, BW-REQ-2264 to BW-REQ-2272, BW-REQ-2323 to BW-REQ-2328, BW-REQ-2336 to BW-REQ-2338, BW-REQ-2614 to BW-REQ-2615, BW-REQ-2617 to BW-REQ-2624, BW-REQ-2654 to BW-REQ-2657",
    "contracts": [
     "docs/contracts/room-configuration-contract.md"
    ],
@@ -880,8 +880,8 @@
     "CAP-113"
    ],
    "release": "R1-FOUNDATION",
-   "requirements": 284,
-   "requirement_ids": "BW-REQ-0049 to BW-REQ-0123, BW-REQ-0128 to BW-REQ-0137, BW-REQ-0144, BW-REQ-0146 to BW-REQ-0214, BW-REQ-1136 to BW-REQ-1137, BW-REQ-1141 to BW-REQ-1142, BW-REQ-1144 to BW-REQ-1146, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1338 to BW-REQ-1344, BW-REQ-1348 to BW-REQ-1354, BW-REQ-1774 to BW-REQ-1775, BW-REQ-1777 to BW-REQ-1778, BW-REQ-1821 to BW-REQ-1856, BW-REQ-1859 to BW-REQ-1864, BW-REQ-1875 to BW-REQ-1892, BW-REQ-1902 to BW-REQ-1916, BW-REQ-2323 to BW-REQ-2328, BW-REQ-2336 to BW-REQ-2338, BW-REQ-2614 to BW-REQ-2615, BW-REQ-2617 to BW-REQ-2624",
+   "requirements": 288,
+   "requirement_ids": "BW-REQ-0049 to BW-REQ-0123, BW-REQ-0128 to BW-REQ-0137, BW-REQ-0144, BW-REQ-0146 to BW-REQ-0214, BW-REQ-1136 to BW-REQ-1137, BW-REQ-1141 to BW-REQ-1142, BW-REQ-1144 to BW-REQ-1146, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1338 to BW-REQ-1344, BW-REQ-1348 to BW-REQ-1354, BW-REQ-1774 to BW-REQ-1775, BW-REQ-1777 to BW-REQ-1778, BW-REQ-1821 to BW-REQ-1856, BW-REQ-1859 to BW-REQ-1864, BW-REQ-1875 to BW-REQ-1892, BW-REQ-1902 to BW-REQ-1916, BW-REQ-2323 to BW-REQ-2328, BW-REQ-2336 to BW-REQ-2338, BW-REQ-2614 to BW-REQ-2615, BW-REQ-2617 to BW-REQ-2624, BW-REQ-2654 to BW-REQ-2657",
    "contracts": [
     "docs/contracts/contextual-vocabulary-contract.md",
     "docs/contracts/room-configuration-contract.md"
@@ -1823,8 +1823,8 @@
     "CAP-070"
    ],
    "release": "R1-COMMITTED",
-   "requirements": 125,
-   "requirement_ids": "BW-REQ-0321 to BW-REQ-0394, BW-REQ-1389 to BW-REQ-1396, BW-REQ-1455 to BW-REQ-1464, BW-REQ-1560 to BW-REQ-1573, BW-REQ-1984 to BW-REQ-1990, BW-REQ-2422 to BW-REQ-2426, BW-REQ-2430, BW-REQ-2625 to BW-REQ-2628, BW-REQ-2642, BW-REQ-2647",
+   "requirements": 126,
+   "requirement_ids": "BW-REQ-0321 to BW-REQ-0394, BW-REQ-1389 to BW-REQ-1396, BW-REQ-1455 to BW-REQ-1464, BW-REQ-1560 to BW-REQ-1573, BW-REQ-1984 to BW-REQ-1990, BW-REQ-2422 to BW-REQ-2426, BW-REQ-2430, BW-REQ-2625 to BW-REQ-2628, BW-REQ-2642, BW-REQ-2647, BW-REQ-2658",
    "contracts": [
     "docs/contracts/continuity-contract.md"
    ],
@@ -1963,7 +1963,7 @@
     "WP-15",
     "WP-19"
    ],
-   "requirements": 96
+   "requirements": 100
   },
   {
    "id": "CAP-004",
@@ -2420,7 +2420,7 @@
    "work_packages": [
     "WP-62"
    ],
-   "requirements": 67
+   "requirements": 68
   },
   {
    "id": "CAP-080",
@@ -61230,6 +61230,143 @@
    "implementation": "NOT STARTED",
    "verification": [
     "WP-60"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2654",
+   "feature": "CAP-003",
+   "component": "CMP-FND",
+   "contract": "docs/contracts/room-configuration-contract.md",
+   "work_packages": [
+    "WP-13",
+    "WP-15",
+    "WP-19"
+   ],
+   "issues": [
+    "#226",
+    "#232",
+    "#262",
+    "#263",
+    "#265"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": true,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
+   "verification": [
+    "WP-13",
+    "WP-15",
+    "WP-19"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2655",
+   "feature": "CAP-003",
+   "component": "CMP-FND",
+   "contract": "docs/contracts/room-configuration-contract.md",
+   "work_packages": [
+    "WP-13",
+    "WP-15",
+    "WP-19"
+   ],
+   "issues": [
+    "#226",
+    "#232",
+    "#262",
+    "#263",
+    "#265"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": true,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
+   "verification": [
+    "WP-13",
+    "WP-15",
+    "WP-19"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2656",
+   "feature": "CAP-003",
+   "component": "CMP-FND",
+   "contract": "docs/contracts/room-configuration-contract.md",
+   "work_packages": [
+    "WP-13",
+    "WP-15",
+    "WP-19"
+   ],
+   "issues": [
+    "#226",
+    "#232",
+    "#262",
+    "#263",
+    "#265"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": true,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
+   "verification": [
+    "WP-13",
+    "WP-15",
+    "WP-19"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2657",
+   "feature": "CAP-003",
+   "component": "CMP-FND",
+   "contract": "docs/contracts/room-configuration-contract.md",
+   "work_packages": [
+    "WP-13",
+    "WP-15",
+    "WP-19"
+   ],
+   "issues": [
+    "#226",
+    "#232",
+    "#262",
+    "#263",
+    "#265"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": true,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
+   "verification": [
+    "WP-13",
+    "WP-15",
+    "WP-19"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2658",
+   "feature": "CAP-070",
+   "component": "CMP-CNT",
+   "contract": "docs/contracts/continuity-contract.md",
+   "work_packages": [
+    "WP-62"
+   ],
+   "issues": [
+    "#257"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-62"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   }

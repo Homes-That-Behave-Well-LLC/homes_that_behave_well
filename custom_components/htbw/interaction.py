@@ -43,7 +43,9 @@ from .vocabulary import VocabularyGroup
 
 # A default choice: the record's (reference type, reference id), or None for an
 # explicitly removed default.
-DefaultChoice = tuple[ReferenceType, str] | None
+# One reference, several used together (DL-308), or an explicit removal.
+Reference = tuple[ReferenceType, str]
+DefaultChoice = Reference | frozenset[Reference] | None
 
 
 class InteractionError(ValueError):
@@ -209,6 +211,12 @@ def validate_interaction(
             continue
         if not isinstance(value, dict):
             raise InteractionError("invalid", function.value)
+        if value == {"together": True} and function is InteractionFunction.SPOKEN_RESPONSE_OUTPUT:
+            members = role_candidates(hass, function, groups)
+            if len(members) < 2 or any(ref not in selections.get(n, []) for n, ref in members):
+                raise InteractionError("invalid", f"{function.value}:together")
+            defaults[function] = frozenset((FIELD_REFERENCES[n][1], ref) for n, ref in members)
+            continue
         name, chosen = value.get("field"), value.get("id")
         if not isinstance(name, str) or not isinstance(chosen, str) or name not in FIELD_REFERENCES:
             raise InteractionError("invalid", function.value)
@@ -262,8 +270,10 @@ def apply_defaults(
                     )
                 elif a.is_default:
                     a = replace(a, is_default=False)
-            elif a.is_default != (key == choice):
-                a = replace(a, is_default=key == choice)
+            else:
+                chosen = key in choice if isinstance(choice, frozenset) else key == choice
+                if a.is_default != chosen:
+                    a = replace(a, is_default=chosen)
             updated.append(a)
         result.append(updated)
     return result
@@ -315,6 +325,26 @@ def project_role(
     if len(marked) == 1:
         return candidates, next(iter(marked))
     return candidates, None
+
+
+def role_together(
+    hass: HomeAssistant,
+    function: InteractionFunction,
+    groups: Iterable[VocabularyGroup],
+    assignments: Iterable[RoomInteractionFunctionAssignment],
+) -> list[Candidate]:
+    """The candidates one Room uses together (DL-308); empty while it uses one, or none.
+
+    Several marks in one Room's own records are that choice. Across the Rooms of a Merged
+    Place they are only each Room's own, so this is asked for one Room at a time.
+    """
+    marked = {
+        (_field_of(function, a.reference_type), a.reference_id)
+        for a in _participating(assignments, function)
+        if a.is_default
+    }
+    found = [c for c in role_candidates(hass, function, groups) if c in marked]
+    return found if len(found) > 1 else []
 
 
 def clear_stale_defaults(

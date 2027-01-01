@@ -187,8 +187,16 @@ export const STRINGS = Object.freeze({
       "Configure how this Place participates in BehavesWell Core, including its interaction " +
       "devices, environmental sources, and commissioned capabilities.",
     interactionTitle: "Room Interaction",
-    // A Merged Place's speakers as one (DL-301).
+    // A Merged Place's speakers as one (DL-301), or a Room's (DL-308).
     together: Object.freeze({
+      all: "All speakers together",
+      some: (names) => `${names} together`,
+      noRoomGroup: (name) => `Their speaker group isn't ready yet. BehavesWell keeps trying, and uses ${name} until then.`,
+      needsMusicAssistant: "To use these speakers together, set up Music Assistant.",
+      notInMusicAssistant: (names, one) => `To use these speakers together, add ${names} to Music Assistant. ${one ? "It isn't" : "They aren't"} available there.`,
+      cantTell: (names, one) => `BehavesWell can't tell right now whether these speakers can play in sync, because ${names} ${one ? "is" : "are"} off, or grouped with another speaker. Turn ${one ? "it" : "them"} on and ungroup ${one ? "it" : "them"}, then open this page again.`,
+      allApart: (names) => `${names} can't play in sync with each other, so choose one. Music Assistant decides this from how each speaker streams music.`,
+      someApart: (names, one) => `${names} can't play in sync with the other speakers, so choose one. To use the others together, take ${one ? "it" : "them"} out of this Place's vocabulary.`,
       grouped: (names) => `${names} play together, as one speaker group BehavesWell made in Music Assistant.`,
       apart: (names) => `${names} are used together.`,
       noGroup: "Their speaker group isn't ready yet. BehavesWell keeps trying, and links them when you ask for music.",
@@ -710,6 +718,9 @@ export const STRINGS = Object.freeze({
     volumes: Object.freeze({
       title: "Volumes for this speaker",
       row: "Volume",
+      each: "Resume volume for each speaker",
+      eachHint: "The volume music starts at. Set each one so the speakers sound equally loud.",
+      resumeOf: (name) => `Resume volume for ${name}`,
       headings: Object.freeze({ resume: "Resume", duck: "Duck", announce: "Announce" }),
       headingRest: " volume",
       names: Object.freeze({ resume: "Resume volume", duck: "Duck", announce: "Announce volume" }),
@@ -2651,6 +2662,7 @@ export const STRINGS = Object.freeze({
     home_not_offered:
       "Something chosen can't be used for the home. It may have been removed, moved to a Room, or " +
       "connected by a Person. Nothing was changed.",
+    interaction_not_in_sync: "These speakers can't play in sync right now. Nothing was saved.",
     interaction_not_commissioned:
       "A Room Interaction choice isn't commissioned under Devices & Capabilities. Nothing was " +
       "changed.",

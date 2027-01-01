@@ -64,6 +64,7 @@ from .room_volumes import (
     active_place,
     async_learn_later,
     place_speakers,
+    resume_of,
     room_volumes,
     speaker_group,
 )
@@ -493,18 +494,20 @@ async def async_start_at_resume(
     """Set a Place's speakers to its Resume Volume, before music starts there.
 
     In a Merged Place each speaker is at its own Room's, moved by as much as the Place's own
-    Resume Volume differs from their average. Unknown leaves a speaker as it is; so is ``leave``.
+    Resume Volume differs from their average. Those one Room uses together have their own.
+    Unknown leaves a speaker as it is; so is ``leave``.
     """
     speakers = place_speakers(hass, entry, place_id)
     try:
         wanted = room_volumes(entry, place_id).resume
-        rooms = {s: room_volumes(entry, owner).resume for s, owner in speakers.items()}
+        rooms = {s: resume_of(hass, entry, owner, s) for s, owner in speakers.items()}
+        owners = {owner: room_volumes(entry, owner).resume for owner in speakers.values()}
     except ValueError:
         return
     if wanted is None:
         return
-    known = [level for level in rooms.values() if level is not None]
-    shift = wanted - sum(known) / len(known) if known else 0
+    known = [level for level in owners.values() if level is not None]
+    shift = wanted - sum(known) / len(known) if known and place_id not in owners else 0
     runtime: RuntimeVolumes = entry.runtime_data.volumes
     audio = _audio(entry, place_id)
     async with audio.lock:

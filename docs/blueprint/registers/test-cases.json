@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1879,
-  "cited": 321,
-  "file_level_only": 1558
+  "cases": 1885,
+  "cited": 323,
+  "file_level_only": 1562
  },
  "entries": [
   {
@@ -10900,6 +10900,93 @@
    "owner_acceptance": "not recorded",
    "requirements": [
     "BW-REQ-2621"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_music.py::test_a_rooms_speakers_play_together_and_apart_again",
+   "file": "tests/components/htbw/test_music.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2655, BW-REQ-2657, BW-REQ-2658: one group for one Room.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2655",
+    "BW-REQ-2657",
+    "BW-REQ-2658"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_music.py::test_the_balance_somebody_sets_is_learned",
+   "file": "tests/components/htbw/test_music.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2658: a level that held for the group is each speaker's own, as they are now.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2658"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_music.py::test_speakers_that_cant_sync_are_never_used_together",
+   "file": "tests/components/htbw/test_music.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2654, BW-REQ-2656: Music Assistant says which, not their make, and why not is said.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2654",
+    "BW-REQ-2656"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_music.py::test_a_rooms_group_gives_way_to_a_merged_one",
+   "file": "tests/components/htbw/test_music.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2657: merged, both Rooms' speakers are one; then the Room's own returns.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2657"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -38558,6 +38645,58 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/room-setup-panel.test.mjs::one Room's speakers are used together as one choice, and only when they can play in sync (DL-308; BW-REQ-2654)",
+   "file": "tests/frontend/room-setup-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "one Room's speakers are used together as one choice, and only when they can play in sync (DL-308; BW-REQ-2654)",
+   "cites": [
+    "DL-308"
+   ],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-003",
+    "CAP-007"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/room-setup-panel.test.mjs::speakers used together each have their own Resume volume on the Overview (DL-308; BW-REQ-2658)",
+   "file": "tests/frontend/room-setup-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "speakers used together each have their own Resume volume on the Overview (DL-308; BW-REQ-2658)",
+   "cites": [
+    "DL-308"
+   ],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-003",
+    "CAP-007"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/room-setup-panel.test.mjs::DL-300: a volume learned while the page is open appears by itself (BW-REQ-2614)",
    "file": "tests/frontend/room-setup-panel.test.mjs",
    "runner": "node:test",
@@ -41096,8 +41235,8 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 471,
+  "REQUIREMENT": 475,
   "UNRESOLVED": 764,
-  "FEATURE-LEVEL ONLY": 644
+  "FEATURE-LEVEL ONLY": 646
  }
 }

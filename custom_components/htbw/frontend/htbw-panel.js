@@ -74,6 +74,7 @@ import {
   authorityChanges,
   environmentBaseline,
   environmentChanges,
+  TOGETHER,
   interactionChanges,
   mergedNameDirty,
   mergedNameState,
@@ -414,6 +415,8 @@ ${ENTITY_ICON_STYLE}
   appearance: textfield; -moz-appearance: textfield;
 }
 .speaker-box input::-webkit-inner-spin-button, .speaker-box input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.speaker-each { flex: 1 1 100%; margin: 0; display: flex; flex-direction: column; gap: 2px; }
+.speaker-own { align-self: flex-start; }
 .speaker-percent { position: absolute; inset-inline-start: 100%; top: 50%; transform: translateY(-50%); margin-inline-start: 3px; }
 .speaker-hint-name { display: none; }
 @media (max-width: 600px) {
@@ -1397,40 +1400,42 @@ class HtbwPanel extends HTMLElement {
 
   // One of the speaker's volumes (DL-300): saved at once, as Room Posture is. What isn't a whole
   // number from 0 to 100 is never sent, and what is shown goes back to what is in effect.
-  async _changeVolume(volume, text) {
+  async _changeVolume(volume, text, speaker = null) {
     const place = this._data.state.data;
     if (!place?.volumes || this._volumeChange?.pending) {
       return;
     }
     const key = this._data.key;
     const value = /^\d{1,3}$/.test(text.trim()) ? Number(text) : null;
-    if (value === place.volumes[volume] && value !== null) {
+    const at = speaker ? (place.volumes.speakers ?? []).findIndex((s) => s.id === speaker) : -1;
+    const now = speaker ? place.volumes.speakers?.[at]?.resume : place.volumes[volume];
+    if (value === now && value !== null) {
       return;
     }
     if (value === null || value > 100) {
-      this._volumeChange = { key, volume, pending: false, error: "invalid_volume", done: false };
+      this._volumeChange = { key, volume, speaker, pending: false, error: "invalid_volume", done: false };
       this._render();
       this._focus("#volume-feedback");
       return;
     }
-    this._volumeChange = { key, volume, pending: true, error: null, done: false };
+    this._volumeChange = { key, volume, speaker, pending: true, error: null, done: false };
     this._render();
     try {
-      const volumes = await setPlaceVolume(this._hass, place.area_id, volume, value);
+      const volumes = await setPlaceVolume(this._hass, place.area_id, volume, value, speaker);
       if (this._data.key !== key) {
         return;
       }
       this._data = { key, state: { ...this._data.state, data: { ...this._data.state.data, volumes } } };
-      this._volumeChange = { key, volume, pending: false, error: null, done: Boolean(volumes?.available) };
+      this._volumeChange = { key, volume, speaker, pending: false, error: null, done: Boolean(volumes?.available) };
     } catch (err) {
       if (this._data.key !== key) {
         return;
       }
-      this._volumeChange = { key, volume, pending: false, error: (err && err.code) || "unknown", done: false };
+      this._volumeChange = { key, volume, speaker, pending: false, error: (err && err.code) || "unknown", done: false };
       await this._loadData();
     }
     this._render();
-    this._focus(this._volumeChange?.error ? "#volume-feedback" : `#volume-${volume}`);
+    this._focus(this._volumeChange?.error ? "#volume-feedback" : speaker ? `#volume-${volume}-${at}` : `#volume-${volume}`);
   }
 
   // What one light comes back to (DL-305): saved at once, as a volume is. ``change`` is a level
@@ -3461,7 +3466,7 @@ class HtbwPanel extends HTMLElement {
       return;
     }
     if (target.matches("input[data-volume]")) {
-      this._changeVolume(target.dataset.volume, target.value);
+      this._changeVolume(target.dataset.volume, target.value, target.dataset.volumeSpeaker ?? null);
       return;
     }
     if (target.matches("input[data-light-level]")) {
@@ -3613,7 +3618,7 @@ class HtbwPanel extends HTMLElement {
   _chooseRole(fn, value) {
     const place = this._data.state.data;
     const at = value.indexOf("|");
-    const choice = { field: value.slice(0, at), id: value.slice(at + 1) };
+    const choice = value === TOGETHER ? { together: true } : { field: value.slice(0, at), id: value.slice(at + 1) };
     this._editForm((form) => {
       const defaults = { ...(form.defaults ?? {}) };
       if (sameAsSaved(place, fn, choice)) {

@@ -413,6 +413,14 @@ name would tell where you were.
   is already assigned. Home Assistant reports no capability for interface hardware, so every device is
   offered for **Interface**. Existing assignments are always kept, including ones from another Area.
   Saving an unchanged form changes nothing.
+- **All speakers together** (in Setup, under **Spoken response output**) uses every speaker in the room as one for music and
+  spoken answers. It needs Music Assistant, and is offered only when Music Assistant says the room's speakers can play in sync.
+  That depends on how each speaker streams music, not on its make: two speakers of the same make may not fit, and two of
+  different makes may. If they can't, Setup says why, and you choose one.
+  - BehavesWell makes the speaker group in Music Assistant, names it after the room, and removes it when you choose one speaker
+    again. Until the group is ready, one of the speakers is used.
+  - On the **Overview**, each speaker then has its own **Resume volume**, so you can make them sound equally loud.
+  - A speaker you add to the room later isn't included until you choose **All speakers together** again.
 - **Volume**, as **Resume**, **Duck** and **Announce**, is on the **Overview**, under **Spoken response output**, once a speaker is chosen. Anyone whose role can control
   that speaker can change them, and each change applies at once. All are from 0 to 100.
   - **Resume**: the volume music starts at when you [ask for it](#music) in this room. Set it, or let BehavesWell
@@ -470,7 +478,7 @@ name would tell where you were.
   the separate cards. Home Assistant's Areas are not changed. Set the Merged Place up like any Place:
   anything in one of its Areas is saved with that Area.
   - **Its speakers play as one.** With Music Assistant, BehavesWell makes a speaker group from each room's **Spoken response
-    output** speaker and names it after the Merged Place. There is nothing to set up. Music playing in one of the rooms
+    output** speaker, or all of them where a room uses its speakers together, and names it after the Merged Place. There is nothing to set up. Music playing in one of the rooms
     continues on all of them. If two rooms play different things, both carry on until you ask for music. The Overview says
     when a speaker can't play along.
   - When you unmerge, BehavesWell removes the group. Music that was playing before the merge goes on in its own room, and
@@ -689,7 +697,7 @@ thermostats and humidifiers.
 
 Needs Home Assistant's **Music Assistant** integration. After adding it, select **Refresh Capabilities** in **Entire Home** >
 **Setup** and accept **Music & Audio** for the Entire Home. Your speakers stay under **Media**. To play in a room, a role needs
-**Can control** for both. Each room plays on its **Spoken response output** speaker, which Music Assistant must have too. If you choose another speaker while music plays, "Stop the music" still
+**Can control** for both. Each room plays on its **Spoken response output** speaker, or on all of them together if you chose that, which Music Assistant must have too. If you choose another speaker while music plays, "Stop the music" still
 stops the first one.
 
 | Ask | For example |

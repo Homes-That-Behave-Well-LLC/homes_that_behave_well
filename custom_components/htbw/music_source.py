@@ -237,6 +237,26 @@ async def async_genre(hass: HomeAssistant, name: str) -> Item | None:
     return None
 
 
+def in_sync(hass: HomeAssistant, members: list[str]) -> dict[str, set[str]] | None:
+    """Who of these Music Assistant says can play in sync with whom (DL-308); None if unknown."""
+    try:
+        players = _client(hass).players  # type: ignore[union-attr]
+        can = {m: set(players.get(m).can_group_with) for m in members}
+    except Exception:  # noqa: BLE001 - nothing it does is promised
+        _LOGGER.debug("Music Assistant's speakers couldn't be read", exc_info=True)
+        return None
+    return {m: {o for o in members if o != m and (o in can[m] or m in can[o])} for m in members}
+
+
+def grouped_or_off(hass: HomeAssistant, member: str) -> bool:
+    """Whether a player says nothing about syncing now: it is grouped already, or unavailable."""
+    try:
+        player = _client(hass).players.get(member)  # type: ignore[union-attr]
+        return bool(not player.available or player.synced_to or len(set(player.group_members)) > 1)
+    except Exception:  # noqa: BLE001 - nothing it does is promised
+        return True
+
+
 async def async_create_group(hass: HomeAssistant, name: str, members: list[str]) -> str | None:
     """A group of these players, all by Music Assistant's identifiers; None when it couldn't."""
     try:
@@ -272,6 +292,8 @@ __all__ = [
     "Item",
     "async_create_group",
     "async_genre",
+    "grouped_or_off",
+    "in_sync",
     "async_library",
     "async_move",
     "async_play",

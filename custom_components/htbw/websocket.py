@@ -114,12 +114,18 @@ from .role_settings import (
     async_settings_view,
     new_capability_count,
 )
-from .room_config import unsupported_assignments, validate_selections
+from .room_config import FIELD_REFERENCES, unsupported_assignments, validate_selections
 from .room_presence import place_presence_view, room_presence_view
-from .room_volumes import VOLUMES, RoomVolumeError, async_set_volume, volumes_view
+from .room_volumes import (
+    VOLUMES,
+    RoomVolumeError,
+    async_set_volume,
+    speaker_entity,
+    volumes_view,
+)
 from .security_levels import SecurityLevelError
 from .speaker import voice_reach
-from .speaker_groups import async_align_soon, together_view
+from .speaker_groups import async_align_soon, sync_problem, together_choice, together_view
 from .storage import PlaceRecord, new_place_id, put
 from .subjects import (
     get_place,
@@ -347,6 +353,16 @@ async def ws_places_get(
     place["together"] = (
         together_view(hass, entry, msg["area_id"]) if place["volumes"] is not None else None
     )
+    if (spoken := (place.get("interaction") or {}).get("spoken_response_output")) is not None:
+        # Whether its speakers may be used together (DL-308), for who sets it up.
+        speakers = [
+            s
+            for c in spoken["candidates"]
+            if (s := speaker_entity(hass, FIELD_REFERENCES[c["field"]][1], c["id"])) is not None
+        ]
+        choice = together_choice(hass, entry, msg["area_id"], speakers)
+        if choice is not None and len(speakers) == len(spoken["candidates"]):
+            spoken["together"] = choice
     if "capability_ids" in place:
         # Home Assistant's own names for the derived capabilities (DL-242).
         place["capability_names"] = await async_capability_names(hass, place["capability_ids"])
@@ -903,13 +919,22 @@ def _interaction_input(
     commissioned, role-eligible member of the submitted Devices & Capabilities groups.
     """
     try:
-        return validate_interaction(
+        defaults = validate_interaction(
             hass,
             [a for holder in holders for a in holder.assignments],
             selections,
             groups,
             msg.get("defaults"),
         )
+        for choice in defaults.values():
+            if isinstance(choice, frozenset):
+                # One Room's speakers together (DL-308), and only where they can play in sync.
+                speakers = [s for kind, ref in choice if (s := speaker_entity(hass, kind, ref))]
+                if len(holders) != 1 or len(speakers) != len(choice):
+                    raise InteractionError("invalid", "together")
+                if sync_problem(hass, speakers) is not None:
+                    raise InteractionError("not_in_sync")
+        return defaults
     except InteractionError as err:
         connection.send_error(msg["id"], f"interaction_{err.code}", str(err))
         return None
@@ -966,6 +991,7 @@ async def ws_rooms_create(
             return
         _send_commissioning_error(connection, msg, err)
         return
+    async_align_soon(hass, entry)
     connection.send_result(msg["id"], {"area_id": area_id})
 
 
@@ -1015,6 +1041,7 @@ async def ws_rooms_update(
     except CommissioningError as err:
         _send_commissioning_error(connection, msg, err)
         return
+    async_align_soon(hass, entry)
     connection.send_result(msg["id"], {"area_id": area_id})
 
 
@@ -1943,6 +1970,8 @@ async def ws_place_posture_set(
         probatio.Required("area_id"): str,
         probatio.Required("volume"): probatio.In(VOLUMES),
         probatio.Required("value"): int,
+        # One of those a Room uses together (DL-308); its own Resume Volume.
+        probatio.Optional("speaker"): str,
     }
 )
 @websocket_api.ws_require_user(allow_system_user=False)
@@ -1960,7 +1989,13 @@ async def ws_place_volume_set(
         return
     try:
         await async_set_volume(
-            hass, entry, connection.user, msg["area_id"], msg["volume"], msg["value"]
+            hass,
+            entry,
+            connection.user,
+            msg["area_id"],
+            msg["volume"],
+            msg["value"],
+            msg.get("speaker"),
         )
     except RoomVolumeError as err:
         connection.send_error(msg["id"], err.code, "This change is not available")

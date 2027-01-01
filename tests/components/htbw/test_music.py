@@ -220,6 +220,8 @@ class Music:
     fails: set[str] = field(default_factory=set)
     players: dict[str, str] = field(default_factory=dict)
     removed: list[str] = field(default_factory=list)
+    apart: set[str] = field(default_factory=set)
+    busy: set[str] = field(default_factory=set)
 
     @property
     def hass(self) -> HomeAssistant:
@@ -255,7 +257,15 @@ class _Players:
         self.music = music
 
     def get(self, player_id: str) -> Any:
-        return self.music.players.get(player_id)
+        if player_id not in self.music.players:
+            return None
+        silent = self.music.apart | self.music.busy
+        return SimpleNamespace(
+            can_group_with=set() if player_id in silent else set(self.music.players) - silent,
+            available=True,
+            synced_to="another" if player_id in self.music.busy else None,
+            group_members=[],
+        )
 
     async def create_group_player(
         self, provider: str, name: str, members: list[str], dynamic: bool
@@ -1324,6 +1334,211 @@ async def test_only_its_own_groups_are_ever_touched(
         speaker_groups.groups(entry)
     await speaker_groups.async_align(hass, entry)
     await speaker_groups.async_new_music(hass, entry, merged)
+
+
+# One Room's speakers together ----------------------------------------------------------------
+
+AMP, AMP_MUSIC = "media_player.den_amp", "media_player.den_amp_music"
+_BOTH = {"spoken_response_output": [SPEAKER, AMP]}
+
+
+async def _amp(music: Music) -> None:
+    """A second speaker in the Den."""
+    hass, house = music.hass, music.sound.house  # noqa: F811
+    _add(hass, AMP, house.den, "synthetic")
+    er.async_get(hass).async_get_or_create(
+        "media_player", "music_assistant", "den_amp", suggested_object_id="den_amp_music"
+    )
+    music.players["den_amp"] = "Amp"
+    music.state(AMP, "idle")
+    music.state(AMP_MUSIC, "idle")
+    await _ok(
+        house.sam,
+        {
+            "type": "htbw/rooms/update",
+            "area_id": house.den,
+            "vocabulary": [
+                {"name": "Speaker", "capability": "media", "entity_ids": [SPEAKER, AMP]}
+            ],
+        },
+    )
+
+
+async def _use(music: Music, choice: dict[str, Any]) -> Any:
+    answer = await _call(
+        music.sound.house.sam,
+        {
+            "type": "htbw/rooms/update",
+            "area_id": music.sound.house.den,
+            "selections": _BOTH,
+            "defaults": {"spoken_response_output": choice},
+        },
+    )
+    await music.hass.async_block_till_done(wait_background_tasks=True)
+    return answer
+
+
+_TOGETHER = {"together": True}
+_ONLY_AMP = {"field": "spoken_response_output", "id": AMP}
+
+
+async def _offer(music: Music) -> dict[str, Any]:
+    sent = {"type": COMMAND_PLACES_GET, "area_id": music.sound.house.den}
+    place = await _ok(music.sound.house.sam, sent)
+    offer: dict[str, Any] = place["interaction"]["spoken_response_output"]["together"]
+    return offer
+
+
+async def test_a_rooms_speakers_play_together_and_apart_again(music: Music) -> None:
+    """BW-REQ-2655, BW-REQ-2657, BW-REQ-2658: one group for one Room.
+
+    Each speaker is at its own Resume Volume, and the group is removed after.
+    """
+    sound, house = music.sound, music.sound.house  # noqa: F811
+    hass, entry, sam = music.hass, house.entry, house.sam
+    await _amp(music)
+    assert await _offer(music) == {
+        "chosen": [],
+        "all": False,
+        "offered": True,
+        "reason": None,
+        "about": [],
+    }
+    assert (await _use(music, _TOGETHER))["success"]
+    assert music.last("create") == {"name": "Den", "members": ["den_speaker", "den_amp"]}
+    (group_id,) = speaker_groups.groups(entry)
+    group = f"media_player.{group_id}"
+    assert room_volumes.place_speaker(hass, entry, house.den) == group
+    offer = await _offer(music)
+    assert offer["all"] and offer["offered"] and len(offer["chosen"]) == 2
+    place = await _ok(sam, {"type": COMMAND_PLACES_GET, "area_id": house.den})
+    assert place["together"]["grouped"] and place["room"]["functions"][
+        "spoken_response_output"
+    ] == {
+        "count": 1,
+        "missing": 0,
+        "choose": False,
+    }
+    # Each has its own Resume Volume; the Room's is their average.
+    change = {"type": "htbw/places/volumes/set", "area_id": house.den, "volume": "resume"}
+    await _ok(sam, {**change, "value": 20, "speaker": SPEAKER})
+    view = await _ok(sam, {**change, "value": 50, "speaker": AMP})
+    assert view["resume"] == 35 and [s["resume"] for s in view["speakers"]] == [20, 50]
+    for wrong in ({"speaker": STUDY_SPEAKER}, {"speaker": AMP, "volume": "duck"}):
+        assert not (await _call(sam, {**change, "value": 10, **wrong}))["success"]
+    sound.did.clear()
+    music.genres = ["Jazz"]
+    assert (await music.den("Play jazz")).text == "Playing Jazz in the Den."
+    assert sorted(sound.did) == [("volume", AMP, 0.5), ("volume", SPEAKER, 0.2)]
+    assert music.last("play_media")["entity_id"] in (group, [group])
+    # Lowered and answered on as one.
+    music.queue(group)
+    sound.set("playing", 0.2)
+    sound.set("playing", 0.5, AMP)
+    sound.did.clear()
+    await sound.satellite("listening")
+    assert [d[1] for d in sound.did] == [group]
+    assert _said(await sound.ask()) == ""
+    assert [d[1] for d in sound.did if d[0] == "play"] == [group]
+    # Used apart: the music goes on where it is used now, and the group goes.
+    assert (await _use(music, _ONLY_AMP))["success"]
+    assert music.last("transfer_queue")["source_player"] == group
+    assert music.last("transfer_queue")["entity_id"] in (AMP_MUSIC, [AMP_MUSIC])
+    assert music.removed == [group_id] and speaker_groups.groups(entry) == {}
+    assert room_volumes.place_speakers(hass, entry, house.den) == {AMP: house.den}
+    view = await sound.volumes()
+    assert view["resume"] == 35 and "speakers" not in view
+    lines = [e for e in room_volumes.volume_history(entry, house.den) if "speaker" in e]
+    assert [(e["speaker"], e["now"]) for e in lines] == [(SPEAKER, 20), (AMP, 50)]
+    seen = await _ok(sam, {"type": COMMAND_OVERVIEW_GET, "subject": f"place:{house.den}"})
+    assert "den amp" in str(seen)
+
+
+async def test_the_balance_somebody_sets_is_learned(music: Music) -> None:
+    """BW-REQ-2658: a level that held for the group is each speaker's own, as they are now."""
+    sound, house = music.sound, music.sound.house  # noqa: F811
+    await _amp(music)
+    await _use(music, _TOGETHER)
+    (group_id,) = speaker_groups.groups(house.entry)
+    group = f"media_player.{group_id}"
+    sound.set("playing", 0.3)
+    sound.set("playing", 0.6, AMP)
+    music.queue(group)
+    music.state(group, "playing", 0.45)
+    await music.hass.async_block_till_done()
+    await sound.later(3601)
+    held = room_volumes.room_volumes(house.entry, house.den)
+    assert held.speakers == {SPEAKER: 30, AMP: 60} and held.resume == 45
+
+
+async def test_speakers_that_cant_sync_are_never_used_together(music: Music) -> None:
+    """BW-REQ-2654, BW-REQ-2656: Music Assistant says which, not their make, and why not is said."""
+    hass, entry = music.hass, music.sound.house.entry
+    await _amp(music)
+    music.apart = {"den_amp"}
+    offer = await _offer(music)
+    assert not offer["offered"] and offer["reason"] == "apart" and len(offer["about"]) == 2
+    assert (await _use(music, _TOGETHER))["error"]["code"] == "interaction_not_in_sync"
+    music.apart, music.busy = set(), {"den_amp"}
+    offer = await _offer(music)
+    assert offer["reason"] == "unknown" and len(offer["about"]) == 1
+    # A third that fits only one way is the one named.
+    study = await _study(music)
+    assert study
+    music.busy, music.apart = set(), {"study_speaker"}
+    assert speaker_groups.sync_problem(hass, [SPEAKER, STUDY_SPEAKER, AMP]) == (
+        "apart",
+        [STUDY_SPEAKER],
+    )
+    assert speaker_groups.sync_problem(hass, [SPEAKER, "media_player.unknown"]) == (
+        "missing",
+        ["media_player.unknown"],
+    )
+    del music.players["den_amp"]
+    problem = speaker_groups.sync_problem(hass, [SPEAKER, AMP])
+    assert problem is not None and problem[0] == "unknown"
+    music.players["den_amp"] = "Amp"
+    # Chosen while they could; a group that can't be made leaves one speaker in use, no echo.
+    music.fails = {"create"}
+    assert (await _use(music, _TOGETHER))["success"]
+    assert list(room_volumes.place_speakers(hass, entry, music.sound.house.den)) == [SPEAKER]
+    view = speaker_groups.together_view(hass, entry, music.sound.house.den)
+    assert (
+        view is not None and not view["grouped"] and view["until"] == hass.states.get(SPEAKER).name
+    )  # type: ignore[union-attr]
+    music.fails, music.apart = set(), {"den_amp"}
+    await speaker_groups.async_align(hass, entry)
+    assert speaker_groups.groups(entry) == {}
+    music.apart = set()
+    await speaker_groups.async_align(hass, entry)
+    assert len(speaker_groups.groups(entry)) == 1
+    hass.config_entries.async_update_entry(music.entry)
+    music.entry.mock_state(hass, ConfigEntryState.NOT_LOADED)
+    assert speaker_groups.sync_problem(hass, [SPEAKER, AMP]) == (
+        "music_assistant",
+        [SPEAKER, AMP],
+    )
+
+
+async def test_a_rooms_group_gives_way_to_a_merged_one(music: Music) -> None:
+    """BW-REQ-2657: merged, both Rooms' speakers are one; then the Room's own returns."""
+    entry = music.sound.house.entry
+    await _amp(music)
+    await _use(music, _TOGETHER)
+    study = await _study(music)
+    merged = await _merge(music, study)
+    ((_, group),) = speaker_groups.groups(entry).items()
+    assert group.place_id == merged
+    assert set(group.members) == {"den_speaker", "den_amp", "study_speaker"}
+    assert await _merged_offer(music, merged) is None
+    await _unmerge(music, merged)
+    ((_, group),) = speaker_groups.groups(entry).items()
+    assert group.place_id == music.sound.house.den
+
+
+async def _merged_offer(music: Music, merged: str) -> Any:
+    place = await _ok(music.sound.house.sam, {"type": COMMAND_PLACES_GET, "area_id": merged})
+    return place["interaction"]["spoken_response_output"].get("together")
 
 
 # The last song ------------------------------------------------------------------------------

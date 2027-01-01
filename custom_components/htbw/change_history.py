@@ -231,11 +231,14 @@ def _interaction(
     """The devices that take part in each function, and the default among them."""
     used: dict[str, list[str]] = {}
     default: dict[str, Value] = {}
+    marked: dict[str, list[str]] = {}
     for raw in data.get(CONF_ASSIGNMENTS, []):
         if raw["participation_state"] == ParticipationState.PARTICIPATING.value:
             used.setdefault(raw["function"], []).append(label(raw["reference_id"]))
             if raw.get("is_default"):
-                default[raw["function"]] = label(raw["reference_id"])
+                marked.setdefault(raw["function"], []).append(label(raw["reference_id"]))
+    for function, names in marked.items():
+        default[function] = names[0] if len(names) == 1 else sorted(names)
     return {function: sorted(names) for function, names in used.items()}, default
 
 

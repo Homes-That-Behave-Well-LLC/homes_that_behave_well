@@ -432,6 +432,11 @@ export function roleCandidates(place, fn) {
   return detailFor(place, fn).candidates ?? [];
 }
 
+// Every speaker of one Room, as one choice (DL-308).
+function together() {
+  return { together: true, exists: true, label: STRINGS.places.together.all };
+}
+
 // status: not_configured | automatic | selected | chosen | choose.
 // choices: the household's unsaved choices, { fn: { field, id } }.
 export function roleState(place, choices, fn) {
@@ -447,6 +452,12 @@ export function roleState(place, choices, fn) {
   const pending = choices?.[fn] ? find(choices[fn]) : null;
   if (pending) {
     return { status: "chosen", choice: pending, candidates };
+  }
+  if (choices?.[fn]?.together) {
+    return { status: "chosen", choice: together(), candidates };
+  }
+  if (detail.together?.chosen.length) {
+    return { status: "selected", choice: detail.together.all ? together() : { ...together(), some: true, label: STRINGS.places.together.some(listed(detail.together.chosen)) }, candidates };
   }
   const selected = detail.selected ? find(detail.selected) : null;
   return selected ? { status: "selected", choice: selected, candidates } : { status: "choose", choice: null, candidates };
@@ -471,6 +482,15 @@ export function interactionChanges(place, choices) {
     if (!choice) {
       continue;
     }
+    if (choice.together) {
+      for (const c of roleCandidates(place, fn)) {
+        if (!selections[c.field].includes(c.id)) {
+          selections[c.field].push(c.id);
+        }
+      }
+      defaults[fn] = { together: true };
+      continue;
+    }
     if (!selections[choice.field].includes(choice.id)) {
       selections[choice.field].push(choice.id);
     }
@@ -481,7 +501,10 @@ export function interactionChanges(place, choices) {
 
 // A choice equal to the selection in use is not a change, so it never shows Save.
 export function sameAsSaved(place, fn, choice) {
-  const selected = detailFor(place, fn).selected;
+  const { selected, together: both } = detailFor(place, fn);
+  if (choice?.together) {
+    return Boolean(both?.all);
+  }
   return Boolean(selected) && choice !== null && selected.field === choice.field && selected.id === choice.id;
 }
 
@@ -496,7 +519,12 @@ export function tag(text, warning = false) {
   return html` <span class="status${warning ? " warning" : ""}">${text}</span>`;
 }
 
+export const TOGETHER = "*";
+
 function candidateValue(candidate) {
+  if (candidate.together) {
+    return candidate.some ? "" : TOGETHER;
+  }
   return `${candidate.field}|${candidate.id}`;
 }
 
@@ -505,15 +533,35 @@ function listed(names) {
   return names.length > 1 ? `${names.slice(0, -1).join(", ")}${and}${names.at(-1)}` : (names[0] ?? "");
 }
 
-// A Merged Place uses the speaker chosen in each of its Rooms, as one (DL-301).
+// What to know about speakers used together. ``until``: a Room's one speaker while it has no group.
+function togetherNotes(view) {
+  const T = STRINGS.places.together;
+  return [
+    !view.music_assistant ? T.noMusicAssistant : view.grouped ? "" : view.until ? T.noRoomGroup(view.until) : T.noGroup,
+    view.left_out.length ? T.leftOut(listed(view.left_out), view.left_out.length === 1) : "",
+    view.until ? "" : T.chosenIn,
+  ].filter(Boolean);
+}
+
+// Why a Room's speakers can't be used together (DL-308).
+function apartNote(choice, count) {
+  const T = STRINGS.places.together;
+  const names = listed(choice.about);
+  const one = choice.about.length === 1;
+  return {
+    music_assistant: T.needsMusicAssistant,
+    missing: T.notInMusicAssistant(names, one),
+    unknown: T.cantTell(names, one),
+    apart: choice.about.length === count ? T.allApart(names) : T.someApart(names, one),
+  }[choice.reason];
+}
+
+// A Merged Place uses the speakers chosen in each of its Rooms (DL-301), and a Room those its
+// household uses together (DL-308), as one.
 function togetherValue(view) {
   const T = STRINGS.places.together;
   const names = listed(view.speakers);
-  const notes = [
-    !view.music_assistant ? T.noMusicAssistant : view.grouped ? "" : T.noGroup,
-    view.left_out.length ? T.leftOut(listed(view.left_out), view.left_out.length === 1) : "",
-    T.chosenIn,
-  ].filter(Boolean);
+  const notes = togetherNotes(view);
   return html`<span class="setup-value" data-together="${view.grouped ? "grouped" : "apart"}">${view.grouped ? T.grouped(names) : T.apart(names)}</span>${notes.map((n) => html`<p class="role-status subject-meta">${n}</p>`)}`;
 }
 
@@ -524,7 +572,8 @@ function roleRow(place, form, fn, { editable, disabled, extra = "" }) {
   const candidates = state.candidates;
   let value;
   let note = "";
-  if (fn === "spoken_response_output" && place.together) {
+  const both = fn === "spoken_response_output" ? detailFor(place, fn).together : null;
+  if (fn === "spoken_response_output" && place.together && (!both || !editable)) {
     value = togetherValue(place.together);
   } else if (!candidates.length) {
     value = html`<span class="subject-meta">${STRINGS.places.notConfigured}</span>`;
@@ -538,11 +587,11 @@ function roleRow(place, form, fn, { editable, disabled, extra = "" }) {
       key: `role:${fn}`,
       label,
       placeholder: STRINGS.places.chooseResource,
-      options: candidates.map((c) => ({
+      options: [...(both?.offered ? [together()] : []), ...candidates].map((c) => ({
         id: candidateValue(c),
         label: c.label,
-        secondary: c.exists ? (c.id === c.label ? "" : c.id) : STRINGS.places.unavailableTag,
-        domain: c.id.includes(".") ? c.id.split(".", 1)[0] : null,
+        secondary: c.together ? listed(candidates.map((x) => x.label)) : c.exists ? (c.id === c.label ? "" : c.id) : STRINGS.places.unavailableTag,
+        domain: c.id?.includes(".") ? c.id.split(".", 1)[0] : null,
       })),
       capability: detailFor(place, fn).source?.capability ?? null,
       empty: STRINGS.places.noMatches,
@@ -556,6 +605,11 @@ function roleRow(place, form, fn, { editable, disabled, extra = "" }) {
     } else if (!state.choice.exists) {
       note = html`<p class="role-status warning">${STRINGS.places.roleUnavailable(state.choice.label)}</p>`;
     }
+    const about = both?.chosen.length && place.together ? togetherNotes(place.together) : [];
+    if (both?.reason) {
+      about.push(apartNote(both, candidates.length));
+    }
+    note = html`${note}${about.map((n) => html`<p class="role-status subject-meta" data-together-note>${n}</p>`)}`;
   }
   return html`<div class="setup-row"><dt>${mdiIcon(ROLE_ICONS[fn], 20)}<span>${label}</span></dt><dd>${value}${note}${extra}</dd></div>`;
 }
@@ -1215,6 +1269,10 @@ function statusCard(place, isAdmin = false, postureChange = null) {
 // control it, as Room Posture is. The backend sends none to a viewer who may not see them.
 const VOLUMES = ["resume", "duck", "announce"];
 
+function speakerOf(volumes, id) {
+  return volumes.speakers?.find((s) => s.id === id) ?? null;
+}
+
 function volumesField(volumes, change) {
   if (!volumes) {
     return "";
@@ -1223,7 +1281,8 @@ function volumesField(volumes, change) {
   if (!volumes.available) {
     return html`<p class="role-status subject-meta" data-volumes-unavailable>${V.unavailable}</p>`;
   }
-  const fields = VOLUMES.map((key) => {
+  // Speakers used together each have their own Resume volume (DL-308).
+  const fields = VOLUMES.filter((key) => key !== "resume" || !volumes.speakers).map((key) => {
     const value = volumes[key];
     const id = `volume-${key}`;
     const name = html`${V.headings[key]}<span class="visually-hidden">${V.headingRest}</span>`;
@@ -1239,9 +1298,16 @@ function volumesField(volumes, change) {
   } else if (change?.error) {
     status = html`<p role="alert" class="form-error" id="volume-feedback" tabindex="-1">${V.errors[change.error] ?? V.errors.unknown}</p>`;
   } else if (change?.done) {
-    status = html`<p role="status" class="success" id="volume-feedback">${V.saved(V.names[change.volume], volumes[change.volume])}</p>`;
+    status = html`<p role="status" class="success" id="volume-feedback">${V.saved(change.speaker ? V.resumeOf(speakerOf(volumes, change.speaker)?.name) : V.names[change.volume], change.speaker ? speakerOf(volumes, change.speaker)?.resume : volumes[change.volume])}</p>`;
   }
-  return html`<div class="speaker-volumes" role="group" aria-label="${V.title}"><span class="speaker-row" aria-hidden="true">${V.row}</span>${fields}</div>${status}`;
+  const each = volumes.speakers
+    ? html`<div class="volumes" role="group" aria-labelledby="volume-each"><p class="speaker-each" id="volume-each"><span class="volume-name">${V.each}</span><span class="subject-meta">${V.eachHint}</span></p>${volumes.speakers.map((s, i) =>
+        volumes.can_control
+          ? html`<div class="volume"><label class="volume-name" for="volume-resume-${i}">${s.name}</label><span class="speaker-box speaker-own"><input type="number" id="volume-resume-${i}" min="0" max="100" step="1" inputmode="numeric" data-volume="resume" data-volume-speaker="${s.id}" value="${s.resume ?? ""}" placeholder="${V.notSet}"${change?.pending ? html` disabled` : ""}><span class="speaker-percent" aria-hidden="true">%</span></span></div>`
+          : html`<div class="volume" data-volume-speaker-value="${s.id}"><span class="volume-name">${s.name}</span><span class="setup-value">${s.resume === null ? V.notSet : V.percent(s.resume)}</span></div>`,
+      )}</div>`
+    : "";
+  return html`<div class="speaker-volumes" role="group" aria-label="${V.title}"><span class="speaker-row" aria-hidden="true">${V.row}</span>${fields}</div>${each}${status}`;
 }
 
 // What each light comes back to (DL-305), for whoever may see it.

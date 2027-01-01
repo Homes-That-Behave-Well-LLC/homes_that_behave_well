@@ -1127,6 +1127,77 @@ test("DL-300: a Room's volumes are changed in place on its Overview, one at a ti
   assert.match(html(), /id="volume-announce"[^>]*value="40"/);
 });
 
+test("one Room's speakers are used together as one choice, and only when they can play in sync (DL-308; BW-REQ-2654)", async () => {
+  const { ha, panel, html } = await openDen();
+  const C = (id, label) => ({ field: "spoken_response_output", id, label, exists: true });
+  const speakers = [C("media_player.den_a", "Sonos"), C("media_player.den_b", "Amp")];
+  const show = async (together, more = {}) => {
+    ha.place.interaction.spoken_response_output = { candidates: speakers, selected: null, source: { capability: "media" }, together };
+    Object.assign(ha.place, { together: null }, more);
+    await panel._loadData();
+    panel._render();
+  };
+  const offer = { chosen: [], all: false, offered: true, reason: null, about: [] };
+  await show(offer);
+  assert.match(html(), /data-value="\*"[^]*?All speakers together[^]*?Sonos and Amp/);
+  panel._chooseRole("spoken_response_output", "*");
+  assert.match(html(), /data-action="save-interaction"/);
+  panel._saveInteraction();
+  await settle();
+  const write = ha.calls.find((c) => c.type === "htbw/rooms/update");
+  assert.deepEqual(write.defaults, { spoken_response_output: { together: true } });
+  for (const s of speakers) {
+    assert.ok(write.selections.spoken_response_output.includes(s.id));
+  }
+  // In use: choosing it again is no change, one speaker is.
+  const view = { speakers: ["Sonos", "Amp"], grouped: false, left_out: [], music_assistant: true, until: "Sonos" };
+  await show({ ...offer, chosen: ["Sonos", "Amp"], all: true }, { together: view });
+  assert.match(html(), /group isn&#39;t ready yet\. BehavesWell keeps trying, and uses Sonos until then/);
+  panel._chooseRole("spoken_response_output", "*");
+  assert.ok(!html().includes("save-interaction"));
+  panel._chooseRole("spoken_response_output", "spoken_response_output|media_player.den_b");
+  assert.match(html(), /data-action="save-interaction"/);
+  panel._editForm(() => ({ defaults: {} }));
+  // A speaker added later isn't among them until they are chosen again.
+  await show({ ...offer, chosen: ["Sonos", "Amp"] });
+  assert.match(html(), /value="Sonos and Amp together"/);
+  // Never offered when they can't; the page says why.
+  for (const [reason, about, says] of [
+    ["apart", ["Sonos", "Amp"], /Sonos and Amp can&#39;t play in sync with each other, so choose one/],
+    ["apart", ["Amp"], /Amp can&#39;t play in sync with the other speakers/],
+    ["unknown", ["Amp"], /can&#39;t tell right now[^]*?because Amp is off, or grouped/],
+    ["missing", ["Amp"], /add Amp to Music Assistant/],
+    ["music_assistant", ["Sonos", "Amp"], /set up Music Assistant/],
+  ]) {
+    await show({ ...offer, offered: false, reason, about });
+    assert.match(html(), says);
+    assert.ok(!html().includes('data-value="*"'), reason);
+  }
+});
+
+test("speakers used together each have their own Resume volume on the Overview (DL-308; BW-REQ-2658)", async () => {
+  const { ha, panel, html } = await openDen();
+  const speakers = [{ id: "media_player.a", name: "Sonos", resume: 20 }, { id: "media_player.b", name: "Amp", resume: null }];
+  ha.place.volumes = { available: true, can_control: true, resume: 20, duck: 50, announce: 40, speakers };
+  panel.route = { prefix: "/htbw", path: "/places/den/overview" };
+  await settle();
+  await panel._loadData();
+  panel._render();
+  assert.ok(!html().includes('id="volume-resume"'), "no single Resume volume");
+  assert.match(html(), /<label class="volume-name" for="volume-resume-1">Amp<\/label>/);
+  await panel._changeVolume("resume", "20", "media_player.a");
+  assert.ok(!ha.calls.some((c) => c.type === "htbw/places/volumes/set"), "no change");
+  await panel._changeVolume("resume", "35", "media_player.b");
+  assert.deepEqual(ha.calls.filter((c) => c.type === "htbw/places/volumes/set"), [
+    { type: "htbw/places/volumes/set", area_id: "den", volume: "resume", value: 35, speaker: "media_player.b" },
+  ]);
+  assert.match(html(), /Resume volume for Amp is now/);
+  ha.place.volumes = { ...ha.place.volumes, can_control: false, speakers };
+  await panel._loadData();
+  panel._render();
+  assert.match(html(), /data-volume-speaker-value="media_player\.a"><span class="volume-name">Sonos<\/span><span class="setup-value">20%/);
+});
+
 test("DL-300: a volume learned while the page is open appears by itself (BW-REQ-2614)", async () => {
   const { ha, panel, html } = await openDen();
   panel.route = { prefix: "/htbw", path: "/places/den/overview" };
