@@ -29,8 +29,8 @@ stored, logged or added to diagnostics.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from collections.abc import Callable, Iterable, Mapping
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -430,6 +430,22 @@ def person_devices(
         and r.since is None
         and _detected(hass, entry, None, trust, r.room) != DETECTED_NOBODY
     ]
+
+
+def likely_area(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    person_id: str,
+    place_of: Callable[[str], str | None],
+) -> str | None:
+    """An Area of the one Place this Person is in, when that is High or better (DL-319)."""
+    own = [r for r in person_devices(hass, entry, person_id) or [] if r.room is not None]
+    areas = {place: r.room for r in own if r.room and (place := place_of(r.room)) is not None}
+    named = [replace(r, room=place) for r in own if r.room and (place := place_of(r.room))]
+    found, level = probable_rooms(person_id, named, dict.fromkeys(areas), dt_util.utcnow())
+    if level is None or len(found) != 1 or _BANDS.index(level) < _BANDS.index(BAND_HIGH):
+        return None
+    return areas[found[0]]
 
 
 @dataclass(frozen=True, slots=True)

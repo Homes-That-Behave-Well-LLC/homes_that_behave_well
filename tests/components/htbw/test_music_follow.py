@@ -17,7 +17,7 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant.common import async_fire_time_changed
 
-from custom_components.htbw import music_requests, room_presence
+from custom_components.htbw import conversation, music_requests, room_presence
 from custom_components.htbw.assist_requests import Asker, Result
 from custom_components.htbw.concierge_profiles import FollowAfter, person_key, profiles
 from custom_components.htbw.music_follow import where_they_went
@@ -441,3 +441,33 @@ async def test_their_page_says_when_it_cannot_come(walk: Walk) -> None:
     await walk.wait(5)
     view = following_view(house.hass, house.entry, house.users["alex"], ALEX)
     assert view == {"state": "here", "in": "the Den", "to": None}
+
+
+async def test_assist_uses_the_room_they_are_probably_in(
+    walk: Walk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """DL-319: instead of asking which, when it is High; otherwise it still asks."""
+    home = walk.music.sound.house
+    walk.music.genres = ["Jazz"]
+    walk.carry("Study")
+    assert (await home.say("Play jazz", "alex")).text == "Playing Jazz in the Study."
+    assert (await home.say("Play jazz in the den", "alex")).text == "Playing Jazz in the Den."
+    # What plays is still told for every Place.
+    walk.music.queue(DEN, media_title="Song")
+    walk.music.queue(STUDY, media_title="Other")
+    told = (await home.say("What's playing?", "alex")).text
+    assert "Den" in told and "Study" in told
+    # Only their own devices, and only while they agree.
+    for who in ("sam", "tablet"):
+        assert (await home.say("Play jazz", who)).text != "Playing Jazz in the Study."
+    walk.carry("Den", BAG_ROOM)
+    assert (await home.say("Play jazz", "alex")).text == "Which room do you mean?"
+    walk.carry(None)
+    assert (await home.say("Play jazz", "alex")).text == "Which room do you mean?"
+    # The AI source is told too, so it needn't ask.
+    walk.carry("Study")
+    monkeypatch.setattr(
+        conversation.BehavesWellAssistant, "_agent", lambda *_: "conversation.synthetic"
+    )
+    await home.say("Tell me a joke", "alex")
+    assert home.told is not None and "probably in the Study" in home.told

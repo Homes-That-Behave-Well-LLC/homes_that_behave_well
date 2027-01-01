@@ -4,8 +4,8 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1925,
-  "cited": 333,
+  "cases": 1927,
+  "cited": 335,
   "file_level_only": 1592
  },
  "entries": [
@@ -10649,6 +10649,27 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
+   "id": "tests/components/htbw/test_music.py::test_a_pick_is_said_once_and_before_the_music",
+   "file": "tests/components/htbw/test_music.py",
+   "runner": "pytest",
+   "behaviour": "DL-319: however many tries the AI source needs; and \"something else\" is another pick.",
+   "cites": [
+    "DL-319"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
    "id": "tests/components/htbw/test_music.py::test_an_announcement_that_cannot_be_played_holds_nothing_up",
    "file": "tests/components/htbw/test_music.py",
    "runner": "pytest",
@@ -11541,6 +11562,27 @@
    "requirements": [
     "BW-REQ-2672"
    ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_music_follow.py::test_assist_uses_the_room_they_are_probably_in",
+   "file": "tests/components/htbw/test_music_follow.py",
+   "runner": "pytest",
+   "behaviour": "DL-319: instead of asking which, when it is High; otherwise it still asks.",
+   "cites": [
+    "DL-319"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -42078,7 +42120,7 @@
  ],
  "requirement_counts": {
   "REQUIREMENT": 499,
-  "UNRESOLVED": 779,
+  "UNRESOLVED": 781,
   "FEATURE-LEVEL ONLY": 647
  }
 }

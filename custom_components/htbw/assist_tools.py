@@ -57,6 +57,8 @@ class Handling:
     answered: bool = False
     calls: int = 0
     aloud: str | None = None
+    # What to call whoever the home picks music for; None when it isn't picking.
+    found_for: str | None = None
 
 
 HANDLING: ContextVar[Handling | None] = ContextVar("htbw_assist_handling", default=None)
@@ -79,7 +81,8 @@ class _Tool(llm.Tool):
         """Do it as the asker, and keep whether it was refused."""
         reply = await self._async_reply(hass, self.parameters(tool_input.tool_args))
         self.handling.calls += 1
-        self.handling.aloud = reply.aloud
+        if self.handling.found_for is None or reply.aloud is not None:
+            self.handling.aloud = reply.aloud
         if reply.result is Result.REFUSED:
             self.handling.refused = True
             self.handling.identify |= reply.identify
@@ -300,6 +303,7 @@ class MusicTool(_Tool):
             shuffle=args.get("shuffle", False),
             enqueue={"next": "next", "later": "add"}.get(args.get("when", "")),
             level=args.get("volume") if act is Act.VOLUME else None,
+            found_for=self.handling.found_for,
         )
         return await async_music_named(
             hass,

@@ -19,12 +19,12 @@
   "OWNER ACCEPTED",
   "RELEASE READY"
  ],
- "next_number": 2681,
+ "next_number": 2683,
  "counts": {
-  "active": 2673,
+  "active": 2675,
   "superseded": 7,
   "by_release": {
-   "1.0": 2636,
+   "1.0": 2638,
    "2.0": 6,
    "3.0": 4,
    "Exploratory": 1,
@@ -33,10 +33,10 @@
   },
   "by_type": {
    "HA-QUALITY": 54,
-   "PRODUCT": 2619
+   "PRODUCT": 2621
   },
   "by_source_kind": {
-   "contract bullet": 1022,
+   "contract bullet": 1024,
    "contract para": 185,
    "contract row": 560,
    "decision clause": 273,
@@ -47,7 +47,7 @@
   "definition_gaps": 106,
   "compound": 79,
   "by_extraction_confidence": {
-   "HIGH": 1821,
+   "HIGH": 1823,
    "LOW": 572,
    "MEDIUM": 273,
    "NOT APPLICABLE": 7
@@ -56,13 +56,13 @@
   "with_requirement_level_tests": 316,
   "by_test_coverage": {
    "FEATURE-LEVEL ONLY": 617,
-   "NONE": 1740,
+   "NONE": 1742,
    "REQUIREMENT-LEVEL": 316
   },
   "by_runtime_verification": {
    "AWAITING HA-DEV RUNTIME VERIFICATION": 1162,
    "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED": 76,
-   "NOT APPLICABLE (not implemented)": 1336,
+   "NOT APPLICABLE (not implemented)": 1338,
    "OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation))": 2,
    "OWNER RUNTIME VERIFIED (Core 0.18.0 Framework People review (HA-DEV, Owner runtime validation))": 1,
    "OWNER RUNTIME VERIFIED (Core 0.18.0 Framework and Room Posture review (HA-DEV, Owner runtime validation))": 13,
@@ -82,28 +82,28 @@
   "release_1_by_implementation": {
    "AUTOMATED VERIFIED": 147,
    "IMPLEMENTED": 485,
-   "NOT STARTED": 1299,
+   "NOT STARTED": 1301,
    "OWNER ACCEPTED": 145,
    "OWNER RUNTIME VERIFIED": 30,
    "PARTIAL": 530
   },
   "release_1_by_test_coverage": {
    "FEATURE-LEVEL ONLY": 617,
-   "NONE": 1703,
+   "NONE": 1705,
    "REQUIREMENT-LEVEL": 316
   },
   "by_implementation": {
    "AUTOMATED VERIFIED": 147,
    "IMPLEMENTED": 485,
-   "NOT STARTED": 1336,
+   "NOT STARTED": 1338,
    "OWNER ACCEPTED": 145,
    "OWNER RUNTIME VERIFIED": 30,
    "PARTIAL": 530
   },
   "architecture": {
    "by_requirement_class": {
-    "ARCHITECTURAL CONSTRAINT": 1017,
-    "CONFIRMED REQUIREMENT": 835,
+    "ARCHITECTURAL CONSTRAINT": 1018,
+    "CONFIRMED REQUIREMENT": 836,
     "DEFINITION GAP": 106,
     "DUPLICATE STATEMENT": 5,
     "GOVERNANCE OBLIGATION": 11,
@@ -112,14 +112,14 @@
    },
    "by_coverage": {
     "EXTENSION POINT": 4,
-    "HOME": 2515,
+    "HOME": 2517,
     "HOME, CONDITIONAL ON A DECISION": 19,
     "INTERFACE DEFINED (PROPOSED)": 5,
     "NOT ASSESSABLE (DEFINITION GAP)": 106,
     "NOT COMMITTED (HOME AVAILABLE)": 24
    },
    "release_1_by_coverage": {
-    "HOME": 2515,
+    "HOME": 2517,
     "HOME, CONDITIONAL ON A DECISION": 19,
     "NOT ASSESSABLE (DEFINITION GAP)": 102
    },
@@ -133,7 +133,7 @@
     "FR-07": 401,
     "FR-08": 362,
     "FR-09": 95,
-    "FR-10": 250,
+    "FR-10": 252,
     "FR-11": 173,
     "FR-12": 46,
     "FR-13": 47,
@@ -73584,7 +73584,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -73671,7 +73672,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -73758,7 +73760,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -73845,7 +73848,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -73932,7 +73936,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -74019,7 +74024,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -74106,7 +74112,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -74193,7 +74200,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -74280,7 +74288,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -74367,7 +74376,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -74454,7 +74464,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -74541,7 +74552,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -74628,7 +74640,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -74715,7 +74728,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -74802,7 +74816,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -74889,7 +74904,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -74976,7 +74992,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -75063,7 +75080,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -75150,7 +75168,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -75237,7 +75256,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -75324,7 +75344,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -75411,7 +75432,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -75498,7 +75520,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -75585,7 +75608,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -75674,7 +75698,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -75761,7 +75786,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -75848,7 +75874,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -75935,7 +75962,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -76022,7 +76050,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -76109,7 +76138,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -76196,7 +76226,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -76283,7 +76314,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -76373,7 +76405,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -76460,7 +76493,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -76547,7 +76581,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -76634,7 +76669,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -76721,7 +76757,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -76811,7 +76848,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -76898,7 +76936,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -76987,7 +77026,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -77076,7 +77116,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -77163,7 +77204,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -77253,7 +77295,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -77342,7 +77385,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -77429,7 +77473,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -77516,7 +77561,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -77603,7 +77649,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -77690,7 +77737,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -77777,7 +77825,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -77864,7 +77913,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -77951,7 +78001,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -78038,7 +78089,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -78125,7 +78177,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -78149,7 +78202,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "7. Permitted outcomes",
-    "line": 358,
+    "line": 362,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -78212,7 +78265,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -78236,7 +78290,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "7. Permitted outcomes",
-    "line": 362,
+    "line": 366,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -78299,7 +78353,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -78323,7 +78378,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "7. Permitted outcomes",
-    "line": 363,
+    "line": 367,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -78386,7 +78441,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -78410,7 +78466,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "7. Permitted outcomes",
-    "line": 364,
+    "line": 368,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -78473,7 +78529,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -78497,7 +78554,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "7. Permitted outcomes",
-    "line": 365,
+    "line": 369,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -78560,7 +78617,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -78584,7 +78642,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "7. Permitted outcomes",
-    "line": 366,
+    "line": 370,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -78647,7 +78705,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -78671,7 +78730,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "7. Permitted outcomes",
-    "line": 367,
+    "line": 371,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -78734,7 +78793,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -78758,7 +78818,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "7. Permitted outcomes",
-    "line": 368,
+    "line": 372,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -78821,7 +78881,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -78845,7 +78906,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "7. Permitted outcomes",
-    "line": 369,
+    "line": 373,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -78908,7 +78969,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -78932,7 +78994,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "7. Permitted outcomes",
-    "line": 370,
+    "line": 374,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -78995,7 +79057,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -79019,7 +79082,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "7. Permitted outcomes",
-    "line": 372,
+    "line": 376,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -79082,7 +79145,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -79106,7 +79170,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "7. Permitted outcomes > Delivery outcomes (DL-95)",
-    "line": 381,
+    "line": 385,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -79177,7 +79241,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "7. Permitted outcomes > Delivery outcomes (DL-95)",
-    "line": 382,
+    "line": 386,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -79248,7 +79312,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "7. Permitted outcomes > Delivery outcomes (DL-95)",
-    "line": 384,
+    "line": 388,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -79319,7 +79383,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "7. Permitted outcomes > Acknowledgement (DL-96)",
-    "line": 389,
+    "line": 393,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -79395,7 +79459,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "7. Permitted outcomes > Delivery Retry (DL-98)",
-    "line": 402,
+    "line": 406,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -79470,7 +79534,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "7. Permitted outcomes > Re-Presentation (DL-99)",
-    "line": 418,
+    "line": 422,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -79543,7 +79607,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "7. Permitted outcomes > Presentation Rendering (DL-100)",
-    "line": 431,
+    "line": 435,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -79615,7 +79679,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "7. Permitted outcomes > Compound and multi-item requests (DL-80)",
-    "line": 449,
+    "line": 453,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -79675,7 +79739,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "7. Permitted outcomes > Compound and multi-item requests (DL-80)",
-    "line": 458,
+    "line": 462,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -79733,7 +79797,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "7. Permitted outcomes > Compound and multi-item requests (DL-80)",
-    "line": 468,
+    "line": 472,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -79791,7 +79855,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "7. Permitted outcomes > Compound and multi-item requests (DL-80)",
-    "line": 469,
+    "line": 473,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -79849,7 +79913,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "7. Permitted outcomes > Compound and multi-item requests (DL-80)",
-    "line": 470,
+    "line": 474,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -79907,7 +79971,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "7. Permitted outcomes > Compound and multi-item requests (DL-80)",
-    "line": 471,
+    "line": 475,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -79965,7 +80029,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "7. Permitted outcomes > Compound and multi-item requests (DL-80)",
-    "line": 472,
+    "line": 476,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -80025,7 +80089,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "7. Permitted outcomes > Compound and multi-item requests (DL-80)",
-    "line": 473,
+    "line": 477,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -80083,7 +80147,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "7. Permitted outcomes > Compound and multi-item requests (DL-80)",
-    "line": 475,
+    "line": 479,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -80141,7 +80205,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "8. Conflict resolution",
-    "line": 488,
+    "line": 492,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -80204,7 +80268,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -80228,7 +80293,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "8. Conflict resolution",
-    "line": 489,
+    "line": 493,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -80291,7 +80356,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -80315,7 +80381,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "8. Conflict resolution",
-    "line": 490,
+    "line": 494,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -80378,7 +80444,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -80402,7 +80469,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "8. Conflict resolution",
-    "line": 491,
+    "line": 495,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -80465,7 +80532,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -80489,7 +80557,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "8. Conflict resolution",
-    "line": 492,
+    "line": 496,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -80552,7 +80620,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -80576,7 +80645,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "8. Conflict resolution",
-    "line": 494,
+    "line": 498,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -80642,7 +80711,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -80666,7 +80736,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "10. Uncertainty and unknown representation",
-    "line": 511,
+    "line": 515,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -80729,7 +80799,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -80753,7 +80824,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "10. Uncertainty and unknown representation",
-    "line": 512,
+    "line": 516,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -80816,7 +80887,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -80840,7 +80912,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "10. Uncertainty and unknown representation",
-    "line": 513,
+    "line": 517,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -80903,7 +80975,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -80927,7 +81000,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "10. Uncertainty and unknown representation",
-    "line": 514,
+    "line": 518,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -80990,7 +81063,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -81014,7 +81088,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "10. Uncertainty and unknown representation",
-    "line": 516,
+    "line": 520,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -81077,7 +81151,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -81101,7 +81176,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "11. Failure and degradation behavior",
-    "line": 524,
+    "line": 528,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -81164,7 +81239,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -81188,7 +81264,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "11. Failure and degradation behavior",
-    "line": 525,
+    "line": 529,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -81251,7 +81327,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -81275,7 +81352,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "11. Failure and degradation behavior",
-    "line": 526,
+    "line": 530,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -81338,7 +81415,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -81362,7 +81440,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "11. Failure and degradation behavior",
-    "line": 527,
+    "line": 531,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -81425,7 +81503,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -81449,7 +81528,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "11. Failure and degradation behavior",
-    "line": 528,
+    "line": 532,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -81512,7 +81591,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -81536,7 +81616,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "11. Failure and degradation behavior",
-    "line": 529,
+    "line": 533,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -81599,7 +81679,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -81623,7 +81704,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "11. Failure and degradation behavior",
-    "line": 530,
+    "line": 534,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -81686,7 +81767,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -81710,7 +81792,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "11. Failure and degradation behavior",
-    "line": 531,
+    "line": 535,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -81773,7 +81855,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -81797,7 +81880,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "11. Failure and degradation behavior",
-    "line": 532,
+    "line": 536,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -81860,7 +81943,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -81884,7 +81968,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "11. Failure and degradation behavior",
-    "line": 533,
+    "line": 537,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -81947,7 +82031,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -81971,7 +82056,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "11. Failure and degradation behavior",
-    "line": 534,
+    "line": 538,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -82034,7 +82119,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -82058,7 +82144,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "11. Failure and degradation behavior",
-    "line": 535,
+    "line": 539,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -82121,7 +82207,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -82145,7 +82232,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "11. Failure and degradation behavior",
-    "line": 537,
+    "line": 541,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -82208,7 +82295,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -82232,7 +82320,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "12. Privacy constraints",
-    "line": 547,
+    "line": 551,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -82295,7 +82383,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -82319,7 +82408,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "12. Privacy constraints",
-    "line": 548,
+    "line": 552,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -82382,7 +82471,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -82406,7 +82496,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "12. Privacy constraints",
-    "line": 549,
+    "line": 553,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -82469,7 +82559,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -82493,7 +82584,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "12. Privacy constraints",
-    "line": 550,
+    "line": 554,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -82556,7 +82647,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -82580,7 +82672,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "12. Privacy constraints",
-    "line": 551,
+    "line": 555,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -82643,7 +82735,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -82667,7 +82760,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "12. Privacy constraints",
-    "line": 553,
+    "line": 557,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -82730,7 +82823,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -82754,7 +82848,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "12. Privacy constraints",
-    "line": 555,
+    "line": 559,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -82817,7 +82911,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -82841,7 +82936,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "12. Privacy constraints",
-    "line": 556,
+    "line": 560,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -82904,7 +82999,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -82928,7 +83024,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "13. Explainability contributions",
-    "line": 566,
+    "line": 570,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -82991,7 +83087,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "13. Explainability contributions",
-    "line": 570,
+    "line": 574,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -199981,7 +200077,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -200070,7 +200167,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -200159,7 +200257,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -200248,7 +200347,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -200337,7 +200437,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -200426,7 +200527,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -200515,7 +200617,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -200604,7 +200707,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -200693,7 +200797,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -200782,7 +200887,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -200871,7 +200977,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -200960,7 +201067,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -201052,7 +201160,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -201141,7 +201250,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -201235,7 +201345,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -201329,7 +201440,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -201421,7 +201533,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -201513,7 +201626,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -201605,7 +201719,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -201698,7 +201813,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -201791,7 +201907,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -201883,7 +202000,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -201975,7 +202093,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -202072,7 +202191,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -202165,7 +202285,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -202265,7 +202386,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -202357,7 +202479,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -202450,7 +202573,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -202543,7 +202667,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -202826,7 +202951,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -202916,7 +203042,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -203006,7 +203133,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -203096,7 +203224,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -203186,7 +203315,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -203276,7 +203406,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -203366,7 +203497,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -203456,7 +203588,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -206730,7 +206863,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -206822,7 +206956,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -206914,7 +207049,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -207006,7 +207142,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -207099,7 +207236,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -207189,7 +207327,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -207279,7 +207418,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -207369,7 +207509,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -207459,7 +207600,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -207549,7 +207691,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -207639,7 +207782,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -207663,7 +207807,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "6. The orchestration sequence > BehavesWell Core in Assist (DL-285)",
-    "line": 339,
+    "line": 343,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -207729,7 +207873,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -207753,7 +207898,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "6. The orchestration sequence > BehavesWell Core in Assist (DL-285)",
-    "line": 341,
+    "line": 345,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -207827,7 +207972,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -207927,7 +208073,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "6. The orchestration sequence > BehavesWell Core in Assist (DL-285)",
-    "line": 345,
+    "line": 349,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -207993,7 +208139,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -208017,7 +208164,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "6. The orchestration sequence > BehavesWell Core in Assist (DL-285)",
-    "line": 347,
+    "line": 351,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -208083,7 +208230,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -208107,7 +208255,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "6. The orchestration sequence > BehavesWell Core in Assist (DL-285)",
-    "line": 349,
+    "line": 353,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -208173,7 +208321,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -208197,7 +208346,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "6. The orchestration sequence > BehavesWell Core in Assist (DL-285)",
-    "line": 351,
+    "line": 355,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -208269,7 +208418,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -208369,7 +208519,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/concierge-contract.md",
     "section": "6. The orchestration sequence > BehavesWell Core in Assist (DL-285)",
-    "line": 343,
+    "line": 347,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -208435,7 +208585,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -208802,7 +208953,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -210889,7 +211041,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -210979,7 +211132,8 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -211069,9 +211223,192 @@
     "DL-313",
     "DL-314",
     "DL-317",
-    "DL-318"
+    "DL-318",
+    "DL-319"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-10",
+    "responsibilities": [
+     "FR-10"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Where the one asking in Assist is known and a request needs a Room that they didn't name, the Room they are probably in must be used when that is High or better; otherwise it must ask. It must never replace a Room they named or a voice device's own, and must permit nothing (DL-319).",
+   "feature": "CAP-080",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/concierge-contract.md",
+    "section": "6. The orchestration sequence > BehavesWell Core in Assist (DL-285)",
+    "line": 339,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/concierge-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "6ba4cb6c900e205c",
+   "id": "BW-REQ-2681",
+   "status": "ACTIVE",
+   "title": "Where the one asking in Assist is known and a request needs a Room that they didn't name, the Room they are...",
+   "function": "BW-FN-12",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-CON",
+   "decisions": [
+    "DL-285",
+    "DL-319"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-60"
+   ],
+   "native_ha": "Native Assist and conversation (DL-69) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DL-236",
+    "DL-246",
+    "DL-285",
+    "DL-286",
+    "DL-287",
+    "DL-288",
+    "DL-289",
+    "DL-290",
+    "DL-291",
+    "DL-293",
+    "DL-294",
+    "DL-295",
+    "DL-296",
+    "DL-301",
+    "DL-302",
+    "DL-303",
+    "DL-304",
+    "DL-305",
+    "DL-306",
+    "DL-307",
+    "DL-308",
+    "DL-309",
+    "DL-310",
+    "DL-312",
+    "DL-313",
+    "DL-314",
+    "DL-317",
+    "DL-318",
+    "DL-319"
+   ],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-10",
+    "responsibilities": [
+     "FR-10"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "A pick must be said once, and before the music where the Person chose that (DL-319).",
+   "feature": "CAP-080",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/concierge-contract.md",
+    "section": "6. The orchestration sequence > BehavesWell Core in Assist (DL-285)",
+    "line": 342,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/concierge-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "7f523b1eec55a6a6",
+   "id": "BW-REQ-2682",
+   "status": "ACTIVE",
+   "title": "A pick must be said once, and before the music where the Person chose that (DL-319).",
+   "function": "BW-FN-12",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-CON",
+   "decisions": [
+    "DL-285",
+    "DL-319"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-60"
+   ],
+   "native_ha": "Native Assist and conversation (DL-69) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DL-236",
+    "DL-246",
+    "DL-285",
+    "DL-286",
+    "DL-287",
+    "DL-288",
+    "DL-289",
+    "DL-290",
+    "DL-291",
+    "DL-293",
+    "DL-294",
+    "DL-295",
+    "DL-296",
+    "DL-301",
+    "DL-302",
+    "DL-303",
+    "DL-304",
+    "DL-305",
+    "DL-306",
+    "DL-307",
+    "DL-308",
+    "DL-309",
+    "DL-310",
+    "DL-312",
+    "DL-313",
+    "DL-314",
+    "DL-317",
+    "DL-318",
+    "DL-319"
+   ],
+   "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-10",
     "responsibilities": [

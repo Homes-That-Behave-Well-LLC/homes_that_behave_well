@@ -35,6 +35,7 @@ from .assist_requests import (
     Asker,
     Reply,
     Result,
+    Room,
     allowed,
     async_by_words,
     people_names,
@@ -53,10 +54,12 @@ from .function_permissions import OPERATION_CONTROL
 from .models import HTBWConfigEntry
 from .music_picks import async_about
 from .music_requests import async_music_by_words, picks
+from .music_words import Pick, asks_another
 from .person_lifecycle import ACTOR_HOME_ASSISTANT
 from .person_setup import household_content
 from .room_audio import async_answer_in_place
 from .room_controls import async_control_by_words
+from .room_presence import likely_area
 from .security_levels import OWNER_GUEST, own_resource
 from .speaker import recognize_speaker
 from .stt import async_heard_voice, claim_voice
@@ -69,6 +72,8 @@ PARALLEL_UPDATES = 0
 _MASK = "\u2022\u2022\u2022\u2022"
 _DONT_KNOW = "I don't know how to do that yet."
 _HEARD_KEPT = 50
+# Seconds in which "something else" means another pick (DL-319).
+_AGAIN = 600.0
 _HEARD_NEWS = (
     "They were just told the first headlines of the news. If they ask about a story, get the news "
     "with htbw__get_service first and use its summary."
@@ -118,6 +123,8 @@ class BehavesWellAssistant(conversation.ConversationEntity):
         # Who was last told the news in which conversation, so that "that story" means something
         # to the AI source, which didn't hear BehavesWell's own answer. Memory only.
         self._heard_news: dict[str, tuple[str | None, str | None]] = {}
+        # When music was last picked, by who asked and where.
+        self._picked: dict[tuple[str | None, str | None], float] = {}
 
     @property
     @override
@@ -230,12 +237,29 @@ class BehavesWellAssistant(conversation.ConversationEntity):
         if (asked := desk.waiting.pop(key, None)) is not None and self._is_room(text):
             text = f"{asked} in the {plain(text).removeprefix('in ').removeprefix('the ')}"
         reply = await self._async_reply(user_input, conversation_id, asker, text)
+        if reply.which_room and (room := self._likely_room(asker)) is not None:
+            # Nothing was done yet: where they probably are answers it (DL-319).
+            text = f"{text} in the {plain(room.names[0]).removeprefix('the ')}"
+            reply = await self._async_reply(user_input, conversation_id, asker, text)
         if reply.identify and shared and person_id is None and pins(self.entry):
             desk.waiting[key] = text
             return _Said("What's your PIN?", more=True)
         if reply.which_room:
             desk.waiting[key] = text
         return _Said(f"{thanks}{reply.text}", more=reply.which_room, aloud=reply.aloud)
+
+    def _likely_room(self, asker: Asker) -> Room | None:
+        """Where somebody known who typed this probably is; a voice device's Room is known."""
+        if asker.voice or asker.area_id is not None or asker.person_id is None:
+            return None
+
+        def _place(area_id: str) -> str | None:
+            found = room_of(self.hass, self.entry, area_id)
+            return found.place_id if found is not None else None
+
+        return room_of(
+            self.hass, self.entry, likely_area(self.hass, self.entry, asker.person_id, _place)
+        )
 
     def _is_room(self, text: str) -> bool:
         said = plain(text).removeprefix("in ").removeprefix("the ")
@@ -363,6 +387,12 @@ class BehavesWellAssistant(conversation.ConversationEntity):
         if self._heard_news.get(conversation_id) == (asker.person_id, asker.band):
             about.append(_HEARD_NEWS)
         pick = picks(self.hass, self.entry, text)
+        who = (asker.person_id, asker.area_id)
+        now = self.hass.loop.time()
+        if pick is None and asks_another(text) and now - self._picked.get(who, -_AGAIN) < _AGAIN:
+            pick = Pick.PLAY
+        if pick is not None:
+            self._picked[who] = now
         # Their taste goes only to their own agent, never to Guest's (DL-318).
         known = asker if agent is not None else replace(asker, person_id=None, band=None)
         if pick is not None and (
@@ -378,7 +408,16 @@ class BehavesWellAssistant(conversation.ConversationEntity):
         room = room_of(self.hass, self.entry, asker.area_id)
         if room is not None:
             about.insert(0, f"The request comes from {the(room.names[0])}.")
+        elif (room := self._likely_room(known)) is not None:
+            about.insert(
+                0,
+                f"They are probably in {the(room.names[0])}: where a tool needs a room and they "
+                "named none, use it without asking.",
+            )
         handling = Handling(self.entry, asker)
+        if pick is Pick.PLAY:
+            name = called(self.hass, self.entry, known.person_id) if known.person_id else None
+            handling.found_for = name or ""
         token = HANDLING.set(handling)
         try:
             # Its own conversation for each Person: nothing one said reaches another.
@@ -401,9 +440,8 @@ class BehavesWellAssistant(conversation.ConversationEntity):
         if unavailable or (answer is None and not handling.answered):
             return Reply(Result.UNKNOWN)
         # Only where the music was all there was to it: anything more is the AI source's to say.
-        aloud = handling.aloud if handling.calls == 1 else None
-        if pick is not None and aloud:
-            aloud = None  # What was picked is the answer, unless they chose to hear nothing.
+        # A pick may take several tries, and is said once.
+        aloud = handling.aloud if handling.calls == 1 or handling.found_for is not None else None
         return Reply(Result.ANSWERED, answer or "Done.", aloud=aloud)
 
     async def _async_pass_on(

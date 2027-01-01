@@ -25,7 +25,8 @@ from .request_history import STARTED, requests_made
 _FAVORITES = 40
 _RECENT = 20
 _PLAY = (
-    "They want you to pick music for them. Pick one artist, album, song or genre yourself and "
+    "They want you to pick music for them. Pick one artist, album or song yourself, never "
+    "something random, and "
     "play it with the music tool, without asking first. If it can't be found, try one other. "
     "Then say in one sentence what you found and that you think they may like it, beginning with "
     "their name if you were told it."

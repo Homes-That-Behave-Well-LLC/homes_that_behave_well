@@ -34,10 +34,18 @@ from custom_components.htbw import (
 from custom_components.htbw.assist_requests import Asker, Reply, Result
 from custom_components.htbw.assist_tools import HANDLING, BehavesWellAPI, Handling
 from custom_components.htbw.const import STORE_TRUTH
-from custom_components.htbw.music_words import Act, MusicAsked, Pick, read_music, read_pick
+from custom_components.htbw.music_words import (
+    Act,
+    MusicAsked,
+    Pick,
+    asks_another,
+    read_music,
+    read_pick,
+)
 from custom_components.htbw.policy_evaluation import CurrentIdentity, IdentityState
 from custom_components.htbw.room_volumes import Volumes
 from custom_components.htbw.websocket import (
+    COMMAND_CONCIERGE_SAVE,
     COMMAND_HOME_PLAYING,
     COMMAND_OVERVIEW_GET,
     COMMAND_PLACE_PRESENCE,
@@ -532,6 +540,9 @@ def test_who_picks_the_music() -> None:
     for text in ("Play something", "Play Something by the Beatles", "Play jazz", "Play music"):
         assert read_pick(text, rooms) is None, text
         assert read_music(text, rooms) is not None, text
+    for text in ("Something else", "No, something else please", "Play another one"):
+        assert asks_another(text) and read_music(text, rooms) is None, text
+    assert not asks_another("Play something")
     asked = read_music("Surprise me in the den", rooms)
     assert asked is not None and asked.act is Act.SURPRISE and asked.room == "den" and asked.named
 
@@ -910,6 +921,44 @@ async def test_the_music_waits_for_the_announcement(talk: Talk) -> None:
     await talk.choose(first=True, say=False)
     assert await talk.hear("Play jazz") == ""
     assert len(talk.waited) == 3
+
+
+async def test_a_pick_is_said_once_and_before_the_music(
+    talk: Talk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """DL-319: however many tries the AI source needs; and "something else" is another pick."""
+    home = talk.music.sound.house
+    monkeypatch.setattr(
+        conversation.BehavesWellAssistant, "_agent", lambda *_: "conversation.synthetic"
+    )
+    tries = ["Nothing Like It", "jazz"]
+
+    async def _act(_agent: str, _text: str) -> str:
+        for what in tries:
+            await _tool(home, "music", action="play", what=what)
+        return "I found Jazz, said by the AI."
+
+    home.act = _act
+    await talk.hear("Something else")
+    assert "pick music for them" not in (home.told or ""), "nothing was picked before"
+    talk.music.did.clear()
+    await talk.choose(first=True, room=False)
+    heard = "I found Jazz. I think you may like it."
+    assert await talk.hear("Pick something for me to listen to") == heard
+    await _ok(
+        home.alex,
+        {
+            "type": COMMAND_CONCIERGE_SAVE,
+            "person_id": ALEX,
+            "changes": {"by_name": True, "preferred_name": "Lex"},
+        },
+    )
+    talk.music.did.clear()
+    assert await talk.hear("Something else") == f"Lex, {heard}"
+    assert home.told is not None and "pick music for them" in home.told
+    talk.music.did.clear()
+    await talk.choose(say=False)
+    assert await talk.hear("Something else") == ""
 
 
 async def test_an_announcement_that_cannot_be_played_holds_nothing_up(talk: Talk) -> None:

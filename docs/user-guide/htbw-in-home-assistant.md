@@ -702,7 +702,8 @@ thermostats and humidifiers.
 - **Each light comes back to its own level.** Once you keep a level, or a color, for the learning time, BehavesWell turns that
   light on that way next time. You can see and change it under **Light levels** on the Place's Overview. A light that is already on stays as it is. What an automation sets is not remembered, and a
   wall switch or another app turns the light on as it always did.
-- Without a room, it means the one you are in. In the Assist window it asks which room, unless only one has that name.
+- Without a room, it means the one you are in. In the Assist window, that is the room your page says you're [probably in](#assist-room),
+  or it asks, unless only one has that name.
 - If some of the devices can't be reached, can't do it or aren't yours to control, it says so and does the rest.
 - It doesn't open doors or garage doors, or work locks and alarms, and doesn't pass such a request to your fallback
   assistant. It also leaves out any device set to need a
@@ -726,7 +727,9 @@ stops the first one.
 | Control | "Pause" "Resume" "Next" "Stop the music" "Louder" "Quieter" "Set the volume to 30" "Shuffle off" |
 | Another room | "Play jazz in the kitchen" "Move this music to the kitchen" |
 
-- Without a room, it means the one you are in. In the Assist window it asks which room, unless only one is playing.
+- <a id="assist-room"></a>Without a room, it means the one you are in. The Assist window on a phone or computer doesn't know where
+  you are, so it uses **Where you probably are** from your page when that says **High**, which takes two of your devices in that
+  room. Otherwise it asks, unless only one room is playing. A room you name always counts first.
   "What's playing?" there tells you about every room whose music you may see.
 - Music starts at the room's **Resume volume**. If music is already playing there, the volume stays as it is.
 - "Louder" is safer than "Turn it up", which a voice assistant can hear as "turn it off". If the music stops by mistake, say
@@ -738,7 +741,7 @@ stops the first one.
   user is linked to a user of your own in Music Assistant. [Here is how](#music-users).
 - **Letting the home choose**: "Surprise me" plays one of your library's genres by chance. "Pick something for me to listen to"
   has the home's AI choose, play it and say what it found, with your name if you chose **Refer to me by name**. "What should
-  I listen to?" only suggests something. The AI knows what you like only if you tick **Use what I like when the home picks
+  I listen to?" only suggests something. Say "Something else" within ten minutes for another pick. The AI knows what you like only if you tick **Use what I like when the home picks
   music for me** on your own page. These two need an AI source under Entire Home; "Surprise me" doesn't.
 - <a id="music-users"></a>**A Music Assistant user for each person**: each person signs in to Home Assistant with their own login
   and opens **Music Assistant** from the sidebar once. That creates their user there and links it. They needn't be an

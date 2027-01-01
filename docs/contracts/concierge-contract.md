@@ -336,6 +336,10 @@ Room Posture, general questions, the PIN and the fallback. Core 0.33.0 adds cale
 - A Person's favorites, playlist name and recent music requests may be given to the AI source only with such a request, only
   for that Person known at Moderate or above, and only once they turned it on themselves. It must start off, nobody else may
   be offered it, and it must never include another Person's or plays whose owner isn't known (DL-318).
+- Where the one asking in Assist is known and a request needs a Room that they didn't name, the Room they are probably in must
+  be used when that is High or better; otherwise it must ask. It must never replace a Room they named or a voice device's
+  own, and must permit nothing (DL-319).
+- A pick must be said once, and before the music where the Person chose that (DL-319).
 - Asked for the last song in a Place, the answer must come from Home Assistant's own history of its speakers, must need the
   same permissions as what is playing there, and must store nothing (DL-304).
 - It must never name a spoken message or the television as a song. While a song plays, it must tell that one from the one

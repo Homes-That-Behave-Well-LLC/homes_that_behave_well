@@ -450,6 +450,7 @@ async def _async_start(
     shuffle: bool = False,
     enqueue: str | None = None,
     similar: bool = False,
+    found_for: str | None = None,
 ) -> Reply:
     place = the(room.names[0])
     if enqueue is not None:
@@ -471,6 +472,11 @@ async def _async_start(
         if enqueue is not None:
             when = "next" if enqueue == "next" else "later"
             return f"{sentence(said) if music else 'That'} plays {when}{there}."
+        if found_for is not None:
+            # A pick is always named: nobody knows yet what it is.
+            return (
+                f"{f'{found_for}, ' if found_for else ''}I found {said}. I think you may like it."
+            )
         named = f" {said if where else said.rstrip(',')}" if music else ""
         return f"Playing{named}{there}."
 
@@ -600,6 +606,7 @@ async def _async_play(
         title=_called(item),
         shuffle=asked.shuffle,
         enqueue=asked.enqueue,
+        found_for=asked.found_for,
     )
 
 
@@ -1121,7 +1128,8 @@ async def async_music_named(
     places = [names.get(plain(n).removeprefix("the ")) if n else None for n in (room, origin)]
     for name, place in zip((room, origin), places, strict=True):
         if name and place is None:
-            return Reply(Result.ANSWERED, f"There's no room called {name}.")
+            known = ", ".join(r.names[0] for r in rooms(hass, entry))
+            return Reply(Result.ANSWERED, f"There's no room called {name}. The rooms are: {known}.")
     asked = replace(asked, named=True, room=places[0], origin=places[1])
     return await async_music(hass, entry, asker, asked)
 

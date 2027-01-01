@@ -80,6 +80,8 @@ class MusicAsked:
     enqueue: str | None = None
     level: int | None = None
     named: bool = False
+    # The home's own pick, and what to call whoever it is for: "" without a name (DL-318).
+    found_for: str | None = None
 
 
 _MUSIC = (
@@ -256,6 +258,17 @@ def _to_play(said: str) -> MusicAsked | None:
     )
 
 
+def asks_another(text: str) -> bool:
+    """ "Something else", which means another pick only shortly after one (DL-319)."""
+    return (
+        re.fullmatch(
+            r"(?:no )?(?:play |pick |try |how about )?(?:something else|another(?: one)?)",
+            plain(_said(text)),
+        )
+        is not None
+    )
+
+
 def read_pick(text: str, rooms: Mapping[str, str]) -> Pick | None:
     """Whether the home is to pick the music, which is for its AI source (DL-318)."""
     words = plain(_room_at_end(_said(text), rooms)[1])
@@ -306,10 +319,20 @@ def read_music(text: str, rooms: Mapping[str, str]) -> MusicAsked | None:
     level = _LEVEL.fullmatch(words)
     if level is not None and "volume" in words.split() and int(level["level"]) <= 100:
         return MusicAsked(Act.VOLUME, room=room, level=int(level["level"]), named=True)
-    asked = _to_play(said) if read_pick(text, rooms) is None else None
+    asked = _to_play(said) if not (read_pick(text, rooms) or asks_another(text)) else None
     if asked is None:
         return None
     return replace(asked, room=room, shuffle=shuffle or asked.shuffle)
 
 
-__all__ = ["BARE", "PAST", "SEARCHED", "Act", "MusicAsked", "Pick", "read_music", "read_pick"]
+__all__ = [
+    "BARE",
+    "PAST",
+    "SEARCHED",
+    "Act",
+    "MusicAsked",
+    "Pick",
+    "asks_another",
+    "read_music",
+    "read_pick",
+]
