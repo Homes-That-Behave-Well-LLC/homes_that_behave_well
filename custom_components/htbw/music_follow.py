@@ -60,6 +60,9 @@ class Following:
     # The Place already told that the music can't come, and the one it couldn't be moved to.
     told: str | None = None
     failed: str | None = None
+    # For their page (DL-315): the music waits while paused, and couldn't come where they are.
+    paused: bool = False
+    stays: bool = False
 
 
 # What the music does there: whether any does, and whether it plays now.
@@ -185,6 +188,7 @@ async def _async_look(
     following.place_id = active_place(entry, following.place_id)
     some, playing = music(following.place_id)
     following.silent = 0.0 if some else following.silent + passed
+    following.paused = some and not playing
     devices = person_devices(hass, entry, following.person_id)
     if devices is None or following.silent >= SILENT:
         async_unfollow(entry, following)
@@ -197,11 +201,13 @@ async def _async_look(
     if place != following.going:
         following.going, following.settled = place, 0.0
         following.told = following.failed = None
+        following.stays = False
     else:
         following.settled += passed
     if place == following.place_id or not playing or following.settled < wait:
         return
-    if await carry(following, place):
+    following.stays = not await carry(following, place)
+    if not following.stays:
         following.place_id = place
 
 

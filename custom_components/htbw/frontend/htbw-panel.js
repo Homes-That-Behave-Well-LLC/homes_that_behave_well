@@ -44,7 +44,7 @@ import {
   savePlaylist,
   setCaretakerPermissions,
   setPlacePosture,
-  setPlaceLight, setPlaceVolume,
+  setPlaceLight, setPlaceVolume, stopFollowing,
   setPostureParticipation,
   unmergePlace,
   updateAreaEnvironment,
@@ -798,6 +798,7 @@ class HtbwPanel extends HTMLElement {
     this._postureChange = null;
     this._volumeChange = null;
     this._lightChange = null;
+    this._following = null;
     this._confirm = domConfirm(this.shadowRoot);
     this._details = domDetails(this.shadowRoot);
     // Unsaved Changes Protection (CAP-115, DL-223): one shared guard for every
@@ -1027,6 +1028,9 @@ class HtbwPanel extends HTMLElement {
         return;
       }
       presence.view = view;
+      if (view.follow && this._following?.done) {
+        this._following = null;
+      }
       this._followVolumes(view);
       this._followLights(view);
       if (this._currentRoute().perspective !== "setup") {
@@ -1727,6 +1731,7 @@ class HtbwPanel extends HTMLElement {
       presence: this._presence?.key === this._data.key ? this._presence.view : null,
       collapsed: this._collapsed,
       postureChange: this._postureChange && this._postureChange.key === this._data.key ? this._postureChange : null,
+      following: this._following && this._following.key === this._data.key ? this._following : null,
       lightChange: this._lightChange && this._lightChange.key === this._data.key ? this._lightChange : null,
       volumeChange: this._volumeChange && this._volumeChange.key === this._data.key ? this._volumeChange : null,
       // Setup input kept while the Overview tab is shown (WP-19): the Overview says so.
@@ -2332,6 +2337,32 @@ class HtbwPanel extends HTMLElement {
       this._render();
     }
     return !result.error;
+  }
+
+  // Stop following, on a Person's own Overview (DL-315): as "Stop following me" does.
+  async _stopFollowing() {
+    const key = this._data.key;
+    if (this._following?.key === key && this._following.pending) {
+      return;
+    }
+    this._following = { key, pending: true };
+    this._render();
+    let change;
+    try {
+      const { stays_in: staysIn } = await stopFollowing(this._hass);
+      change = { key, done: true, staysIn };
+    } catch (_err) {
+      change = { key, error: true };
+    }
+    if (this._data.key !== key) {
+      return;
+    }
+    this._following = change;
+    if (change.done && this._presence?.view) {
+      this._presence.view = { ...this._presence.view, follow: null };
+    }
+    this._render();
+    this._focusQuietly(change.done ? "[data-following-stopped]" : "[data-following-error]", "#following-title");
   }
 
   _conciergeAction(action) {
@@ -3245,6 +3276,8 @@ class HtbwPanel extends HTMLElement {
       } else if (action.dataset.action === "trackers-cancel") {
         this._discardTrackers();
         this._focus("input[data-tracker-name]");
+      } else if (action.dataset.action === "follow-stop") {
+        this._stopFollowing();
       } else if (action.dataset.action === "playlist-save") {
         this._savePlaylist();
       } else if (action.dataset.action === "playlist-cancel") {

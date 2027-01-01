@@ -159,6 +159,11 @@ Volume holds what was set by hand or learned, and for lights in Core 0.45.0 (DL-
 - Every move must pass the same permission checks as a request to move music there, and must be recorded as made because of
   the request to follow. Its title must say that the music followed, not that it was moved,
   and the requests to follow and to stay must be recorded too (DL-313).
+- While music follows a Person, their own Overview must say so under Continuity, name the Place it is in, and let them
+  stop it there. While none does, nothing about it may be shown (DL-315).
+- When they seem to have gone to another Place and the music isn't there, it must say which Place, and that the move is
+  pending or why the music stays. It must not repeat where their devices are (DL-315).
+- Only the Person themselves may see it or stop it there, signed in to their own account (DL-315).
 
 
 ---

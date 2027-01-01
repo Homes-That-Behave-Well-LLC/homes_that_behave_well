@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1905,
-  "cited": 325,
-  "file_level_only": 1580
+  "cases": 1913,
+  "cited": 327,
+  "file_level_only": 1586
  },
  "entries": [
   {
@@ -11348,6 +11348,49 @@
    "owner_acceptance": "not recorded",
    "requirements": [
     "BW-REQ-2664"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_music_follow.py::test_their_own_page_says_it_and_stops_it",
+   "file": "tests/components/htbw/test_music_follow.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2671 to BW-REQ-2673: what follows, a pending move, and Stop; only for them.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2671",
+    "BW-REQ-2673"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_music_follow.py::test_their_page_says_when_it_cannot_come",
+   "file": "tests/components/htbw/test_music_follow.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2672: a move that fails isn't called pending, until they go somewhere else.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2672"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -31400,6 +31443,103 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/follow-me.test.mjs::nothing is shown while no music follows",
+   "file": "tests/frontend/follow-me.test.mjs",
+   "runner": "node:test",
+   "behaviour": "nothing is shown while no music follows",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/follow-me.test.mjs::it says where the music is and offers to stop; nothing about devices (DL-315)",
+   "file": "tests/frontend/follow-me.test.mjs",
+   "runner": "node:test",
+   "behaviour": "it says where the music is and offers to stop; nothing about devices (DL-315)",
+   "cites": [
+    "DL-315"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/follow-me.test.mjs::a pending move, and why the music stays",
+   "file": "tests/frontend/follow-me.test.mjs",
+   "runner": "node:test",
+   "behaviour": "a pending move, and why the music stays",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/follow-me.test.mjs::stopping, stopped and not stopped",
+   "file": "tests/frontend/follow-me.test.mjs",
+   "runner": "node:test",
+   "behaviour": "stopping, stopped and not stopped",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/follow-me.test.mjs::the Overview has a Continuity section only while it is on",
+   "file": "tests/frontend/follow-me.test.mjs",
+   "runner": "node:test",
+   "behaviour": "the Overview has a Continuity section only while it is on",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/framework-sections.test.mjs::1: sections follow the Framework page's order, Concierge (stage 6) at the top to Foundation (Layer 0)",
    "file": "tests/frontend/framework-sections.test.mjs",
    "runner": "node:test",
@@ -34141,6 +34281,27 @@
    "behaviour": "where a Person probably is follows their open page and stops when it is left (DL-280)",
    "cites": [
     "DL-280"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people-panel.test.mjs::Stop following ends it on the Person's own page, and says when it couldn't (DL-315)",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Stop following ends it on the Person's own page, and says when it couldn't (DL-315)",
+   "cites": [
+    "DL-315"
    ],
    "components": [],
    "capabilities": [],
@@ -41668,8 +41829,8 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 494,
-  "UNRESOLVED": 764,
+  "REQUIREMENT": 496,
+  "UNRESOLVED": 770,
   "FEATURE-LEVEL ONLY": 647
  }
 }

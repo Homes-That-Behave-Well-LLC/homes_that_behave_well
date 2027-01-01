@@ -90,6 +90,7 @@ from .interaction import (
 from .inventory import build_inventory
 from .light_levels import LightLevelError, async_set_light, lights_view
 from .models import HTBWConfigEntry
+from .music_requests import async_stop_following, following_view
 from .music_requests import offered as music_offered
 from .music_source import Item, async_playlists
 from .operational_trust_setup import async_save_operational_trust, operational_trust_view
@@ -185,6 +186,7 @@ COMMAND_PIN_SAVE = "htbw/people/pin/save"
 COMMAND_VOICE_LEARNING = "htbw/people/voice_learning/save"
 COMMAND_ASSIST_ADD = "htbw/assist/add"
 COMMAND_ROOM_PRESENCE = "htbw/people/room_presence/subscribe"
+COMMAND_FOLLOW_STOP = "htbw/people/follow/stop"
 COMMAND_PLACE_PRESENCE = "htbw/places/room_presence/subscribe"
 ROOM_PRESENCE_INTERVAL = timedelta(seconds=5)
 COMMAND_VOICE_CAPTURE = "htbw/people/voice_identity/capture"
@@ -289,6 +291,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_operational_trust_save,
         ws_overview_get,
         ws_room_presence_subscribe,
+        ws_follow_stop,
         ws_place_presence_subscribe,
         ws_place_postures_setup,
         ws_place_posture_set,
@@ -1844,9 +1847,34 @@ def ws_room_presence_subscribe(
 ) -> None:
     """Where a Person probably is, while their page is open: theirs and their caretaker's.
 
-    Who may see it is asked again each time.
+    Who may see it is asked again each time. With it, for the Person alone, the music that
+    follows them (DL-315).
     """
-    _follow_presence(hass, connection, msg, room_presence_view, msg["person_id"])
+    _follow_presence(hass, connection, msg, _person_now, msg["person_id"])
+
+
+def _person_now(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
+) -> dict[str, Any]:
+    """What an open Person page follows; ``follow`` only while music follows its reader."""
+    view = room_presence_view(hass, entry, user, person_id)
+    follow = following_view(hass, entry, user, person_id)
+    return view if follow is None else {**view, "follow": follow}
+
+
+@websocket_api.websocket_command({probatio.Required("type"): COMMAND_FOLLOW_STOP})
+@websocket_api.ws_require_user(allow_system_user=False)
+@callback
+def ws_follow_stop(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Leave the music that follows whoever is signed in where it is (DL-315)."""
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    connection.send_result(
+        msg["id"], {"stays_in": async_stop_following(hass, entry, connection.user)}
+    )
 
 
 @websocket_api.websocket_command(

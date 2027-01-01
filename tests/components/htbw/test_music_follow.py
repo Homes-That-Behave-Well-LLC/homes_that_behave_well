@@ -20,9 +20,11 @@ from custom_components.htbw import music_requests, room_presence
 from custom_components.htbw.assist_requests import Asker, Result
 from custom_components.htbw.concierge_profiles import FollowAfter
 from custom_components.htbw.music_follow import APART, where_they_went
+from custom_components.htbw.music_requests import following_view
 from custom_components.htbw.request_history import requests_made
 from custom_components.htbw.room_presence import DETECTED_NOBODY, Reading
 from custom_components.htbw.websocket import (
+    COMMAND_FOLLOW_STOP,
     COMMAND_OVERVIEW_GET,
     COMMAND_PLAYLIST_GET,
     COMMAND_PLAYLIST_SAVE,
@@ -365,3 +367,56 @@ async def test_a_look_that_fails_is_tried_again(
     assert walk.moves == 1
     walk.followed.stop()
     assert walk.followed.clock is None and not walk.followed.people
+
+
+async def test_their_own_page_says_it_and_stops_it(walk: Walk) -> None:
+    """BW-REQ-2671 to BW-REQ-2673: what follows, a pending move, and Stop; only for them."""
+    house = walk.music.sound.house
+    alex, sam = house.users["alex"], house.users["sam"]
+
+    def _page(user: Any = alex) -> Any:
+        return following_view(house.hass, house.entry, user, ALEX)
+
+    assert _page() is None
+    assert await _ok(house.alex, {"type": COMMAND_FOLLOW_STOP}) == {"stays_in": None}
+    await walk.music.den("Have the music follow me")
+    await walk.wait(5)
+    assert _page() == {"state": "here", "in": "the Den", "to": None}
+    assert _page(sam) is None, "nobody else is told, an administrator neither"
+    walk.carry("Study")
+    await walk.wait(5)
+    assert _page() == {"state": "pending", "in": "the Den", "to": "the Study"}
+    walk.music.state(DEN, "paused", active_queue="queue")
+    await walk.wait(5)
+    assert _page()["state"] == "paused"
+    walk.music.queue(DEN)
+    walk.music.queue(STUDY)
+    await walk.wait(20)
+    assert _page() == {"state": "busy", "in": "the Den", "to": "the Study"}
+    assert await _ok(house.sam, {"type": COMMAND_FOLLOW_STOP}) == {"stays_in": None}
+    assert walk.followed.people, "nobody else's music is stopped"
+    assert await _ok(house.alex, {"type": COMMAND_FOLLOW_STOP}) == {"stays_in": "the Den"}
+    assert not walk.followed.people and _page() is None
+    await house.hass.async_block_till_done()
+    last = requests_made(house.entry)[-1]
+    assert (last["act"], last["person"], last["voice"]) == ("stay", ALEX, False)
+
+
+async def test_their_page_says_when_it_cannot_come(walk: Walk) -> None:
+    """BW-REQ-2672: a move that fails isn't called pending, until they go somewhere else."""
+    house = walk.music.sound.house
+    await walk.music.den("Have the music follow me")
+    with pytest.MonkeyPatch.context() as patch:
+
+        async def _no(*_args: Any, **_more: Any) -> bool:
+            return False
+
+        patch.setattr(music_requests, "async_move", _no)
+        walk.carry("Study")
+        await walk.wait(20)
+    view = following_view(house.hass, house.entry, house.users["alex"], ALEX)
+    assert view == {"state": "stays", "in": "the Den", "to": "the Study"}
+    walk.carry("Den")
+    await walk.wait(5)
+    view = following_view(house.hass, house.entry, house.users["alex"], ALEX)
+    assert view == {"state": "here", "in": "the Den", "to": None}

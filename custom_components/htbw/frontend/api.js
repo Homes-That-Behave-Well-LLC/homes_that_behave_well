@@ -221,6 +221,10 @@ export function followRoomPresence(hass, personId, changed) {
   return hass.connection.subscribeMessage(changed, { type: "htbw/people/room_presence/subscribe", person_id: personId });
 }
 
+export function stopFollowing(hass) {
+  return hass.callWS({ type: "htbw/people/follow/stop" });
+}
+
 export function getOverview(hass, subject) {
   return hass.callWS({ type: "htbw/overview/get", subject });
 }

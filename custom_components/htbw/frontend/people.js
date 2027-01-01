@@ -17,6 +17,7 @@ import { mdiIcon } from "./combobox.js";
 import { activityColumn } from "./activity.js";
 import { conciergeCard, conciergeOverview } from "./concierge.js";
 import { connectionsCard } from "./connections.js";
+import { followingCard } from "./follow-me.js";
 import { frameworkSections } from "./framework-section.js";
 import { securityLevelsCard } from "./security-levels.js";
 import { subjectIcon } from "./glyphs.js";
@@ -680,7 +681,7 @@ function trackersOff(trackers, person, setupPath) {
 //
 // It is the Person's dashboard (DL-273): everything set up in Setup is here too, with its
 // current details for whoever may view them. Setup is where it is changed.
-export function renderPersonOverview(state, { isAdmin = false, notice = null, concierge = null, playlist = null, overview = null, live = null, trust = null, presence = null, collapsed = new Set() } = {}) {
+export function renderPersonOverview(state, { isAdmin = false, notice = null, concierge = null, playlist = null, overview = null, live = null, trust = null, presence = null, following = null, collapsed = new Set() } = {}) {
   const waiting = notReady(state);
   if (waiting) {
     return waiting;
@@ -737,6 +738,7 @@ export function renderPersonOverview(state, { isAdmin = false, notice = null, co
     "person-overview",
     {
       concierge: html`${overviewCard("person-status-title", O.statusTitle, "", html`<dl class="setup-rows">${rows}</dl>`)}${conciergeOverview(concierge, link(P.concierge.title))}${playlistOverview(playlist, link(P.playlist.title))}`,
+      continuity: followingCard(presence, following),
       stewardship: care,
       "operational-trust": securityLevelsCard(trust, null, { editable: false, link: link(STRINGS.securityLevels.title) }),
       identity: html`${overviewCard("person-identity-title", O.identityTitle, "", html`${confirm}<dl class="setup-rows">${identityRows}</dl>`)}${roomPresenceCard(person, presence)}`,

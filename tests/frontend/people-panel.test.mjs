@@ -1830,6 +1830,38 @@ test("where a Person probably is follows their open page and stops when it is le
   assert.equal(stopped, 2);
 });
 
+test("Stop following ends it on the Person's own page, and says when it couldn't (DL-315)", async () => {
+  const { ha, panel, html } = await openAt("/people/alex");
+  let send = null;
+  ha.hass.connection = { ...ha.hass.connection, subscribeMessage: (changed) => ((send = changed), Promise.resolve(() => {})) };
+  const callWS = ha.hass.callWS;
+  let fails = true;
+  let stops = 0;
+  ha.hass.callWS = (message) => {
+    if (message.type !== "htbw/people/follow/stop") {
+      return callWS(message);
+    }
+    stops += 1;
+    return fails ? Promise.reject(new Error("synthetic")) : Promise.resolve({ stays_in: "the Den" });
+  };
+  panel.connectedCallback();
+  await settle();
+  const follow = { state: "pending", in: "the Den", to: "the Study" };
+  send({ access: "private", follow });
+  assert.match(html(), /The music will move to the Study/);
+  await Promise.all([panel._stopFollowing(), panel._stopFollowing()]);
+  assert.equal(stops, 1, "pressed twice, asked once");
+  assert.match(html(), /data-following-error/);
+  fails = false;
+  await panel._stopFollowing();
+  assert.match(html(), /It stays in the Den\./);
+  assert.ok(!html().includes('data-action="follow-stop"'));
+  send({ access: "private", follow: { ...follow, state: "here", to: null } });
+  assert.match(html(), /data-action="follow-stop"/, "followed again");
+  assert.ok(!html().includes("data-following-stopped"));
+  panel.disconnectedCallback();
+});
+
 test("an open Place follows who is probably there (DL-281)", async () => {
   const { ha, panel } = await openAt("/people");
   const followed = [];

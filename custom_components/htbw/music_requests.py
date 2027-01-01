@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import replace
+from typing import Any
 
 from homeassistant.auth.models import User
 from homeassistant.components.media_player import (
@@ -27,7 +28,7 @@ from homeassistant.components.media_player import (
 )
 from homeassistant.components.media_player import DOMAIN as MEDIA_PLAYER_DOMAIN
 from homeassistant.const import ATTR_ENTITY_ID, STATE_IDLE, STATE_PAUSED, STATE_PLAYING
-from homeassistant.core import Context, HomeAssistant, State
+from homeassistant.core import Context, HomeAssistant, State, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
@@ -884,6 +885,53 @@ def _unfollow(
         async_note(hass, entry, asker, STAY, place)
     where = f" in {the(place.names[0])}" if place is not None else " where it is"
     return Reply(Result.ANSWERED, f"The music stays{where}.")
+
+
+def following_view(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
+) -> dict[str, Any] | None:
+    """What a Person's own page says while music follows them (DL-315); None for anybody else.
+
+    ``to`` is the Place they seem to have gone to while the music isn't there. Where their
+    devices are is said elsewhere on the page.
+    """
+    following = entry.runtime_data.followed.people.get(person_id)
+    if following is None or linked_person_id(hass, user) != person_id:
+        return None
+    by_id = {r.place_id: r for r in rooms(hass, entry)}
+    place, going = by_id.get(following.place_id), by_id.get(following.going or "")
+    away = place is not None and going is not None and going.place_id != place.place_id
+    if following.paused:
+        state = "paused"
+    elif not away:
+        state = "here"
+    elif following.told == following.going:
+        state = "busy"
+    else:
+        state = "stays" if following.stays else "pending"
+    return {
+        "state": state,
+        "in": the(place.names[0]) if place is not None else None,
+        "to": the(going.names[0]) if away and going is not None else None,
+    }
+
+
+@callback
+def async_stop_following(hass: HomeAssistant, entry: HTBWConfigEntry, user: User) -> str | None:
+    """Their page's Stop following, as "Stop following me" does; where the music stays.
+
+    Only the music that follows whoever is signed in, so there is nobody else's to ask for.
+    """
+    asker = Asker(linked_person_id(hass, user), user)
+    following = entry.runtime_data.followed.people.get(asker.person_id or "")
+    if following is None:
+        return None
+    place = {r.place_id: r for r in rooms(hass, entry)}.get(following.place_id)
+    async_unfollow(entry, following)
+    if place is None:
+        return None
+    async_note(hass, entry, asker, STAY, place)
+    return the(place.names[0])
 
 
 async def async_music(

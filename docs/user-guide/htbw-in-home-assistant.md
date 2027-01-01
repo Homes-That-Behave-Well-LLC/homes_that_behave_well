@@ -752,6 +752,9 @@ stops the first one.
     equally reliable, the music stays.
   - It starts at the new room's Resume Volume, and nothing is announced. If music is already playing there, yours stays where
     it was and the home says so once.
+  - While it is on, your own page's **Overview** has **Follow me** under **Continuity**. It says where your music is playing and,
+    when you've gone to another room, that a move there is pending or why the music stays. **Stop following** ends it. Only
+    you see it, and it's gone when nothing follows you.
   - It keeps following until you end it, somebody stops the music, asks for other music or moves it, or Home
     Assistant restarts. Paused music doesn't move. Nobody is followed without asking for it.
 

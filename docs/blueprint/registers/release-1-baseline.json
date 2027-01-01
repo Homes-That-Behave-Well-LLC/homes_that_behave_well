@@ -25,14 +25,14 @@
   {
    "n": 1,
    "metric": "Total active requirements",
-   "value": 2664,
+   "value": 2667,
    "source": "requirements.json",
    "rule": "status ACTIVE"
   },
   {
    "n": 2,
    "metric": "Release 1.0 requirements",
-   "value": 2627,
+   "value": 2630,
    "source": "requirements.json",
    "rule": "release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY)"
   },
@@ -53,7 +53,7 @@
   {
    "n": 5,
    "metric": "Requirements not yet implemented",
-   "value": 1128,
+   "value": 1131,
    "source": "this register",
    "rule": "delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency)"
   },
@@ -1823,8 +1823,8 @@
     "CAP-070"
    ],
    "release": "R1-COMMITTED",
-   "requirements": 132,
-   "requirement_ids": "BW-REQ-0321 to BW-REQ-0394, BW-REQ-1389 to BW-REQ-1396, BW-REQ-1455 to BW-REQ-1464, BW-REQ-1560 to BW-REQ-1573, BW-REQ-1984 to BW-REQ-1990, BW-REQ-2422 to BW-REQ-2426, BW-REQ-2430, BW-REQ-2625 to BW-REQ-2628, BW-REQ-2642, BW-REQ-2647, BW-REQ-2658, BW-REQ-2661 to BW-REQ-2666",
+   "requirements": 135,
+   "requirement_ids": "BW-REQ-0321 to BW-REQ-0394, BW-REQ-1389 to BW-REQ-1396, BW-REQ-1455 to BW-REQ-1464, BW-REQ-1560 to BW-REQ-1573, BW-REQ-1984 to BW-REQ-1990, BW-REQ-2422 to BW-REQ-2426, BW-REQ-2430, BW-REQ-2625 to BW-REQ-2628, BW-REQ-2642, BW-REQ-2647, BW-REQ-2658, BW-REQ-2661 to BW-REQ-2666, BW-REQ-2671 to BW-REQ-2673",
    "contracts": [
     "docs/contracts/continuity-contract.md"
    ],
@@ -2420,7 +2420,7 @@
    "work_packages": [
     "WP-62"
    ],
-   "requirements": 74
+   "requirements": 77
   },
   {
    "id": "CAP-080",
@@ -61664,6 +61664,69 @@
     "WP-13",
     "WP-15",
     "WP-19"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2671",
+   "feature": "CAP-070",
+   "component": "CMP-CNT",
+   "contract": "docs/contracts/continuity-contract.md",
+   "work_packages": [
+    "WP-62"
+   ],
+   "issues": [
+    "#257"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-62"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2672",
+   "feature": "CAP-070",
+   "component": "CMP-CNT",
+   "contract": "docs/contracts/continuity-contract.md",
+   "work_packages": [
+    "WP-62"
+   ],
+   "issues": [
+    "#257"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-62"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2673",
+   "feature": "CAP-070",
+   "component": "CMP-CNT",
+   "contract": "docs/contracts/continuity-contract.md",
+   "work_packages": [
+    "WP-62"
+   ],
+   "issues": [
+    "#257"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-62"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   }
