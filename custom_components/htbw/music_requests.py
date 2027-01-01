@@ -27,6 +27,7 @@ from homeassistant.components.media_player import DOMAIN as MEDIA_PLAYER_DOMAIN
 from homeassistant.const import ATTR_ENTITY_ID, STATE_IDLE, STATE_PAUSED, STATE_PLAYING
 from homeassistant.core import Context, HomeAssistant, State
 from homeassistant.helpers import entity_registry as er
+from homeassistant.util import dt as dt_util
 
 from .assist_requests import (
     UNKNOWN,
@@ -40,6 +41,7 @@ from .assist_requests import (
     room_of,
     rooms,
     signed_in,
+    when_was,
 )
 from .assist_words import plain, sentence, stems, the
 from .concierge_profiles import (
@@ -52,6 +54,7 @@ from .concierge_profiles import (
 )
 from .function_permissions import OPERATION_CONTROL, OPERATION_VIEW
 from .models import HTBWConfigEntry
+from .music_history import async_last_song, keeps_history, song
 from .music_source import (
     Item,
     async_act,
@@ -112,6 +115,7 @@ _CHOOSING = {
     Act.SHUFFLE_OFF,
     Act.MOVE,
 }
+_ASKING = {Act.PLAYING, Act.LAST_PLAYED}
 _WHICH_ROOM = Reply(Result.ANSWERED, "Which room do you mean?", which_room=True)
 _NOT_NOW = "Music Assistant isn't answering right now. Please try again in a moment."
 
@@ -159,8 +163,8 @@ def _refusal(
     hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, act: Act, places: list[Room]
 ) -> Reply | None:
     """Why not, in the order it is asked; None when they may."""
-    operation = OPERATION_VIEW if act is Act.PLAYING else OPERATION_CONTROL
-    chooses = act in _CHOOSING or act is Act.PLAYING
+    operation = OPERATION_VIEW if act in _ASKING else OPERATION_CONTROL
+    chooses = act in _CHOOSING | _ASKING
 
     def _may(who: Asker) -> bool:
         return (not chooses or _may_choose(hass, entry, who, operation)) and all(
@@ -173,6 +177,8 @@ def _refusal(
         return refused(UNSURE, asker)
     if act is Act.PLAYING:
         return refused("I can't tell you what's playing there.", asker)
+    if act is Act.LAST_PLAYED:
+        return refused("I can't tell you what was played there.", asker)
     return refused("You can't change the music there.", asker)
 
 
@@ -523,6 +529,32 @@ def _playing(state: State, place: str) -> Reply:
     return Reply(Result.ANSWERED, f"{title}{by} is playing in {place}.{paused}")
 
 
+async def _async_last_played(hass: HomeAssistant, entry: HTBWConfigEntry, room: Room) -> Reply:
+    """From Home Assistant's own history, with what plays now told apart."""
+    place = the(room.names[0])
+    if not keeps_history(hass):
+        return Reply(Result.ANSWERED, "Home Assistant isn't keeping a history, so I can't tell.")
+    speakers = list(place_speakers(hass, entry, room.place_id))
+    if (group := speaker_group(hass, entry, room.place_id)) is not None:
+        speakers.insert(0, group[1])
+    # Music Assistant's word goes before the speaker's own.
+    players = list(dict.fromkeys([*(t for s in speakers if (t := player_for(hass, s))), *speakers]))
+    now = [found for p in players if (found := song(hass.states.get(p))) is not None]
+    last = await async_last_song(hass, players, now)
+    current = f"{now[0].called} is playing in {place} now. " if now else ""
+    if last is None:
+        before = " before that" if now else ""
+        return Reply(
+            Result.ANSWERED,
+            f"{current}I don't see any music in {place}{before} in the last few days.",
+        )
+    played, at = last
+    when = when_was(at, dt_util.utcnow())
+    if now:
+        return Reply(Result.ANSWERED, f"{current}Before that it was {played.called}, {when}.")
+    return Reply(Result.ANSWERED, f"The last song in {place} was {played.called}, {when}.")
+
+
 async def _async_control(
     hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, asked: MusicAsked, room: Room
 ) -> Reply:
@@ -622,6 +654,10 @@ async def async_music(
         return UNKNOWN
     by_id = {r.place_id: r for r in rooms(hass, entry)}
     here = room_of(hass, entry, asker.area_id)
+    if asked.act is Act.MOVE and asked.room is None:
+        if here is None:
+            return Reply(Result.ANSWERED, "Which room should it move to? Please name it.")
+        asked = replace(asked, room=here.place_id)
     room = by_id.get(asked.origin or "") if asked.act is Act.MOVE else by_id.get(asked.room or "")
     if room is None and asked.act is Act.MOVE and here is not None:
         # "Move this music to the Den", said in the Den, is about music somewhere else.
@@ -633,14 +669,18 @@ async def async_music(
         Act.MY_PLAYLIST,
         Act.HOUSE_PLAYLIST,
         Act.FAVORITES,
+        Act.LAST_PLAYED,
     ):
-        # Nobody has to name the only Place with music.
-        playing = [
+        # Nobody has to name the only Place with music. What is paused elsewhere counts only
+        # while nothing plays, or when they want to go on with it.
+        found = [
             r
             for r in _with_music(hass, entry)
             if asked.act is not Act.MOVE or r.place_id != asked.room
         ]
-        room = playing[0] if len(playing) == 1 else None
+        if asked.act not in (Act.RESUME, Act.MUSIC):
+            found = [r for r in found if _is_playing(hass, entry, r)] or found
+        room = found[0] if len(found) == 1 else None
     if room is None:
         if not asked.named:
             return UNKNOWN if asked.act is not Act.PLAY else _WHICH_ROOM
@@ -660,7 +700,9 @@ async def async_music(
     target = by_id.get(asked.room or "") if asked.act is Act.MOVE else None
     places = [room, target] if target is not None else [room]
     for place in places:
-        if not speakers_now(hass, entry, place.place_id):
+        # What was played is known without the speaker being there now.
+        there = place_speakers if asked.act is Act.LAST_PLAYED else speakers_now
+        if not there(hass, entry, place.place_id):
             return Reply(
                 Result.ANSWERED,
                 f"There's no speaker to use in {the(place.names[0])}. It's chosen in its Setup, "
@@ -668,6 +710,8 @@ async def async_music(
             )
     if (no := _refusal(hass, entry, asker, asked.act, places)) is not None:
         return no
+    if asked.act is Act.LAST_PLAYED:
+        return await _async_last_played(hass, entry, room)
     if target is not None:
         return await _async_move(hass, entry, asker, room, target)
     if asked.act in (
@@ -707,8 +751,6 @@ async def async_music_named(
     for name, place in zip((room, origin), places, strict=True):
         if name and place is None:
             return Reply(Result.ANSWERED, f"There's no room called {name}.")
-    if asked.act is Act.MOVE and places[0] is None:
-        return Reply(Result.ANSWERED, "Which room should it move to?")
     asked = replace(asked, named=True, room=places[0], origin=places[1])
     return await async_music(hass, entry, asker, asked)
 

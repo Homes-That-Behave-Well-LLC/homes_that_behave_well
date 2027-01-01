@@ -256,11 +256,12 @@ class MusicTool(_Tool):
     name = "htbw__music"
     description = (
         "Play music, radio, podcasts and audiobooks in a room, control what is playing, tell what "
-        "is playing, or move it to another room. For play, give what: an artist, album, song, "
+        "is playing, move it to another room, or tell the last song "
+        "played there (last_played). For play, give what: an artist, album, song, "
         "playlist, station or genre by its name; add artist for a song or album of theirs. "
         "my_playlist and favorites are the person's own; house_playlist is the home's. Use music "
         "when they only want some music and don't say what. Name room only when they did. For "
-        "move, room is where to and from_room where from."
+        "move, room is where to (theirs when left out) and from_room where from."
     )
     parameters = probatio.Schema(
         {

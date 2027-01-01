@@ -4,8 +4,8 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1838,
-  "cited": 308,
+  "cases": 1842,
+  "cited": 312,
   "file_level_only": 1530
  },
  "entries": [
@@ -10714,6 +10714,27 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
+   "id": "tests/components/htbw/test_music.py::test_paused_music_elsewhere_is_not_what_is_moved",
+   "file": "tests/components/htbw/test_music.py",
+   "runner": "pytest",
+   "behaviour": "DL-301: the only music playing is meant, whatever is paused in other Rooms.",
+   "cites": [
+    "DL-301"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
    "id": "tests/components/htbw/test_music.py::test_a_room_without_a_speaker_says_where_to_choose_one",
    "file": "tests/components/htbw/test_music.py",
    "runner": "pytest",
@@ -10817,6 +10838,69 @@
    "requirements": [
     "BW-REQ-2621"
    ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_music.py::test_the_last_song_comes_from_home_assistants_history",
+   "file": "tests/components/htbw/test_music.py",
+   "runner": "pytest",
+   "behaviour": "DL-304: what was played and when it ended; not what was said, nor the television.",
+   "cites": [
+    "DL-304"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_music.py::test_what_plays_now_is_told_apart_from_the_last_song",
+   "file": "tests/components/htbw/test_music.py",
+   "runner": "pytest",
+   "behaviour": "DL-304: \"the last song\" while one plays is the one before it.",
+   "cites": [
+    "DL-304"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_music.py::test_the_last_song_needs_a_history_a_room_and_permission",
+   "file": "tests/components/htbw/test_music.py",
+   "runner": "pytest",
+   "behaviour": "DL-304: seeing the music there is enough, and it is needed; the speaker may be away.",
+   "cites": [
+    "DL-304"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -40256,7 +40340,7 @@
  ],
  "requirement_counts": {
   "REQUIREMENT": 461,
-  "UNRESOLVED": 736,
+  "UNRESOLVED": 740,
   "FEATURE-LEVEL ONLY": 641
  }
 }

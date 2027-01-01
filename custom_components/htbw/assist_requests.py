@@ -586,7 +586,8 @@ def clock(at: datetime) -> str:
     return f"{local.hour % 12 or 12}:{local.minute:02d} {'AM' if local.hour < 12 else 'PM'}"
 
 
-def _when(at: datetime, now: datetime) -> str:
+def when_was(at: datetime, now: datetime) -> str:
+    """A time in the last days in words: "yesterday at 9:05 AM"."""
     local, today = dt_util.as_local(at), dt_util.as_local(now).date()
     days = (today - local.date()).days
     if days == 0:
@@ -638,7 +639,9 @@ async def _async_where(hass: HomeAssistant, thing: _Thing) -> str:
         return f"{thing.label} is in {the(area.name)}."
     seen = await _async_last_seen(hass, thing.tracker)
     history = (
-        f" It was last seen in {the(seen[0])} {_when(seen[1], dt_util.utcnow())}." if seen else ""
+        f" It was last seen in {the(seen[0])} {when_was(seen[1], dt_util.utcnow())}."
+        if seen
+        else ""
     )
     state = hass.states.get(thing.tracker.entity_id)
     if state is not None and state.state == STATE_HOME:

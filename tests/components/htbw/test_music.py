@@ -5,18 +5,20 @@ A synthetic Music Assistant that does what its Home Assistant actions say: nothi
 
 from __future__ import annotations
 
+import sys
 from collections.abc import Callable
-from dataclasses import dataclass, field
-from types import SimpleNamespace
+from dataclasses import dataclass, field, replace
+from types import ModuleType, SimpleNamespace
 from typing import Any
 
 import pytest
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
+from homeassistant.core import HomeAssistant, ServiceCall, State, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import floor_registry as fr
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant.common import MockConfigEntry, MockModule, mock_integration
 
 from custom_components.htbw import (
@@ -116,7 +118,30 @@ ROOMS = {"den": "den", "kitchen": "kitchen", "dining room": "dining"}
         ("Move the music from the moon to the den", None),
         ("Start movie night", None),
         ("What's the temperature?", None),
+        (
+            "What was the last song played in the den?",
+            MusicAsked(Act.LAST_PLAYED, room="den", named=True),
+        ),
+        ("What was the last song?", MusicAsked(Act.LAST_PLAYED, named=True)),
+        (
+            "What played last in the kitchen?",
+            MusicAsked(Act.LAST_PLAYED, "", room="kitchen", named=True),
+        ),
+        ("What song was playing before this?", MusicAsked(Act.LAST_PLAYED, named=True)),
+        ("What did we last listen to in here?", MusicAsked(Act.LAST_PLAYED, named=True)),
+        ("What was the last thing?", None),
+        ("What playing", None),
+        ("What was the last thing we played?", MusicAsked(Act.LAST_PLAYED, named=True)),
+        ("Play the last song", MusicAsked(Act.PREVIOUS, named=True)),
         ("Play", MusicAsked(Act.MUSIC, named=True)),
+        ("Move the music here", MusicAsked(Act.MOVE, named=True)),
+        ("Bring this music back here", MusicAsked(Act.MOVE, named=True)),
+        (
+            "Move the music from the den to this room",
+            MusicAsked(Act.MOVE, origin="den", named=True),
+        ),
+        ("Move the music back to the den", MusicAsked(Act.MOVE, room="den", named=True)),
+        ("Move the music to my shed", None),
         ("Play some music in the den", MusicAsked(Act.MUSIC, room="den", named=True)),
         ("Put on something", MusicAsked(Act.MUSIC, named=True)),
         ("Play music shuffled", MusicAsked(Act.MUSIC, shuffle=True, named=True)),
@@ -959,6 +984,45 @@ async def test_music_moves_unless_some_is_playing_there(music: Music) -> None:
     assert "can't play on the speaker in the Study" in (await music.den(move)).text
 
 
+async def test_paused_music_elsewhere_is_not_what_is_moved(music: Music) -> None:
+    """DL-301: the only music playing is meant, whatever is paused in other Rooms."""
+    study = await _study(music)
+    hass, registry = music.hass, ar.async_get(music.hass)
+    attic = registry.async_create("Attic")
+    assert attic.id and study
+    real = music_requests._active  # noqa: SLF001
+    rooms = {r.place_id: r for r in music_requests.rooms(hass, music.sound.house.entry)}
+    extra = replace(rooms[study], place_id=attic.id, names=("Attic",), areas=(attic.id,))
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(music_requests, "rooms", lambda *_: [*rooms.values(), extra])
+        patch.setattr(
+            music_requests,
+            "_active",
+            lambda h, e, r: (
+                ("media_player.attic", "media_player.attic")
+                if r.place_id == attic.id
+                else real(h, e, r)
+            ),
+        )
+        music.state("media_player.attic", "paused", active_queue="attic")
+        music.queue(STUDY)
+        said = (await music.den("Move this music to the den")).text
+        assert said == "The music is now in the Den."
+        assert music.last("transfer_queue")["source_player"] == STUDY
+        music.state(DEN, "idle")
+        said = (await music.den("Bring the music back here")).text
+        assert said == "The music is now in the Den."
+        typed = Asker(ALEX, music.sound.house.users["alex"])
+        asked = MusicAsked(Act.MOVE, named=True)
+        entry = music.sound.house.entry
+        reply = await music_requests.async_music(hass, entry, typed, asked)
+        assert "Which room should it move to" in reply.text
+        # With music playing in both, only they can tell.
+        music.state("media_player.attic", "playing", active_queue="attic")
+        music.state(DEN, "idle")
+        assert "Which room" in (await music.den("Move this music to the den")).text
+
+
 async def test_a_room_without_a_speaker_says_where_to_choose_one(music: Music) -> None:
     """DL-301: nothing is played anywhere else instead."""
     await _study(music, speaker=False)
@@ -1147,3 +1211,134 @@ async def test_only_its_own_groups_are_ever_touched(
         speaker_groups.groups(entry)
     await speaker_groups.async_align(hass, entry)
     await speaker_groups.async_new_music(hass, entry, merged)
+
+
+# The last song ------------------------------------------------------------------------------
+
+
+class _History:
+    """Home Assistant's own history of the speakers, asked as the recorder is."""
+
+    def __init__(self) -> None:
+        self.kept: dict[str, list[State]] = {}
+        self.asked = 0
+
+    def add(self, player: str, at: str, state: str, title: str | None = None, **more: Any) -> None:
+        when = dt_util.parse_datetime(f"2026-03-{at}:00+00:00")
+        attributes = {"media_title": title, **more}
+        self.kept.setdefault(player, []).append(
+            State(player, state, attributes, last_changed=when, last_updated=when)
+        )
+
+    def get_significant_states(
+        self, _h: Any, start: Any, end: Any, players: list[str], **how: Any
+    ) -> dict[str, list[State]]:
+        # Songs follow each other without the speaker's state changing.
+        assert how == {"include_start_time_state": False, "significant_changes_only": False}
+        self.asked += 1
+        return {
+            p: [s for s in self.kept.get(p, []) if start < s.last_updated < end] for p in players
+        }
+
+
+@pytest.fixture
+async def past(music: Music, monkeypatch: pytest.MonkeyPatch, freezer: Any) -> _History:
+    await music.hass.config.async_set_time_zone("UTC")
+    freezer.move_to("2026-03-10T15:00:00+00:00")
+    made = _History()
+
+    async def _job(job: Callable[[], Any]) -> Any:
+        return job()
+
+    fake = ModuleType("homeassistant.components.recorder")
+    fake.get_instance = lambda _h: SimpleNamespace(  # type: ignore[attr-defined]
+        async_add_executor_job=_job
+    )
+    fake.history = made  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, fake.__name__, fake)
+    music.hass.config.components.add("recorder")
+    return made
+
+
+LAST = "What was the last song played in the Den?"
+
+
+async def test_the_last_song_comes_from_home_assistants_history(
+    music: Music, past: _History
+) -> None:
+    """DL-304: what was played and when it ended; not what was said, nor the television."""
+    assert (await music.den(LAST)).text == (
+        "I don't see any music in the Den in the last few days."
+    )
+    assert past.asked == 10
+    past.add(DEN, "06T20:00", "playing", "Older", media_artist="Adele")
+    past.add(DEN, "06T20:04", "playing", "Hello", media_artist="Adele")
+    past.add(DEN, "06T20:09", "idle")
+    assert (await music.den(LAST)).text == (
+        "The last song in the Den was Hello by Adele, Friday, March 6 at 8:09 PM."
+    )
+    # It went on past midnight of the days looked through, and nothing else counts as a song.
+    past.add(DEN, "09T14:58", "playing", "Long One")
+    past.add(DEN, "09T15:10", "playing", "Announcement")
+    past.add(DEN, "09T15:11", "playing", "Dinner", media_content_id="media-source://tts/x")
+    past.add(DEN, "09T15:12", "playing", "TV")
+    past.add(DEN, "09T15:13", "playing")
+    past.add(DEN, "09T15:14", "paused", "Never started")
+    assert (await music.den("What was the last song?")).text == (
+        "The last song in the Den was Long One, yesterday at 3:10 PM."
+    )
+    # The speaker's own name for the same song gives way to Music Assistant's.
+    past.add(SPEAKER, "10T09:00", "playing", "Stream")
+    past.add(SPEAKER, "10T09:05", "idle")
+    past.add(DEN, "10T09:00", "playing", "Skyfall", media_artist="Adele")
+    past.add(DEN, "10T09:04", "idle")
+    assert "Skyfall by Adele, at 9:04 AM." in (await music.den(LAST)).text
+    # Something from a phone, later on, is only on the speaker itself.
+    past.add(SPEAKER, "10T11:00", "playing", "From a phone")
+    past.add(SPEAKER, "10T11:05", "idle")
+    assert "From a phone, at 11:05 AM." in (await music.den(LAST)).text
+
+
+async def test_what_plays_now_is_told_apart_from_the_last_song(
+    music: Music, past: _History
+) -> None:
+    """DL-304: "the last song" while one plays is the one before it."""
+    music.queue(DEN, media_title="Hello", media_artist="Adele")
+    past.add(DEN, "10T14:58", "playing", "Hello", media_artist="Adele")
+    assert (await music.den(LAST)).text == (
+        "Hello by Adele is playing in the Den now. "
+        "I don't see any music in the Den before that in the last few days."
+    )
+    past.kept[DEN].clear()
+    past.add(DEN, "10T14:50", "playing", "Skyfall", media_artist="Adele")
+    past.add(DEN, "10T14:58", "playing", "Hello", media_artist="Adele")
+    assert (await music.den(LAST)).text == (
+        "Hello by Adele is playing in the Den now. Before that it was Skyfall by Adele, at 2:58 PM."
+    )
+
+
+async def test_the_last_song_needs_a_history_a_room_and_permission(
+    music: Music, past: _History
+) -> None:
+    """DL-304: seeing the music there is enough, and it is needed; the speaker may be away."""
+    past.add(DEN, "10T09:00", "playing", "Hello")
+    past.add(DEN, "10T09:04", "idle")
+    house = music.sound.house  # noqa: F811
+    nowhere = Asker(ALEX, house.users["alex"])
+    asked = MusicAsked(Act.LAST_PLAYED, named=True)
+    reply = await music_requests.async_music(music.hass, house.entry, nowhere, asked)
+    assert reply.which_room
+    music.hass.states.async_set(SPEAKER, "unavailable")
+    assert "Hello" in (await music.den(LAST)).text
+    await _permit(house.sam, "music", ["household"], [])
+    await _permit(house.sam, "media", ["household"], [])
+    assert "Hello" in (await music.den(LAST)).text
+    await _permit(house.sam, "media", [], [])
+    refused = await music.den(LAST)
+    assert (refused.result, refused.text) == (
+        Result.REFUSED,
+        "I can't tell you what was played there.",
+    )
+    await _permit(house.sam, "media", ["household"], [])
+    music.hass.config.components.remove("recorder")
+    assert "isn't keeping a history" in (await music.den(LAST)).text

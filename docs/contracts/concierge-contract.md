@@ -327,6 +327,10 @@ Room Posture, general questions, the PIN and the fallback. Core 0.33.0 adds cale
   without one, it must play the house playlist where one is chosen (DL-303).
 - The house playlist must be chosen by an administrator from what the home itself may use, never from a Person's private
   playlists, and playing it must need the same permissions as other music (DL-303).
+- Asked for the last song in a Place, the answer must come from Home Assistant's own history of its speakers, must need the
+  same permissions as what is playing there, and must store nothing (DL-304).
+- It must never name a spoken message or the television as a song. While a song plays, it must tell that one from the one
+  before (DL-304).
 
 ---
 

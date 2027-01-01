@@ -40,6 +40,7 @@ class Act(StrEnum):
     SHUFFLE_ON = "shuffle_on"
     SHUFFLE_OFF = "shuffle_off"
     PLAYING = "playing"
+    LAST_PLAYED = "last_played"
     MOVE = "move"
 
 
@@ -72,6 +73,8 @@ _MUSIC = (
     r"(?:the |this |that |my )?(?:music|song|track|album|playlist|radio|audio|podcast|audiobook)"
 )
 _IT = rf"(?:it|this|that|{_MUSIC})"
+_PIECE = r"(?:song|track|music|album|tune)"
+_HEARD = r"(?:(?:that )?(?:was |we |i |you )?(?:just )?(?:played|playing|heard|listened to))"
 _KINDS = {
     **dict.fromkeys(("artist", "band", "singer"), ARTIST),
     **dict.fromkeys(("album", "record"), ALBUM),
@@ -102,6 +105,15 @@ _SIMPLE: tuple[tuple[str, Act], ...] = (
         rf"|who (?:is singing|sings) (?:this|that)|is {_MUSIC} playing",
         Act.PLAYING,
     ),
+    (
+        rf"what (?:was|is) (?:the )?last {_PIECE}(?: {_HEARD})?"
+        rf"|what (?:was|is) (?:the )?last thing {_HEARD}"
+        rf"|(?:what|which) (?:{_PIECE} )?(?:played|was (?:played|playing))(?: here)?"
+        r"(?: last| before| earlier| before (?:this|that))?"
+        rf"|(?:what|which) (?:{_PIECE} )?did (?:we|i|you) (?:last )?(?:listen to|hear|play)"
+        r"(?: last| before| earlier)?",
+        Act.LAST_PLAYED,
+    ),
     (r"play (?:some )?more (?:like|of) (?:this|that)|play something similar", Act.MORE_LIKE_THIS),
     (r"play (?:my|some of my) (?:favou?rites?|favou?rite (?:songs|music|tracks))", Act.FAVORITES),
     (r"play my playlist|play my music", Act.MY_PLAYLIST),
@@ -118,7 +130,7 @@ _LEVEL = re.compile(
 )
 _MOVE = re.compile(
     rf"(?:move|transfer|send|take|bring|switch|put) {_IT}(?: from (?P<origin>.+?))?"
-    r" (?:to|into|in|over to) (?P<room>.+)"
+    r"(?: back)?(?: (?:to|into|in|over to) (?P<room>.+)|(?: over)? (?P<here>here))"
 )
 _WHERE = r"(?:in|on|to|into|at|for)"
 _MIXED = re.compile(
@@ -194,7 +206,9 @@ def read_music(text: str, rooms: Mapping[str, str]) -> MusicAsked | None:
     """What was asked of the music, or None. ``rooms`` gives a Place for each plain name."""
     said = _said(text)
     if (moved := _MOVE.fullmatch(plain(said))) is not None:
-        if (room := _room(moved["room"], rooms)) is None:
+        # Without a Room it is the one they are in.
+        here = moved["here"] or moved["room"] in {"here", "this room"}
+        if (room := None if here else _room(moved["room"], rooms)) is None and not here:
             return None
         origin = None
         if moved["origin"] and (origin := _room(moved["origin"], rooms)) is None:
@@ -217,7 +231,9 @@ def read_music(text: str, rooms: Mapping[str, str]) -> MusicAsked | None:
             return MusicAsked(act, room=room, shuffle=shuffle or own != words, named=True)
     for pattern, act in _SIMPLE:
         if re.fullmatch(pattern, words) is not None:
-            named = bool(re.search(r"music|song|track|album|playlist|radio|podcast|play", words))
+            named = act is Act.LAST_PLAYED or bool(
+                re.search(r"music|song|track|album|playlist|radio|podcast|play", words)
+            )
             return MusicAsked(act, room=room, named=named)
     level = _LEVEL.fullmatch(words)
     if level is not None and "volume" in words.split() and int(level["level"]) <= 100:

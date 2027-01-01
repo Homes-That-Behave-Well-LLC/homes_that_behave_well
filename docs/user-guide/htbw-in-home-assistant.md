@@ -611,7 +611,7 @@ preferred.
 | News | "What's the latest news?" |
 | The weather | "What's the weather tomorrow?" "Will it rain this weekend?" |
 | A shopping or to-do list | "What's on the shopping list?" "Add milk, eggs to the shopping list" "Check milk off the shopping list" |
-| Music, with [Music Assistant](#music) | "Play jazz" "Play my playlist in the den" "Move this music to the kitchen" "What's playing?" |
+| Music, with [Music Assistant](#music) | "Play jazz" "Play my playlist in the den" "Move this music to the kitchen" "What's playing?" "What was the last song played in the den?" |
 | Who it takes you for | "Who am I?" "What's my name?" |
 | General questions, when your role allows AI | "Why is the sky blue?" |
 
@@ -680,7 +680,10 @@ Needs Home Assistant's **Music Assistant** integration. After adding it, select 
 - Each person chooses on their own page, under **My Music**, how much is said when they ask for music by voice, and whether
   the music waits for it. This counts once BehavesWell knows who is asking, for music in the room they are in. Otherwise the
   choices on Guest's page count. Problems and questions are always said, and Assist always shows the whole message.
-- **Moving music** takes the whole queue along. If music is already playing in the other room, nothing moves and it says so.
+- **The last song**: "What was the last song played in the den?" It names the song, when it ended and, if one is playing now,
+  that one too. It looks in Home Assistant's own history, for up to 10 days; BehavesWell keeps no list of what you play.
+- **Moving music** takes the whole queue along. In the room you want it in, say "Move the music here". If music is playing in
+  more than one other room, name the room it comes from: "Move the music from the den to the kitchen". If music is already playing in the other room, nothing moves and it says so.
   Music started with AirPlay or a speaker's own app can't be moved, because Music Assistant doesn't have it. Ask for it by name
   in the other room instead. Pausing and volume still work for it.
 

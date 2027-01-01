@@ -25,14 +25,14 @@
   {
    "n": 1,
    "metric": "Total active requirements",
-   "value": 2633,
+   "value": 2635,
    "source": "requirements.json",
    "rule": "status ACTIVE"
   },
   {
    "n": 2,
    "metric": "Release 1.0 requirements",
-   "value": 2596,
+   "value": 2598,
    "source": "requirements.json",
    "rule": "release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY)"
   },
@@ -53,7 +53,7 @@
   {
    "n": 5,
    "metric": "Requirements not yet implemented",
-   "value": 1103,
+   "value": 1105,
    "source": "this register",
    "rule": "delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency)"
   },
@@ -1700,8 +1700,8 @@
     "CAP-080"
    ],
    "release": "R1-COMMITTED",
-   "requirements": 144,
-   "requirement_ids": "BW-REQ-0922 to BW-REQ-0985, BW-REQ-1002 to BW-REQ-1033, BW-REQ-2555 to BW-REQ-2583, BW-REQ-2586 to BW-REQ-2593, BW-REQ-2629 to BW-REQ-2639",
+   "requirements": 146,
+   "requirement_ids": "BW-REQ-0922 to BW-REQ-0985, BW-REQ-1002 to BW-REQ-1033, BW-REQ-2555 to BW-REQ-2583, BW-REQ-2586 to BW-REQ-2593, BW-REQ-2629 to BW-REQ-2641",
    "contracts": [
     "docs/contracts/concierge-contract.md"
    ],
@@ -2432,7 +2432,7 @@
    "work_packages": [
     "WP-60"
    ],
-   "requirements": 144
+   "requirements": 146
   },
   {
    "id": "CAP-081",
@@ -60908,6 +60908,48 @@
   },
   {
    "id": "BW-REQ-2639",
+   "feature": "CAP-080",
+   "component": "CMP-CON",
+   "contract": "docs/contracts/concierge-contract.md",
+   "work_packages": [
+    "WP-60"
+   ],
+   "issues": [
+    "#254"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-60"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2640",
+   "feature": "CAP-080",
+   "component": "CMP-CON",
+   "contract": "docs/contracts/concierge-contract.md",
+   "work_packages": [
+    "WP-60"
+   ],
+   "issues": [
+    "#254"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-60"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2641",
    "feature": "CAP-080",
    "component": "CMP-CON",
    "contract": "docs/contracts/concierge-contract.md",
