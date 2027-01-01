@@ -26,9 +26,14 @@ from custom_components.htbw.assist_tools import HANDLING, BehavesWellAPI, Handli
 from custom_components.htbw.const import STORE_TRUTH
 from custom_components.htbw.control_words import ControlAsked, Do, read_control
 from custom_components.htbw.light_levels import Look
-from custom_components.htbw.websocket import COMMAND_SETTINGS_CAPABILITIES_REFRESH
+from custom_components.htbw.websocket import (
+    COMMAND_OVERVIEW_GET,
+    COMMAND_PLACE_LIGHT_SET,
+    COMMAND_PLACES_GET,
+    COMMAND_SETTINGS_CAPABILITIES_REFRESH,
+)
 
-from .test_assist import ALEX, House, _ok, _permit, house  # noqa: F401
+from .test_assist import ALEX, House, _call, _ok, _permit, house  # noqa: F401
 
 CEILING, WALL, LAMP, STRIP = "light.ceiling", "light.wall", "light.lamp", "light.strip"
 SHADE, FAN, PLUG = "cover.shade", "fan.fan", "switch.plug"
@@ -533,6 +538,95 @@ async def test_nothing_is_learned_while_it_is_off_or_cannot_be_read(devices: Dev
         await devices.later()
         section = stores.stores[STORE_TRUTH].document["content"]["light_levels"]
         assert section[key] == broken
+
+
+async def test_whoever_may_control_a_light_changes_its_level_and_color(devices: Devices) -> None:
+    """Shown for each light that has a level, changed in place, and kept as who did it."""
+    alex, den = devices.house.alex, devices.house.den
+    place = {"type": COMMAND_PLACES_GET, "area_id": den}
+    view = (await _ok(alex, place))["lights"]
+    assert (view["available"], view["can_control"]) == (True, True)
+    lights = {light["name"]: light for light in view["lights"]}
+    # The one that only turns on and off has nothing to come back to.
+    assert set(lights) == {"Synthetic ceiling", "Synthetic lamp", "Synthetic strip"}
+    strip = lights["Synthetic strip"]
+    assert {k: v for k, v in strip.items() if k != "id"} == {
+        "name": "Synthetic strip",
+        "group": "Lamps",
+        "colors": True,
+        "level": None,
+        "color": None,
+    }
+    change = {"type": COMMAND_PLACE_LIGHT_SET, "area_id": den, "light": strip["id"]}
+    await _ok(alex, {**change, "level": 35})
+    changed = await _ok(alex, {**change, "hs": [120, 80]})
+    assert next(x for x in changed["lights"] if x["id"] == strip["id"]) == {
+        **strip,
+        "level": 35,
+        "color": {"hs": [120.0, 80.0]},
+    }
+    await _ok(alex, {**change, "level": 35})
+    await devices.say("Turn on the synthetic strip in the den")
+    assert devices.data[STRIP] == {"brightness_pct": 35, "hs_color": [120.0, 80.0]}
+    lamp = {**change, "light": lights["Synthetic lamp"]["id"]}
+    for wrong, code in (
+        ({**change, "level": 0}, "invalid_level"),
+        (change, "invalid_level"),
+        ({**change, "level": 5, "hs": [1, 1]}, "invalid_level"),
+        ({**change, "hs": [1]}, "invalid_level"),
+        ({**change, "hs": [400, 1]}, "invalid_level"),
+        ({**lamp, "hs": [1, 1]}, "invalid_level"),
+        ({**change, "light": "another", "level": 5}, "no_light"),
+    ):
+        assert (await _call(alex, wrong))["error"]["code"] == code
+    await devices.say("Set the synthetic lamp in the den to 20%")
+    await devices.later()
+    activity = (await _ok(alex, {"type": COMMAND_OVERVIEW_GET, "subject": f"place:{den}"}))[
+        "activity"
+    ]
+    found = [
+        (i["name"], i["basis"], [(c["field"], c["before"], c["after"]) for c in i["changes"]])
+        for i in activity["items"]
+        if i["kind"] == "light"
+    ]
+    assert sorted(found, key=str) == [
+        ("Synthetic lamp", "light_held", [("light_level", None, 20)]),
+        ("Synthetic strip", None, [("light_color", None, "hs 120 80")]),
+        ("Synthetic strip", None, [("light_level", None, 35)]),
+    ]
+    # Somebody who may only view sees them, and somebody who may not sees nothing.
+    await _permit(devices.house.sam, "lighting", ["household"], [])
+    view = (await _ok(alex, place))["lights"]
+    assert view["can_control"] is False
+    assert (await _call(alex, {**change, "level": 5}))["error"]["code"] == "not_authorized"
+    await _permit(devices.house.sam, "lighting", [], [])
+    assert (await _ok(alex, place))["lights"] is None
+
+
+async def test_a_level_that_cannot_be_kept_is_said(devices: Devices, monkeypatch: Any) -> None:
+    """Nothing is claimed to be saved that wasn't."""
+    alex, den = devices.house.alex, devices.house.den
+    lights = (await _ok(alex, {"type": COMMAND_PLACES_GET, "area_id": den}))["lights"]["lights"]
+    change = {
+        "type": COMMAND_PLACE_LIGHT_SET,
+        "area_id": den,
+        "light": lights[0]["id"],
+        "level": 5,
+    }
+    stores = devices.house.entry.runtime_data.stores
+    key = lights[0]["id"]
+    await stores.async_commit(STORE_TRUTH, lambda c: c.__setitem__("light_levels", {key: 3}))
+    assert (await _call(alex, change))["error"]["code"] == "levels_unavailable"
+    await stores.async_commit(STORE_TRUTH, lambda c: c.pop("light_levels"))
+
+    async def _unverified(*_: Any) -> Any:
+        return type("Result", (), {"verified": False})()
+
+    monkeypatch.setattr(stores, "async_commit", _unverified, raising=False)
+    assert (await _call(alex, change))["error"]["code"] == "not_saved"
+    monkeypatch.undo()
+    monkeypatch.setattr(light_levels, "trust_content", lambda _: None)
+    assert light_levels.place_lights(devices.hass, devices.house.entry, den) == []
 
 
 def test_how_alike_two_levels_look() -> None:

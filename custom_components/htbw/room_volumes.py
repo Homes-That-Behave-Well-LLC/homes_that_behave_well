@@ -340,7 +340,10 @@ def active_place(entry: HTBWConfigEntry, area_id: str) -> str:
 # --- Seeing and changing them -----------------------------------------------------------
 
 
-def _may(hass: HomeAssistant, entry: HTBWConfigEntry, user: User, operation: str) -> bool:
+def may_use(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, capability: str, operation: str
+) -> bool:
+    """Whether a signed-in household account's role permits this here."""
     person_id = linked_person_id(hass, user)
     if not is_household_user(user) or person_id is None:
         return False
@@ -350,10 +353,14 @@ def _may(hass: HomeAssistant, entry: HTBWConfigEntry, user: User, operation: str
         trust_content(stores) if stores is not None else None,
         household_catalog(entry),
         resolved_person_id=person_id,
-        function=CAPABILITY,
+        function=capability,
         operation=operation,
     )
     return decision.outcome is FunctionOutcome.ROLE_PERMITS
+
+
+def _may(hass: HomeAssistant, entry: HTBWConfigEntry, user: User, operation: str) -> bool:
+    return may_use(hass, entry, user, CAPABILITY, operation)
 
 
 def volumes_view(

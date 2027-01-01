@@ -25,14 +25,14 @@
   {
    "n": 1,
    "metric": "Total active requirements",
-   "value": 2640,
+   "value": 2641,
    "source": "requirements.json",
    "rule": "status ACTIVE"
   },
   {
    "n": 2,
    "metric": "Release 1.0 requirements",
-   "value": 2603,
+   "value": 2604,
    "source": "requirements.json",
    "rule": "release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY)"
   },
@@ -53,7 +53,7 @@
   {
    "n": 5,
    "metric": "Requirements not yet implemented",
-   "value": 1110,
+   "value": 1111,
    "source": "this register",
    "rule": "delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency)"
   },
@@ -1823,8 +1823,8 @@
     "CAP-070"
    ],
    "release": "R1-COMMITTED",
-   "requirements": 124,
-   "requirement_ids": "BW-REQ-0321 to BW-REQ-0394, BW-REQ-1389 to BW-REQ-1396, BW-REQ-1455 to BW-REQ-1464, BW-REQ-1560 to BW-REQ-1573, BW-REQ-1984 to BW-REQ-1990, BW-REQ-2422 to BW-REQ-2426, BW-REQ-2430, BW-REQ-2625 to BW-REQ-2628, BW-REQ-2642",
+   "requirements": 125,
+   "requirement_ids": "BW-REQ-0321 to BW-REQ-0394, BW-REQ-1389 to BW-REQ-1396, BW-REQ-1455 to BW-REQ-1464, BW-REQ-1560 to BW-REQ-1573, BW-REQ-1984 to BW-REQ-1990, BW-REQ-2422 to BW-REQ-2426, BW-REQ-2430, BW-REQ-2625 to BW-REQ-2628, BW-REQ-2642, BW-REQ-2647",
    "contracts": [
     "docs/contracts/continuity-contract.md"
    ],
@@ -2420,7 +2420,7 @@
    "work_packages": [
     "WP-62"
    ],
-   "requirements": 66
+   "requirements": 67
   },
   {
    "id": "CAP-080",
@@ -61071,6 +61071,27 @@
    "implementation": "NOT STARTED",
    "verification": [
     "WP-60"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2647",
+   "feature": "CAP-070",
+   "component": "CMP-CNT",
+   "contract": "docs/contracts/continuity-contract.md",
+   "work_packages": [
+    "WP-62"
+   ],
+   "issues": [
+    "#257"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-62"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   }

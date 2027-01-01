@@ -55,6 +55,7 @@ from .function_permissions import (
 from .home_resources import SECTION_HOME_RESOURCES, home_resources
 from .household_roles import SECTION_ROLES, role_registry
 from .household_roles import SEED_NAMES as ROLE_NAMES
+from .light_levels import light_history, lights_view
 from .models import HTBWConfigEntry
 from .operational_trust_setup import subject_vocabulary
 from .people import person_names
@@ -95,8 +96,9 @@ _PLACE = "place:"
 _AUTOMATIC = {ACTOR_HOME_ASSISTANT, ACTOR_BEHAVESWELL}
 KIND_SAVED = "saved"
 # Done in the Place itself: another viewer isn't told who, or with what, as it says where.
-_IN_THE_PLACE = frozenset({"posture", "volume"})
+_IN_THE_PLACE = frozenset({"posture", "volume", "light"})
 BASIS_LEARNED = "volume_held"
+BASIS_LIGHT_LEARNED = "light_held"
 # What one Save can change together, and so is one item.
 _TOGETHER = frozenset({KIND_SAVED, "permissions", "confirm", "levels", "connected", "disconnected"})
 # All that is known of a Save made before they were recorded.
@@ -336,6 +338,40 @@ def _volumes(
         )
 
 
+def _color(look: Mapping[str, Any]) -> str | None:
+    """A light's color as one value: what kind it is, and its numbers."""
+    return next(
+        (
+            " ".join([kind, *(f"{n:g}" for n in (held if isinstance(held, list) else [held]))])
+            for kind, held in (look["color"] or {}).items()
+        ),
+        None,
+    )
+
+
+def _lights(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, place_id: str
+) -> Iterable[_Event]:
+    """What each light comes back to, as it was set or learned, for whoever may see it (DL-305)."""
+    if lights_view(hass, entry, place_id, user) is None:
+        return
+    for name, raw in light_history(hass, entry, place_id):
+        was, now = raw["was"] or {"level": None, "color": None}, raw["now"]
+        # Everything Core 0.45.0 recorded was learned.
+        learned = raw.get("learned", True)
+        changes = [change("light_level", was["level"], now["level"])]
+        if (before := _color(was)) != (after := _color(now)):
+            changes.append(change("light_color", before, after))
+        yield _Event(
+            raw["at"],
+            "light",
+            ACTOR_BEHAVESWELL if learned else raw["user"],
+            name=name,
+            basis=BASIS_LIGHT_LEARNED if learned else None,
+            changes=tuple(c for c in changes if c["before"] != c["after"]),
+        )
+
+
 def _place(
     hass: HomeAssistant,
     entry: HTBWConfigEntry,
@@ -349,6 +385,7 @@ def _place(
         yield from _level_events(trust, OWNER_PLACE, _names(groups))
         yield from _saves(household, f"{HISTORY_PLACE}{place_id}")
     yield from _volumes(hass, entry, user, place_id)
+    yield from _lights(hass, entry, user, place_id)
     if not posture_view(hass, entry, place_id, user).get("can_view"):
         return
     if (stored := stored_postures(entry)) is None:

@@ -50,7 +50,7 @@
   "source": {
    "MAPPED": 65,
    "CONFLICTING": 0,
-   "ORPHANED": 100,
+   "ORPHANED": 101,
    "SUPERSEDED": 0,
    "PROPOSED": 0,
    "UNVERIFIED": 0
@@ -6145,6 +6145,12 @@
    "id": "custom_components/htbw/frontend/icons.js",
    "status": "present",
    "classification": "MAPPED"
+  },
+  {
+   "type": "source",
+   "id": "custom_components/htbw/frontend/light-levels.js",
+   "status": "present",
+   "classification": "ORPHANED"
   },
   {
    "type": "source",

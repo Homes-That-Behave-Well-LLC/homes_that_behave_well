@@ -129,6 +129,8 @@ Volume holds what was set by hand or learned, and for lights in Core 0.45.0 (DL-
   to every speaker in the Room.
 - A colored light's color must be remembered with its level. BehavesWell must turn a light that is off on at its own level
   and color, and must leave a light that is already on as it is (DL-305).
+- Each light's resume level and color must be shown on its Place's Overview to whoever may view the light, must be changed
+  there only by whoever may control it, and each change must be kept with who made it or that it was learned (DL-305).
 - A Merged Place has a music, duck and message volume of its own. They start as the average of its Rooms',
   are changed and learned for the Merged Place only, and end at Unmerge; each Room keeps its own
   throughout (DL-301).

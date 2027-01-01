@@ -76,6 +76,7 @@ from .home_resources import HomeResourceError, async_save_home_resources
 from .household import async_commit
 from .interaction import DefaultChoice, InteractionError, validate_interaction
 from .inventory import build_inventory
+from .light_levels import LightLevelError, async_set_light, lights_view
 from .models import HTBWConfigEntry
 from .music_requests import offered as music_offered
 from .music_source import Item, async_playlists
@@ -193,6 +194,7 @@ COMMAND_OVERVIEW_GET = "htbw/overview/get"
 COMMAND_PLACE_POSTURES_SETUP = "htbw/places/postures/setup"
 COMMAND_PLACE_POSTURE_SET = "htbw/places/postures/set"
 COMMAND_PLACE_VOLUME_SET = "htbw/places/volumes/set"
+COMMAND_PLACE_LIGHT_SET = "htbw/places/lights/set"
 
 ERR_NOT_LOADED = "not_loaded"
 ERR_NOT_FOUND = "not_found"
@@ -268,6 +270,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_place_postures_setup,
         ws_place_posture_set,
         ws_place_volume_set,
+        ws_place_light_set,
     ):
         websocket_api.async_register_command(hass, handler)
 
@@ -338,6 +341,8 @@ async def ws_places_get(
     place["posture"] = posture_view(hass, entry, msg["area_id"], connection.user)
     # Its speaker's volumes (DL-300), for whoever may see them.
     place["volumes"] = volumes_view(hass, entry, msg["area_id"], connection.user)
+    # What each of its lights comes back to (DL-305), for whoever may see them.
+    place["lights"] = lights_view(hass, entry, msg["area_id"], connection.user)
     # A Merged Place's speakers as one (DL-301), for the same people.
     place["together"] = (
         together_view(hass, entry, msg["area_id"]) if place["volumes"] is not None else None
@@ -1790,7 +1795,8 @@ def ws_place_presence_subscribe(
 ) -> None:
     """Who is probably in a Place, while its page is open, as this account may know it (DL-281).
 
-    Its speaker's volumes come along, because one can be learned meanwhile (DL-300).
+    Its speaker's volumes and its lights' levels come along, because one can be learned
+    meanwhile (DL-300, DL-305).
     """
 
     def _view(
@@ -1799,6 +1805,7 @@ def ws_place_presence_subscribe(
         return {
             **place_presence_view(hass, entry, user, place_id),
             "volumes": volumes_view(hass, entry, place_id, user),
+            "lights": lights_view(hass, entry, place_id, user),
         }
 
     _follow_presence(hass, connection, msg, _view, msg["area_id"])
@@ -1959,3 +1966,43 @@ async def ws_place_volume_set(
         connection.send_error(msg["id"], err.code, "This change is not available")
         return
     connection.send_result(msg["id"], volumes_view(hass, entry, msg["area_id"], connection.user))
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_PLACE_LIGHT_SET,
+        probatio.Required("area_id"): str,
+        probatio.Required("light"): str,
+        probatio.Optional("level"): int,
+        probatio.Optional("hs"): [probatio.Any(int, float)],
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.async_response
+async def ws_place_light_set(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Place Overview: change the level or the color one light comes back to (DL-305).
+
+    Decided as a volume is: the user's linked Person's role, and the Control permission.
+    """
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    hs = msg.get("hs")
+    try:
+        if hs is not None and len(hs) != 2:  # noqa: PLR2004
+            raise LightLevelError("invalid_level")
+        await async_set_light(
+            hass,
+            entry,
+            connection.user,
+            msg["area_id"],
+            msg["light"],
+            level=msg.get("level"),
+            hs=(float(hs[0]), float(hs[1])) if hs is not None else None,
+        )
+    except LightLevelError as err:
+        connection.send_error(msg["id"], err.code, "This change is not available")
+        return
+    connection.send_result(msg["id"], lights_view(hass, entry, msg["area_id"], connection.user))

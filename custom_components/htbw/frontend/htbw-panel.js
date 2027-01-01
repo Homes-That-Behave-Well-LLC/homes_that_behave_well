@@ -44,7 +44,7 @@ import {
   savePlaylist,
   setCaretakerPermissions,
   setPlacePosture,
-  setPlaceVolume,
+  setPlaceLight, setPlaceVolume,
   setPostureParticipation,
   unmergePlace,
   updateAreaEnvironment,
@@ -113,6 +113,7 @@ import { parseRoute } from "./routes.js";
 import { STRINGS } from "./strings.js";
 import { UnsavedChangesGuard, domDialog, saveActionClass } from "./unsaved-changes.js";
 import { INITIAL, loadAppInfo, loadWith, transition } from "./view-state.js";
+import { hsOf } from "./light-levels.js";
 import { renderShell } from "./views.js";
 
 const STYLE = `
@@ -401,6 +402,7 @@ ${ENTITY_ICON_STYLE}
   width: 88px; min-height: 44px; box-sizing: border-box; font: inherit; padding: 6px 8px; border-radius: 4px;
   color: var(--primary-text-color); background: var(--card-background-color, transparent); border: 1px solid var(--divider-color);
 }
+.volume input[type="color"] { width: 56px; padding: 4px; cursor: pointer; }
 .field-row input, .field-row select, .unmerge-items select, .merge-form input {
   flex: 1 1 200px; min-width: 0; max-width: 360px; min-height: 40px; box-sizing: border-box;
   font: inherit; padding: 6px 8px; border-radius: 4px; color: var(--primary-text-color);
@@ -765,6 +767,7 @@ class HtbwPanel extends HTMLElement {
     // A Room Posture change in progress on the Overview, or its outcome (DL-236).
     this._postureChange = null;
     this._volumeChange = null;
+    this._lightChange = null;
     this._confirm = domConfirm(this.shadowRoot);
     this._details = domDetails(this.shadowRoot);
     // Unsaved Changes Protection (CAP-115, DL-223): one shared guard for every
@@ -995,6 +998,7 @@ class HtbwPanel extends HTMLElement {
       }
       presence.view = view;
       this._followVolumes(view);
+      this._followLights(view);
       if (this._currentRoute().perspective !== "setup") {
         this._renderKeepingFocus();
       }
@@ -1009,6 +1013,16 @@ class HtbwPanel extends HTMLElement {
       return;
     }
     this._data = { ...this._data, state: { ...this._data.state, data: { ...place, volumes: view.volumes } } };
+  }
+
+  // As the volumes: a light's level learned while the page is open (DL-305).
+  _followLights(view) {
+    const place = this._data.state.data;
+    const typing = this.shadowRoot?.activeElement?.id?.startsWith("light-");
+    if (view.lights === undefined || !place || !("lights" in place) || typing || this._lightChange?.pending) {
+      return;
+    }
+    this._data = { ...this._data, state: { ...this._data.state, data: { ...place, lights: view.lights } } };
   }
 
   _stopPresence() {
@@ -1392,6 +1406,46 @@ class HtbwPanel extends HTMLElement {
     this._focus(this._volumeChange?.error ? "#volume-feedback" : `#volume-${volume}`);
   }
 
+  // What one light comes back to (DL-305): saved at once, as a volume is. ``change`` is a level
+  // as typed, or a color.
+  async _changeLight(light, change) {
+    const place = this._data.state.data;
+    if (!place?.lights || this._lightChange?.pending) {
+      return;
+    }
+    const key = this._data.key;
+    const field = "level" in change ? "level" : "color";
+    const sent = field === "color" ? { hs: hsOf(change.color) } : { level: /^\d{1,3}$/.test(change.level.trim()) ? Number(change.level) : null };
+    const before = place.lights.lights.find((l) => l.id === light);
+    if (field === "level" && sent.level !== null && sent.level === before?.level) {
+      return;
+    }
+    if (field === "level" && (sent.level === null || sent.level < 1 || sent.level > 100)) {
+      this._lightChange = { key, light, pending: false, error: "invalid_level", done: false };
+      this._render();
+      this._focus("#light-feedback");
+      return;
+    }
+    this._lightChange = { key, light, pending: true, error: null, done: false };
+    this._render();
+    try {
+      const lights = await setPlaceLight(this._hass, place.area_id, light, sent);
+      if (this._data.key !== key) {
+        return;
+      }
+      this._data = { key, state: { ...this._data.state, data: { ...this._data.state.data, lights } } };
+      this._lightChange = { key, light, pending: false, error: null, done: Boolean(lights?.available) };
+    } catch (err) {
+      if (this._data.key !== key) {
+        return;
+      }
+      this._lightChange = { key, light, pending: false, error: (err && err.code) || "unknown", done: false };
+      await this._loadData();
+    }
+    this._render();
+    this._focus(this._lightChange?.error ? "#light-feedback" : `[id="light-${light}-${field}"]`);
+  }
+
   // One vocabulary card's Save (DL-172): writes the saved vocabulary with only this
   // card's change, through the same administrator-only command as before. Save is enabled
   // only for a valid unsaved change; it is checked again here. Success comes only after
@@ -1641,6 +1695,7 @@ class HtbwPanel extends HTMLElement {
       presence: this._presence?.key === this._data.key ? this._presence.view : null,
       collapsed: this._collapsed,
       postureChange: this._postureChange && this._postureChange.key === this._data.key ? this._postureChange : null,
+      lightChange: this._lightChange && this._lightChange.key === this._data.key ? this._lightChange : null,
       volumeChange: this._volumeChange && this._volumeChange.key === this._data.key ? this._volumeChange : null,
       // Setup input kept while the Overview tab is shown (WP-19): the Overview says so.
       dirty: workspaceDirty(this._formPlace(), this._form),
@@ -3372,6 +3427,14 @@ class HtbwPanel extends HTMLElement {
     }
     if (target.matches("input[data-volume]")) {
       this._changeVolume(target.dataset.volume, target.value);
+      return;
+    }
+    if (target.matches("input[data-light-level]")) {
+      this._changeLight(target.dataset.lightLevel, { level: target.value });
+      return;
+    }
+    if (target.matches("input[data-light-color]")) {
+      this._changeLight(target.dataset.lightColor, { color: target.value });
       return;
     }
     if (target.matches("select[data-posture-select]")) {

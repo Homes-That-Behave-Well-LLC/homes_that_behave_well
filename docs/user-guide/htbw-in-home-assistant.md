@@ -415,6 +415,10 @@ name would tell where you were.
   - **Duck**: how far music drops while you speak to a voice assistant here. It starts at 50, so music at 40 drops to 20, and
     returns afterwards.
   - **Announce volume**: how loud spoken answers are on the speaker. It starts at 40.
+- **Light levels** are on the **Overview** too, for each light in the vocabulary that can dim: the **Resume level**, and for a
+  colored light the **Resume color**, that it comes back to when you ask BehavesWell to turn it on. Anyone whose role can control
+  **Lighting** can change them, and they save at once. BehavesWell can also [learn them](#lights-shades-and-other-devices).
+  Changing one doesn't change the light itself.
   - A **Merged Place** has three volumes of its own. They start as the average of its rooms', and end when you unmerge. Each
     room keeps its own.
 - **Devices & Capabilities**: select **Add vocabulary**, choose a **Capability**, type **What do you
@@ -667,7 +671,7 @@ thermostats and humidifiers.
 - **Levels and colors:** "Dim the lamps", "Brighten the lights", "Set the lamps to 40%", "Open the shades halfway", "Make the
   lamps blue". Dimmer and brighter are steps of 20%.
 - **Each light comes back to its own level.** Once you keep a level, or a color, for the learning time, BehavesWell turns that
-  light on that way next time. A light that is already on stays as it is. What an automation sets is not remembered, and a
+  light on that way next time. You can see and change it under **Light levels** on the Place's Overview. A light that is already on stays as it is. What an automation sets is not remembered, and a
   wall switch or another app turns the light on as it always did.
 - Without a room, it means the one you are in. In the Assist window it asks which room, unless only one has that name.
 - If some of the devices can't be reached, can't do it or aren't yours to control, it says so and does the rest.
@@ -891,7 +895,6 @@ The App supports **amd64** and **aarch64** systems only.
   other older entries can't say what the value was before. Changes made in Home Assistant itself, including the voice
   settings on the integration's page, are not listed.
 - **Assets** and **Review & Readiness** arrive in later updates.
-- The level a light comes back to isn't shown on the Place's Overview yet, and can't be typed in there.
 - The App is built on your device; prebuilt images are not published yet.
 - **Create area** and **Update area** are BehavesWell's own dialog, because Home Assistant offers no
   supported way for an integration's panel to open its own. It offers about 150 common icons rather

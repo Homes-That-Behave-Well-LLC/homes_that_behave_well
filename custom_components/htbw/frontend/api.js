@@ -255,6 +255,11 @@ export function setPlaceVolume(hass, areaId, volume, value) {
   return hass.callWS({ type: "htbw/places/volumes/set", area_id: areaId, volume, value });
 }
 
+// The level or the color one light comes back to (DL-305); resolves with them all.
+export function setPlaceLight(hass, areaId, light, change) {
+  return hass.callWS({ type: "htbw/places/lights/set", area_id: areaId, light, ...change });
+}
+
 // --- Native People and Users (DL-149 Tier 1, DL-227) ---------------------------------------
 // Home Assistant's own commands, with the household's own session. Home Assistant decides
 // who may use each: person/list is open to any signed-in user; person/update_own_profile

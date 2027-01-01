@@ -17,6 +17,7 @@ import { liveText, setupOverviewCard } from "./overview.js";
 import { mergeEligible, placeCards, unmergeReady } from "./merge.js";
 import { HOME_SETUP, buildPath } from "./routes.js";
 import { securityLevelsCard } from "./security-levels.js";
+import { lightLevels } from "./light-levels.js";
 import { STRINGS } from "./strings.js";
 import { SAVE_STATE, saveActionClass, saveState } from "./unsaved-changes.js";
 import {
@@ -1242,6 +1243,11 @@ function volumesField(volumes, change) {
   return html`<div class="volumes" role="group" aria-label="${V.title}">${fields}</div>${status}`;
 }
 
+// What each light comes back to (DL-305), for whoever may see it.
+function lightsOverview(place, change) {
+  return place.lights ? overviewCard("overview-lights-title", STRINGS.overview.lights.title, STRINGS.overview.lights.intro, lightLevels(place.lights, change)) : "";
+}
+
 // Room Interaction, read-only but for the volumes: the same rows Room Setup shows when it cannot be edited.
 // An administrator sees which device each role uses; everyone else sees whether it is
 // configured (O3). Availability is what Home Assistant reports, never inferred readiness.
@@ -1369,7 +1375,7 @@ function vocabularyOverview(overview, live, setupPath, canChange) {
 // under Foundation. Activity & Evidence is beside them (DL-278).
 export function renderPlaceOverview(
   state,
-  { isAdmin, setupPath, dirty = false, postureChange = null, volumeChange = null, overview = null, live = null, trust = null, who = "", collapsed = new Set() },
+  { isAdmin, setupPath, dirty = false, postureChange = null, volumeChange = null, lightChange = null, overview = null, live = null, trust = null, who = "", collapsed = new Set() },
 ) {
   if (state.status === "error" && (!state.data || (state.error && state.error.kind === "not_found"))) {
     if (state.error && state.error.kind === "not_found") {
@@ -1406,6 +1412,7 @@ export function renderPlaceOverview(
           truth: environmentOverview(place, overview, live, setupPath, canChange, who),
           foundation: [
             room || canChange ? interactionOverview(place, setupPath, canChange, volumeChange) : "",
+            lightsOverview(place, lightChange),
             room || canChange ? vocabularyOverview(overview, live, setupPath, canChange) : "",
           ],
         };

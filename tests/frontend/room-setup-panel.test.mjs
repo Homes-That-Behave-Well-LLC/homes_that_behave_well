@@ -7,6 +7,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { colorText, hexOf, hsOf } from "../../custom_components/htbw/frontend/light-levels.js";
 
 class FakeRoot {
   constructor() {
@@ -202,6 +203,14 @@ function connection({ failWrite = null, failRefresh = 0, vocabulary = [] } = {})
         const chosen = POSTURES.find((o) => o.posture_id === msg.posture_id);
         state.posture = { ...state.posture, current: { ...chosen, at: "2026-01-01T00:00:00+00:00" } };
         return structuredClone(state.posture);
+      }
+      if (msg.type === "htbw/places/lights/set") {
+        if (state.failLight) {
+          throw { code: state.failLight };
+        }
+        const changed = msg.hs ? { color: { hs: msg.hs } } : { level: msg.level };
+        state.place.lights.lights = state.place.lights.lights.map((l) => (l.id === msg.light ? { ...l, ...changed } : l));
+        return structuredClone(state.place.lights);
       }
       if (msg.type === "htbw/places/volumes/set") {
         if (state.failVolume) {
@@ -1156,6 +1165,88 @@ test("DL-300: who may only view sees the volumes as text, and no volumes say not
   assert.match(html(), /data-volumes-unavailable>The volumes can&#39;t be read right now/);
   await open(null);
   assert.ok(!/class="volume"|data-volumes-unavailable/.test(html()));
+});
+
+const LAMP = { id: "lamp1", name: "Lamp", group: "Lamps", colors: false, level: 40, color: null };
+const STRIP = { id: "strip1", name: "Strip", group: "Lamps", colors: true, level: null, color: null };
+
+test("DL-305: each light's resume level and color are changed in place on the Overview", async () => {
+  const { ha, panel, html } = await openDen();
+  panel.route = { prefix: "/htbw", path: "/places/den/overview" };
+  ha.place.lights = { available: true, can_control: true, lights: [LAMP, STRIP] };
+  await panel._loadData();
+  await settle();
+  const type = async (name, light, value) => {
+    panel._onChange({ target: Object.assign(new Element({ tag: "input", [name]: light }), { value }) });
+    await settle();
+  };
+  const sent = () => ha.calls.filter((c) => c.type === "htbw/places/lights/set").map(({ type: _, ...rest }) => rest);
+  assert.match(html(), /id="light-lamp1-level" min="1" max="100"[^>]*value="40"/);
+  assert.ok(!html().includes("light-lamp1-color"), "no color for a light without one");
+  await type("data-light-level", "lamp1", "55");
+  assert.match(html(), /class="success" id="light-feedback">Lamp now comes back to 55%\./);
+  await type("data-light-level", "strip1", "30");
+  await type("data-light-color", "strip1", "#0000ff");
+  assert.match(html(), /Strip now comes back to 30%, blue\./);
+  assert.match(html(), /id="light-strip1-color"[^>]*value="#0000ff"/);
+  await type("data-light-level", "lamp1", "55");
+  for (const wrong of ["0", "101", "", "4.5"]) {
+    await type("data-light-level", "lamp1", wrong);
+    assert.match(html(), /role="alert"[^>]*id="light-feedback"[^>]*>Enter a whole number from 1 to 100/);
+  }
+  assert.deepEqual(sent(), [
+    { area_id: "den", light: "lamp1", level: 55 },
+    { area_id: "den", light: "strip1", level: 30 },
+    { area_id: "den", light: "strip1", hs: [240, 100] },
+  ]);
+  ha.failLight = "not_authorized";
+  await type("data-light-level", "lamp1", "70");
+  assert.match(html(), /Your role isn&#39;t permitted to change these lights\. Nothing changed\./);
+  assert.match(html(), /id="light-lamp1-level"[^>]*value="55"/);
+  // One learned while the page is open appears by itself, but not over one being changed.
+  const learned = (level) => ({ access: "none", lights: { ...ha.place.lights, lights: [{ ...LAMP, level }] } });
+  panel._followLights(learned(61));
+  panel._render();
+  assert.match(html(), /id="light-lamp1-level"[^>]*value="61"/);
+  panel._lightChange = { key: panel._data.key, light: "lamp1", pending: true, error: null, done: false };
+  panel._followLights(learned(62));
+  panel._followLights({ access: "unavailable" });
+  panel._render();
+  assert.match(html(), /id="light-lamp1-level"[^>]*value="61"/);
+});
+
+test("DL-305: who may only view sees the levels as text, and without lights there is no card", async () => {
+  const { ha, panel, html } = await openDen();
+  panel.route = { prefix: "/htbw", path: "/places/den/overview" };
+  const open = async (lights) => {
+    ha.place.lights = lights;
+    await panel._loadData();
+    await settle();
+  };
+  const warm = { ...STRIP, level: 20, color: { kelvin: 2700 } };
+  await open({ available: true, can_control: false, lights: [LAMP, warm] });
+  assert.ok(!html().includes("data-light-level="), "no control");
+  assert.match(html(), /data-light-level-value="lamp1">[^]*?40%/);
+  assert.match(html(), /data-light-color-value="strip1">[^]*?Warm white, 2700 K/);
+  await open({ available: false, can_control: true, lights: [] });
+  assert.match(html(), /data-lights-unavailable>The light levels can&#39;t be read right now/);
+  await open(null);
+  assert.ok(!html().includes("overview-lights-title"));
+});
+
+test("DL-305: a color keeps its hue and has the closest name people use", () => {
+  for (const [hex, hs, name] of [
+    ["#ff0000", [0, 100], "Red"],
+    ["#00ff00", [120, 100], "Green"],
+    ["#0000ff", [240, 100], "Blue"],
+    ["#ff00bf", [315, 100], "Pink"],
+    ["#ffffff", [0, 0], "White"],
+  ]) {
+    assert.deepEqual(hsOf(hex), hs);
+    assert.equal(hexOf(hs), hex);
+    assert.equal(colorText({ hs }), name);
+  }
+  assert.equal(colorText(null), "Not set");
 });
 
 // Framework sections (core-object-experience-standard section 14, DL-239): the +/- button

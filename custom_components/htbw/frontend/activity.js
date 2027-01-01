@@ -9,6 +9,7 @@
 import { html } from "./html.js";
 import { eventTime } from "./overview.js";
 import { splitLevel } from "./security-levels.js";
+import { colorText } from "./light-levels.js";
 import { STRINGS } from "./strings.js";
 import { capabilityLabel } from "./vocabulary.js";
 
@@ -53,7 +54,11 @@ function valueText(change, value) {
   if (typeof value === "boolean") {
     return (A.switches[field] ?? A.switches.other)[value ? 0 : 1];
   }
-  if (field.startsWith("volume_")) {
+  if (field === "light_color") {
+    const [kind, ...numbers] = value.split(" ");
+    return colorText({ [kind]: kind === "hs" ? numbers.map(Number) : Number(numbers[0]) });
+  }
+  if (field.startsWith("volume_") || field === "light_level") {
     return STRINGS.overview.volumes.percent(value);
   }
   if (Array.isArray(value)) {
@@ -95,7 +100,7 @@ function how(item) {
   if (item.kind === "posture") {
     return A.acts.posture;
   }
-  if (item.kind === "volume") {
+  if (item.kind === "volume" || item.kind === "light") {
     return A.acts.volume;
   }
   return !item.basis && SAVED_IN_SETUP.has(item.kind.split("_")[0]) ? A.acts.saved : A.acts.other;

@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1860,
-  "cited": 313,
-  "file_level_only": 1547
+  "cases": 1865,
+  "cited": 316,
+  "file_level_only": 1549
  },
  "entries": [
   {
@@ -17453,6 +17453,44 @@
    "requirements": [
     "BW-REQ-2615"
    ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_controls.py::test_whoever_may_control_a_light_changes_its_level_and_color",
+   "file": "tests/components/htbw/test_room_controls.py",
+   "runner": "pytest",
+   "behaviour": "Shown for each light that has a level, changed in place, and kept as who did it.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_controls.py::test_a_level_that_cannot_be_kept_is_said",
+   "file": "tests/components/htbw/test_room_controls.py",
+   "runner": "pytest",
+   "behaviour": "Nothing is claimed to be saved that wasn't.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -38279,6 +38317,84 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/room-setup-panel.test.mjs::DL-305: each light's resume level and color are changed in place on the Overview",
+   "file": "tests/frontend/room-setup-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "DL-305: each light's resume level and color are changed in place on the Overview",
+   "cites": [
+    "DL-305"
+   ],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-003",
+    "CAP-007"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/room-setup-panel.test.mjs::DL-305: who may only view sees the levels as text, and without lights there is no card",
+   "file": "tests/frontend/room-setup-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "DL-305: who may only view sees the levels as text, and without lights there is no card",
+   "cites": [
+    "DL-305"
+   ],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-003",
+    "CAP-007"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/room-setup-panel.test.mjs::DL-305: a color keeps its hue and has the closest name people use",
+   "file": "tests/frontend/room-setup-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "DL-305: a color keeps its hue and has the closest name people use",
+   "cites": [
+    "DL-305"
+   ],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-003",
+    "CAP-007"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/room-setup-panel.test.mjs::DL-239: collapsing a Framework section keeps the unsaved draft and changes nothing else",
    "file": "tests/frontend/room-setup-panel.test.mjs",
    "runner": "node:test",
@@ -40688,7 +40804,7 @@
  ],
  "requirement_counts": {
   "REQUIREMENT": 463,
-  "UNRESOLVED": 756,
-  "FEATURE-LEVEL ONLY": 641
+  "UNRESOLVED": 758,
+  "FEATURE-LEVEL ONLY": 644
  }
 }
