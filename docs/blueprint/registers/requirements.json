@@ -60,9 +60,9 @@
    "REQUIREMENT-LEVEL": 301
   },
   "by_runtime_verification": {
-   "AWAITING HA-DEV RUNTIME VERIFICATION": 1192,
-   "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED": 45,
-   "NOT APPLICABLE (not implemented)": 1318,
+   "AWAITING HA-DEV RUNTIME VERIFICATION": 1158,
+   "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED": 76,
+   "NOT APPLICABLE (not implemented)": 1321,
    "OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation))": 2,
    "OWNER RUNTIME VERIFIED (Core 0.18.0 Framework People review (HA-DEV, Owner runtime validation))": 1,
    "OWNER RUNTIME VERIFIED (Core 0.18.0 Framework and Room Posture review (HA-DEV, Owner runtime validation))": 13,
@@ -80,12 +80,12 @@
    "OWNER RUNTIME VERIFIED (through BW-REQ-2078, DL-207; IC-2 (HA-DEV, Owner runtime validation))": 1
   },
   "release_1_by_implementation": {
-   "AUTOMATED VERIFIED": 160,
+   "AUTOMATED VERIFIED": 143,
    "IMPLEMENTED": 485,
-   "NOT STARTED": 1281,
-   "OWNER ACCEPTED": 114,
+   "NOT STARTED": 1284,
+   "OWNER ACCEPTED": 145,
    "OWNER RUNTIME VERIFIED": 30,
-   "PARTIAL": 547
+   "PARTIAL": 530
   },
   "release_1_by_test_coverage": {
    "FEATURE-LEVEL ONLY": 617,
@@ -93,12 +93,12 @@
    "REQUIREMENT-LEVEL": 301
   },
   "by_implementation": {
-   "AUTOMATED VERIFIED": 160,
+   "AUTOMATED VERIFIED": 143,
    "IMPLEMENTED": 485,
-   "NOT STARTED": 1318,
-   "OWNER ACCEPTED": 114,
+   "NOT STARTED": 1321,
+   "OWNER ACCEPTED": 145,
    "OWNER RUNTIME VERIFIED": 30,
-   "PARTIAL": 547
+   "PARTIAL": 530
   },
   "architecture": {
    "by_requirement_class": {
@@ -126,10 +126,10 @@
    "by_responsibility": {
     "FR-01": 104,
     "FR-02": 63,
-    "FR-03": 330,
+    "FR-03": 327,
     "FR-04": 209,
-    "FR-05": 204,
-    "FR-06": 101,
+    "FR-05": 206,
+    "FR-06": 102,
     "FR-07": 401,
     "FR-08": 362,
     "FR-09": 95,
@@ -2938,7 +2938,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -3000,7 +3001,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -3062,7 +3064,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -3124,7 +3127,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -11229,7 +11233,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -22640,7 +22645,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -27863,7 +27869,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -30450,7 +30457,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-13",
@@ -30513,7 +30522,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-13",
@@ -30576,7 +30587,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-13",
@@ -30639,7 +30652,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-13",
@@ -30702,7 +30717,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-13",
@@ -30765,7 +30782,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-13",
@@ -30828,7 +30847,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-13",
@@ -30891,7 +30912,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-13",
@@ -32766,7 +32789,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -44734,7 +44758,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -72906,7 +72931,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -81895,7 +81921,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -81957,7 +81984,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -88829,7 +88857,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -88903,7 +88932,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -88978,7 +89008,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -89052,7 +89083,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -89126,7 +89158,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -89200,7 +89233,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -89275,7 +89309,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -89349,7 +89384,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -89423,7 +89459,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -89489,7 +89526,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-13",
@@ -89554,7 +89593,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-13",
@@ -89627,7 +89668,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -89693,7 +89735,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-13",
@@ -89759,7 +89803,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-13",
@@ -89832,7 +89878,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -89898,7 +89945,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-13",
@@ -89963,7 +90012,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-13",
@@ -90036,7 +90087,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -90111,7 +90163,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -90177,7 +90230,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-13",
@@ -90313,7 +90368,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-13",
@@ -90378,7 +90435,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-13",
@@ -90443,7 +90502,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-13",
@@ -90824,7 +90885,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-06",
@@ -90888,7 +90951,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-06",
@@ -90952,7 +91017,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-06",
@@ -91016,7 +91083,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-06",
@@ -91080,7 +91149,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-06",
@@ -91144,7 +91215,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-06",
@@ -91208,7 +91281,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-06",
@@ -91272,7 +91347,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-06",
@@ -91338,7 +91415,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-06",
@@ -95427,7 +95506,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-06",
@@ -95494,7 +95575,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-06",
@@ -95766,7 +95849,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-06",
@@ -96143,7 +96228,8 @@
    "owner_runtime_evidence": "feature-level HA-DEV runtime verified",
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -96211,7 +96297,8 @@
    "owner_runtime_evidence": "feature-level HA-DEV runtime verified",
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -96291,7 +96378,8 @@
    "owner_runtime_evidence": "feature-level HA-DEV runtime verified",
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -96362,7 +96450,8 @@
    "owner_runtime_evidence": "feature-level HA-DEV runtime verified",
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -96430,7 +96519,8 @@
    "owner_runtime_evidence": "feature-level HA-DEV runtime verified",
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -96498,7 +96588,8 @@
    "owner_runtime_evidence": "feature-level HA-DEV runtime verified",
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -96569,7 +96660,8 @@
    "owner_runtime_evidence": "feature-level HA-DEV runtime verified",
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -96638,7 +96730,8 @@
    "owner_runtime_evidence": "feature-level HA-DEV runtime verified",
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -99884,7 +99977,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-06",
@@ -99951,7 +100046,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-06",
@@ -100018,7 +100115,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-06",
@@ -100085,7 +100184,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-06",
@@ -100157,7 +100258,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-06",
@@ -100224,7 +100327,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-06",
@@ -100291,7 +100396,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-06",
@@ -100358,7 +100465,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-06",
@@ -100426,7 +100535,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-06",
@@ -100495,7 +100606,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-06",
@@ -100564,7 +100677,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-06",
@@ -100631,7 +100746,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-06",
@@ -100699,7 +100816,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-06",
@@ -100768,7 +100887,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-06",
@@ -100835,7 +100956,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-06",
@@ -102124,14 +102247,14 @@
    "native_ha": "Native integrations for mailbox and calendar; Core association (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "PARTIAL",
-    "basis": "feature partially implemented; not verified per requirement",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -102140,7 +102263,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -102198,14 +102322,14 @@
    "native_ha": "Native integrations for mailbox and calendar; Core association (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "PARTIAL",
-    "basis": "feature partially implemented; not verified per requirement",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -102214,7 +102338,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -102274,14 +102399,14 @@
    "native_ha": "Native integrations for mailbox and calendar; Core association (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "PARTIAL",
-    "basis": "feature partially implemented; not verified per requirement",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -102290,7 +102415,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -102349,14 +102475,14 @@
    "native_ha": "Native integrations for mailbox and calendar; Core association (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "PARTIAL",
-    "basis": "feature partially implemented; not verified per requirement",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -102365,7 +102491,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -102385,9 +102512,9 @@
   },
   {
    "statement": "The Home Calendar answers *what is the Home responsible for, and when* (Stewardship-owned obligations scheduled within Foundation's Home scope, already named but not fully distinguished in home.md/framework.md); a personal or caretaker calendar answers a different question and never marks a Home obligation scheduled or completed merely by holding a reminder.",
-   "feature": "CAP-012",
+   "feature": "CAP-061",
    "type": "PRODUCT",
-   "assignment_basis": "keyword match among CAP-012, CAP-013 (all governed by DL-85)",
+   "assignment_basis": "assigned by hand among CAP-012, CAP-013 (DL-237 clause 6 (c))",
    "source": {
     "repository": "homes_that_behave_well",
     "path": "docs/governance/decision-ledger.md",
@@ -102400,54 +102527,55 @@
    },
    "contract": null,
    "extraction_confidence": "LOW (decision sentence; verify that it states an obligation)",
-   "key": "a922cdaf3fb3dcda",
+   "key": "7b5b1c6da20e357b",
    "id": "BW-REQ-1335",
+   "amendments": [
+    {
+     "previous_statement": "The Home Calendar answers *what is the Home responsible for, and when* (Stewardship-owned obligations scheduled within Foundation's Home scope, already named but not fully distinguished in home.md/framework.md); a personal or caretaker calendar answers a different question and never marks a Home obligation scheduled or completed merely by holding a reminder.",
+     "similarity": 1.0
+    }
+   ],
    "status": "ACTIVE",
    "title": "The Home Calendar answers *what is the Home responsible for, and when* (Stewardship-owned obligations sched...",
-   "function": "BW-FN-01",
+   "function": "BW-FN-17",
    "product": "BehavesWell Core",
    "release_class": "R1-COMMITTED",
    "release": "1.0",
-   "component": "CMP-FND",
+   "component": "CMP-STW",
    "decisions": [
     "DL-85"
    ],
    "definition_gap": null,
    "granularity": "SINGLE",
    "issues": [
-    191
+    220,
+    222
    ],
    "work_packages": [
-    "WP-26"
+    "WP-50"
    ],
-   "native_ha": "Native integrations for mailbox and calendar; Core association (feature level; requirement-level assessment at implementation, DL-175)",
+   "native_ha": "Native entities on the Asset Device (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
-    "status": "PARTIAL",
-    "basis": "feature partially implemented; not verified per requirement",
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-242",
-    "DL-243",
-    "DL-246",
-    "DL-247",
-    "DL-248",
-    "DL-252",
-    "DL-277",
-    "DL-288"
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
-    "responsibility": "FR-03",
+    "responsibility": "FR-06",
     "responsibilities": [
-     "FR-03",
-     "FR-02",
-     "FR-09"
+     "FR-06",
+     "FR-05",
+     "FR-12",
+     "FR-13"
     ],
     "role": "R1 home",
     "coverage": "HOME",
@@ -102500,14 +102628,14 @@
    "native_ha": "Native integrations for mailbox and calendar; Core association (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "PARTIAL",
-    "basis": "feature partially implemented; not verified per requirement",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -102516,7 +102644,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -107588,7 +107717,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -107779,7 +107909,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -107844,7 +107975,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -107909,7 +108041,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -107975,7 +108108,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -108171,7 +108305,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -108236,7 +108371,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-05",
@@ -108303,7 +108440,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-05",
@@ -108369,7 +108508,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-05",
@@ -108499,7 +108640,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-05",
@@ -108563,7 +108706,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-05",
@@ -108628,7 +108773,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-05",
@@ -108693,7 +108840,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-05",
@@ -108757,7 +108906,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-05",
@@ -108822,7 +108973,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-05",
@@ -109773,7 +109926,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-05",
@@ -109839,7 +109994,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-05",
@@ -109905,7 +110062,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-05",
@@ -109922,9 +110081,9 @@
   },
   {
    "statement": "Interval absent: the backstop capability is Configuration Incomplete for that household — reported honestly under home.md's own existing Failure behavior rule that an unconfigured state \"must be reported as such,\" never silently defaulted and never silently disabled; event-driven targeted reassessment remains fully available regardless.",
-   "feature": "CAP-012",
+   "feature": "CAP-114",
    "type": "PRODUCT",
-   "assignment_basis": "keyword match among CAP-012, CAP-114 (all governed by DL-107)",
+   "assignment_basis": "assigned by hand among CAP-012, CAP-114 (DL-237 clause 6 (c))",
    "source": {
     "repository": "homes_that_behave_well",
     "path": "docs/governance/decision-ledger.md",
@@ -109937,54 +110096,52 @@
    },
    "contract": null,
    "extraction_confidence": "LOW (decision sentence; verify that it states an obligation)",
-   "key": "5a09af4d17f65f99",
+   "key": "c1dfd9f0324ae730",
    "id": "BW-REQ-1440",
+   "amendments": [
+    {
+     "previous_statement": "Interval absent: the backstop capability is Configuration Incomplete for that household — reported honestly under home.md's own existing Failure behavior rule that an unconfigured state \"must be reported as such,\" never silently defaulted and never silently disabled; event-driven targeted reassessment remains fully available regardless.",
+     "similarity": 1.0
+    }
+   ],
    "status": "ACTIVE",
    "title": "Interval absent: the backstop capability is Configuration Incomplete for that household — reported honestly...",
-   "function": "BW-FN-01",
+   "function": "BW-FN-09",
    "product": "BehavesWell Core",
    "release_class": "R1-COMMITTED",
    "release": "1.0",
-   "component": "CMP-FND",
+   "component": "CMP-TRU",
    "decisions": [
     "DL-107"
    ],
    "definition_gap": null,
    "granularity": "SINGLE",
    "issues": [
-    191
+    111,
+    139
    ],
    "work_packages": [
-    "WP-26"
+    "WP-42"
    ],
-   "native_ha": "Native integrations for mailbox and calendar; Core association (feature level; requirement-level assessment at implementation, DL-175)",
+   "native_ha": "Core artifact (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
-    "status": "PARTIAL",
-    "basis": "feature partially implemented; not verified per requirement",
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-242",
-    "DL-243",
-    "DL-246",
-    "DL-247",
-    "DL-248",
-    "DL-252",
-    "DL-277",
-    "DL-288"
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
-    "responsibility": "FR-03",
+    "responsibility": "FR-05",
     "responsibilities": [
-     "FR-03",
-     "FR-02",
-     "FR-09"
+     "FR-05"
     ],
     "role": "R1 home",
     "coverage": "HOME",
@@ -110044,7 +110201,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-05",
@@ -110111,7 +110270,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-05",
@@ -110128,9 +110289,9 @@
   },
   {
    "statement": "A previously declined recommendation, encountered under materially unchanged conditions, is never re-raised as new (Owner Policy Response, #111); \"materially unchanged\" is established exclusively by DL-104 exact-version Governed-Reference identity — never fuzzy text matching; materially changed Room usage, policy, requirement, or safety state may justify a new finding and recommendation, and a materially different recommendation is, by the same Governed-Reference identity, simply a different recommendation rather than a re-raise of the declined one; a safety-state change takes the same precedence over a prior decline that safety already holds over every other household preference elsewhere in accepted architecture (stewardship-contract.md, privacy.md); the prior decline is retained as provenance in every case, never erased, and remains explainable alongside any newly justified recommendation.",
-   "feature": "CAP-012",
+   "feature": "CAP-114",
    "type": "PRODUCT",
-   "assignment_basis": "keyword match among CAP-012, CAP-114 (all governed by DL-107)",
+   "assignment_basis": "assigned by hand among CAP-012, CAP-114 (DL-237 clause 6 (c))",
    "source": {
     "repository": "homes_that_behave_well",
     "path": "docs/governance/decision-ledger.md",
@@ -110143,15 +110304,21 @@
    },
    "contract": null,
    "extraction_confidence": "LOW (decision sentence; verify that it states an obligation)",
-   "key": "73f9851fdad4bae3",
+   "key": "983859805b8764aa",
    "id": "BW-REQ-1443",
+   "amendments": [
+    {
+     "previous_statement": "A previously declined recommendation, encountered under materially unchanged conditions, is never re-raised as new (Owner Policy Response, #111); \"materially unchanged\" is established exclusively by DL-104 exact-version Governed-Reference identity — never fuzzy text matching; materially changed Room usage, policy, requirement, or safety state may justify a new finding and recommendation, and a materially different recommendation is, by the same Governed-Reference identity, simply a different recommendation rather than a re-raise of the declined one; a safety-state change takes the same precedence over a prior decline that safety already holds over every other household preference elsewhere in accepted architecture (stewardship-contract.md, privacy.md); the prior decline is retained as provenance in every case, never erased, and remains explainable alongside any newly justified recommendation.",
+     "similarity": 1.0
+    }
+   ],
    "status": "ACTIVE",
    "title": "A previously declined recommendation, encountered under materially unchanged conditions, is never re-raised...",
-   "function": "BW-FN-01",
+   "function": "BW-FN-09",
    "product": "BehavesWell Core",
    "release_class": "R1-COMMITTED",
    "release": "1.0",
-   "component": "CMP-FND",
+   "component": "CMP-TRU",
    "decisions": [
     "DL-104",
     "DL-107"
@@ -110160,39 +110327,30 @@
    "granularity": "COMPOUND (decompose)",
    "issues": [
     111,
-    191
+    139
    ],
    "work_packages": [
-    "WP-26"
+    "WP-42"
    ],
-   "native_ha": "Native integrations for mailbox and calendar; Core association (feature level; requirement-level assessment at implementation, DL-175)",
+   "native_ha": "Core artifact (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
-    "status": "PARTIAL",
-    "basis": "feature partially implemented; not verified per requirement",
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-242",
-    "DL-243",
-    "DL-246",
-    "DL-247",
-    "DL-248",
-    "DL-252",
-    "DL-277",
-    "DL-288"
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
-    "responsibility": "FR-03",
+    "responsibility": "FR-05",
     "responsibilities": [
-     "FR-03",
-     "FR-02",
-     "FR-09"
+     "FR-05"
     ],
     "role": "R1 home",
     "coverage": "HOME",
@@ -110253,7 +110411,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-05",
@@ -115878,14 +116038,14 @@
    "native_ha": "Native integrations for mailbox and calendar; Core association (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "PARTIAL",
-    "basis": "feature partially implemented; not verified per requirement",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -115894,7 +116054,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -115953,14 +116114,14 @@
    "native_ha": "Native integrations for mailbox and calendar; Core association (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "PARTIAL",
-    "basis": "feature partially implemented; not verified per requirement",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -115969,7 +116130,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -116028,14 +116190,14 @@
    "native_ha": "Native integrations for mailbox and calendar; Core association (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "PARTIAL",
-    "basis": "feature partially implemented; not verified per requirement",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -116044,7 +116206,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -116103,14 +116266,14 @@
    "native_ha": "Native integrations for mailbox and calendar; Core association (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "PARTIAL",
-    "basis": "feature partially implemented; not verified per requirement",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -116119,7 +116282,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -121396,7 +121560,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -121535,7 +121700,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -121602,7 +121768,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -121667,7 +121834,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -121733,7 +121901,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -121798,7 +121967,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "GOVERNANCE OBLIGATION",
    "architecture": {
@@ -121865,7 +122035,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -121930,7 +122101,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -122289,7 +122461,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -122356,7 +122529,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -122421,7 +122595,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -122490,7 +122665,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -135361,7 +135537,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-13",
@@ -135427,7 +135605,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-13",
@@ -135493,7 +135673,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-13",
@@ -135559,7 +135741,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-13",
@@ -135625,7 +135809,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-13",
@@ -135691,7 +135877,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-13",
@@ -135757,7 +135945,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-13",
@@ -135823,7 +136013,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-13",
@@ -135890,7 +136082,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-13",
@@ -135958,7 +136152,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-13",
@@ -136033,7 +136229,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -136107,7 +136304,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -136401,7 +136599,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -136475,7 +136674,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -136541,7 +136741,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-13",
@@ -136615,7 +136817,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -137372,7 +137575,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -137440,7 +137644,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -137508,7 +137713,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -137919,7 +138125,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-13",
@@ -137986,7 +138194,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-13",
@@ -138053,7 +138263,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-13",
@@ -138119,7 +138331,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-13",
@@ -138185,7 +138399,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-13",
@@ -138253,7 +138469,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-311"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-13",
@@ -144135,7 +144353,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -144283,7 +144502,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -144351,7 +144571,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -144419,7 +144640,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -146075,7 +146297,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -146150,7 +146373,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -146225,7 +146449,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -146300,7 +146525,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -146375,7 +146601,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -146450,7 +146677,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -146525,7 +146753,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -146600,7 +146829,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -146675,7 +146905,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -146750,7 +146981,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -146825,7 +147057,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -146900,7 +147133,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -146975,7 +147209,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -147050,7 +147285,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -147125,7 +147361,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -147200,7 +147437,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -147275,7 +147513,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -147350,7 +147589,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -147425,7 +147665,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -147500,7 +147741,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -147575,7 +147817,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -147652,7 +147895,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -147727,7 +147971,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -147802,7 +148047,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -147877,7 +148123,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -147952,7 +148199,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -148027,7 +148275,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -148102,7 +148351,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -148177,7 +148427,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -148252,7 +148503,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -148327,7 +148579,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -148407,7 +148660,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -148482,7 +148736,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -148559,7 +148814,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -148634,7 +148890,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -148709,7 +148966,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -148784,7 +149042,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -148859,7 +149118,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -148934,7 +149194,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -149009,7 +149270,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -149084,7 +149346,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -149159,7 +149422,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -149234,7 +149498,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -149309,7 +149574,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -149384,7 +149650,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -149459,7 +149726,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -149534,7 +149802,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -149609,7 +149878,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -149687,7 +149957,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -149762,7 +150033,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -149837,7 +150109,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -149912,7 +150185,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -149987,7 +150261,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -150062,7 +150337,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-07",
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -150261,7 +150537,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "requirement_class": "DEFINITION GAP",
    "architecture": {
@@ -165166,7 +165443,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -165234,7 +165512,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -165302,7 +165581,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -165369,7 +165649,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -165434,7 +165715,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -165500,7 +165782,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -165565,7 +165848,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -165629,7 +165913,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -165693,7 +165978,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -165757,7 +166043,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -165821,7 +166108,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -165885,7 +166173,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -165949,7 +166238,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -166013,7 +166303,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -166077,7 +166368,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -166141,7 +166433,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -166205,7 +166498,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -166269,7 +166563,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -169934,7 +170229,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DEC-09",
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -183239,14 +183535,14 @@
    "native_ha": "Native integrations for mailbox and calendar; Core association (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "PARTIAL",
-    "basis": "feature partially implemented; not verified per requirement",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -183255,7 +183551,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -183313,14 +183610,14 @@
    "native_ha": "Native integrations for mailbox and calendar; Core association (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "PARTIAL",
-    "basis": "feature partially implemented; not verified per requirement",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -183329,7 +183626,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -183401,14 +183699,14 @@
     "tests/components/htbw/test_person_connections.py::test_a_person_connects_their_own_and_it_is_held_only_in_trust"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "AUTOMATED VERIFIED",
-    "basis": "requirement-level test link",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -183417,7 +183715,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -183478,14 +183777,14 @@
     "tests/components/htbw/test_person_connections.py::test_a_missing_calendar_stays_connected_and_is_shown_unavailable"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "AUTOMATED VERIFIED",
-    "basis": "requirement-level test link",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -183494,7 +183793,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -183555,14 +183855,14 @@
     "tests/components/htbw/test_home_resources.py::test_the_vocabulary_and_the_ai_source_are_saved_apart_with_who_changed_them"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "AUTOMATED VERIFIED",
-    "basis": "requirement-level test link",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -183571,7 +183871,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -183641,14 +183942,14 @@
     "tests/components/htbw/test_home_resources.py::test_what_is_offered_is_what_belongs_to_the_home"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "AUTOMATED VERIFIED",
-    "basis": "requirement-level test link",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -183657,7 +183958,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -183718,14 +184020,14 @@
     "tests/components/htbw/test_person_connections.py::test_one_resource_is_the_homes_or_one_persons"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "AUTOMATED VERIFIED",
-    "basis": "requirement-level test link",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -183734,7 +184036,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -183795,14 +184098,14 @@
     "tests/components/htbw/test_home_resources.py::test_only_an_administrator_chooses_for_the_home"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "AUTOMATED VERIFIED",
-    "basis": "requirement-level test link",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -183811,7 +184114,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -183871,14 +184175,14 @@
     "tests/components/htbw/test_home_resources.py::test_choosing_saves_the_home_only_and_grants_nothing"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "AUTOMATED VERIFIED",
-    "basis": "requirement-level test link",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -183887,7 +184191,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -183948,14 +184253,14 @@
     "tests/components/htbw/test_home_resources.py::test_the_ai_source_is_a_provider_that_can_add_conversation_agents"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "AUTOMATED VERIFIED",
-    "basis": "requirement-level test link",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -183964,7 +184269,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -184831,14 +185137,14 @@
     "tests/components/htbw/test_person_connections.py::test_nobody_else_sees_or_changes_a_persons"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "AUTOMATED VERIFIED",
-    "basis": "requirement-level test link",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -184847,7 +185153,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -184926,14 +185233,14 @@
     "tests/components/htbw/test_person_connections.py::test_somebody_with_a_caretaker_changes_none_of_it"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "AUTOMATED VERIFIED",
-    "basis": "requirement-level test link",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -184942,7 +185249,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -185002,14 +185310,14 @@
     "tests/components/htbw/test_person_connections.py::test_a_deleted_persons_connections_end"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "AUTOMATED VERIFIED",
-    "basis": "requirement-level test link",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -185018,7 +185326,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -185558,14 +185867,14 @@
    "native_ha": "Native integrations for mailbox and calendar; Core association (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "PARTIAL",
-    "basis": "feature partially implemented; not verified per requirement",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -185574,7 +185883,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -185834,14 +186144,14 @@
     "tests/components/htbw/test_person_connections.py::test_belongs_to_decides_what_people_are_offered"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "AUTOMATED VERIFIED",
-    "basis": "requirement-level test link",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -185850,7 +186160,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -185919,14 +186230,14 @@
     "tests/components/htbw/test_home_resources.py::test_what_is_offered_is_what_belongs_to_the_home"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "AUTOMATED VERIFIED",
-    "basis": "requirement-level test link",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -185935,7 +186246,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -186983,14 +187295,14 @@
    "native_ha": "Native integrations for mailbox and calendar; Core association (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "PARTIAL",
-    "basis": "feature partially implemented; not verified per requirement",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -186999,7 +187311,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -189702,14 +190015,14 @@
     "tests/components/htbw/test_person_access.py::test_a_caretaker_changes_everything_but_the_role_and_minor"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "AUTOMATED VERIFIED",
-    "basis": "requirement-level test link",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -189718,7 +190031,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -189779,14 +190093,14 @@
     "tests/components/htbw/test_person_access.py::test_a_person_changes_their_own_until_somebody_looks_after_it"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "AUTOMATED VERIFIED",
-    "basis": "requirement-level test link",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -189795,7 +190109,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -189856,14 +190171,14 @@
     "tests/components/htbw/test_person_access.py::test_a_caretaker_changes_everything_but_the_role_and_minor"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "AUTOMATED VERIFIED",
-    "basis": "requirement-level test link",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -189872,7 +190187,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -189940,14 +190256,14 @@
     "tests/components/htbw/test_person_access.py::test_a_person_changes_their_own_until_somebody_looks_after_it"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "AUTOMATED VERIFIED",
-    "basis": "requirement-level test link",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -189956,7 +190272,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -190401,14 +190718,14 @@
    "native_ha": "Native integrations for mailbox and calendar; Core association (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
-    "status": "PARTIAL",
-    "basis": "feature partially implemented; not verified per requirement",
+    "status": "OWNER ACCEPTED",
+    "basis": "feature-level Owner acceptance (DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\")",
     "modules": []
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\"",
+   "acceptance_status": "OWNER ACCEPTED (feature level)",
    "required_decisions": [
     "DL-242",
     "DL-243",
@@ -190417,7 +190734,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {

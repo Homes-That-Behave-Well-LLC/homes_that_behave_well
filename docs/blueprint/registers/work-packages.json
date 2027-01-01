@@ -2471,9 +2471,18 @@
    "prerequisites": [
     "WP-15"
    ],
-   "status": "IN_PROGRESS",
+   "status": "COMPLETED",
    "scope": "Home as an identity-adjacent Foundation object; Home-to-external-resource association ownership (DL-84, DL-85, DL-115). Excludes disclosure to Home Intelligence (never a V1 requirement)",
-   "acceptance": "Contract tests for the Home object and association ownership; Owner runtime acceptance",
+   "acceptance": {
+    "decision": "DL-311",
+    "disposition": "OWNER ACCEPTANCE: PASS",
+    "date": "2027-01-01",
+    "commit": "8bebead966f8887dda310307bff23363db1b4b13",
+    "version": "0.49.1",
+    "checkpoint": "Entire Home: the home's own vocabulary and settings (HA-DEV, Owner runtime testing)",
+    "issue": "#242",
+    "evidence": "Owner: \"I appove of your movement of open items and closing 242 and 213.\" Household energy (BW-REQ-2414, BW-REQ-2431) has automated evidence only. What had not been built moved to WP-31, WP-42 and WP-50."
+   },
    "decisions": [
     "DL-242",
     "DL-243",
@@ -2482,7 +2491,8 @@
     "DL-248",
     "DL-252",
     "DL-277",
-    "DL-288"
+    "DL-288",
+    "DL-311"
    ],
    "issues": [
     "#242"
@@ -2512,7 +2522,7 @@
      ],
      "from": "DL-243 (2026-12-28)",
      "decision": "DL-243",
-     "status": "IN PROGRESS"
+     "status": "COMPLETED with #242 (DL-311)"
     },
     {
      "obligation": "Household energy, water and gas use: its place under the Home and its view permission",
@@ -2521,7 +2531,7 @@
      ],
      "from": "DL-246 clause 6",
      "decision": "DL-246",
-     "status": "BUILT, not Owner accepted",
+     "status": "COMPLETED with #242 (DL-311)",
      "tracked_in": "#242"
     },
     {
@@ -2531,7 +2541,7 @@
      ],
      "from": "DL-247 clause 3",
      "decision": "DL-247",
-     "status": "BUILT, not Owner accepted: the fixed kinds of DL-243 are replaced by the Room vocabulary editor in Core Settings; each resource is held by Home Assistant's stable identifier",
+     "status": "COMPLETED with #242 (DL-311)",
      "tracked_in": "#242"
     },
     {
@@ -2796,7 +2806,8 @@
     "WP-30B"
    ],
    "decisions": [
-    "DL-279"
+    "DL-279",
+    "DL-311"
    ],
    "scope": "DL-104 identifiers; DL-129 write-time assembly; used by every later WP",
    "tests": "Trace completeness tests",
@@ -2812,7 +2823,18 @@
    ],
    "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
    "definition_of_done": "Owner explanation review",
-   "blocking_decisions": []
+   "blocking_decisions": [],
+   "inherited_obligations": [
+    {
+     "obligation": "When a request is about the home itself, the Decision Trace shows the home as what was addressed, never as who acted",
+     "requirements": [
+      "BW-REQ-1333"
+     ],
+     "from": "WP-26 (#242)",
+     "decision": "DL-311",
+     "status": "NOT BUILT"
+    }
+   ]
   },
   {
    "id": "WP-32",
@@ -2989,7 +3011,9 @@
    "status": "APPROVED_NOT_BUILT",
    "scope": "Materialized assessment artifact; event-driven targeted reassessment plus the whole-Home maturity-review backstop",
    "acceptance": "Contract tests; Owner runtime acceptance",
-   "decisions": [],
+   "decisions": [
+    "DL-311"
+   ],
    "issues": [
     "#246"
    ],
@@ -3003,7 +3027,19 @@
    ],
    "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
    "definition_of_done": "Owner acceptance",
-   "blocking_decisions": []
+   "blocking_decisions": [],
+   "inherited_obligations": [
+    {
+     "obligation": "Say plainly when regular re-checks are not configured, and never raise a declined recommendation again as new while nothing relevant changed",
+     "requirements": [
+      "BW-REQ-1440",
+      "BW-REQ-1443"
+     ],
+     "from": "WP-26 (#242)",
+     "decision": "DL-311",
+     "status": "NOT BUILT"
+    }
+   ]
   },
   {
    "id": "WP-50",
@@ -3027,7 +3063,9 @@
     "WP-31",
     "WP-40"
    ],
-   "decisions": [],
+   "decisions": [
+    "DL-311"
+   ],
    "scope": "#222 items 1-22; OD-98, OD-99 dependent items blocked",
    "tests": "#222 acceptance criteria",
    "acceptance": "Owner parity review",
@@ -3045,7 +3083,18 @@
    "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only; parity review",
    "definition_of_done": "Owner parity review",
    "blocking_decisions": [],
-   "ui_standard_acceptance": "Unsaved Changes Protection (DL-223; DL-224 clause 1; release gate G-L): every explicit-save configuration surface this package builds or changes uses the shared mechanism (unsaved-changes.js), never its own dirty-state or navigation-guard logic; automated UI tests verify its save states and navigation protection; native Home Assistant flows keep Home Assistant's own mechanisms"
+   "ui_standard_acceptance": "Unsaved Changes Protection (DL-223; DL-224 clause 1; release gate G-L): every explicit-save configuration surface this package builds or changes uses the shared mechanism (unsaved-changes.js), never its own dirty-state or navigation-guard logic; automated UI tests verify its save states and navigation protection; native Home Assistant flows keep Home Assistant's own mechanisms",
+   "inherited_obligations": [
+    {
+     "obligation": "Duties the home keeps for an asset are told apart from appointments on a calendar; an asset belongs to the home or to a Room; asset pages use the Framework layers; Pets have their own group on the People page",
+     "requirements": [
+      "BW-REQ-1335"
+     ],
+     "from": "WP-26 (#242) and Owner direction, 2027-01-01",
+     "decision": "DL-311",
+     "status": "NOT BUILT"
+    }
+   ]
   },
   {
    "id": "WP-51",
@@ -3391,7 +3440,8 @@
     "WP-72"
    ],
    "decisions": [
-    "DL-253"
+    "DL-253",
+    "DL-311"
    ],
    "scope": "home-assistant-quality.md rows; #213",
    "tests": "Quality checklist",
@@ -3411,7 +3461,16 @@
    ],
    "ha_dev_validation": "Owner Gold review",
    "definition_of_done": "Owner Gold review; Platinum gaps recorded",
-   "blocking_decisions": []
+   "blocking_decisions": [],
+   "inherited_obligations": [
+    {
+     "obligation": "Screenshots or a visual walkthrough for the external storage authorization steps",
+     "requirements": [],
+     "from": "#213, closed",
+     "decision": "DL-311",
+     "status": "NOT BUILT"
+    }
+   ]
   },
   {
    "id": "WP-71",

@@ -758,10 +758,10 @@
    "readiness": {
     "defined": "yes",
     "owner_approved": "yes",
-    "implemented": "partial",
+    "implemented": "yes",
     "automated_verified": "partial",
-    "ha_dev_runtime_verified": "no",
-    "owner_accepted": "no",
+    "ha_dev_runtime_verified": "yes",
+    "owner_accepted": "yes",
     "release_ready": "no"
    },
    "issues": [
@@ -788,7 +788,8 @@
      "statement": "'Share with Home Intelligence' disclosure is 'never a V1 requirement': that element is excluded from Release 1.0"
     }
    ],
-   "release_conflicts": []
+   "release_conflicts": [],
+   "owner_acceptance_evidence": "DL-311 (2027-01-01): \"I appove of your movement of open items and closing 242 and 213.\""
   },
   {
    "id": "CAP-013",

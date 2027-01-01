@@ -44,7 +44,7 @@ Each requirement records its extraction confidence. Contract units and rules are
 | BW-FN-01 Foundation and Integration setup | CAP-115 Unsaved Changes Protection (Core-wide configuration editing standard) | 1.0 | 9 | 0 | yes | Not accepted | #226 |
 | BW-FN-01 Foundation and Integration setup | CAP-113 Review & Readiness (DL-41 states only) | 1.0 | 5 | 0 | partial | Not accepted | #226 |
 | BW-FN-01 Foundation and Integration setup | CAP-011 Floors as native targeting scope | 1.0 | 12 | 0 | partial | Not accepted | — |
-| BW-FN-01 Foundation and Integration setup | CAP-012 Home identity and Home-owned resource associations (Home mailbox and calendar) | 1.0 | 34 | 0 | partial | Not accepted | — |
+| BW-FN-01 Foundation and Integration setup | CAP-012 Home identity and Home-owned resource associations (Home mailbox and calendar) | 1.0 | 31 | 0 | yes | Owner accepted | — |
 | BW-FN-02 External Storage | CAP-100 External Storage foundation (connect once, canonical root, guided authorization) | 1.0 | 18 | 0 | yes | Not accepted | #213 |
 | BW-FN-03 Places | CAP-001 Places: native Area discovery and subject page | 1.0 | 9 | 0 | yes | Not accepted | #226 |
 | BW-FN-03 Places | CAP-002 Add Place and Create/Update Area through native Area registry | 1.0 | 17 | 0 | yes | Not accepted | #226 |
@@ -63,7 +63,7 @@ Each requirement records its extraction confidence. Contract units and rules are
 | BW-FN-09 Truth: Room and People evidence | CAP-050 Truth current-state Facts (including Room Environment Facts) | 1.0 | 81 | 0 | no | Not accepted | — |
 | BW-FN-09 Truth: Room and People evidence | CAP-051 Historical Truth and temporal records | 1.0 | 78 | 0 | no | Not accepted | — |
 | BW-FN-09 Truth: Room and People evidence | CAP-052 Occupancy and presence | 1.0 | 29 | 0 | no | Not accepted | — |
-| BW-FN-09 Truth: Room and People evidence | CAP-114 Assessment-to-Platform: materialized assessment artifact and reassessment cadence | 1.0 | 15 | 0 | no | Not accepted | — |
+| BW-FN-09 Truth: Room and People evidence | CAP-114 Assessment-to-Platform: materialized assessment artifact and reassessment cadence | 1.0 | 17 | 0 | no | Not accepted | — |
 | BW-FN-10 Identity and Voice | CAP-030 Identity Assertion and fusion (purpose-scoped, four bands, unknown/ambiguous) | 1.0 | 121 | 0 | no | Not accepted | #219 |
 | BW-FN-10 Identity and Voice | CAP-031 Voice enrollment | 1.0 | 36 | 0 | partial | Not accepted | #163 #225 |
 | BW-FN-10 Identity and Voice | CAP-032 Voice Evidence App runtime and Core connection | 1.0 | 216 | 0 | yes | Not accepted | — |
@@ -89,7 +89,7 @@ Each requirement records its extraction confidence. Contract units and rules are
 | BW-FN-16 Recovery and Repairs | CAP-010 Configuration Recovery: individual Places | 1.0 | 1 | 0 | yes | Not accepted | #226 |
 | BW-FN-16 Recovery and Repairs | CAP-121 Repairs projection | 1.0 | 8 | 0 | yes | Not accepted | #226 |
 | BW-FN-17 Stewardship and Asset Intelligence absorption | CAP-060 Asset Records and Asset Device (Model B) | 1.0 | 24 | 0 | no | Not accepted | #222 |
-| BW-FN-17 Stewardship and Asset Intelligence absorption | CAP-061 Asset environmental risk evaluation (At Risk; governed replacement for 'Asset Health') | 1.0 | 18 | 0 | no | Not accepted | #220 #222 |
+| BW-FN-17 Stewardship and Asset Intelligence absorption | CAP-061 Asset environmental risk evaluation (At Risk; governed replacement for 'Asset Health') | 1.0 | 19 | 0 | no | Not accepted | #220 #222 |
 | BW-FN-17 Stewardship and Asset Intelligence absorption | CAP-062 Asset documents (digital and physical-only) | 1.0 | 11 | 0 | no | Not accepted | #221 #222 |
 | BW-FN-17 Stewardship and Asset Intelligence absorption | CAP-063 Custody, loans and care evidence | 1.0 | 9 | 0 | no | Not accepted | #222 |
 | BW-FN-17 Stewardship and Asset Intelligence absorption | CAP-064 Stewardship obligations | 1.0 | 74 | 0 | no | Not accepted | — |
@@ -115,12 +115,12 @@ Implementation status comes from the feature's readiness unless a requirement ha
 
 | Release 1.0 status | Requirements |
 |---|---|
-| AUTOMATED VERIFIED | 160 |
+| AUTOMATED VERIFIED | 143 |
 | IMPLEMENTED | 485 |
-| NOT STARTED | 1281 |
-| OWNER ACCEPTED | 114 |
+| NOT STARTED | 1284 |
+| OWNER ACCEPTED | 145 |
 | OWNER RUNTIME VERIFIED | 30 |
-| PARTIAL | 547 |
+| PARTIAL | 530 |
 
 | Release 1.0 test coverage | Requirements |
 |---|---|
@@ -130,9 +130,9 @@ Implementation status comes from the feature's readiness unless a requirement ha
 
 | Runtime verification (all releases) | Requirements |
 |---|---|
-| AWAITING HA-DEV RUNTIME VERIFICATION | 1192 |
-| FEATURE-LEVEL HA-DEV RUNTIME VERIFIED | 45 |
-| NOT APPLICABLE (not implemented) | 1318 |
+| AWAITING HA-DEV RUNTIME VERIFICATION | 1158 |
+| FEATURE-LEVEL HA-DEV RUNTIME VERIFIED | 76 |
+| NOT APPLICABLE (not implemented) | 1321 |
 | OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation)) | 2 |
 | OWNER RUNTIME VERIFIED (Core 0.18.0 Framework People review (HA-DEV, Owner runtime validation)) | 1 |
 | OWNER RUNTIME VERIFIED (Core 0.18.0 Framework and Room Posture review (HA-DEV, Owner runtime validation)) | 13 |
@@ -149,7 +149,7 @@ Implementation status comes from the feature's readiness unless a requirement ha
 | OWNER RUNTIME VERIFIED (WP-19A targeted runtime acceptance (HA-DEV, Owner runtime validation after an Owner restart)) | 7 |
 | OWNER RUNTIME VERIFIED (through BW-REQ-2078, DL-207; IC-2 (HA-DEV, Owner runtime validation)) | 1 |
 
-**Owner-accepted requirements: 114**, all through feature-level acceptance: CAP-003, CAP-008, CAP-009, CAP-010, CAP-011, CAP-013, CAP-020, CAP-021, CAP-032, CAP-041, CAP-110, CAP-112, CAP-115, CAP-170.
+**Owner-accepted requirements: 145**, all through feature-level acceptance: CAP-003, CAP-008, CAP-009, CAP-010, CAP-011, CAP-012, CAP-013, CAP-020, CAP-021, CAP-032, CAP-041, CAP-110, CAP-112, CAP-115, CAP-170.
 
 ## 5. Release 2.0 and its Release 1.0 Foundation dependencies (views C, J)
 
@@ -370,7 +370,7 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-2 | WP-23 | Identity Assertion and fusion engine | R1-COMMITTED | CAP-030 | 121 | DL-38 DL-39 DL-64 DL-268 DL-271 DL-280 DL-281 DL-282 DL-283 DL-284 DL-289 DL-293 DL-294 DL-295 DL-296 DL-297 | IN_PROGRESS |
 | PH-2 | WP-24 | Policy and disclosure evaluation; Delegated Access Grants | R1-COMMITTED | CAP-025 CAP-041 CAP-125 | 291 | DL-190 DL-231 DL-232 DL-233 DL-235 DL-236 DL-237 DL-238 DL-239 DL-240 DL-241 DL-245 DL-246 DL-247 DL-248 DL-249 DL-250 DL-251 DL-254 DL-256 DL-257 DL-258 DL-259 DL-260 DL-261 DL-262 DL-272 DL-273 DL-276 DL-289 DL-295 DL-296 | IN_PROGRESS |
 | PH-2 | WP-25 | Person external-resource associations (email, calendar, sources) | R1-COMMITTED | CAP-022 | 4 | DL-239 DL-242 DL-243 DL-244 DL-247 DL-248 DL-262 DL-264 DL-272 DL-273 DL-276 DL-277 DL-288 DL-298 | COMPLETED |
-| PH-2 | WP-26 | Home identity and Home-owned resource associations | R1-COMMITTED | CAP-012 | 34 | DL-242 DL-243 DL-246 DL-247 DL-248 DL-252 DL-277 DL-288 | IN_PROGRESS |
+| PH-2 | WP-26 | Home identity and Home-owned resource associations | R1-COMMITTED | CAP-012 | 31 | DL-242 DL-243 DL-246 DL-247 DL-248 DL-252 DL-277 DL-288 DL-311 | COMPLETED |
 | PH-2 | WP-83 | General Reasoning authorization model (DL-93; OD-100) | R1-COMMITTED | CAP-042 | 27 | DL-239 DL-240 DL-242 DL-243 DL-262 DL-264 DL-272 DL-273 DL-276 DL-287 DL-291 DL-301 | IN_PROGRESS |
 | PH-2 | WP-91 | Runtime voice matching and speaker plurality (DL-144, DL-147) | R1-COMMITTED | CAP-033 | 17 | DEC-01 DL-268 DL-269 DL-270 DL-292 DL-293 DL-294 DL-297 DL-299 | IN_PROGRESS |
 | PH-3 | WP-30 | Explainability evidence memory: Core reconstruction, outbox and the optional App (evaluation, then build) | R1-COMMITTED | CAP-091 CAP-090 | 117 | DEC-09 | APPROVED_NOT_BUILT |
@@ -378,21 +378,21 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-3 | WP-30B | Core reconstruction, outbox and capture API | R1-COMMITTED | — | 0 | DEC-24 DL-239 DL-240 DL-273 DL-278 DL-279 DL-307 DL-309 | APPROVED_NOT_BUILT |
 | PH-3 | WP-30C | Optional Explainability App | R1-COMMITTED | — | 0 | DEC-24 | APPROVED_NOT_BUILT |
 | PH-3 | WP-30D | Explainability backup consistency, retention and erasure | R1-COMMITTED | — | 0 | DEC-24 DL-239 DL-240 | APPROVED_NOT_BUILT |
-| PH-3 | WP-31 | Decision Trace capture library and correlation identity | R1-COMMITTED | CAP-090 | 49 | DL-279 | APPROVED_NOT_BUILT |
+| PH-3 | WP-31 | Decision Trace capture library and correlation identity | R1-COMMITTED | CAP-090 | 49 | DL-279 DL-311 | APPROVED_NOT_BUILT |
 | PH-3 | WP-32 | Explanation through Assist and governed retrieval | R1-COMMITTED | CAP-092 | 42 | DL-239 DL-240 DL-279 | APPROVED_NOT_BUILT |
 | PH-3 | WP-33 | Evidence Packages (DL-135) | R1-COMMITTED | CAP-093 | 14 | — | APPROVED_NOT_BUILT |
 | PH-4 | WP-40 | Truth current-state and historical Facts | R1-COMMITTED | CAP-050 CAP-051 CAP-052 | 188 | DL-246 | APPROVED_NOT_BUILT |
 | PH-4 | WP-41 | Automation interfaces (first governed entities and events) | R1-COMMITTED | CAP-122 | 31 | DEC-12 | APPROVED_NOT_BUILT |
-| PH-4 | WP-42 | Assessment-to-Platform artifact and reassessment (DL-22, DL-105, DL-107) | R1-COMMITTED | CAP-114 | 15 | — | APPROVED_NOT_BUILT |
+| PH-4 | WP-42 | Assessment-to-Platform artifact and reassessment (DL-22, DL-105, DL-107) | R1-COMMITTED | CAP-114 | 17 | DL-311 | APPROVED_NOT_BUILT |
 | PH-4 | WP-80 | Core-side Extended Intelligence boundary and IF-11 contract acceptance (Release 1.0 deliverable) | R2-DEPENDENCY | CAP-162 | 45 | DEC-10 DL-298 | APPROVED_NOT_BUILT |
-| PH-5 | WP-50 | Asset absorption in Core (#222 IMPLEMENT NOW list) | R1-COMMITTED | CAP-060 CAP-061 CAP-062 CAP-063 | 62 | — | APPROVED_NOT_BUILT |
+| PH-5 | WP-50 | Asset absorption in Core (#222 IMPLEMENT NOW list) | R1-COMMITTED | CAP-060 CAP-061 CAP-062 CAP-063 | 63 | DL-311 | APPROVED_NOT_BUILT |
 | PH-5 | WP-51 | Asset Intelligence adoption (migration) | R1-COMMITTED | CAP-065 | 12 | DEC-17 | APPROVED_NOT_BUILT |
 | PH-5 | WP-52 | Person Environmental Requirements | R1-COMMITTED | CAP-024 | 7 | DEC-20 | APPROVED_NOT_BUILT |
 | PH-5 | WP-53 | Stewardship obligations | R1-COMMITTED | CAP-064 | 74 | — | APPROVED_NOT_BUILT |
 | PH-6 | WP-60 | Concierge command resolution and Room Capability Model | R1-COMMITTED | CAP-080 | 152 | DL-236 DL-246 DL-285 DL-286 DL-287 DL-288 DL-289 DL-290 DL-291 DL-293 DL-294 DL-295 DL-296 DL-301 DL-302 DL-303 DL-304 DL-305 DL-306 DL-307 DL-308 DL-309 DL-310 | IN_PROGRESS |
 | PH-6 | WP-61 | Communication and delivery across surfaces | R1-COMMITTED | CAP-081 CAP-082 | 95 | DEC-12 DL-258 DL-259 DL-300 DL-301 DL-302 DL-303 DL-308 DL-310 | IN_PROGRESS |
 | PH-6 | WP-62 | Continuity: preferences, restoration, Follow-Me | R1-COMMITTED | CAP-023 CAP-070 | 126 | DL-239 DL-248 DL-251 DL-300 DL-301 DL-305 DL-308 DL-310 | IN_PROGRESS |
-| PH-7 | WP-70 | Gold evidence completion and External Storage documentation | R1-FOUNDATION | CAP-100 CAP-120 CAP-121 CAP-140 | 88 | DL-253 | APPROVED_NOT_BUILT |
+| PH-7 | WP-70 | Gold evidence completion and External Storage documentation | R1-FOUNDATION | CAP-100 CAP-120 CAP-121 CAP-140 | 88 | DL-253 DL-311 | APPROVED_NOT_BUILT |
 | PH-7 | WP-71 | Data portability and erasure | R1-COMMITTED | CAP-130 | 43 | — | APPROVED_NOT_BUILT |
 | PH-7 | WP-72 | Complete removal contract | R1-FOUNDATION | CAP-131 | 25 | DEC-04 DL-231 DL-232 DL-233 | APPROVED_NOT_BUILT |
 | PH-7 | WP-73 | Product icons | R1-COMMITTED | CAP-170 | 1 | DL-274 DL-275 DL-276 DL-298 | COMPLETED |
@@ -411,7 +411,7 @@ Work packages in phase order with the requirements their features carry. The cri
 | Feature | Release | Requirements | Implemented |
 |---|---|---|---|
 | CAP-060 Asset Records and Asset Device (Model B) | 1.0 | 24 | no |
-| CAP-061 Asset environmental risk evaluation (At Risk; governed replacement for 'Asset Health') | 1.0 | 18 | no |
+| CAP-061 Asset environmental risk evaluation (At Risk; governed replacement for 'Asset Health') | 1.0 | 19 | no |
 | CAP-062 Asset documents (digital and physical-only) | 1.0 | 11 | no |
 | CAP-063 Custody, loans and care evidence | 1.0 | 9 | no |
 | CAP-064 Stewardship obligations | 1.0 | 74 | no |

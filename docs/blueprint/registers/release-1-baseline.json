@@ -39,7 +39,7 @@
   {
    "n": 3,
    "metric": "Release 1.0 requirements already implemented (in whole or part)",
-   "value": 1336,
+   "value": 1333,
    "source": "requirements.json implementation.status",
    "rule": "implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table)"
   },
@@ -53,7 +53,7 @@
   {
    "n": 5,
    "metric": "Requirements not yet implemented",
-   "value": 1119,
+   "value": 1122,
    "source": "this register",
    "rule": "delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency)"
   },
@@ -137,7 +137,7 @@
   {
    "n": 17,
    "metric": "Work packages with Owner acceptance evidence",
-   "value": 17,
+   "value": 18,
    "source": "work-packages.json; capabilities.json",
    "rule": "a COMPLETED package with a recorded Owner acceptance, or a capability with recorded Owner acceptance (legacy, feature level; re-verified after refactoring)"
   },
@@ -1035,8 +1035,8 @@
     "CAP-012"
    ],
    "release": "R1-COMMITTED",
-   "requirements": 34,
-   "requirement_ids": "BW-REQ-1331 to BW-REQ-1336, BW-REQ-1440, BW-REQ-1443, BW-REQ-1521 to BW-REQ-1524, BW-REQ-2386 to BW-REQ-2395, BW-REQ-2406 to BW-REQ-2408, BW-REQ-2414, BW-REQ-2417 to BW-REQ-2418, BW-REQ-2431, BW-REQ-2460 to BW-REQ-2463, BW-REQ-2468",
+   "requirements": 31,
+   "requirement_ids": "BW-REQ-1331 to BW-REQ-1334, BW-REQ-1336, BW-REQ-1521 to BW-REQ-1524, BW-REQ-2386 to BW-REQ-2395, BW-REQ-2406 to BW-REQ-2408, BW-REQ-2414, BW-REQ-2417 to BW-REQ-2418, BW-REQ-2431, BW-REQ-2460 to BW-REQ-2463, BW-REQ-2468",
    "contracts": [
     "docs/contracts/foundation-contract.md"
    ],
@@ -1047,7 +1047,7 @@
     "WP-15"
    ],
    "blocking_decisions": [],
-   "execution_status": "IN PROGRESS",
+   "execution_status": "COMPLETE",
    "existing_code": [],
    "legacy_changes": [],
    "gates": [],
@@ -1234,8 +1234,8 @@
     "CAP-114"
    ],
    "release": "R1-COMMITTED",
-   "requirements": 15,
-   "requirement_ids": "BW-REQ-1413 to BW-REQ-1415, BW-REQ-1417 to BW-REQ-1422, BW-REQ-1437 to BW-REQ-1439, BW-REQ-1441 to BW-REQ-1442, BW-REQ-1444",
+   "requirements": 17,
+   "requirement_ids": "BW-REQ-1413 to BW-REQ-1415, BW-REQ-1417 to BW-REQ-1422, BW-REQ-1437 to BW-REQ-1444",
    "contracts": [],
    "issues": [
     "#246"
@@ -1264,8 +1264,8 @@
     "CAP-063"
    ],
    "release": "R1-COMMITTED",
-   "requirements": 62,
-   "requirement_ids": "BW-REQ-0439 to BW-REQ-0446, BW-REQ-1156 to BW-REQ-1157, BW-REQ-1159 to BW-REQ-1160, BW-REQ-1162 to BW-REQ-1163, BW-REQ-1166, BW-REQ-1168 to BW-REQ-1170, BW-REQ-1176 to BW-REQ-1184, BW-REQ-1236 to BW-REQ-1237, BW-REQ-1241, BW-REQ-1298 to BW-REQ-1312, BW-REQ-1779 to BW-REQ-1788, BW-REQ-1796, BW-REQ-1815 to BW-REQ-1820",
+   "requirements": 63,
+   "requirement_ids": "BW-REQ-0439 to BW-REQ-0446, BW-REQ-1156 to BW-REQ-1157, BW-REQ-1159 to BW-REQ-1160, BW-REQ-1162 to BW-REQ-1163, BW-REQ-1166, BW-REQ-1168 to BW-REQ-1170, BW-REQ-1176 to BW-REQ-1184, BW-REQ-1236 to BW-REQ-1237, BW-REQ-1241, BW-REQ-1298 to BW-REQ-1312, BW-REQ-1335, BW-REQ-1779 to BW-REQ-1788, BW-REQ-1796, BW-REQ-1815 to BW-REQ-1820",
    "contracts": [
     "docs/contracts/stewardship-contract.md"
    ],
@@ -2096,14 +2096,14 @@
   {
    "id": "CAP-012",
    "name": "Home identity and Home-owned resource associations (Home mailbox and calendar)",
-   "implemented": "partial",
-   "owner_accepted": "no",
+   "implemented": "yes",
+   "owner_accepted": "yes",
    "classification": "NOT YET IMPLEMENTED",
    "modules": [],
    "work_packages": [
     "WP-26"
    ],
-   "requirements": 34
+   "requirements": 31
   },
   {
    "id": "CAP-013",
@@ -2360,7 +2360,7 @@
    "work_packages": [
     "WP-50"
    ],
-   "requirements": 18
+   "requirements": 19
   },
   {
    "id": "CAP-062",
@@ -2594,7 +2594,7 @@
    "work_packages": [
     "WP-42"
    ],
-   "requirements": 15
+   "requirements": 17
   },
   {
    "id": "CAP-115",
@@ -31875,15 +31875,15 @@
    "issues": [
     "#242"
    ],
-   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "PARTIAL",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-1332",
@@ -31896,15 +31896,15 @@
    "issues": [
     "#242"
    ],
-   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "PARTIAL",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-1333",
@@ -31917,15 +31917,15 @@
    "issues": [
     "#242"
    ],
-   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "PARTIAL",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-1334",
@@ -31938,34 +31938,36 @@
    "issues": [
     "#242"
    ],
-   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "PARTIAL",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-1335",
-   "feature": "CAP-012",
-   "component": "CMP-FND",
+   "feature": "CAP-061",
+   "component": "CMP-STW",
    "contract": null,
    "work_packages": [
-    "WP-26"
+    "WP-50"
    ],
    "issues": [
-    "#242"
+    "#220",
+    "#221",
+    "#222"
    ],
-   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
+   "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "PARTIAL",
+   "implementation": "NOT STARTED",
    "verification": [
-    "WP-26"
+    "WP-50"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -31980,15 +31982,15 @@
    "issues": [
     "#242"
    ],
-   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "PARTIAL",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-1338",
@@ -34213,22 +34215,22 @@
   },
   {
    "id": "BW-REQ-1440",
-   "feature": "CAP-012",
-   "component": "CMP-FND",
+   "feature": "CAP-114",
+   "component": "CMP-TRU",
    "contract": null,
    "work_packages": [
-    "WP-26"
+    "WP-42"
    ],
    "issues": [
-    "#242"
+    "#246"
    ],
-   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
+   "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "PARTIAL",
+   "implementation": "NOT STARTED",
    "verification": [
-    "WP-26"
+    "WP-42"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -34276,22 +34278,22 @@
   },
   {
    "id": "BW-REQ-1443",
-   "feature": "CAP-012",
-   "component": "CMP-FND",
+   "feature": "CAP-114",
+   "component": "CMP-TRU",
    "contract": null,
    "work_packages": [
-    "WP-26"
+    "WP-42"
    ],
    "issues": [
-    "#242"
+    "#246"
    ],
-   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
+   "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "PARTIAL",
+   "implementation": "NOT STARTED",
    "verification": [
-    "WP-26"
+    "WP-42"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -35931,15 +35933,15 @@
    "issues": [
     "#242"
    ],
-   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "PARTIAL",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-1522",
@@ -35952,15 +35954,15 @@
    "issues": [
     "#242"
    ],
-   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "PARTIAL",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-1523",
@@ -35973,15 +35975,15 @@
    "issues": [
     "#242"
    ],
-   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "PARTIAL",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-1524",
@@ -35994,15 +35996,15 @@
    "issues": [
     "#242"
    ],
-   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "PARTIAL",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-1525",
@@ -55583,15 +55585,15 @@
    "issues": [
     "#242"
    ],
-   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "PARTIAL",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-2387",
@@ -55604,15 +55606,15 @@
    "issues": [
     "#242"
    ],
-   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "PARTIAL",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-2388",
@@ -55629,11 +55631,11 @@
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-2389",
@@ -55650,11 +55652,11 @@
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-2390",
@@ -55671,11 +55673,11 @@
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-2391",
@@ -55692,11 +55694,11 @@
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-2392",
@@ -55713,11 +55715,11 @@
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-2393",
@@ -55734,11 +55736,11 @@
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-2394",
@@ -55755,11 +55757,11 @@
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-2395",
@@ -55776,11 +55778,11 @@
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-2396",
@@ -56017,11 +56019,11 @@
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-2407",
@@ -56038,11 +56040,11 @@
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-2408",
@@ -56059,11 +56061,11 @@
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-2409",
@@ -56181,15 +56183,15 @@
    "issues": [
     "#242"
    ],
-   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "PARTIAL",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-2415",
@@ -56248,11 +56250,11 @@
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-2418",
@@ -56269,11 +56271,11 @@
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-2419",
@@ -56517,15 +56519,15 @@
    "issues": [
     "#242"
    ],
-   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "PARTIAL",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-2432",
@@ -57067,11 +57069,11 @@
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-2461",
@@ -57088,11 +57090,11 @@
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-2462",
@@ -57109,11 +57111,11 @@
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-2463",
@@ -57130,11 +57132,11 @@
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-2464",
@@ -57231,15 +57233,15 @@
    "issues": [
     "#242"
    ],
-   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "PARTIAL",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-26"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (feature level)"
   },
   {
    "id": "BW-REQ-2469",
