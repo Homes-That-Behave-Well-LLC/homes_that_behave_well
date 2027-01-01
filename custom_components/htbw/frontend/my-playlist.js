@@ -23,7 +23,13 @@ function ticked(state, name) {
   return state.draft?.talk?.[name] ?? state.view.talk[name];
 }
 
-// Only what differs from what is saved: { uri, talk }.
+// Seconds before music that follows them comes along: { several, one } devices (DL-313).
+const WAITS = ["several", "one"];
+function waits(state) {
+  return { ...state.view.follow_after, ...state.draft?.follow_after };
+}
+
+// Only what differs from what is saved: { uri, talk, follow_after }.
 export function playlistChanges(state) {
   const changes = {};
   if (!state?.view?.offered) {
@@ -36,6 +42,9 @@ export function playlistChanges(state) {
   const names = Object.keys(view.talk);
   if (names.some((name) => ticked(state, name) !== view.talk[name])) {
     changes.talk = Object.fromEntries(names.map((name) => [name, ticked(state, name)]));
+  }
+  if (view.follow_choices && WAITS.some((name) => waits(state)[name] !== view.follow_after[name])) {
+    changes.follow_after = waits(state);
   }
   return changes;
 }
@@ -53,6 +62,17 @@ function talkChoices(state, pending, W) {
     return html`<label class="care-permission" for="${id}"><input type="checkbox" id="${id}" data-music-talk="${name}"${help ? html` aria-describedby="${id}-help"` : ""}${ticked(state, name) ? html` checked` : ""}${off ? html` disabled` : ""}> <span class="setup-value">${W[name].label}</span></label>${help ? html`<p class="subject-meta" id="${id}-help">${help}</p>` : ""}`;
   };
   return html`<div class="concierge-field" role="group" aria-label="${W.title}">${box("say")}<div class="music-talk-parts">${box("music")}${box("room")}${box("first")}</div></div>`;
+}
+
+function followChoice(state, pending) {
+  const choices = state.view.follow_choices;
+  if (!choices) {
+    return "";
+  }
+  const W = T.follow;
+  const now = waits(state);
+  const row = (name) => html`<div class="field-row"><label for="music-follow-${name}">${W[name]}</label><select id="music-follow-${name}" class="care-select" data-music-follow="${name}" aria-describedby="music-follow-help"${pending ? html` disabled` : ""}>${choices.map((c) => html`<option value="${c}"${c === now[name] ? html` selected` : ""}>${W.seconds(c)}</option>`)}</select></div>`;
+  return html`<div class="concierge-field" role="group" aria-labelledby="music-follow-title"><p class="setup-label" id="music-follow-title">${W.title}</p>${WAITS.map(row)}<p class="subject-meta" id="music-follow-help">${W.help}</p></div>`;
 }
 
 // ``state``: { view, draft, pending, error, saved } for this Person's page, or Guest's.
@@ -81,14 +101,20 @@ export function playlistCard(state, { guest = false } = {}) {
     "my-playlist-title",
     words.title,
     words.intro,
-    html`<div class="field-row"><label for="my-playlist">${words.label}</label><select id="my-playlist" class="care-select" data-my-playlist aria-describedby="my-playlist-help"${pending ? html` disabled` : ""}><option value=""${value ? "" : html` selected`}>${T.notChosen}</option>${options}</select></div><p class="subject-meta" id="my-playlist-help">${words.help}</p>${note ? html`<p class="notice" data-playlist-note>${note}</p>` : ""}${talkChoices(state, pending, words.talk)}${outcome}<p class="care-actions"><button type="button" class="button accent" data-action="playlist-save"${idle}>${T.save}</button> <button type="button" class="button plain" data-action="playlist-cancel"${idle}>${T.cancel}</button></p>`,
+    html`<div class="field-row"><label for="my-playlist">${words.label}</label><select id="my-playlist" class="care-select" data-my-playlist aria-describedby="my-playlist-help"${pending ? html` disabled` : ""}><option value=""${value ? "" : html` selected`}>${T.notChosen}</option>${options}</select></div><p class="subject-meta" id="my-playlist-help">${words.help}</p>${note ? html`<p class="notice" data-playlist-note>${note}</p>` : ""}${talkChoices(state, pending, words.talk)}${followChoice(state, pending)}${outcome}<p class="care-actions"><button type="button" class="button accent" data-action="playlist-save"${idle}>${T.save}</button> <button type="button" class="button plain" data-action="playlist-cancel"${idle}>${T.cancel}</button></p>`,
   );
 }
 
-// The same on the Overview: only once one is chosen.
+// The same on the Overview: a playlist once one is chosen, and a Person's Follow Timing.
 export function playlistOverview(state, link = "", { guest = false } = {}) {
-  const held = state?.view?.offered ? state.view.playlist : null;
-  return held
-    ? overviewCard("my-playlist-overview-title", T.overviewTitle, "", html`<dl class="setup-rows">${statusRow(wordsFor(guest).label, html`<span class="setup-value" data-playlist-name>${held.name}</span>`)}</dl>`, link)
-    : "";
+  const view = state?.view?.offered ? state.view : null;
+  const held = view?.playlist;
+  const timed = view?.follow_choices;
+  if (!held && !timed) {
+    return "";
+  }
+  const W = T.follow;
+  const name = html`<span class="setup-value" data-playlist-name>${held ? held.name : T.notChosen}</span>`;
+  const timing = timed ? statusRow(W.title, html`${WAITS.map((w) => html`<div class="setup-value" data-follow-timing="${w}">${W.overview[w](W.seconds(view.follow_after[w]))}</div>`)}`) : "";
+  return overviewCard("my-playlist-overview-title", T.overviewTitle, "", html`<dl class="setup-rows">${statusRow(wordsFor(guest).label, name)}${timing}</dl>`, link);
 }

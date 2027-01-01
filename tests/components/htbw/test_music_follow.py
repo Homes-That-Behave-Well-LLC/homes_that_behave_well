@@ -18,11 +18,17 @@ from pytest_homeassistant.common import async_fire_time_changed
 
 from custom_components.htbw import music_requests, room_presence
 from custom_components.htbw.assist_requests import Asker, Result
-from custom_components.htbw.music_follow import AGREED, ALONE, APART, where_they_went
+from custom_components.htbw.concierge_profiles import FollowAfter
+from custom_components.htbw.music_follow import APART, where_they_went
 from custom_components.htbw.request_history import requests_made
 from custom_components.htbw.room_presence import DETECTED_NOBODY, Reading
+from custom_components.htbw.websocket import (
+    COMMAND_OVERVIEW_GET,
+    COMMAND_PLAYLIST_GET,
+    COMMAND_PLAYLIST_SAVE,
+)
 
-from .test_assist import ALEX, SAM, _permit, house  # noqa: F401
+from .test_assist import ALEX, SAM, _call, _ok, _permit, house  # noqa: F401
 from .test_music import DEN, STUDY, Music, _merge, _study, music  # noqa: F401
 from .test_room_volumes import sound  # noqa: F401
 from .test_tracker_evidence import AREA_SENSOR, WATCH, _tracked
@@ -99,9 +105,16 @@ async def test_it_follows_there_and_back(walk: Walk) -> None:
     await walk.wait(20)
     assert walk.moves == 2
     walk.arrived(STUDY, DEN)
-    made = requests_made(walk.music.sound.house.entry)
-    assert [(m["act"], m["followed"], m["person"]) for m in made] == [("moved", True, ALEX)] * 2
     assert (await walk.music.den("Leave it here")).text == "The music stays in the Den."
+    await walk.music.hass.async_block_till_done()
+    made = requests_made(walk.music.sound.house.entry)
+    assert [(m["act"], m["followed"]) for m in made] == [
+        ("follow", False),
+        ("moved", True),
+        ("moved", True),
+        ("stay", False),
+    ]
+    assert {m["person"] for m in made} == {ALEX} and made[0]["what"] == "Song"
     assert walk.followed.clock is None
     walk.carry("Study")
     await walk.wait(60)
@@ -140,19 +153,62 @@ def test_how_long_it_waits() -> None:
     """BW-REQ-2662."""
 
     def _went(*devices: Reading) -> tuple[str, float] | None:
-        return where_they_went(devices, lambda room: "both" if room in {"a", "b"} else room)
+        return where_they_went(
+            devices, lambda room: "both" if room in {"a", "b"} else room, FollowAfter()
+        )
 
     assert _went() is None
     assert _went(_reading("x", None, "high")) is None
-    assert _went(_reading("x", "c", "high")) == ("c", ALONE)
+    assert _went(_reading("x", "c", "high")) == ("c", 45)
     assert _went(_reading("x", "c", "high", "one"), _reading("y", "c", "low", "one")) == (
         "c",
-        ALONE,
+        45,
     )
-    assert _went(_reading("x", "c", "high"), _reading("y", "c", "low")) == ("c", AGREED)
-    assert _went(_reading("x", "a", "high"), _reading("y", "b", "low")) == ("both", AGREED)
+    assert _went(_reading("x", "c", "high"), _reading("y", "c", "low")) == ("c", 10)
+    assert _went(_reading("x", "a", "high"), _reading("y", "b", "low")) == ("both", 10)
     assert _went(_reading("x", "a", "high"), _reading("y", "c", "low")) == ("both", APART)
     assert _went(_reading("x", "a", "high"), _reading("y", "c", "high")) is None
+    one, two = _reading("x", "c", "high"), _reading("y", "c", "low")
+    away = _reading("y", "a", "low")
+    for chosen in (FollowAfter(20, 30), FollowAfter(120, 20)):
+        assert where_they_went([one], str, chosen) == ("c", chosen.one)
+        assert where_they_went([one, two], str, chosen) == ("c", chosen.several)
+        assert where_they_went([one, away], str, chosen) == ("c", APART)
+
+
+async def test_each_person_chooses_how_soon(walk: Walk) -> None:
+    """BW-REQ-2666: on their own page, kept through a restart, and never for Guest."""
+    house = walk.music.sound.house
+    save = {"type": COMMAND_PLAYLIST_SAVE, "person_id": ALEX}
+    view = await _ok(house.alex, {"type": COMMAND_PLAYLIST_GET, "person_id": ALEX})
+    assert view["follow_after"] == {"several": 10, "one": 45} and 20 in view["follow_choices"]
+    sooner = {"several": 10, "one": 20}
+    assert (await _ok(house.alex, {**save, "follow_after": sooner}))["follow_after"] == sooner
+    for wrong in ({**save, "follow_after": {**sooner, "one": 7}}, {**save, "follow_after": None}):
+        assert not (await _call(house.alex, wrong))["success"]
+    guest = {"type": COMMAND_PLAYLIST_SAVE, "person_id": None}
+    assert not (await _call(house.sam, {**guest, "follow_after": sooner}))["success"]
+    assert "follow_after" not in await _ok(
+        house.sam, {"type": COMMAND_PLAYLIST_GET, "person_id": None}
+    )
+    seen = await _ok(house.alex, {"type": COMMAND_OVERVIEW_GET, "subject": f"person:{ALEX}"})
+    made = [c for i in seen["activity"]["items"] for c in i["changes"]]
+    waits = [(c["field"], c["before"], c["after"]) for c in made if "follow_" in c["field"]]
+    assert waits == [("follow_one", 45, 20)]
+    # Only the watch names a Room: 20 seconds instead of 45.
+    await walk.music.den("Have the music follow me")
+    walk.carry(None, BAG_ROOM)
+    walk.carry("Study", AREA_SENSOR)
+    await walk.wait(20)
+    assert walk.moves == 0
+    await walk.wait(5)
+    assert walk.moves == 1
+    assert await house.hass.config_entries.async_reload(house.entry.entry_id)
+    await house.hass.async_block_till_done()
+    view = await _ok(house.alex, {**save, "uri": None})
+    assert view["follow_after"] == sooner
+    first = {"several": 10, "one": 45}
+    assert (await _ok(house.alex, {**save, "follow_after": first}))["follow_after"] == first
 
 
 async def test_it_does_not_come_where_music_plays(

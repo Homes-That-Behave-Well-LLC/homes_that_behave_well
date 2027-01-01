@@ -162,7 +162,11 @@ test("music asked for says what, where, and how the home knew who it was (DL-307
   const moved = details(asked("music_moved", { name: "Song", changes: [change("music_place", "Den", "Study")] }, known({ how: "evidence", band: "high", match: "very_high", devices: true })));
   const along = asked("music_moved", { changes: [change("music_place", "Den", "Study")] }, known({ how: "signed_in" }));
   const follows = "The request was for the music to follow from room to room.";
-  assert.ok(details({ ...along, request: { ...along.request, followed: true } }).parts[0].text.includes(follows)); // DL-312
+  const followed = details({ ...along, request: { ...along.request, followed: true } }); // DL-312
+  assert.ok(followed.parts[0].text.includes(follows));
+  assert.equal(followed.title, "The music followed from Den to Study");
+  assert.equal(details(asked("music_follow", {}, known({ how: "signed_in" }))).title, "Asked for the music in Den to follow");
+  assert.equal(details(asked("music_stay", {}, known({ how: "signed_in" }))).title, "Asked for the music to stay in Den");
   assert.ok(!details(along).parts[0].text.includes(follows));
   assert.equal(moved.title, "Moved the music from Den to Study");
   assert.deepEqual(moved.parts, [

@@ -62,6 +62,9 @@ function valueText(change, value) {
     const [kind, ...numbers] = value.split(" ");
     return colorText({ [kind]: kind === "hs" ? numbers.map(Number) : Number(numbers[0]) });
   }
+  if (field === "follow_several" || field === "follow_one") {
+    return STRINGS.people.playlist.follow.seconds(value);
+  }
   if (field.startsWith("volume_") || field === "light_level") {
     return STRINGS.overview.volumes.percent(value);
   }
@@ -89,7 +92,7 @@ function what(item, view) {
     return A.saved([...new Set((item.changes ?? []).map((c) => c.name ?? itemLabel(c, view) ?? fieldName(c)))]);
   }
   if (isRequest(item)) {
-    const words = A.requests.kinds[item.kind];
+    const words = A.requests.kinds[item.request.followed ? "music_followed" : item.kind]; // DL-312
     return words ? words(item.name, item.request.place, item.changes[0]?.after) : A.unknownKind;
   }
   const words = A.kinds[item.kind];

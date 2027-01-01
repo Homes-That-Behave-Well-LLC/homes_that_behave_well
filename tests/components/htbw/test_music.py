@@ -175,6 +175,8 @@ ROOMS = {"den": "den", "kitchen": "kitchen", "dining room": "dining"}
         ("Follow me with the music to the moon", None),
         ("Stop following me", MusicAsked(Act.UNFOLLOW, named=True)),
         ("Leave it here", MusicAsked(Act.UNFOLLOW)),
+        ("Stay here", MusicAsked(Act.UNFOLLOW)),
+        ("Let it stay here", MusicAsked(Act.UNFOLLOW)),
         ("Leave the music here", MusicAsked(Act.UNFOLLOW)),
         ("play some songs later", MusicAsked(Act.PLAY, "songs", "songs", enqueue="add")),
     ],

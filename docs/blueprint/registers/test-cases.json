@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1896,
-  "cited": 323,
-  "file_level_only": 1573
+  "cases": 1898,
+  "cited": 324,
+  "file_level_only": 1574
  },
  "entries": [
   {
@@ -11134,6 +11134,27 @@
    "owner_acceptance": "not recorded",
    "requirements": [
     "BW-REQ-2662"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_music_follow.py::test_each_person_chooses_how_soon",
+   "file": "tests/components/htbw/test_music_follow.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2666: on their own page, kept through a restart, and never for Guest.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2666"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -31733,6 +31754,27 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/my-playlist.test.mjs::DL-313: how soon music follows is two choices, shown on the Overview too, and never for Guest",
+   "file": "tests/frontend/my-playlist.test.mjs",
+   "runner": "node:test",
+   "behaviour": "DL-313: how soon music follows is two choices, shown on the Overview too, and never for Guest",
+   "cites": [
+    "DL-313"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/narrow-navigation.test.mjs::the wide header's navigation may shrink, so its own tab row scrolls instead of the page",
    "file": "tests/frontend/narrow-navigation.test.mjs",
    "runner": "node:test",
@@ -41471,8 +41513,8 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 487,
-  "UNRESOLVED": 763,
+  "REQUIREMENT": 488,
+  "UNRESOLVED": 764,
   "FEATURE-LEVEL ONLY": 646
  }
 }

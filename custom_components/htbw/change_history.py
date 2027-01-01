@@ -409,6 +409,12 @@ def _concierge(
                 new.playlist["name"] if new.playlist else None,
             )
         )
+    waits = asdict(new.follow)
+    result.extend(
+        change(f"follow_{field}", was, waits[field])
+        for field, was in asdict(old.follow).items()
+        if was != waits[field]
+    )
     talked = asdict(new.talk)
     result.extend(
         change(f"music_{field}", said, talked[field], name=name)

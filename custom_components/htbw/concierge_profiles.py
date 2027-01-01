@@ -13,6 +13,7 @@ Each Person's Concierge configuration and the Guest profile's are household conf
                    "preferred_name": str,     (left out: the first word of the Person's name)
                    "playlist": {"uri", "name"}, (left out: no playlist of their own, DL-301)
                    "music_talk": {"say", "music", "room", "first": bool}, (left out: DL-302)
+                   "follow_after": {"several", "one": int}, (left out: DL-313)
                    "changed": {"at", "actor"}}},
         "guest": {the same; "minor_instructions" is always null, no names; its playlist is the
                   house playlist (DL-303)} | absent,
@@ -70,6 +71,9 @@ _TEXT_FIELDS = ("persona", "minor_instructions")
 _WEB, _BY_NAME, _NAME = "web_search", "by_name", "preferred_name"
 _PLAYLIST = "playlist"
 _TALK = "music_talk"
+_FOLLOW = "follow_after"
+# Seconds in another Room before music that follows them comes along (DL-313).
+FOLLOW_CHOICES = (10, 20, 30, 45, 60, 120)
 # Only a name, never a sentence: it is put in what the AI is told.
 _A_NAME = re.compile(r"[^\W\d_][^\W_]*(?:[ .'\u2019-]{1,2}[^\W_]+)*\.?")
 NAME_MAX = 40
@@ -100,6 +104,18 @@ class MusicTalk:
 
 
 @dataclass(frozen=True, slots=True)
+class FollowAfter:
+    """Seconds in another Room before this Person's music follows (DL-313).
+
+    ``several``: two or more of their devices name it; ``one``: only one does. Both start with
+    engineering values, from how real devices changed Rooms (DL-312).
+    """
+
+    several: int = 10
+    one: int = 45
+
+
+@dataclass(frozen=True, slots=True)
 class ConciergeProfile:
     """One Person's or Guest's texts; None where the suggestion is used."""
 
@@ -111,6 +127,7 @@ class ConciergeProfile:
     preferred_name: str | None = None
     playlist: Mapping[str, str] | None = None
     talk: MusicTalk = MusicTalk()
+    follow: FollowAfter = FollowAfter()
 
     def may_search(self, key: str, *, minor: bool) -> bool:
         """Whether this Person's, or Guest's, Concierge may search where the Home allows it."""
@@ -174,8 +191,18 @@ def _is_talk(value: Any) -> bool:
     )
 
 
+def _is_follow(value: Any) -> bool:
+    return (
+        isinstance(value, dict)
+        and set(value) == {f.name for f in fields(FollowAfter)}
+        and all(type(v) is int and v in FOLLOW_CHOICES for v in value.values())
+    )
+
+
 def _profile(raw: Any) -> ConciergeProfile:
-    if not isinstance(raw, dict) or set(raw) - {_WEB, _BY_NAME, _NAME, _PLAYLIST, _TALK} != {
+    if not isinstance(raw, dict) or set(raw) - {
+        *(_WEB, _BY_NAME, _NAME, _PLAYLIST, _TALK, _FOLLOW)
+    } != {
         *_TEXT_FIELDS,
         "voice",
         "changed",
@@ -195,6 +222,7 @@ def _profile(raw: Any) -> ConciergeProfile:
         or (_NAME in raw and not _is_name(raw[_NAME]))
         or (_PLAYLIST in raw and not _strings(raw[_PLAYLIST], {"uri", "name"}))
         or (_TALK in raw and not _is_talk(raw[_TALK]))
+        or (_FOLLOW in raw and not _is_follow(raw[_FOLLOW]))
     ):
         raise ValueError("Malformed Concierge choice")
     return ConciergeProfile(
@@ -206,6 +234,7 @@ def _profile(raw: Any) -> ConciergeProfile:
         raw.get(_NAME),
         raw.get(_PLAYLIST),
         MusicTalk(**raw.get(_TALK, {})),
+        FollowAfter(**raw.get(_FOLLOW, {})),
     )
 
 
@@ -225,7 +254,7 @@ def profiles(content: Mapping[str, Any]) -> dict[str, ConciergeProfile]:
     result = {person_key(person_id): _profile(raw) for person_id, raw in people.items()}
     if "guest" in section:
         result[KEY_GUEST] = guest = _profile(section["guest"])
-        if guest.by_name or guest.preferred_name:
+        if guest.by_name or guest.preferred_name or guest.follow != FollowAfter():
             raise ValueError("Malformed Guest profile")
     return result
 
@@ -289,9 +318,10 @@ def apply_profile(
         _NAME,
         _PLAYLIST,
         _TALK,
+        _FOLLOW,
     }:
         raise ConciergeError(ERR_INVALID)
-    personal = {"minor_instructions", _BY_NAME, _NAME}
+    personal = {"minor_instructions", _BY_NAME, _NAME, _FOLLOW}
     if key == KEY_GUEST and set(changes) & personal:
         raise ConciergeError(ERR_INVALID)
     held = profiles(content).get(key, NO_PROFILE)
@@ -306,6 +336,7 @@ def apply_profile(
         _NAME: held.preferred_name,
         _PLAYLIST: held.playlist,
         _TALK: asdict(held.talk) if held.talk != MusicTalk() else None,
+        _FOLLOW: asdict(held.follow) if held.follow != FollowAfter() else None,
     }
     suggested = {
         "persona": default_persona(key),
@@ -332,6 +363,11 @@ def apply_profile(
             if not _is_talk(value):
                 raise ConciergeError(ERR_INVALID)
             chosen[field] = value if value != asdict(MusicTalk()) else None
+            continue
+        if field == _FOLLOW:
+            if not _is_follow(value):
+                raise ConciergeError(ERR_INVALID)
+            chosen[field] = value if value != asdict(FollowAfter()) else None
             continue
         if field == "voice":
             if value is not None and not well_formed(value):

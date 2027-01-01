@@ -7,10 +7,10 @@ restart of Home Assistant the music stays where it is.
 **When it moves.** Devices lose their Room for seconds at a time, and now and then name a wrong
 one, so the music waits until their devices have settled:
 
-- two or more that all name the new Room: ``AGREED`` seconds;
-- only one that names a Room at all: ``ALONE`` seconds;
+- two or more that all name the new Room, or only one that names a Room at all: each as long as
+  the Person chose (``FollowAfter``, DL-313);
 - they name different Rooms: the one their Person calls more reliable counts, after ``APART``
-  seconds. When none is more reliable, the music stays.
+  seconds at least. When none is more reliable, the music stays.
 
 A device in a Room whose sensors detect nobody was left there and doesn't count. Seconds without
 any Room neither count nor start the wait over.
@@ -31,16 +31,18 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 
 from .assist_requests import Asker
+from .concierge_profiles import NO_PROFILE, FollowAfter, person_key, profiles
 from .evidence_points import points
 from .models import HTBWConfigEntry
+from .person_setup import household_content
 from .room_presence import Reading, person_devices
 from .room_volumes import active_place
 
 _LOGGER = logging.getLogger(__name__)
 
 EVERY = timedelta(seconds=5)
-# Engineering starting values, from how real devices changed Rooms (DL-312); not the household's.
-AGREED, ALONE, APART = 10.0, 45.0, 120.0
+# An engineering value, from how real devices changed Rooms (DL-312); not the household's.
+APART = 120
 # Between two songs nothing plays for a moment; longer than this, the music was stopped.
 SILENT = 60.0
 
@@ -90,7 +92,7 @@ class Followed:
 
 
 def where_they_went(
-    devices: Iterable[Reading], place_of: Callable[[str], str]
+    devices: Iterable[Reading], place_of: Callable[[str], str], chosen: FollowAfter
 ) -> tuple[str, float] | None:
     """The Place a Person's devices name, and how long to wait for it; None when they can't."""
     best: dict[str, int] = {}
@@ -104,9 +106,18 @@ def where_they_went(
     if not best:
         return None
     if len(best) == 1:
-        return next(iter(best)), AGREED if len(known) > 1 else ALONE
+        return next(iter(best)), chosen.several if len(known) > 1 else chosen.one
     first, second = sorted(best, key=lambda place: best[place], reverse=True)[:2]
-    return (first, APART) if best[first] > best[second] else None
+    return (first, max(APART, chosen.several, chosen.one)) if best[first] > best[second] else None
+
+
+def _chosen(entry: HTBWConfigEntry, person_id: str) -> FollowAfter:
+    """How long this Person chose to wait."""
+    try:
+        held = profiles(household_content(entry) or {})
+    except ValueError:
+        return FollowAfter()
+    return held.get(person_key(person_id), NO_PROFILE).follow
 
 
 def followed_in(entry: HTBWConfigEntry, place_id: str) -> Following | None:
@@ -178,7 +189,8 @@ async def _async_look(
     if devices is None or following.silent >= SILENT:
         async_unfollow(entry, following)
         return
-    went = where_they_went(devices, lambda room: active_place(entry, room))
+    chosen = _chosen(entry, following.person_id)
+    went = where_they_went(devices, lambda room: active_place(entry, room), chosen)
     if went is None:
         return
     place, wait = went

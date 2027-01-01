@@ -86,3 +86,19 @@ test("DL-303: Guest's is the house playlist, in its own words", () => {
   const overview = String(playlistOverview({ view: view() }, "", { guest: true }));
   assert.ok(overview.includes(G.label) && !overview.includes(T.label));
 });
+
+test("DL-313: how soon music follows is two choices, shown on the Overview too, and never for Guest", () => {
+  const follow = { follow_after: { several: 10, one: 60 }, follow_choices: [10, 20, 60, 120] };
+  const state = { view: view(follow) };
+  const card = String(playlistCard(state));
+  assert.match(card, /<label for="music-follow-several">[^]*?<option value="10" selected>10 seconds<\/option>/);
+  assert.match(card, /<label for="music-follow-one">[^]*?<option value="60" selected>1 minute<[^]*?>2 minutes</);
+  assert.deepEqual(playlistChanges({ ...state, draft: { follow_after: { one: 20 } } }), { follow_after: { several: 10, one: 20 } });
+  assert.deepEqual(playlistChanges({ ...state, draft: { follow_after: { one: 60 } } }), {});
+  const overview = String(playlistOverview(state));
+  assert.match(overview, /My playlist[^]*Follow Timing[^]*>10 seconds with two or more devices<[^]*>1 minute with one device</);
+  assert.match(String(playlistOverview({ view: view({ ...follow, playlist: null }) })), /data-playlist-name>Not chosen<[^]*Follow Timing/);
+  for (const shown of [playlistCard, (s, o) => playlistOverview(s, "", o)]) {
+    assert.doesNotMatch(String(shown({ view: view() }, { guest: true })), /Follow Timing/);
+  }
+});

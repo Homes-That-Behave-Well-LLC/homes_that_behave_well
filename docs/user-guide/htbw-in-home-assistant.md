@@ -387,7 +387,7 @@ page has both, **Requests** and **Setup and settings** show one kind at a time.
 | A person | Voice consent, connected services, trackers, caretakers, music they asked for, how sure to be who is asking, Role and Minor, and Personal Concierge (that a Persona changed, never its words) | That person and their caretaker |
 | Entire Home | Permissions, Confirm who is asking, where a capability belongs, roles, Room Postures, the home's vocabulary and AI source | Administrators |
 | A Place | Room Posture changes; for administrators also its vocabulary, interaction devices, environment readings, merging, and how sure to be who is asking | Anyone who may view its Room Posture |
-| A Place's music | What was started, stopped or moved there by asking BehavesWell | Anyone who may see its music. Guests and shared screens don't see who asked |
+| A Place's music | What was started, stopped or moved there by asking BehavesWell, and when music was asked to follow or stay, and followed | Anyone who may see its music. Guests and shared screens don't see who asked |
 | Guest | Requests from a guest or anybody the home didn't identify, with why it didn't know, and how many there were; what was chosen for Guest | Administrators |
 
 In a Place, only you see your own name on a Room Posture change. Others see that somebody else made it, because a
@@ -569,6 +569,9 @@ A Place's Overview shows its presence sensors and Device Detectors under **Room 
     **Name the room** decide how much is said.
   - **Don't start the music until the announcement has finished**: the music then starts a few seconds later, with nothing
     said over it.
+  - **Follow Timing**: how long your devices must be in another room before [music that follows you](#music) comes along, from
+    10 seconds to 2 minutes. There is one time for when two or more devices are there, and one for when only one is. The
+    Overview shows both. Guest has no Follow Timing, because music can only follow someone the home knows.
 - **Device Trackers**: the watches and phones that show where the person is. An administrator can select
   **Add or remove devices** to change which ones are on the Home Assistant Person. That list starts with
   trackers for personal devices, from Private BLE Device and the Home Assistant app, and says which integration
@@ -735,12 +738,14 @@ stops the first one.
   more than one other room, name the room it comes from: "Move the music from the den to the kitchen". If music is already playing in the other room, nothing moves and it says so.
   Music started with AirPlay or a speaker's own app can't be moved, because Music Assistant doesn't have it. Ask for it by name
   in the other room instead. Pausing and volume still work for it.
-- **Music that follows you**: while music plays, say "Have the music follow me", and "Leave it here" when it should stay. It goes
+- **Music that follows you**: while music plays, say "Have the music follow me", and "Leave it here" or "Stay here" when it should stay. It goes
   where your watch or phone is, so turn one on under **Device Trackers** on your page first; each room also needs something
   that detects it ([Room tracking](room-tracking.md)) and a speaker.
-  - It waits until you have settled: about 10 to 15 seconds when two of your devices are in the new room, about 45 seconds with
-    one, and about 2 minutes when they are in different rooms. Then the more reliable one counts. If you call them equally
-    reliable, the music stays.
+  - It waits until you have settled: about 10 to 15 seconds when two of your devices are in the new room, and about 45 seconds
+    with one. Change either under **Follow Timing**, on your **My Music** card. A shorter time moves the music sooner, but
+    it may follow a device that is placed in the wrong room for a moment.
+  - When your devices are in different rooms it waits at least 2 minutes. Then the more reliable one counts. If you call them
+    equally reliable, the music stays.
   - It starts at the new room's Resume Volume, and nothing is announced. If music is already playing there, yours stays where
     it was and the home says so once.
   - It keeps following until you end it, somebody stops the music, asks for other music or moves it, or Home

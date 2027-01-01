@@ -1111,7 +1111,7 @@ test("DL-302: the music choices are ticked, kept beside a new playlist, and save
       saves.push(msg);
     }
     return msg.type.startsWith("htbw/people/playlist/")
-      ? { offered: true, playlist: null, choices: [{ uri: "u", name: "Calm" }], talk: { ...talk, ...msg.talk } }
+      ? { offered: true, playlist: null, choices: [{ uri: "u", name: "Calm" }], talk: { ...talk, ...msg.talk }, follow_after: { several: 10, one: 45 }, follow_choices: [10, 20, 45] }
       : original(msg);
   };
   await panel._loadPlaylist();
@@ -1119,9 +1119,10 @@ test("DL-302: the music choices are ticked, kept beside a new playlist, and save
   tick("room", false);
   panel._onChange({ target: Object.assign(new Element({ tag: "select", "data-my-playlist": "" }), { value: "u" }) });
   tick("first", true);
+  panel._onChange({ target: Object.assign(new Element({ tag: "select", "data-music-follow": "one" }), { value: "20" }) });
   assert.equal(panel._playlistSource.isDirty(), true);
   await panel._savePlaylist();
-  assert.deepEqual(saves, [{ type: "htbw/people/playlist/save", person_id: saves[0].person_id, uri: "u", talk: { say: true, music: true, room: false, first: true } }]);
+  assert.deepEqual(saves, [{ type: "htbw/people/playlist/save", person_id: saves[0].person_id, uri: "u", talk: { say: true, music: true, room: false, first: true }, follow_after: { several: 10, one: 20 } }]);
   tick("say", false);
   panel._discardPlaylist();
   assert.equal(panel._playlistSource.isDirty(), false);

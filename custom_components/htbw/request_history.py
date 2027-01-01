@@ -1,4 +1,4 @@
-"""Who started, stopped or moved the music, by asking BehavesWell (WP-30B; DL-307).
+"""Who started, stopped or moved the music, or had it follow them, by asking (WP-30B; DL-307).
 
 One record for each request that did something; a question, or a request that failed, leaves none.
 Kept for ten days in ``htbw.truth``, because it is something that happened in the home, and
@@ -41,7 +41,9 @@ KEPT = timedelta(days=10)
 LIMIT = 1000
 
 STARTED, STOPPED, PAUSED, RESUMED, MOVED = "started", "stopped", "paused", "resumed", "moved"
-ACTS = frozenset({STARTED, STOPPED, PAUSED, RESUMED, MOVED})
+# Asked for the music to follow them, and to stay (DL-313).
+FOLLOW, STAY = "follow", "stay"
+ACTS = frozenset({STARTED, STOPPED, PAUSED, RESUMED, MOVED, FOLLOW, STAY})
 
 HOW_SIGNED_IN, HOW_PIN, HOW_EVIDENCE = "signed_in", "pin", "evidence"
 WHY_NO_PIN = "no_pin"
@@ -196,10 +198,12 @@ def async_forget_old(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:
 
 
 __all__ = [
+    "FOLLOW",
     "MOVED",
     "PAUSED",
     "RESUMED",
     "STARTED",
+    "STAY",
     "STOPPED",
     "async_forget_old",
     "async_note",

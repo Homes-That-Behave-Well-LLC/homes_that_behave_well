@@ -3440,6 +3440,14 @@ class HtbwPanel extends HTMLElement {
       }
       return;
     }
+    if (target.matches("select[data-music-follow]")) {
+      if (this._playlist && !this._playlist.pending) {
+        this._draftPlaylist({ follow_after: { ...this._playlist.draft?.follow_after, [target.dataset.musicFollow]: Number(target.value) } });
+        this._render();
+        this._focus(`[data-music-follow="${target.dataset.musicFollow}"]`);
+      }
+      return;
+    }
     if (target.matches("input[data-music-talk]")) {
       if (this._playlist && !this._playlist.pending) {
         this._draftPlaylist({ talk: { ...this._playlist.draft?.talk, [target.dataset.musicTalk]: target.checked } });

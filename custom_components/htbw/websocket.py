@@ -59,7 +59,14 @@ from .commissioning import (
     unmerge_items,
     validate_name,
 )
-from .concierge_profiles import KEY_GUEST, NO_PROFILE, ConciergeError, person_key, profiles
+from .concierge_profiles import (
+    FOLLOW_CHOICES,
+    KEY_GUEST,
+    NO_PROFILE,
+    ConciergeError,
+    person_key,
+    profiles,
+)
 from .consent import ConsentDecision, ConsentError
 from .const import DOMAIN, MERGED_ID_PREFIX, RECORD_PLACE, InteractionFunction
 from .conversation_agents import (
@@ -1579,6 +1586,12 @@ async def _async_send_playlist(
             "offered": True,
             "playlist": dict(held.playlist) if held.playlist else None,
             "talk": asdict(held.talk),
+            # Guest's music follows nobody.
+            **(
+                {"follow_after": asdict(held.follow), "follow_choices": list(FOLLOW_CHOICES)}
+                if msg["person_id"] is not None
+                else {}
+            ),
             "choices": None if found is None else [{"uri": p.uri, "name": p.name} for p in found],
         },
     )
@@ -1616,6 +1629,10 @@ async def ws_playlist_get(
             probatio.Required("room"): bool,
             probatio.Required("first"): bool,
         },
+        probatio.Optional("follow_after"): {
+            probatio.Required("several"): probatio.In(FOLLOW_CHOICES),
+            probatio.Required("one"): probatio.In(FOLLOW_CHOICES),
+        },
     }
 )
 @websocket_api.ws_require_user(allow_system_user=False)
@@ -1631,6 +1648,8 @@ async def ws_playlist_save(
         connection.send_error(msg["id"], ERR_NOT_ADMIN, "This is not available")
         return
     changes: dict[str, Any] = {"music_talk": msg["talk"]} if "talk" in msg else {}
+    if "follow_after" in msg:
+        changes["follow_after"] = msg["follow_after"]
     if "uri" in msg:
         changes["playlist"] = None
     if msg.get("uri") is not None:

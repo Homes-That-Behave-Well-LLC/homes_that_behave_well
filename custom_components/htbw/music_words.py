@@ -155,7 +155,8 @@ _FOLLOW = re.compile(
 )
 _UNFOLLOW = re.compile(
     rf"(?:stop|don't|do not|quit) (?:{_IT} )?(?:from )?follow(?:ing)? me(?: with {_IT})?"
-    rf"|(?:leave|keep) {_IT} (?:in )?(?:here|this room)"
+    rf"|(?:leave|keep) {_IT} (?:in )?(?:here|this room)|stay (?:right )?here"
+    rf"|(?:have |make |let )?{_IT} (?:should )?stays? (?:right )?here"
 )
 _WHERE = r"(?:in|on|to|into|at|for)"
 _MIXED = re.compile(

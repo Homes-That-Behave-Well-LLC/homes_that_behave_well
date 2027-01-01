@@ -87,7 +87,7 @@ from .music_words import (
 )
 from .person_setup import household_content
 from .posture_control import household_catalog
-from .request_history import MOVED, PAUSED, RESUMED, STARTED, STOPPED, async_note
+from .request_history import FOLLOW, MOVED, PAUSED, RESUMED, STARTED, STAY, STOPPED, async_note
 from .room_audio import (
     async_change_volume,
     async_say_first,
@@ -111,7 +111,7 @@ _SERVICES = {
     Act.NEXT: ("media_next_track", "Next one"),
     Act.PREVIOUS: ("media_previous_track", "The one before"),
 }
-# What is recorded (DL-307): that the music started, stopped or moved, and nothing else.
+# What is recorded (DL-307, DL-313): that it started, stopped, moved, follows or stays.
 _RECORDED = {Act.PAUSE: PAUSED, Act.STOP: STOPPED, Act.RESUME: RESUMED}
 _STARTING = {
     Act.PLAY,
@@ -817,6 +817,7 @@ def _follow(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, room: Roo
         return await _async_take_along(hass, entry, following, place_id)
 
     async_follow(hass, entry, asker, origin.place_id, _music, _carry)
+    async_note(hass, entry, asker, FOLLOW, origin, what=_title(hass.states.get(active[0])))
     return Reply(
         Result.ANSWERED, 'The music will follow you. Say "Leave it here" when it should stay.'
     )
@@ -877,6 +878,8 @@ def _unfollow(
         if (no := _refusal(hass, entry, asker, asked.act, [place])) is not None:
             return no
     async_unfollow(entry, following)
+    if place is not None:
+        async_note(hass, entry, asker, STAY, place)
     where = f" in {the(place.names[0])}" if place is not None else " where it is"
     return Reply(Result.ANSWERED, f"The music stays{where}.")
 

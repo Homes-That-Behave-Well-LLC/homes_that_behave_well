@@ -185,7 +185,7 @@ export function getPlaylist(hass, personId) {
   return hass.callWS({ type: "htbw/people/playlist/get", person_id: personId });
 }
 
-// ``changes``: { uri, talk }, either or both.
+// ``changes``: { uri, talk, follow_after }, any of them.
 export function savePlaylist(hass, personId, changes) {
   return hass.callWS({ type: "htbw/people/playlist/save", person_id: personId, ...changes });
 }

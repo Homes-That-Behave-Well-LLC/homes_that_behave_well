@@ -453,6 +453,9 @@ export const STRINGS = Object.freeze({
         music_paused: (_name, place) => `Paused the music in ${place}`,
         music_resumed: (_name, place) => `Resumed the music in ${place}`,
         music_moved: (_name, place, to) => `Moved the music from ${place} to ${to}`,
+        music_follow: (_name, place) => `Asked for the music in ${place} to follow`,
+        music_stay: (_name, place) => `Asked for the music to stay in ${place}`,
+        music_followed: (_name, place, to) => `The music followed from ${place} to ${to}`,
       }),
       subjects: Object.freeze({
         you: "You",
@@ -550,6 +553,8 @@ export const STRINGS = Object.freeze({
       music_room: "Names the room",
       music_place: "Room",
       music_first: "Starts the music after the announcement",
+      follow_several: "Follow Timing with two or more devices",
+      follow_one: "Follow Timing with one device",
       volume_resume: "Resume volume",
       volume_duck: "Duck",
       volume_announce: "Announce volume",
@@ -1901,7 +1906,21 @@ export const STRINGS = Object.freeze({
     playlist: Object.freeze({
       title: "My Music",
       overviewTitle: "Music",
-      intro: "Your playlist, and what the home says when you ask for music by voice.",
+      intro: "Your playlist, what the home says when you ask for music by voice, and how soon music follows you.",
+      follow: Object.freeze({
+        title: "Follow Timing",
+        several: "With two or more devices",
+        one: "With one device",
+        overview: Object.freeze({
+          several: (time) => `${time} with two or more devices`,
+          one: (time) => `${time} with one device`,
+        }),
+        seconds: (n) => (n < 60 ? `${n} seconds` : n === 60 ? "1 minute" : `${n / 60} minutes`),
+        help:
+          "How long your devices must be in another room before your music comes along. Say \"Have the music follow me\" to start. " +
+          "A shorter time moves it sooner, but a device can be placed in the wrong room for a moment. When your devices are in " +
+          "different rooms, it waits at least 2 minutes.",
+      }),
       label: "My playlist",
       notChosen: "Not chosen",
       help: "Say \"Play my playlist\" and the home plays this one in the room you're in. The list comes from Music Assistant. By voice, the home first makes sure it's you.",
