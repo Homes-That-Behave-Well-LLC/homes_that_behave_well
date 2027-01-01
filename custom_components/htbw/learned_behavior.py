@@ -17,8 +17,8 @@ from datetime import timedelta
 from typing import Any
 
 SECTION_LEARNED_BEHAVIOR = "learned_behavior"
-# The capabilities with a level BehavesWell learns now: a Room's speakers.
-LEARNS = ("media",)
+# The capabilities with a level BehavesWell learns now: a Room's speakers, and each light.
+LEARNS = ("media", "lighting")
 MINUTES_MIN = 1
 MINUTES_MAX = 60
 

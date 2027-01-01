@@ -361,7 +361,7 @@ async def test_what_the_next_start_could_not_read_is_never_saved(sound: Sound) -
 
 def test_a_malformed_choice_learns_nothing_and_is_never_changed() -> None:
     """BW-REQ-2615: read whole or not at all."""
-    assert learned_behavior({}) == {"media": Learning(True, 2)}
+    assert learned_behavior({}) == {"media": Learning(True, 2), "lighting": Learning(True, 2)}
     assert learning_for(None, "media") is None and learning_for({}, "covers") is None
     for broken in ([], {"media": {"on": "yes", "minutes": 2}}, {"media": 3}):
         content = {"learned_behavior": broken}

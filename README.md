@@ -89,8 +89,9 @@ is, what a room's devices say, its Room Posture, calendars, mail counts, news, w
 general questions, each by what the person's role allows. With Music Assistant it also plays music by request, in the room or
 wherever it is asked to, and moves it between rooms. Spoken answers play on the room's chosen speaker, with the
 music lowered meanwhile. The home can let its AI service search the web, and each person
-can ask to be called by name. It does
-not control lights and most other devices, or run automations yet.
+can ask to be called by name. It turns
+a room's lights, shades, fans and thermostat on, off, up and down by request, and each light comes back to the level it was
+kept at. It does not work locks, doors or alarms, or run automations yet.
 
 Installation, setup, supported functionality, use cases, limitations, troubleshooting, and removal:
 [docs/user-guide/htbw-in-home-assistant.md](docs/user-guide/htbw-in-home-assistant.md).

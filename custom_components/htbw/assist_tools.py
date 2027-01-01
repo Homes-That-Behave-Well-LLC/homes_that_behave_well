@@ -36,10 +36,13 @@ from .assist_service_words import CALENDAR, MAIL, TODO, ServiceAsked, When
 from .assist_services import async_named, offered
 from .assist_words import plain
 from .const import DOMAIN
+from .control_words import COLORS, ControlAsked, Do
 from .models import HTBWConfigEntry
 from .music_requests import async_music_named
 from .music_requests import offered as music_offered
 from .music_words import GENRE, SEARCHED, Act, MusicAsked
+from .room_controls import async_control_named
+from .room_controls import offered as controls_offered
 
 
 @dataclass
@@ -304,6 +307,51 @@ class MusicTool(_Tool):
         )
 
 
+class ControlTool(_Tool):
+    """Lights, shades, fans and the like."""
+
+    name = "htbw__control_devices"
+    description = (
+        "Turn a room's lights, shades, fans, switches or thermostat on, off, up or down, open or "
+        "close them, or set a level (percent; degrees for a thermostat) or a light's color. Only "
+        "when the person asks for it. Give what in their own words, each thing separately: "
+        "lights and lamps may be different things. Set all when they said all of a kind. Leave "
+        "room out unless they named one."
+    )
+    parameters = probatio.Schema(
+        {
+            probatio.Required("action"): probatio.In([d.value for d in Do]),
+            probatio.Required("what"): [str],
+            probatio.Optional("room"): str,
+            probatio.Optional("all"): bool,
+            probatio.Optional("level"): probatio.All(int, probatio.Range(min=0, max=100)),
+            probatio.Optional("color"): probatio.In(list(COLORS)),
+        }
+    )
+    annotations = llm.ToolAnnotations(destructive=False)
+
+    @override
+    async def _async_reply(self, hass: HomeAssistant, args: dict[str, Any]) -> Reply:
+        do = Do(args["action"])
+        names = tuple(n for w in args["what"] if (n := plain(w).removeprefix("the ")))
+        if not names:
+            return Reply(Result.ANSWERED, "What should it be?")
+        if do is Do.SET and "level" not in args:
+            return Reply(Result.ANSWERED, "What level should it be?")
+        if do is Do.COLOR and "color" not in args:
+            return Reply(Result.ANSWERED, "Which color should it be?")
+        asked = ControlAsked(
+            do,
+            names,
+            everything=args.get("all", False),
+            level=args.get("level") if do is Do.SET else None,
+            color=args.get("color") if do is Do.COLOR else None,
+        )
+        return await async_control_named(
+            hass, self.handling.entry, self.handling.asker, asked, args.get("room")
+        )
+
+
 class NotAvailableTool(_Tool):
     """Nothing here does what was asked."""
 
@@ -335,5 +383,7 @@ class BehavesWellAPI(llm.API):
                     tools.append(ListTool(handling))
             if music_offered(self.hass, handling.entry):
                 tools.append(MusicTool(handling))
+            if controls_offered(handling.entry):
+                tools.append(ControlTool(handling))
             tools.append(NotAvailableTool(handling))
         return llm.APIInstance(api=self, api_prompt="", llm_context=llm_context, tools=tools)

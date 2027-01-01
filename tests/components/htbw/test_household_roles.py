@@ -353,7 +353,7 @@ async def test_core_settings_manages_roles_and_function_permissions(
             "available": True,
             "sources": ["synthetic"],
             "confirm": {},
-            "learning": None,
+            "learning": {"on": True, "minutes": 2},
             "room_vocabulary": True,
             "behaveswell": False,
             "derived": False,

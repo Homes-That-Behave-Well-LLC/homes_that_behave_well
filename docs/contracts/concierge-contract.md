@@ -331,6 +331,14 @@ Room Posture, general questions, the PIN and the fallback. Core 0.33.0 adds cale
   same permissions as what is playing there, and must store nothing (DL-304).
 - It must never name a spoken message or the television as a song. While a song plays, it must tell that one from the one
   before (DL-304).
+- A request for lights, shades, fans, switches, thermostats or humidifiers must act on what the household gave that name in
+  the Place. "All the lights" must be every light there, whatever each is called (DL-305).
+- In a Merged Place, naming one of its Rooms must control only that Room's devices. Naming the Merged Place, or no Room
+  while in it, must control them in every Room of it (DL-305).
+- Permission must be decided for each device. What is permitted must be done, and what was left out, or could not be
+  reached, must be said (DL-305).
+- A request must never operate a door, garage door, lock or alarm, or a device that needs a second approval, and one that
+  BehavesWell recognizes as such must never be passed to another assistant (DL-305).
 
 ---
 

@@ -139,6 +139,8 @@ class HTBWRuntimeData:
     speech: bool = False
     # Volumes waiting to be learned and speakers changed for a moment (``room_volumes``).
     volumes: Any = None
+    # Light levels waiting to be learned, and whose change each is (``light_levels``).
+    lights: Any = None
     # Places whose speakers are changed for a moment now, by Place (``room_audio``).
     audio: dict[str, Any] = field(default_factory=dict)
     # One change to the Merged Places' speaker groups at a time (``speaker_groups``).

@@ -3188,7 +3188,8 @@
     "DL-301",
     "DL-302",
     "DL-303",
-    "DL-304"
+    "DL-304",
+    "DL-305"
    ],
    "scope": "DL-69, DL-161",
    "tests": "Resolution tests",
@@ -3298,7 +3299,8 @@
     "DL-248",
     "DL-251",
     "DL-300",
-    "DL-301"
+    "DL-301",
+    "DL-305"
    ],
    "scope": "DL-122, DL-127, DL-128",
    "tests": "Restoration tests",

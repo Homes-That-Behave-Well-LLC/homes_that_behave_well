@@ -327,7 +327,7 @@ what each setting means.
 | Setting | Meaning |
 |---|---|
 | **Belongs to** | Where it can be set up: **Entire Home**, **Place** or **Person**. **Ignore** means the integration is installed but you do not want BehavesWell to use it. |
-| **Learned behavior** | Shown for **Media**. While it is on, a volume you keep becomes the room's **Resume volume** after the time you choose, from 1 to 60 minutes. It starts on, at 2 minutes. |
+| **Learned behavior** | Shown for **Media** and **Lighting**. While it is on, a volume you keep becomes the room's **Resume volume** after the time you choose, from 1 to 60 minutes, and a level or color you keep becomes that light's own. It starts on, at 2 minutes. |
 | **Confirm who is asking** | Ask how sure BehavesWell must be of who is asking, for viewing, controlling or both. When it is off, the role's permission is enough. |
 | **Can view** / **Can control** | The roles allowed to do each. A role that can control can always view. A capability with no role chosen cannot be used. |
 
@@ -605,6 +605,7 @@ preferred.
 |---|---|
 | Where something with a tracker is | "Where is my watch?" "Where is the camera bag?" |
 | What a Place's devices say now | "What's the temperature in the den?" "How is the den?" "How many shades are in the den?" |
+| Its lights, shades and other devices | "Turn on the lights" "Dim the lamps in the den to 30%" "Close the shades" "Set the thermostat to 70" |
 | A Place's Room Posture | "What posture is the den in?" "Set the den to Night" |
 | A calendar | "What's on my calendar?" "Do we have anything on Friday?" "When is my next appointment?" |
 | Mail | "How many emails do I have?" |
@@ -649,8 +650,30 @@ preferred.
   - If an automation of yours already lowers the music or repeats answers on a speaker, turn it off, or both will act.
 - **An automation that listens for a sentence always goes first.** Home Assistant runs it before any assistant, so
   BehavesWell never hears that sentence. If a question is answered only with "Done", look for such an automation.
-- **Lights and other controls** arrive in a later update. Until then such requests go to the fallback, if you chose
-  one.
+
+#### Lights, shades and other devices
+
+It controls what you added to a Place's vocabulary, for anyone with **Can control** for it: lights, shades, fans, switches,
+thermostats and humidifiers.
+
+| Say | What changes |
+|---|---|
+| "Turn off the lights" | What you named *Lights* |
+| "Turn off the lamps" | What you named *Lamps* |
+| "Turn off all the lights" | Every light in the Place, whatever it is called |
+| "Turn off the kitchen lights", while the kitchen is merged | Only the kitchen's |
+| "Turn off the lights", in a Merged Place | Those of every room in it |
+
+- **Levels and colors:** "Dim the lamps", "Brighten the lights", "Set the lamps to 40%", "Open the shades halfway", "Make the
+  lamps blue". Dimmer and brighter are steps of 20%.
+- **Each light comes back to its own level.** Once you keep a level, or a color, for the learning time, BehavesWell turns that
+  light on that way next time. A light that is already on stays as it is. What an automation sets is not remembered, and a
+  wall switch or another app turns the light on as it always did.
+- Without a room, it means the one you are in. In the Assist window it asks which room, unless only one has that name.
+- If some of the devices can't be reached, can't do it or aren't yours to control, it says so and does the rest.
+- It doesn't open doors or garage doors, or work locks and alarms, and doesn't pass such a request to your fallback
+  assistant. It also leaves out any device set to need a
+  **2nd approval**, because approving on a phone isn't available yet.
 
 #### Music
 
@@ -853,8 +876,9 @@ The App supports **amd64** and **aarch64** systems only.
 ## Known limitations
 
 - BehavesWell Core does not act on its own yet: it runs no automations. In Assist it does what is listed in
-  [Ask BehavesWell in Assist](#ask-behaveswell-in-assist), and does not control lights or other devices yet, except a
-  room's speakers: it plays and controls music there, lowers it while you talk to a voice assistant, and plays the answer.
+  [Ask BehavesWell in Assist](#ask-behaveswell-in-assist). In a room with a speaker, it also lowers the music while you talk
+  to a voice assistant, and plays the answer.
+- Devices are controlled one Place at a time; "all the lights in the house" isn't available yet.
 - Music doesn't follow you from room to room by itself yet; ask for it to be moved. Spoken requests that BehavesWell doesn't
   understand go to your AI source, which can play music by the same rules.
 - A recording of someone's voice could match it. That is why a voice alone never counts as more than Moderate. **2nd approval**
@@ -867,7 +891,7 @@ The App supports **amd64** and **aarch64** systems only.
   other older entries can't say what the value was before. Changes made in Home Assistant itself, including the voice
   settings on the integration's page, are not listed.
 - **Assets** and **Review & Readiness** arrive in later updates.
-- Learned behavior remembers a volume only. Light levels are not learned yet.
+- The level a light comes back to isn't shown on the Place's Overview yet, and can't be typed in there.
 - The App is built on your device; prebuilt images are not published yet.
 - **Create area** and **Update area** are BehavesWell's own dialog, because Home Assistant offers no
   supported way for an integration's panel to open its own. It offers about 150 common icons rather

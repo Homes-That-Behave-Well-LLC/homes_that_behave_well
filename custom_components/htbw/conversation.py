@@ -55,6 +55,7 @@ from .music_requests import async_music_by_words
 from .person_lifecycle import ACTOR_HOME_ASSISTANT
 from .person_setup import household_content
 from .room_audio import async_answer_in_place
+from .room_controls import async_control_by_words
 from .security_levels import OWNER_GUEST, own_resource
 from .speaker import recognize_speaker
 from .stt import async_heard_voice, claim_voice
@@ -259,7 +260,12 @@ class BehavesWellAssistant(conversation.ConversationEntity):
         text: str,
     ) -> Reply:
         """BehavesWell's own words, the AI source, then the household's fallback."""
-        for by_words in (async_service_by_words, async_music_by_words, async_by_words):
+        for by_words in (
+            async_service_by_words,
+            async_music_by_words,
+            async_by_words,
+            async_control_by_words,
+        ):
             reply = await by_words(self.hass, self.entry, asker, text)
             if reply.result is not Result.UNKNOWN:
                 if reply.service == NEWS:

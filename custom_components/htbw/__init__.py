@@ -62,6 +62,7 @@ from .const import (
 from .external_storage import async_setup_external_storage
 from .household import async_adopt_installation_settings, async_refresh_runtime
 from .household_energy import async_energy_manager
+from .light_levels import RuntimeLights, async_follow_lights
 from .models import HTBWConfigEntry, HTBWRuntimeData
 from .news_feed import async_listen
 from .panel import async_register_panel, async_register_static_frontend, async_remove_panel
@@ -224,6 +225,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
     # Each Room's Resume Volume, learned from what people set while music plays (DL-300).
     runtime_data.volumes = RuntimeVolumes()
     async_follow_volumes(hass, entry)
+    runtime_data.lights = RuntimeLights()
+    async_follow_lights(hass, entry)
     async_follow_listening(hass, entry)
     # Each Merged Place's speakers as one group (DL-301).
     async_follow_groups(hass, entry)
