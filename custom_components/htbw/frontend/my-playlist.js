@@ -1,13 +1,19 @@
 // A Person's own playlist, for "Play my playlist", and what is said when they ask for music
-// (WP-60; DL-301, DL-302). Pure functions from the
+// (WP-60; DL-301, DL-302); and the same for Guest, whose playlist is the house playlist
+// (DL-303). Pure functions from the
 // backend's view and the unsaved choice to escaped markup. Shown only where the home uses Music
-// & Audio, to whoever may change the Person's page, which the backend decides.
+// & Audio, to whoever may change the page, which the backend decides.
 
 import { html } from "./html.js";
 import { overviewCard, statusRow } from "./places.js";
 import { STRINGS } from "./strings.js";
 
 const T = STRINGS.people.playlist;
+
+// Guest's own words where they differ.
+function wordsFor(guest) {
+  return guest ? { ...T, ...T.guest, talk: { ...T.talk, ...T.guest.talk } } : T;
+}
 
 function chosen(state) {
   return state.draft?.uri ?? state.view.playlist?.uri ?? "";
@@ -39,8 +45,7 @@ export function playlistDirty(state) {
 }
 
 // The last three are about what is said, so they wait for the first.
-function talkChoices(state, pending) {
-  const W = T.talk;
+function talkChoices(state, pending, W) {
   const box = (name) => {
     const id = `music-talk-${name}`;
     const off = pending || (name !== "say" && !ticked(state, "say"));
@@ -50,11 +55,12 @@ function talkChoices(state, pending) {
   return html`<div class="concierge-field" role="group" aria-label="${W.title}">${box("say")}<div class="music-talk-parts">${box("music")}${box("room")}${box("first")}</div></div>`;
 }
 
-// ``state``: { view, draft, pending, error, saved } for this Person's page.
-export function playlistCard(state) {
+// ``state``: { view, draft, pending, error, saved } for this Person's page, or Guest's.
+export function playlistCard(state, { guest = false } = {}) {
   if (!state?.view?.offered) {
     return "";
   }
+  const words = wordsFor(guest);
   const { view, pending = false, error = null, saved = false } = state;
   const held = view.playlist;
   const choices = view.choices ?? [];
@@ -73,16 +79,16 @@ export function playlistCard(state) {
         : "";
   return overviewCard(
     "my-playlist-title",
-    T.title,
-    T.intro,
-    html`<div class="field-row"><label for="my-playlist">${T.label}</label><select id="my-playlist" class="care-select" data-my-playlist aria-describedby="my-playlist-help"${pending ? html` disabled` : ""}><option value=""${value ? "" : html` selected`}>${T.notChosen}</option>${options}</select></div><p class="subject-meta" id="my-playlist-help">${T.help}</p>${note ? html`<p class="notice" data-playlist-note>${note}</p>` : ""}${talkChoices(state, pending)}${outcome}<p class="care-actions"><button type="button" class="button accent" data-action="playlist-save"${idle}>${T.save}</button> <button type="button" class="button plain" data-action="playlist-cancel"${idle}>${T.cancel}</button></p>`,
+    words.title,
+    words.intro,
+    html`<div class="field-row"><label for="my-playlist">${words.label}</label><select id="my-playlist" class="care-select" data-my-playlist aria-describedby="my-playlist-help"${pending ? html` disabled` : ""}><option value=""${value ? "" : html` selected`}>${T.notChosen}</option>${options}</select></div><p class="subject-meta" id="my-playlist-help">${words.help}</p>${note ? html`<p class="notice" data-playlist-note>${note}</p>` : ""}${talkChoices(state, pending, words.talk)}${outcome}<p class="care-actions"><button type="button" class="button accent" data-action="playlist-save"${idle}>${T.save}</button> <button type="button" class="button plain" data-action="playlist-cancel"${idle}>${T.cancel}</button></p>`,
   );
 }
 
 // The same on the Overview: only once one is chosen.
-export function playlistOverview(state, link = "") {
+export function playlistOverview(state, link = "", { guest = false } = {}) {
   const held = state?.view?.offered ? state.view.playlist : null;
   return held
-    ? overviewCard("my-playlist-overview-title", T.overviewTitle, "", html`<dl class="setup-rows">${statusRow(T.label, html`<span class="setup-value" data-playlist-name>${held.name}</span>`)}</dl>`, link)
+    ? overviewCard("my-playlist-overview-title", T.overviewTitle, "", html`<dl class="setup-rows">${statusRow(wordsFor(guest).label, html`<span class="setup-value" data-playlist-name>${held.name}</span>`)}</dl>`, link)
     : "";
 }

@@ -243,6 +243,14 @@ def test_a_personas_words_are_never_copied() -> None:
     guest: dict[str, Any] = {}
     apply_profile(guest, key="guest", changes={"persona": words}, **WHO)
     assert _diff({}, guest, "home") == [_change("persona", "suggested", "own", "Guest")]
+    music = copy.deepcopy(guest)
+    evening = {"uri": "library://playlist/1", "name": "Evening"}
+    apply_profile(music, key="guest", changes={"playlist": evening, "music_talk": talk}, **WHO)
+    assert _diff(guest, music, "home") == [
+        _change("house_playlist", None, "Evening"),
+        _change("music_room", True, False, "Guest"),
+        _change("music_first", False, True, "Guest"),
+    ]
 
 
 def test_the_latest_are_kept_and_nothing_different_is_no_record() -> None:

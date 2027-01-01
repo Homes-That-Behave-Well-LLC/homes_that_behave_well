@@ -737,7 +737,7 @@ class HtbwPanel extends HTMLElement {
     this._voice = null;
     // The Device Trackers card: what isn't saved yet, or how saving ended (DL-271, DL-287).
     this._tracker = null;
-    // A Person's own playlist (DL-301), loaded beside the Concierge settings.
+    // A Person's or Guest's music choices (DL-301, DL-303), loaded beside the Concierge settings.
     this._playlist = null;
     // The learning choice on the Voice Identity card, until saved (DL-297).
     this._learning = null;
@@ -819,7 +819,7 @@ class HtbwPanel extends HTMLElement {
       discard: () => this._discardLearning(),
       afterFailure: () => this._focus("[data-learning-error]") ?? this._focus("#voice-learning-title"),
     };
-    // My playlist, on a Person's Setup page (DL-301).
+    // My Music, on a Person's Setup page, and Music on Guest's (DL-301, DL-303).
     this._playlistSource = {
       isDirty: () => this._playlist?.key === this._data.key && playlistDirty(this._playlist),
       save: () => this._savePlaylist(),
@@ -2129,13 +2129,15 @@ class HtbwPanel extends HTMLElement {
 
   // Nothing is shown where it can't be read: only whoever may change the page may.
   async _loadPlaylist() {
-    const { key } = this._data;
-    if (!key?.startsWith("person:")) {
+    const subject = this._conciergeSubject();
+    await Promise.resolve(this._appInfoLoaded);
+    if (!subject || (subject.personId === null && !this._isAdmin())) {
       return;
     }
+    const { key, personId } = subject;
     let view;
     try {
-      view = await getPlaylist(this._hass, key.slice("person:".length));
+      view = await getPlaylist(this._hass, personId);
     } catch (_err) {
       return;
     }
@@ -2171,7 +2173,7 @@ class HtbwPanel extends HTMLElement {
     this._render();
     let result;
     try {
-      result = { view: await savePlaylist(this._hass, key.slice("person:".length), playlistChanges(state)), saved: true };
+      result = { view: await savePlaylist(this._hass, this._conciergeSubject().personId, playlistChanges(state)), saved: true };
     } catch (err) {
       result = { view, draft, error: (err && err.code) || "unknown" };
     }

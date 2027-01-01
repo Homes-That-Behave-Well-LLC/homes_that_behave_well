@@ -14,7 +14,8 @@ Each Person's Concierge configuration and the Guest profile's are household conf
                    "playlist": {"uri", "name"}, (left out: no playlist of their own, DL-301)
                    "music_talk": {"say", "music", "room", "first": bool}, (left out: DL-302)
                    "changed": {"at", "actor"}}},
-        "guest": {the same; "minor_instructions" is always null, no names} | absent,
+        "guest": {the same; "minor_instructions" is always null, no names; its playlist is the
+                  house playlist (DL-303)} | absent,
         "agents": {"person:<person_id>" | "guest": {
             "provider": "<config entry id>", "agent": "<subentry id>",
             "digest": "<what BehavesWell last wrote there>",
@@ -90,7 +91,7 @@ class ConciergeError(Exception):
 
 @dataclass(frozen=True, slots=True)
 class MusicTalk:
-    """What is said aloud when this Person asks for music (DL-302)."""
+    """What is said aloud when this Person, or anybody as Guest, asks for music (DL-302, DL-303)."""
 
     say: bool = True
     music: bool = True
@@ -224,7 +225,7 @@ def profiles(content: Mapping[str, Any]) -> dict[str, ConciergeProfile]:
     result = {person_key(person_id): _profile(raw) for person_id, raw in people.items()}
     if "guest" in section:
         result[KEY_GUEST] = guest = _profile(section["guest"])
-        if guest.by_name or guest.preferred_name or guest.playlist or guest.talk != MusicTalk():
+        if guest.by_name or guest.preferred_name:
             raise ValueError("Malformed Guest profile")
     return result
 
@@ -290,7 +291,7 @@ def apply_profile(
         _TALK,
     }:
         raise ConciergeError(ERR_INVALID)
-    personal = {"minor_instructions", _BY_NAME, _NAME, _PLAYLIST, _TALK}
+    personal = {"minor_instructions", _BY_NAME, _NAME}
     if key == KEY_GUEST and set(changes) & personal:
         raise ConciergeError(ERR_INVALID)
     held = profiles(content).get(key, NO_PROFILE)

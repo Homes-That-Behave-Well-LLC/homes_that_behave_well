@@ -306,7 +306,7 @@ function renderPeople(route, appState, context) {
   if (isGuest(route.subjectId)) {
     return renderSubject(route, {
       subjectName: personName(data, route.subjectId),
-      content: setup ? renderGuestSetup({ isAdmin, concierge, trust: context.trust ?? null, levels: context.levels ?? null, collapsed }) : renderGuestOverview({ isAdmin, concierge, trust: context.trust ?? null, collapsed }),
+      content: setup ? renderGuestSetup({ isAdmin, concierge, playlist: context.playlist ?? null, trust: context.trust ?? null, levels: context.levels ?? null, collapsed }) : renderGuestOverview({ isAdmin, concierge, playlist: context.playlist ?? null, trust: context.trust ?? null, collapsed }),
     });
   }
   return renderSubject(route, {

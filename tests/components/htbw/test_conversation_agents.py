@@ -493,7 +493,9 @@ def test_stored_choices_fail_closed(change: dict[str, Any], fits: bool) -> None:
     }
     if fits:
         assert profiles({SECTION_CONCIERGE: {"people": {"a": stored}}})
-        if change:
+        if "music_talk" in change:
+            assert profiles({SECTION_CONCIERGE: {"guest": stored}})  # DL-303
+        elif change:
             with pytest.raises(ValueError, match="Guest"):
                 profiles({SECTION_CONCIERGE: {"guest": stored}})
         return

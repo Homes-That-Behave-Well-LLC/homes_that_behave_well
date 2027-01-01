@@ -570,6 +570,12 @@ A Place's Overview shows its presence sensors and Device Detectors under **Room 
 **Guest** is how the home treats someone it has not identified. It uses the Guest role and has its own
 Personal Concierge text. Guest is a setting, not a Home Assistant Person.
 
+Once the home uses **Music & Audio**, an administrator also finds **Music** under Guest's **Setup**:
+
+- **House playlist**: what "Play music" plays for a guest, and for anyone who hasn't chosen a playlist of their own.
+- The same choices as on a person's **My Music** card about what is said. They count for guests and whenever the home isn't
+  sure who is asking, which can happen to anyone with a short word such as "Resume".
+
 ### Ask BehavesWell in Assist
 
 BehavesWell Core can be the assistant that answers in Home Assistant's Assist and on your voice devices. It then checks who
@@ -656,6 +662,7 @@ Needs Home Assistant's **Music Assistant** integration. After adding it, select 
 |---|---|
 | Something by name | "Play Kind of Blue by Miles Davis" "Play the album Blue" "Play some Adele" |
 | A genre, station, podcast or audiobook | "Play jazz" "Play my jazz station" "Play the news podcast" |
+| Just some music | "Play music" "Play the house playlist" |
 | Your own | "Play my playlist" "Play my playlist and shuffle it" "Play my favorites" |
 | More | "Play more like this" "Play Hello next" "Shuffle the dinner playlist" |
 | Control | "Pause" "Resume" "Next" "Stop the music" "Louder" "Quieter" "Set the volume to 30" "Shuffle off" |
@@ -666,11 +673,13 @@ Needs Home Assistant's **Music Assistant** integration. After adding it, select 
 - "Louder" is safer than "Turn it up", which a voice assistant can hear as "turn it off". If the music stops by mistake, say
   "Resume".
 - A genre plays a mix from your own Music Assistant library, so a genre with little in it gives a short mix.
+- "Play music" continues paused music. Otherwise it plays your own playlist if the home knows who you are and you chose one,
+  or else the **House playlist** from Guest's page. After "Stop", say "Resume" to go on where it stopped.
 - "My playlist" and "my favorites" need BehavesWell to know who you are. Favorites are your own only if your Home Assistant
   user is linked to a user of your own in Music Assistant.
 - Each person chooses on their own page, under **My Music**, how much is said when they ask for music by voice, and whether
-  the music waits for it. This counts once BehavesWell knows who is asking, for music in the room they are in. Problems and
-  questions are always said, and Assist always shows the whole message.
+  the music waits for it. This counts once BehavesWell knows who is asking, for music in the room they are in. Otherwise the
+  choices on Guest's page count. Problems and questions are always said, and Assist always shows the whole message.
 - **Moving music** takes the whole queue along. If music is already playing in the other room, nothing moves and it says so.
   Music started with AirPlay or a speaker's own app can't be moved, because Music Assistant doesn't have it. Ask for it by name
   in the other room instead. Pausing and volume still work for it.

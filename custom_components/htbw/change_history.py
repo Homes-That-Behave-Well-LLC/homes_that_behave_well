@@ -401,14 +401,14 @@ def _concierge(
     if old.playlist != new.playlist:
         result.append(
             change(
-                "my_playlist",
+                "my_playlist" if person_id is not None else "house_playlist",
                 old.playlist["name"] if old.playlist else None,
                 new.playlist["name"] if new.playlist else None,
             )
         )
     talked = asdict(new.talk)
     result.extend(
-        change(f"music_{field}", said, talked[field])
+        change(f"music_{field}", said, talked[field], name=name)
         for field, said in asdict(old.talk).items()
         if said != talked[field]
     )

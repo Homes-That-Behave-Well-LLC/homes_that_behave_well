@@ -75,3 +75,14 @@ test("DL-302: what is said is chosen beside the playlist, and only changes are s
   assert.deepEqual(playlistChanges({ view: view(), draft: { talk: { say: true } } }), {});
   assert.deepEqual(playlistChanges({ view: view(), draft: { uri: "", talk: { first: true } } }), { uri: null, talk: { ...talk, first: true } });
 });
+
+test("DL-303: Guest's is the house playlist, in its own words", () => {
+  const card = String(playlistCard({ view: view() }, { guest: true }));
+  const G = T.guest;
+  for (const words of [G.title, G.label, G.talk.say.label, T.talk.room.label]) {
+    assert.ok(card.includes(String(html`${words}`)), words);
+  }
+  assert.ok(!card.includes(T.talk.say.label) && !card.includes(T.label));
+  const overview = String(playlistOverview({ view: view() }, "", { guest: true }));
+  assert.ok(overview.includes(G.label) && !overview.includes(T.label));
+});

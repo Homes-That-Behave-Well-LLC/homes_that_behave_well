@@ -321,6 +321,12 @@ Room Posture, general questions, the PIN and the fallback. Core 0.33.0 adds cale
   must not wait (DL-302).
 - Those choices must apply only to a Person known at Moderate or above. A problem, a question back and an answer about what
   is playing must always be said, and a written answer must always be whole (DL-302).
+- Guest must have the same choices, and they must apply to a voice request by anybody not known at Moderate or above, about
+  the Place they are in (DL-303).
+- *Play music*, with nothing paused there, must play a known Person's own playlist. For anybody else, and for a Person
+  without one, it must play the house playlist where one is chosen (DL-303).
+- The house playlist must be chosen by an administrator from what the home itself may use, never from a Person's private
+  playlists, and playing it must need the same permissions as other music (DL-303).
 
 ---
 

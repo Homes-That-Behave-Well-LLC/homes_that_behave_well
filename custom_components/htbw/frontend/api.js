@@ -179,7 +179,8 @@ export function saveConcierge(hass, personId, { changes = {}, apply = false }) {
   return hass.callWS({ type: "htbw/concierge/save", person_id: personId, changes, apply });
 }
 
-// A Person's playlist for "Play my playlist", and every one offered (DL-301).
+// A Person's playlist for "Play my playlist", or the house playlist when personId is null
+// (administrators; DL-303), and every one offered (DL-301).
 export function getPlaylist(hass, personId) {
   return hass.callWS({ type: "htbw/people/playlist/get", person_id: personId });
 }

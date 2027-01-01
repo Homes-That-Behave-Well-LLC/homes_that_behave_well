@@ -42,7 +42,14 @@ from .assist_requests import (
     signed_in,
 )
 from .assist_words import plain, sentence, stems, the
-from .concierge_profiles import MusicTalk, person_key, profiles
+from .concierge_profiles import (
+    KEY_GUEST,
+    NO_PROFILE,
+    ConciergeProfile,
+    MusicTalk,
+    person_key,
+    profiles,
+)
 from .function_permissions import OPERATION_CONTROL, OPERATION_VIEW
 from .models import HTBWConfigEntry
 from .music_source import (
@@ -98,6 +105,7 @@ _SERVICES = {
 _CHOOSING = {
     Act.PLAY,
     Act.MY_PLAYLIST,
+    Act.HOUSE_PLAYLIST,
     Act.FAVORITES,
     Act.MORE_LIKE_THIS,
     Act.SHUFFLE_ON,
@@ -231,6 +239,25 @@ def _own_context(hass: HomeAssistant, asker: Asker) -> Context:
     return Context(user_id=account) if isinstance(account, str) else _context(hass, asker)
 
 
+# --- What they chose ------------------------------------------------------------------------
+
+
+def _own(asker: Asker) -> Reply | None:
+    """Why something of their own can't be played: it must be known whose."""
+    if asker.person_id is None:
+        return refused("I need to know who you are for that.", asker)
+    if asker.band is not None and BANDS.index(asker.band) < BANDS.index(BAND_MODERATE):
+        return refused(UNSURE, asker)
+    return None
+
+
+def _chosen(entry: HTBWConfigEntry, asker: Asker | None) -> ConciergeProfile:
+    """What a known Person chose, or Guest's for anybody else; ``ValueError`` if unreadable."""
+    known = asker is not None and _own(asker) is None
+    key = person_key(asker.person_id or "") if asker is not None and known else KEY_GUEST
+    return profiles(household_content(entry) or {}).get(key, NO_PROFILE)
+
+
 # --- What is said (DL-302) ------------------------------------------------------------------
 
 # The words with the music named or not, and with the Room named or not.
@@ -240,15 +267,14 @@ type _Words = Callable[[bool, bool], str]
 def _talk(
     hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, room: Room
 ) -> MusicTalk | None:
-    """What a known Person chose to hear; None for anybody else, and for another Room's music."""
+    """What they chose to hear, or Guest's choices (DL-303); None for another Room's music."""
     here = room_of(hass, entry, asker.area_id)
-    if not asker.voice or here is None or here.place_id != room.place_id or _own(asker) is not None:
+    if not asker.voice or here is None or here.place_id != room.place_id:
         return None
     try:
-        held = profiles(household_content(entry) or {}).get(person_key(asker.person_id or ""))
+        return _chosen(entry, asker).talk
     except ValueError:
         return None
-    return held.talk if held is not None else None
 
 
 async def _async_tell_first(
@@ -399,23 +425,30 @@ async def _async_start(
     return _done(talk, _words, told=told)
 
 
-def _own(asker: Asker) -> Reply | None:
-    """Why something of their own can't be played: it must be known whose."""
-    if asker.person_id is None:
-        return refused("I need to know who you are for that.", asker)
-    if asker.band is not None and BANDS.index(asker.band) < BANDS.index(BAND_MODERATE):
-        return refused(UNSURE, asker)
-    return None
+def _some_music(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, room: Room) -> Act:
+    """What "Play music" means there (DL-303): go on, their own playlist, or the house's."""
+    if _active(hass, entry, room) is not None:
+        return Act.RESUME
+    try:
+        if _own(asker) is None and _chosen(entry, asker).playlist is not None:
+            return Act.MY_PLAYLIST
+        if _chosen(entry, None).playlist is not None:
+            return Act.HOUSE_PLAYLIST
+    except ValueError:
+        pass
+    return Act.RESUME
 
 
 async def _async_play(
     hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, asked: MusicAsked, room: Room
 ) -> Reply:
     place = the(room.names[0])
-    if asked.act in (Act.MY_PLAYLIST, Act.FAVORITES):
-        if (unknown := _own(asker)) is not None:
+    if asked.act in (Act.MY_PLAYLIST, Act.FAVORITES, Act.HOUSE_PLAYLIST):
+        house = asked.act is Act.HOUSE_PLAYLIST
+        if not house and (unknown := _own(asker)) is not None:
             return unknown
-        context = _own_context(hass, asker)
+        # The house playlist was chosen from what the home itself may use.
+        context = Context() if house else _own_context(hass, asker)
         if asked.act is Act.FAVORITES:
             liked = await async_library(
                 hass, context, TRACK, favorite=True, limit=_FAVORITES, order_by="random"
@@ -429,15 +462,16 @@ async def _async_play(
                 hass, entry, asker, context, room, uris, "your favorites", shuffle=asked.shuffle
             )
         try:
-            held = profiles(household_content(entry) or {}).get(person_key(asker.person_id or ""))
+            mine = _chosen(entry, None if house else asker).playlist
         except ValueError:
             return Reply(Result.REFUSED, "BehavesWell can't read its settings right now.")
-        if held is None or held.playlist is None:
+        if mine is None:
             return Reply(
                 Result.ANSWERED,
-                "You haven't chosen your playlist yet. It's on your own page, under Setup.",
+                "No house playlist has been chosen yet. It's on Guest's page, under Setup."
+                if house
+                else "You haven't chosen your playlist yet. It's on your own page, under Setup.",
             )
-        mine = held.playlist
         return await _async_start(
             hass,
             entry,
@@ -445,7 +479,7 @@ async def _async_play(
             context,
             room,
             [mine["uri"]],
-            f"your playlist, {mine['name']},",
+            f"{'the house' if house else 'your'} playlist, {mine['name']},",
             shuffle=asked.shuffle,
         )
     context = _context(hass, asker)
@@ -594,7 +628,12 @@ async def async_music(
         room = here if here.place_id != asked.room else None
     elif room is None:
         room = here
-    if room is None and asked.act not in (Act.PLAY, Act.MY_PLAYLIST, Act.FAVORITES):
+    if room is None and asked.act not in (
+        Act.PLAY,
+        Act.MY_PLAYLIST,
+        Act.HOUSE_PLAYLIST,
+        Act.FAVORITES,
+    ):
         # Nobody has to name the only Place with music.
         playing = [
             r
@@ -608,6 +647,8 @@ async def async_music(
         if asked.act is Act.MOVE:
             return Reply(Result.ANSWERED, "Which room is the music in? Please say it with both.")
         return _WHICH_ROOM
+    if asked.act is Act.MUSIC:
+        asked = replace(asked, act=_some_music(hass, entry, asker, room))
     # A short word such as "stop" is about the music only while there is some.
     if (
         not asked.named
@@ -629,7 +670,13 @@ async def async_music(
         return no
     if target is not None:
         return await _async_move(hass, entry, asker, room, target)
-    if asked.act in (Act.PLAY, Act.MY_PLAYLIST, Act.FAVORITES, Act.MORE_LIKE_THIS):
+    if asked.act in (
+        Act.PLAY,
+        Act.MY_PLAYLIST,
+        Act.HOUSE_PLAYLIST,
+        Act.FAVORITES,
+        Act.MORE_LIKE_THIS,
+    ):
         return await _async_play(hass, entry, asker, asked, room)
     return await _async_control(hass, entry, asker, asked, room)
 

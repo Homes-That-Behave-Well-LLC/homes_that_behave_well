@@ -24,6 +24,8 @@ class Act(StrEnum):
     """What is wanted of the music."""
 
     PLAY = "play"
+    MUSIC = "music"  # Some music, and no more said than that (DL-303).
+    HOUSE_PLAYLIST = "house_playlist"
     MY_PLAYLIST = "my_playlist"
     FAVORITES = "favorites"
     MORE_LIKE_THIS = "more_like_this"
@@ -103,7 +105,12 @@ _SIMPLE: tuple[tuple[str, Act], ...] = (
     (r"play (?:some )?more (?:like|of) (?:this|that)|play something similar", Act.MORE_LIKE_THIS),
     (r"play (?:my|some of my) (?:favou?rites?|favou?rite (?:songs|music|tracks))", Act.FAVORITES),
     (r"play my playlist|play my music", Act.MY_PLAYLIST),
-    (r"play(?: (?:some |the )?music)?", Act.RESUME),
+    (r"play the (?:house|home|household) playlist", Act.HOUSE_PLAYLIST),
+    (
+        r"play|(?:play|put on)(?: some| the| a little)? music"
+        r"|(?:play|put on) (?:something|anything)",
+        Act.MUSIC,
+    ),
 )
 _LEVEL = re.compile(
     rf"(?:(?:set|turn|change) )?(?:the )?(?:{_MUSIC} |music )?(?:volume )?(?:of {_MUSIC} )?"
@@ -119,7 +126,7 @@ _MIXED = re.compile(
     r"|,?\s+(?:and |then |and then )shuffle(?: (?:it|them))?)$",
     flags=re.I,
 )
-_OWN = (Act.MY_PLAYLIST, Act.FAVORITES)
+_MIXABLE = (Act.MY_PLAYLIST, Act.FAVORITES, Act.HOUSE_PLAYLIST, Act.MUSIC)
 
 
 def _said(text: str) -> str:
@@ -200,9 +207,13 @@ def read_music(text: str, rooms: Mapping[str, str]) -> MusicAsked | None:
     shuffle = bool(last or before)
     words = plain(said)
     # "Shuffle my playlist" is their own playlist, shuffled; "shuffle this playlist" isn't.
-    own = re.sub(r"^shuffle (?=my (?:playlist|favou?rite))", "play ", words)
+    own = re.sub(
+        r"^shuffle (?=my (?:playlist|favou?rite)|the (?:house|home|household) playlist)",
+        "play ",
+        words,
+    )
     for pattern, act in _SIMPLE:
-        if act in _OWN and re.fullmatch(pattern, own) is not None:
+        if act in _MIXABLE and re.fullmatch(pattern, own) is not None:
             return MusicAsked(act, room=room, shuffle=shuffle or own != words, named=True)
     for pattern, act in _SIMPLE:
         if re.fullmatch(pattern, words) is not None:

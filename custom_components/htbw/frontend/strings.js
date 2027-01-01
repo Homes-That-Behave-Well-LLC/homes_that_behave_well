@@ -488,6 +488,7 @@ export const STRINGS = Object.freeze({
       learning: "Learned behavior",
       learning_minutes: "Minutes before a level is remembered",
       my_playlist: "My playlist",
+      house_playlist: "House playlist",
       music_say: "Says what it's doing when asked for music",
       music_music: "Names the music",
       music_room: "Names the room",
@@ -1821,6 +1822,22 @@ export const STRINGS = Object.freeze({
         first: Object.freeze({
           label: "Don't start the music until the announcement has finished",
           help: "The music starts a few seconds later, and nothing is said over it.",
+        }),
+      }),
+      guest: Object.freeze({
+        title: "Music",
+        intro:
+          "What the home plays when somebody only says \"Play music\", and what it says to a guest, or to anyone it " +
+          "isn't sure about, who asks for music by voice.",
+        label: "House playlist",
+        help:
+          "Say \"Play music\" and the home plays this one in that room. Someone the home knows hears their own playlist, " +
+          "if they chose one. Paused music continues instead. The list comes from Music Assistant.",
+        talk: Object.freeze({
+          say: Object.freeze({
+            label: "Say what it's doing when asked for music",
+            help: "Turn this off to hear only the music. Problems and questions are always said, and anyone who may can ask \"What's playing?\"",
+          }),
         }),
       }),
       missing: (name) => `${name} (not in the list right now)`,

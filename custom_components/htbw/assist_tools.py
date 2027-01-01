@@ -258,8 +258,9 @@ class MusicTool(_Tool):
         "Play music, radio, podcasts and audiobooks in a room, control what is playing, tell what "
         "is playing, or move it to another room. For play, give what: an artist, album, song, "
         "playlist, station or genre by its name; add artist for a song or album of theirs. "
-        "my_playlist and favorites are the person's own. Name room only when they did. For move, "
-        "room is where to and from_room where from."
+        "my_playlist and favorites are the person's own; house_playlist is the home's. Use music "
+        "when they only want some music and don't say what. Name room only when they did. For "
+        "move, room is where to and from_room where from."
     )
     parameters = probatio.Schema(
         {

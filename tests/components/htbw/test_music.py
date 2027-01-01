@@ -116,7 +116,15 @@ ROOMS = {"den": "den", "kitchen": "kitchen", "dining room": "dining"}
         ("Move the music from the moon to the den", None),
         ("Start movie night", None),
         ("What's the temperature?", None),
-        ("Play", MusicAsked(Act.RESUME, named=True)),
+        ("Play", MusicAsked(Act.MUSIC, named=True)),
+        ("Play some music in the den", MusicAsked(Act.MUSIC, room="den", named=True)),
+        ("Put on something", MusicAsked(Act.MUSIC, named=True)),
+        ("Play music shuffled", MusicAsked(Act.MUSIC, shuffle=True, named=True)),
+        ("Play the house playlist", MusicAsked(Act.HOUSE_PLAYLIST, named=True)),
+        (
+            "Shuffle the home playlist",
+            MusicAsked(Act.HOUSE_PLAYLIST, shuffle=True, named=True),
+        ),
         ("play some songs later", MusicAsked(Act.PLAY, "songs", "songs", enqueue="add")),
     ],
 )
@@ -736,6 +744,99 @@ async def test_everybody_else_hears_and_reads_all_of_it(
 
     monkeypatch.setattr(music_requests, "profiles", _broken)
     assert await talk.hear("Play jazz") == "Playing Jazz in the Den."
+
+
+async def _as_guest(heard: Talk, **chosen: Any) -> dict[str, Any]:
+    """Guest may use the music, with these choices, and the voice isn't known well enough."""
+    sam = heard.music.sound.house.sam
+    await _permit(sam, "music", ["household", "guest"], ["household", "guest"])
+    await _permit(sam, "media", ["household", "guest"], ["household", "guest"])
+    heard.band = "low"
+    view: dict[str, Any] = await _ok(
+        sam, {"type": COMMAND_PLAYLIST_SAVE, "person_id": None, **chosen}
+    )
+    return view
+
+
+async def test_guests_choices_are_for_anybody_not_known(talk: Talk) -> None:
+    """DL-303: what is said, as Guest chose; a known Person's own choices stay theirs."""
+    await talk.choose(music=False)
+    await _as_guest(talk, talk={**TALK, "room": False})
+    assert await talk.hear("Play jazz") == "Playing Jazz."
+    # The short word that isn't recognized.
+    talk.music.queue(DEN, "idle", media_content_id="library://track/Hello")
+    assert await talk.hear("Resume") == "Playing again."
+    talk.music.queue(DEN, "idle", media_content_id=None)
+    await _as_guest(talk, talk={**TALK, "say": False})
+    assert await talk.hear("Play jazz") == ""
+    assert "couldn't find" in await talk.hear("Play Nothing Like It")
+    talk.band = "high"
+    assert await talk.hear("Play jazz") == "Playing in the Den."
+
+
+async def test_play_music_plays_the_house_playlist_or_their_own(talk: Talk) -> None:
+    """DL-303: Guest's for anybody not known or without one, and paused music goes on."""
+    music = talk.music
+    alex = music.sound.house.alex
+    await music.sound.change("resume", 25)
+    assert "Nothing is paused" in (await music.den("Play music")).text
+    assert "No house playlist" in (await music.den("Play the house playlist")).text
+    music.library = [_raw("playlist", "Evening"), _raw("playlist", "House")]
+    view = await _as_guest(talk, uri="library://playlist/House")
+    assert view["playlist"] == {"uri": "library://playlist/House", "name": "House"}
+    # Chosen from what the home itself may use, not from what the administrator has.
+    assert music.users[-1] is None
+    said = "Playing the house playlist, House, in the Den."
+    for text in ("Play music", "Play something", "Play the house playlist"):
+        music.did.clear()
+        assert await talk.hear(text) == said
+        # Once it has been said, at the Announce Volume, the music has its own again.
+        await music.sound.later(60)
+        assert music.sound.level() == 0.25
+        assert music.last("play_media")["media_id"] == ["library://playlist/House"]
+    await talk.hear("Shuffle the house playlist")
+    assert music.last("play_media")["shuffle"] is True
+    # Nobody's own is ever played for somebody who isn't known.
+    save = {"type": COMMAND_PLAYLIST_SAVE, "person_id": ALEX}
+    await _ok(alex, {**save, "uri": "library://playlist/Evening"})
+    assert await talk.hear("Play music") == said
+    assert "Evening" not in await talk.hear("Play my playlist")
+    talk.band = "high"
+    assert await talk.hear("Play music") == "Playing your playlist, Evening, in the Den."
+    await _ok(alex, {**save, "uri": None})
+    assert await talk.hear("Play music") == said
+    # After Stop, "Play music" starts afresh and "Resume" goes on; paused music just goes on.
+    music.queue(DEN, "idle", media_content_id="library://track/Hello")
+    assert await talk.hear("Play music") == said
+    assert await talk.hear("Resume") == "Playing again in the Den."
+    music.queue(DEN, "paused", media_content_id="library://track/Hello")
+    assert await talk.hear("Play music") == "Playing again in the Den."
+
+
+async def test_guests_music_is_an_administrators_and_is_kept(
+    talk: Talk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """DL-303: nobody else reads or changes it; a malformed record plays nothing."""
+    house = talk.music.sound.house  # noqa: F811
+    talk.music.library = [_raw("playlist", "House")]
+    await _as_guest(talk, uri="library://playlist/House", talk={**TALK, "first": True})
+    for command in (
+        {"type": COMMAND_PLAYLIST_GET, "person_id": None},
+        {"type": COMMAND_PLAYLIST_SAVE, "person_id": None, "uri": None},
+    ):
+        assert not (await _call(house.alex, command))["success"]
+    assert await talk.music.hass.config_entries.async_reload(house.entry.entry_id)
+    await talk.music.hass.async_block_till_done()
+    view = await _ok(house.sam, {"type": COMMAND_PLAYLIST_GET, "person_id": None})
+    assert view["playlist"]["name"] == "House" and view["talk"]["first"] is True
+
+    def _broken(*_: Any) -> Any:
+        raise ValueError("synthetic")
+
+    monkeypatch.setattr(music_requests, "_chosen", _broken)
+    talk.music.did.clear()
+    assert "Nothing is paused" in (await talk.music.den("Play music")).text
+    assert all(name != "play_media" for name, _ in talk.music.did)
 
 
 async def test_music_moved_here_is_said_as_they_chose(talk: Talk) -> None:

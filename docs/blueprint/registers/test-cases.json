@@ -4,8 +4,8 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1833,
-  "cited": 303,
+  "cases": 1838,
+  "cited": 308,
   "file_level_only": 1530
  },
  "entries": [
@@ -10550,6 +10550,69 @@
    "behaviour": "DL-302: signed in, not known well enough, or about another Room.",
    "cites": [
     "DL-302"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_music.py::test_guests_choices_are_for_anybody_not_known",
+   "file": "tests/components/htbw/test_music.py",
+   "runner": "pytest",
+   "behaviour": "DL-303: what is said, as Guest chose; a known Person's own choices stay theirs.",
+   "cites": [
+    "DL-303"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_music.py::test_play_music_plays_the_house_playlist_or_their_own",
+   "file": "tests/components/htbw/test_music.py",
+   "runner": "pytest",
+   "behaviour": "DL-303: Guest's for anybody not known or without one, and paused music goes on.",
+   "cites": [
+    "DL-303"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_music.py::test_guests_music_is_an_administrators_and_is_kept",
+   "file": "tests/components/htbw/test_music.py",
+   "runner": "pytest",
+   "behaviour": "DL-303: nobody else reads or changes it; a malformed record plays nothing.",
+   "cites": [
+    "DL-303"
    ],
    "components": [],
    "capabilities": [],
@@ -30563,6 +30626,27 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/my-playlist.test.mjs::DL-303: Guest's is the house playlist, in its own words",
+   "file": "tests/frontend/my-playlist.test.mjs",
+   "runner": "node:test",
+   "behaviour": "DL-303: Guest's is the house playlist, in its own words",
+   "cites": [
+    "DL-303"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/narrow-navigation.test.mjs::the wide header's navigation may shrink, so its own tab row scrolls instead of the page",
    "file": "tests/frontend/narrow-navigation.test.mjs",
    "runner": "node:test",
@@ -32247,6 +32331,27 @@
    "behaviour": "DL-302: the music choices are ticked, kept beside a new playlist, and saved together",
    "cites": [
     "DL-302"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people-panel.test.mjs::DL-303: an administrator chooses Guest's music on Guest's page, and nobody else is asked about it",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "DL-303: an administrator chooses Guest's music on Guest's page, and nobody else is asked about it",
+   "cites": [
+    "DL-303"
    ],
    "components": [],
    "capabilities": [],
@@ -40151,7 +40256,7 @@
  ],
  "requirement_counts": {
   "REQUIREMENT": 461,
-  "UNRESOLVED": 731,
+  "UNRESOLVED": 736,
   "FEATURE-LEVEL ONLY": 641
  }
 }

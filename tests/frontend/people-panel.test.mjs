@@ -1127,6 +1127,34 @@ test("DL-302: the music choices are ticked, kept beside a new playlist, and save
   assert.equal(panel._playlistSource.isDirty(), false);
 });
 
+test("DL-303: an administrator chooses Guest's music on Guest's page, and nobody else is asked about it", async () => {
+  const answer = { offered: true, playlist: null, choices: [{ uri: "u", name: "Calm" }], talk: { say: true, music: true, room: true, first: false } };
+  for (const isAdmin of [true, false]) {
+    const { ha, panel, html } = await openAt("/people/~guest/setup", { isAdmin });
+    const original = ha.hass.callWS;
+    const asked = [];
+    ha.hass.callWS = async (msg) => {
+      if (!msg.type.startsWith("htbw/people/playlist/")) {
+        return original(msg);
+      }
+      asked.push(msg);
+      return answer;
+    };
+    await panel._loadPlaylist();
+    assert.equal(html().includes("data-my-playlist"), isAdmin);
+    if (!isAdmin) {
+      assert.deepEqual(asked, []);
+      continue;
+    }
+    panel._onChange({ target: Object.assign(new Element({ tag: "select", "data-my-playlist": "" }), { value: "u" }) });
+    await panel._savePlaylist();
+    assert.deepEqual(asked, [
+      { type: "htbw/people/playlist/get", person_id: null },
+      { type: "htbw/people/playlist/save", person_id: null, uri: "u" },
+    ]);
+  }
+});
+
 test("DL-291: the web search box of the home is unsaved until Save", async () => {
   const { ha, panel, html } = await withSettings();
   ha.settings.ai_source = { chosen: ["p1"], web_search: false, choices: [{ id: "p1", name: "Synthetic AI", source: "x", available: true, web_search: true }] };

@@ -26,7 +26,7 @@ from typing import Any
 import probatio
 from homeassistant.auth.models import User
 from homeassistant.components import websocket_api
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import Context, HomeAssistant, callback
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.loader import async_get_integration
@@ -59,7 +59,7 @@ from .commissioning import (
     unmerge_items,
     validate_name,
 )
-from .concierge_profiles import ConciergeError, MusicTalk, person_key, profiles
+from .concierge_profiles import KEY_GUEST, NO_PROFILE, ConciergeError, person_key, profiles
 from .consent import ConsentDecision, ConsentError
 from .const import DOMAIN, MERGED_ID_PREFIX, RECORD_PLACE, InteractionFunction
 from .conversation_agents import (
@@ -78,7 +78,7 @@ from .interaction import DefaultChoice, InteractionError, validate_interaction
 from .inventory import build_inventory
 from .models import HTBWConfigEntry
 from .music_requests import offered as music_offered
-from .music_source import async_playlists
+from .music_source import Item, async_playlists
 from .operational_trust_setup import async_save_operational_trust, operational_trust_view
 from .overview import async_overview_view
 from .people import get_person, list_people
@@ -1515,42 +1515,55 @@ async def ws_concierge_save(
     connection.send_result(msg["id"], concierge_view(hass, entry, connection.user, person_id))
 
 
+async def _async_playlists_for(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> list[Item] | None:
+    """This account's; for Guest only what the home itself may use, never somebody's private one."""
+    return await async_playlists(
+        hass, Context() if msg["person_id"] is None else connection.context(msg)
+    )
+
+
 async def _async_send_playlist(
     hass: HomeAssistant,
     entry: HTBWConfigEntry,
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
 ) -> None:
-    """A Person's playlist and every playlist Music Assistant offers this account (DL-301)."""
+    """A Person's playlist or the house playlist, what is said, and every playlist offered."""
     if not music_offered(hass, entry):
         connection.send_result(msg["id"], {"offered": False})
         return
+    key = KEY_GUEST if msg["person_id"] is None else person_key(msg["person_id"])
     try:
-        held = profiles(household_content(entry) or {}).get(person_key(msg["person_id"]))
+        held = profiles(household_content(entry) or {}).get(key, NO_PROFILE)
     except ValueError:
         connection.send_error(msg["id"], "unreadable", "The settings can't be read")
         return
-    found = await async_playlists(hass, connection.context(msg))
+    found = await _async_playlists_for(hass, connection, msg)
     connection.send_result(
         msg["id"],
         {
             "offered": True,
-            "playlist": dict(held.playlist) if held is not None and held.playlist else None,
-            "talk": asdict(held.talk if held is not None else MusicTalk()),
+            "playlist": dict(held.playlist) if held.playlist else None,
+            "talk": asdict(held.talk),
             "choices": None if found is None else [{"uri": p.uri, "name": p.name} for p in found],
         },
     )
 
 
 @websocket_api.websocket_command(
-    {probatio.Required("type"): COMMAND_PLAYLIST_GET, probatio.Required("person_id"): str}
+    {
+        probatio.Required("type"): COMMAND_PLAYLIST_GET,
+        probatio.Required("person_id"): probatio.Any(str, None),
+    }
 )
 @websocket_api.ws_require_user(allow_system_user=False)
 @websocket_api.async_response
 async def ws_playlist_get(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """My playlist of one Person, for whoever may change their page."""
+    """The music choices of one Person, or Guest's (null), for whoever may change their page."""
     if (entry := household_entry(hass)) is None:
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
         return
@@ -1563,7 +1576,7 @@ async def ws_playlist_get(
 @websocket_api.websocket_command(
     {
         probatio.Required("type"): COMMAND_PLAYLIST_SAVE,
-        probatio.Required("person_id"): str,
+        probatio.Required("person_id"): probatio.Any(str, None),
         probatio.Optional("uri"): probatio.Any(str, None),
         probatio.Optional("talk"): {
             probatio.Required("say"): bool,
@@ -1589,7 +1602,7 @@ async def ws_playlist_save(
     if "uri" in msg:
         changes["playlist"] = None
     if msg.get("uri") is not None:
-        found = await async_playlists(hass, connection.context(msg)) or []
+        found = await _async_playlists_for(hass, connection, msg) or []
         chosen = next(({"uri": p.uri, "name": p.name} for p in found if p.uri == msg["uri"]), None)
         if chosen is None or not music_offered(hass, entry):
             connection.send_error(msg["id"], "playlist_not_offered", "This is not available")

@@ -837,7 +837,7 @@ function guestTreatment(isAdmin) {
 
 // In Framework sections (DL-239): what Guest is, under Identity (the governed default when
 // no Person is identified), and how Guest is treated, under Operational Trust.
-export function renderGuestOverview({ isAdmin = false, concierge = null, trust = null, collapsed = new Set() } = {}) {
+export function renderGuestOverview({ isAdmin = false, concierge = null, playlist = null, trust = null, collapsed = new Set() } = {}) {
   const G = P.guest;
   const rows = [
     statusRow(G.kind, html`<span class="setup-value">${G.kindValue}</span>`),
@@ -847,7 +847,7 @@ export function renderGuestOverview({ isAdmin = false, concierge = null, trust =
   const main = frameworkSections(
     "guest-overview",
     {
-      concierge: conciergeOverview(concierge, link(P.concierge.title)),
+      concierge: html`${conciergeOverview(concierge, link(P.concierge.title))}${playlistOverview(playlist, link(P.playlist.guest.title), { guest: true })}`,
       "operational-trust": html`${overviewCard(
         "guest-treatment-title",
         G.treatment,
@@ -863,7 +863,7 @@ export function renderGuestOverview({ isAdmin = false, concierge = null, trust =
 
 // The Guest page's Setup: the Guest role it uses, under
 // Operational Trust (DL-239).
-export function renderGuestSetup({ isAdmin = false, concierge = null, trust = null, levels = null, collapsed = new Set() } = {}) {
+export function renderGuestSetup({ isAdmin = false, concierge = null, playlist = null, trust = null, levels = null, collapsed = new Set() } = {}) {
   const G = P.guest;
   const rows = [
     statusRow(G.treatment, guestTreatment(isAdmin)),
@@ -871,7 +871,7 @@ export function renderGuestSetup({ isAdmin = false, concierge = null, trust = nu
   const sections = frameworkSections(
     "guest-setup",
     {
-      concierge: isAdmin ? conciergeCard(concierge, { guest: true }) : "",
+      concierge: isAdmin ? html`${conciergeCard(concierge, { guest: true })}${playlistCard(playlist, { guest: true })}` : "",
       "operational-trust": html`${overviewCard("guest-setup-title", G.setupTitle, G.setupIntro, html`<dl class="setup-rows">${rows}</dl>`)}${securityLevelsCard(trust, levels, { editable: isAdmin })}`,
     },
     collapsed,
