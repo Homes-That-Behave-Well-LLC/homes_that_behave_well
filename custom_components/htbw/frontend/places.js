@@ -606,6 +606,9 @@ function roleRow(place, form, fn, { editable, disabled, extra = "" }) {
       note = html`<p class="role-status warning">${STRINGS.places.roleUnavailable(state.choice.label)}</p>`;
     }
     const about = both?.chosen.length && place.together ? togetherNotes(place.together) : [];
+    if (both && (state.choice?.some || (state.choice && candidateValue(state.choice) === TOGETHER))) {
+      about.push(STRINGS.places.together.echo); // Able to sync isn't always in step (DL-310).
+    }
     if (both?.reason) {
       about.push(apartNote(both, candidates.length));
     }

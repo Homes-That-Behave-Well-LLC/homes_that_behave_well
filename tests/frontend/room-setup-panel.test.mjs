@@ -1138,9 +1138,12 @@ test("one Room's speakers are used together as one choice, and only when they ca
     panel._render();
   };
   const offer = { chosen: [], all: false, offered: true, reason: null, about: [] };
+  const echo = "If you hear an echo, choose one of the speakers instead.";
   await show(offer);
   assert.match(html(), /data-value="\*"[^]*?All speakers together[^]*?Sonos and Amp/);
+  assert.ok(!html().includes(echo));
   panel._chooseRole("spoken_response_output", "*");
+  assert.ok(html().includes(echo)); // Before it is saved too (DL-310).
   assert.match(html(), /data-action="save-interaction"/);
   panel._saveInteraction();
   await settle();
@@ -1153,10 +1156,12 @@ test("one Room's speakers are used together as one choice, and only when they ca
   const view = { speakers: ["Sonos", "Amp"], grouped: false, left_out: [], music_assistant: true, until: "Sonos" };
   await show({ ...offer, chosen: ["Sonos", "Amp"], all: true }, { together: view });
   assert.match(html(), /group isn&#39;t ready yet\. BehavesWell keeps trying, and uses Sonos until then/);
+  assert.ok(html().includes(echo));
   panel._chooseRole("spoken_response_output", "*");
   assert.ok(!html().includes("save-interaction"));
   panel._chooseRole("spoken_response_output", "spoken_response_output|media_player.den_b");
   assert.match(html(), /data-action="save-interaction"/);
+  assert.ok(!html().includes(echo));
   panel._editForm(() => ({ defaults: {} }));
   // A speaker added later isn't among them until they are chosen again.
   await show({ ...offer, chosen: ["Sonos", "Amp"] });

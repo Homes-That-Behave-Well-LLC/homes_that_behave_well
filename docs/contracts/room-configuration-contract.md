@@ -278,6 +278,7 @@ the current Posture is operational state, not configuration.
 - Until that group works, only one of the Room's speakers must be used, and the page must say so.
 - When a Room's speakers are used apart again, music must go on on the speaker used then and the group must be removed.
   While the Room is merged, its speakers must be in the Merged Place's group instead.
+- While a Room's speakers are chosen together, Setup must say to choose one of them if there is an echo (DL-310).
 
 ## The six questions Room Configuration answers
 

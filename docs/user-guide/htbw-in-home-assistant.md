@@ -419,6 +419,9 @@ name would tell where you were.
   spoken answers. It needs Music Assistant, and is offered only when Music Assistant says the room's speakers can play in sync.
   That depends on how each speaker streams music, not on its make: two speakers of the same make may not fit, and two of
   different makes may. If they can't, Setup says why, and you choose one.
+  - If you hear an echo, choose one of the speakers instead; Setup reminds you of this. Some speakers, often ones of different
+    makes, are never quite in step. For some, such as ones it plays to through AirPlay, Music Assistant has a setting that can
+    help: **Audio synchronization delay correction**, in the speaker's own settings.
   - BehavesWell makes the speaker group in Music Assistant, names it after the room, and removes it when you choose one speaker
     again. Until the group is ready, one of the speakers is used.
   - On the **Overview**, each speaker then has its own **Resume volume**, so you can make them sound equally loud.

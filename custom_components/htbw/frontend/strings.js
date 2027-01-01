@@ -204,6 +204,7 @@ export const STRINGS = Object.freeze({
       leftOut: (names, one) => `${names} ${one ? "isn't" : "aren't"} available in Music Assistant, so music you ask for doesn't play there.`,
       and: " and ",
       chosenIn: "Each Room's own choice is used.",
+      echo: "If you hear an echo, choose one of the speakers instead.",
     }),
     interactionIntro:
       "Choose which commissioned devices BehavesWell uses to listen, speak, and interact in " +
