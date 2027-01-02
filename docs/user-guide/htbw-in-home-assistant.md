@@ -317,6 +317,9 @@ and the Room Postures. The page's title includes your home's name from Home Assi
 - **Confirm who is asking**: see below.
 - **Room Postures**: the postures a Place can be in, such as Awake or Night. A posture does not make
   anything happen by itself yet.
+- **Asset types**: what an asset can be, such as Artwork or Appliance. Rename them, add your own or remove those you don't use. A
+  new name shows on every asset of that type. A type can't be removed while an asset has it, and **Something else** always stays.
+- **Labels for new assets**: the Home Assistant labels every new asset starts with. See [Assets](#assets).
 
 #### Capability settings and permissions
 
@@ -636,7 +639,8 @@ asset's name opens its **Setup** if you can change assets, and its **Overview** 
   faces, the light it gets, and whether it's kept in a case or cabinet and if that is sealed. Nothing is decided from these yet.
 - **Environment limits** are the temperature, humidity, light and other readings it should be kept in. Give a low value, a
   high value or both. Choose **N/A** for a reading that doesn't matter for it, and leave empty what you don't know.
-  - The **Overview** shows each range with the reading in its room now, and whether that is within, below or above it. The
+  - The **Overview** shows each range with the reading in its room now, and whether that is within, below or above it. A bar
+    shows the same: a mark for the low and the high, and a dot for the reading, past a mark when it's outside. The
     reading comes from the sensor its room's vocabulary uses, so an asset of the entire home has none.
   - For something in a sealed case, the page reminds you that the air inside can differ from the room's.
   - BehavesWell doesn't warn you yet when a reading leaves its range.

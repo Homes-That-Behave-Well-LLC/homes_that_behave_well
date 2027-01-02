@@ -38,6 +38,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import label_registry as lr
 
 from .asset_limits import limit_text
+from .asset_types import asset_types
 from .assets import asset_caretakers, assets
 from .authorization import linked_name
 from .concierge_profiles import KEY_GUEST, NO_PROFILE, person_key, person_of, profiles
@@ -378,11 +379,20 @@ def _home(
             posture.shown_name,
             posture.active,
         )
+    kinds = [asset_types(c) for c in (before, after)]
+    for type_id, kind in kinds[1].items():
+        was_kind = kinds[0].get(type_id)
+        result += _named(
+            "asset_type_name",
+            was_kind.shown_name if was_kind and not was_kind.removed else None,
+            kind.shown_name,
+            not kind.removed,
+        )
     return result + _concierge(before, after, KEY_GUEST, name="Guest")
 
 
 def _named(field: str, before: str | None, name: str, active: bool) -> list[dict[str, Any]]:
-    """A role or posture added (from None), renamed, or removed (to None)."""
+    """A role, posture or asset type added (from None), renamed, or removed (to None)."""
     after = name if active else None
     return [] if before == after else [change(field, before, after, name=name)]
 
@@ -481,7 +491,10 @@ def _asset(
     if new is None:
         return []
     result: list[dict[str, Any]] = []
-    for field in ("name", "type", "icon"):
+    kinds = [asset_types(c)[a.type].label if a else None for c, a in ((before, old), (after, new))]
+    if (old.type if old else None) != new.type:
+        result.append(change("asset_type", *kinds))
+    for field in ("name", "icon"):
         values = [getattr(a, field) if a else None for a in (old, new)]
         if values[0] != values[1]:
             result.append(change(f"asset_{field}", *values))

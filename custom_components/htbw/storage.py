@@ -43,6 +43,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
+from .asset_types import SECTION_ASSET_TYPES
 from .assets import SECTION_ASSETS, assets
 from .capability_catalog import SECTION_CATALOG, stored_catalog
 from .change_history import SECTION_HISTORY, change_history
@@ -206,7 +207,7 @@ def records_from_content(content: Mapping[str, Any]) -> list[PlaceRecord]:
         - set(_SECTIONS.values())
         - {SECTION_SETTINGS, SECTION_POSTURES, SECTION_CATALOG, SECTION_HOME_RESOURCES}
         - {SECTION_CONCIERGE, SECTION_PLACEMENT, SECTION_HISTORY, SECTION_ORIGINS}
-        - {SECTION_LEARNED_BEHAVIOR, SECTION_ASSETS}
+        - {SECTION_LEARNED_BEHAVIOR, SECTION_ASSETS, SECTION_ASSET_TYPES}
         - set(PERSON_SECTIONS)
     )
     if unknown:
@@ -228,7 +229,7 @@ def records_from_content(content: Mapping[str, Any]) -> list[PlaceRecord]:
     change_history(content)
     # Learned behavior (DL-248, DL-300).
     learned_behavior(content)
-    # What matters in the home (DL-322).
+    # What matters in the home, and what each of it is (DL-322, DL-329).
     assets(content)
     records: list[PlaceRecord] = []
     identities: set[str] = set()

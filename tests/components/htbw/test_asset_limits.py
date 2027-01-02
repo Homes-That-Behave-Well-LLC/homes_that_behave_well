@@ -13,7 +13,13 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 
-from custom_components.htbw.asset_limits import limit_text, limits_valid, number, standing
+from custom_components.htbw.asset_limits import (
+    compared,
+    limit_text,
+    limits_valid,
+    number,
+    standing,
+)
 from custom_components.htbw.assets import AssetError, apply_asset, assets
 from custom_components.htbw.change_history import compare
 from custom_components.htbw.websocket import (
@@ -73,6 +79,10 @@ def test_a_reading_is_compared_in_the_unit_of_its_limit() -> None:
     ]
     warm = _limit(65, 75, "°F")
     assert standing("temperature", warm, 21, "°C") == "inside"
+    # The page draws it in the limit's own unit, or not at all.
+    assert compared("temperature", warm, 21, "°C") == pytest.approx(69.8)
+    assert compared("temperature", warm, None, "°C") is None
+    assert compared("voc", _limit(None, 300, "µg/m³"), 400, "ppb") is None
     assert standing("temperature", warm, 30, "°C") == "above"
     assert standing("temperature", warm, 30, "lx") == "other_unit"
     assert standing("voc", _limit(None, 300, "µg/m³"), 400, "ppb") == "other_unit"

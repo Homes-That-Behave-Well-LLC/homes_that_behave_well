@@ -31,6 +31,7 @@ from homeassistant.helpers import selector
 
 from .asset_limits import default_unit, limit_valid, number, ordered
 from .asset_records import ERR_NOT_ALLOWED, may_change_assets
+from .asset_types import asset_types
 from .assets import DESCRIPTION_MAX, ERR_NO_ASSET, GUEST, AssetError, assets, detail_max
 from .authorization import linked_person_id
 from .conversation_agents import permitted
@@ -184,7 +185,8 @@ async def async_research_asset(
         raise AssetError(ERR_NOT_ALLOWED)
     if not may_research(hass, entry, user) or (entity_id := _task_entity(hass, entry)) is None:
         raise AssetError(ERR_RESEARCH_UNAVAILABLE)
-    if (asset := assets(household_content(entry) or {}).get(asset_id)) is None:
+    content = household_content(entry) or {}
+    if (asset := assets(content).get(asset_id)) is None:
         raise AssetError(ERR_NO_ASSET)
     known = {key: asset.details[key] for key in SENT if key in asset.details}
     if not {"maker", "model", "materials"} & set(known):
@@ -193,6 +195,7 @@ async def async_research_asset(
         f"description:{key}" for key in asset.descriptions
     }
     fields = [field for field in _ASKED if field not in held]
+    kind = asset_types(content)[asset.type].shown_name.lower()
     units = {p: default_unit(hass, p) for p in _LIMITS if p not in asset.limits}
     if not (fields or units):
         return {"suggestions": []}
@@ -204,7 +207,7 @@ async def async_research_asset(
                 hass,
                 task_name="BehavesWell asset research",
                 entity_id=entity_id,
-                instructions=_instructions(asset.type.replace("_", " "), known),
+                instructions=_instructions(kind, known),
                 structure=_structure(fields, units),
                 context=Context(user_id=user.id),
             )

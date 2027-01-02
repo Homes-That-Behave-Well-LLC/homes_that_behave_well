@@ -127,18 +127,25 @@ def _same_unit(one: str, other: str) -> bool:
     return one.replace("\u03bc", "\u00b5") == other.replace("\u03bc", "\u00b5")
 
 
+def compared(
+    purpose: str, limit: Mapping[str, Any], value: float | None, unit: str | None
+) -> float | None:
+    """A reading in the limit's own unit, or nothing when it can't be compared."""
+    if value is None or _same_unit(unit or "", limit["unit"]):
+        return value
+    converter = _CONVERTERS.get(purpose)
+    try:
+        return None if converter is None else converter.convert(value, unit, limit["unit"])
+    except HomeAssistantError:
+        return None
+
+
 def standing(purpose: str, limit: Mapping[str, Any], value: float | None, unit: str | None) -> str:
     """Where a reading is against a declared limit, without saying what follows from it."""
     if value is None:
         return UNKNOWN
-    if not _same_unit(unit or "", limit["unit"]):
-        converter = _CONVERTERS.get(purpose)
-        try:
-            if converter is None:
-                return OTHER_UNIT
-            value = converter.convert(value, unit, limit["unit"])
-        except HomeAssistantError:
-            return OTHER_UNIT
+    if (value := compared(purpose, limit, value, unit)) is None:
+        return OTHER_UNIT
     if limit["low"] is not None and value < limit["low"]:
         return BELOW
     if limit["high"] is not None and value > limit["high"]:

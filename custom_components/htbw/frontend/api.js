@@ -237,6 +237,11 @@ export function saveOperationalTrust(hass, subject, changes) {
   return hass.callWS({ type: "htbw/operational_trust/save", subject, changes });
 }
 
+// The Asset types card's own save (DL-329); resolves with the settings again.
+export function saveAssetTypes(hass, { adds, renames, retires }) {
+  return hass.callWS({ type: "htbw/settings/asset_types/save", adds, renames, retires });
+}
+
 // The Room Postures card's own save (DL-236); resolves with the settings again.
 export function savePostureSettings(hass, { adds, renames, retires }) {
   return hass.callWS({ type: "htbw/settings/postures/save", adds, renames, retires });

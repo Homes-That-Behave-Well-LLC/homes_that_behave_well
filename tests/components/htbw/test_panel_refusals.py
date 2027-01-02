@@ -50,6 +50,7 @@ COMMANDS: list[dict[str, Any]] = [
     {"type": websocket.COMMAND_SETTINGS_ROLES_GET},
     {"type": websocket.COMMAND_SETTINGS_ROLES_SAVE},
     {"type": websocket.COMMAND_SETTINGS_POSTURES_SAVE},
+    {"type": websocket.COMMAND_SETTINGS_ASSET_TYPES_SAVE},
     {"type": websocket.COMMAND_SETTINGS_HOME_SAVE, "changes": {}},
     {"type": websocket.COMMAND_CONCIERGE_GET, "person_id": None},
     {"type": websocket.COMMAND_CONCIERGE_SAVE, "person_id": None},

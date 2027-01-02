@@ -26,7 +26,7 @@ const OPERATIONS = Object.freeze(["view", "control"]);
 const NEW_KEY = "new:";
 // Material Design Icons "information-outline": an i in a circle.
 const INFO_PATH = "M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z";
-export const SETTINGS_CARDS = Object.freeze(["ai_source", "assist", "speech", "asset_labels", "roles", "permissions", "postures"]);
+export const SETTINGS_CARDS = Object.freeze(["ai_source", "assist", "speech", "roles", "permissions", "postures", "asset_types", "asset_labels"]);
 // Cards with one choice from a list: how it is held in the settings, and sent.
 const CHOICES = Object.freeze({ ai_source: "ai_source", assist: "assist_fallback", speech: "speech_to_text" });
 // Saved as one of the home's own choices, in one change.
@@ -58,6 +58,11 @@ export function postureName(posture) {
   return (posture && trimmed(posture.name)) || S.postureNames[posture.posture_id] || trimmed(posture.default_name) || S.unnamedPosture;
 }
 
+// An asset type's shown name: the household's own, else the one it started with (DL-329).
+export function assetTypeName(type) {
+  return trimmed(type.name) || STRINGS.assets.types[type.type] || S.assetTypes.unnamed;
+}
+
 // A capability's name: the catalog's own name, the same one Room Vocabulary uses, else Home
 // Assistant's name for a derived capability (DL-242), sent with the function.
 export function functionName(fn) {
@@ -75,11 +80,12 @@ function sameSet(a, b) {
   return a.length === b.length && a.every((x) => b.includes(x));
 }
 
-// --- Vocabulary cards (Roles, Room Postures): add, rename and remove by stable identifier ---
+// --- Vocabulary cards (Roles, Room Postures, Asset types): add, rename and remove by stable identifier ---
 
 const VOCABULARIES = Object.freeze({
   roles: { list: (view) => view.roles ?? [], id: (r) => r.role_id, name: settingsRoleName },
   postures: { list: (view) => view.postures ?? [], id: (p) => p.posture_id, name: postureName },
+  asset_types: { list: (view) => view.asset_types ?? [], id: (t) => t.type, name: assetTypeName },
 });
 
 // Whether a role's holders may be caretakers: the unsaved choice, else what is saved.
@@ -322,7 +328,7 @@ export function settingsDirty(view, drafts) {
   return SETTINGS_CARDS.some((card) => cardDirty(view, drafts, card));
 }
 
-const CARD_TITLES = Object.freeze({ ai_source: S.aiSource.title, assist: S.fallback.title, speech: S.speech.title, asset_labels: S.assetLabels.title, roles: S.rolesTitle, permissions: S.functionsTitle, postures: S.posturesTitle });
+const CARD_TITLES = Object.freeze({ ai_source: S.aiSource.title, assist: S.fallback.title, speech: S.speech.title, asset_labels: S.assetLabels.title, roles: S.rolesTitle, permissions: S.functionsTitle, postures: S.posturesTitle, asset_types: S.assetTypes.title });
 
 // The card's own Save and Cancel, its error and its saved confirmation.
 function cardFooter(view, drafts, card, settings, label) {
@@ -490,12 +496,20 @@ function eligibleBox(key, shown, checked, disabled) {
   return html`<label class="care-permission settings-eligible" for="${id}"><input type="checkbox" id="${id}" data-settings-eligible="${key}" data-card="roles" aria-label="${S.eligibleFor(shown)}"${checked ? html` checked` : ""}${disabled ? html` disabled` : ""}> ${S.eligible}</label>`;
 }
 
+// What the rows of a card that are not saved yet are called.
+const NEW_WORDS = Object.freeze({
+  roles: { unnamed: S.unnamed, name: S.newRoleName, note: S.newRole, discard: S.discardNewLabel },
+  postures: { unnamed: S.unnamedPosture, name: S.newPostureName, note: S.newPosture, discard: S.discardNewPostureLabel },
+  asset_types: { unnamed: S.assetTypes.unnamed, name: S.assetTypes.newName, note: S.newPosture, discard: S.assetTypes.discardLabel },
+});
+
 function newRow(add, card, busy, draft) {
   const id = `settings-${card}-new-${add.key.slice(NEW_KEY.length)}`;
   const roles = card === "roles";
-  const shown = trimmed(add.name) || (roles ? S.unnamed : S.unnamedPosture);
-  const marker = roles ? html`data-role-new="${add.key}"` : html`data-posture-new="${add.key}"`;
-  return html`<li class="settings-role" ${marker}><label class="visually-hidden" for="${id}">${roles ? S.newRoleName : S.newPostureName}</label><input type="text" id="${id}" class="care-select" maxlength="64" value="${add.name}" data-settings-new="${add.key}" data-card="${card}"${busy ? html` disabled` : ""}> <span class="subject-meta">${roles ? S.newRole : S.newPosture}</span> <button type="button" class="button outlined" data-action="settings-discard-new" data-card="${card}" data-item-key="${add.key}" aria-label="${roles ? S.discardNewLabel(shown) : S.discardNewPostureLabel(shown)}"${busy ? html` disabled` : ""}>${S.discardNew}</button>${roles ? eligibleBox(add.key, shown, Boolean(draft && draft.eligibility && draft.eligibility[add.key]), busy) : ""}</li>`;
+  const words = NEW_WORDS[card];
+  const shown = trimmed(add.name) || words.unnamed;
+  const marker = roles ? html`data-role-new="${add.key}"` : card === "postures" ? html`data-posture-new="${add.key}"` : html`data-type-new="${add.key}"`;
+  return html`<li class="settings-role" ${marker}><label class="visually-hidden" for="${id}">${words.name}</label><input type="text" id="${id}" class="care-select" maxlength="64" value="${add.name}" data-settings-new="${add.key}" data-card="${card}"${busy ? html` disabled` : ""}> <span class="subject-meta">${words.note}</span> <button type="button" class="button outlined" data-action="settings-discard-new" data-card="${card}" data-item-key="${add.key}" aria-label="${words.discard(shown)}"${busy ? html` disabled` : ""}>${S.discardNew}</button>${roles ? eligibleBox(add.key, shown, Boolean(draft && draft.eligibility && draft.eligibility[add.key]), busy) : ""}</li>`;
 }
 
 function rolesCard(view, drafts, settings) {
@@ -780,6 +794,39 @@ function posturesCard(view, drafts, settings) {
   );
 }
 
+// --- Asset types ----------------------------------------------------------------------------
+
+function assetTypeRow(type, draft, busy) {
+  const T = S.assetTypes;
+  const shown = assetTypeName(type);
+  const id = `settings-type-${type.type.replace(/[^A-Za-z0-9_-]/g, "_")}`;
+  const removing = Boolean(draft.retires[type.type]);
+  const off = busy ? html` disabled` : "";
+  const press = (kind, label, name) => html`<button type="button" class="button outlined" data-action="settings-${kind}" data-card="asset_types" data-item-id="${type.type}" aria-label="${label}"${off}>${name}</button>`;
+  const action = removing
+    ? html`<span class="subject-meta">${S.removing}</span> ${press("keep", T.keepLabel(shown), S.keepRole)}`
+    : type.required || type.assets
+      ? html`<span class="subject-meta">${type.required ? T.required : T.inUse}</span>`
+      : press("retire", T.removeLabel(shown), S.removeRole);
+  return html`<li class="settings-role" data-asset-type="${type.type}"><label class="visually-hidden" for="${id}">${T.nameFor(shown)}</label><input type="text" id="${id}" class="care-select" maxlength="64" value="${draft.renames[type.type] ?? shown}" data-settings-rename="${type.type}" data-card="asset_types"${busy || removing ? html` disabled` : ""}> ${action}<p class="subject-meta">${T.used(type.assets)}</p></li>`;
+}
+
+function assetTypesCard(view, drafts, settings) {
+  if (!view.asset_types) {
+    return "";
+  }
+  const T = S.assetTypes;
+  const draft = drafts.asset_types;
+  const busy = Boolean(settings && settings.pending);
+  const rows = [...view.asset_types.map((t) => assetTypeRow(t, draft, busy)), ...draft.adds.map((a) => newRow(a, "asset_types", busy, draft))];
+  return overviewCard(
+    "settings-asset-types-title",
+    T.title,
+    T.intro,
+    html`<ul class="care-list settings-asset-types">${rows}</ul><p><button type="button" class="button outlined" data-action="settings-add" data-card="asset_types"${busy ? html` disabled` : ""}>${T.add}</button></p>${cardFooter(view, drafts, "asset_types", settings, T.save)}`,
+  );
+}
+
 // The Settings page. `state` is the page's data state; `settings` the drafts and save state:
 // { draft: { ai_source, roles, permissions, postures }, pending: card | null, error: { card, code } | null,
 //   saved: card | null }; `form` the Home vocabulary's workspace, as a Place's Setup has.
@@ -804,7 +851,7 @@ export function renderSettings(state, { isAdmin, settings, form = null, trust = 
     {
       "operational-trust": html`${securityLevelsCard(trust, levels, { editable: true })}${rolesCard(view, drafts, settings)}${functionsCard(view, drafts, settings)}`,
       truth: energyCard(view),
-      foundation: html`${sourceCard(view, drafts, settings)}${fallbackCard(view, drafts, settings)}${speechCard(view, drafts, settings)}${assetLabelsCard(view, drafts, settings, making)}${posturesCard(view, drafts, settings)}${homeCard(view, form)}`,
+      foundation: html`${sourceCard(view, drafts, settings)}${fallbackCard(view, drafts, settings)}${speechCard(view, drafts, settings)}${posturesCard(view, drafts, settings)}${assetTypesCard(view, drafts, settings)}${assetLabelsCard(view, drafts, settings, making)}${homeCard(view, form)}`,
     },
     collapsed,
   );

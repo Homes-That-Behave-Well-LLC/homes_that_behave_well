@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { ASSET_LIST, assetChanges, assetListWith, assetReady, assetRows, assetsKey, renderAssetNew, renderAssetOverview, renderAssetSetup, renderAssetsList, suggestionDraft } from "../../custom_components/htbw/frontend/assets.js";
+import { rangePlace, ASSET_LIST, assetChanges, assetListWith, assetReady, assetRows, assetsKey, renderAssetNew, renderAssetOverview, renderAssetSetup, renderAssetsList, suggestionDraft } from "../../custom_components/htbw/frontend/assets.js";
 import { activityDetails } from "../../custom_components/htbw/frontend/activity.js";
 import { renderPersonOverview } from "../../custom_components/htbw/frontend/people.js";
 import { STRINGS } from "../../custom_components/htbw/frontend/strings.js";
@@ -104,7 +104,7 @@ const list = (more = {}) => ({
   available: true,
   can_view: true,
   can_change: true,
-  types: ["instrument", "other"],
+  types: [{ type: "instrument", name: null }, { type: "other", name: null }],
   floors: [{ floor_id: "up", name: "Upstairs" }],
   areas: [
     { area_id: "den", name: "Den", floor_id: "up" },
@@ -135,7 +135,7 @@ const piano = (more = {}) => ({
   edit: {
     trackers: [{ tracker_id: "t1", name: "Piano tag", area: "Hall" }],
     placement: { near_window: ["yes", "no"], faces: ["north", "south"], light: ["direct", "shaded"], sealed: ["yes", "no"] },
-    types: ["instrument", "other"],
+    types: [{ type: "instrument", name: null }, { type: "other", name: null }],
     areas: [{ area_id: "den", name: "Den" }, { area_id: "hall", name: "Hall" }],
     labels: [{ label_id: "art", name: "Art" }, { label_id: "asset", name: "Asset" }],
     levels: ["routine", "critical"],
@@ -475,6 +475,11 @@ test("operating conditions: each reading's range, N/A, the room's reading, and o
   const asset = piano({ limits });
   const overview = renderAssetOverview(ready(asset)).value;
   assert.ok(overview.includes("65 to 75 °F") && overview.includes("Now 78.2 °F. Above its range.") && !overview.includes(">Humidity<"));
+  assert.ok(!overview.includes("range-bar"), "nothing is drawn without a value to compare");
+  for (const page of [overview, renderAssetSetup(ready(asset)).value]) {
+    const at = page.indexOf('id="asset-limits-title"');
+    assert.ok(at > page.indexOf('data-framework-section="stewardship"') && (at < page.indexOf('data-framework-section="truth"') || !page.includes('data-framework-section="truth"')));
+  }
   const unknown = piano({ limits: [{ purpose: "humidity", low: 40, high: null, unit: "%", now: null, now_unit: null, standing: "unknown" }] });
   assert.match(renderAssetOverview(ready(unknown)).value, /at least 40 %[\s\S]*No reading in its room/);
   assert.ok(!renderAssetOverview(ready(piano())).value.includes("Environment limits"));
@@ -490,6 +495,30 @@ test("operating conditions: each reading's range, N/A, the room's reading, and o
   assert.deepEqual(change({ "na:humidity": false, "high:humidity": "55.5" }), { limits: { humidity: { low: null, high: 55.5, unit: "%" } } });
   assert.deepEqual(change({ "na:temperature": true }), { limits: { temperature: { applies: false } } });
   assert.deepEqual(assetChanges(asset, { "low:temperature": "60" }, "about"), {});
+});
+
+test("the range bar keeps the limits in place and the dot on the bar, also outside the limits", () => {
+  const at = (low, high, compared) => rangePlace({ low, high, compared });
+  assert.deepEqual(at(60, 90, 75), { from: 20, to: 80, at: 50 });
+  assert.equal(at(60, 90, 60).at, 20);
+  assert.equal(at(60, 90, 90).at, 80);
+  assert.ok(at(60, 90, 93).at > 80 && at(60, 90, 57).at < 20);
+  assert.deepEqual([at(60, 90, 900).at, at(60, 90, -900).at], [98, 2]);
+  assert.deepEqual(at(null, 300, 150), { from: 0, to: 80, at: 40 });
+  assert.deepEqual(at(40, null, 40), { from: 50, to: 100, at: 50 });
+  for (const none of [at(60, 90, null), at(60, 90, undefined), at(60, 60, 60), at(null, 0, 1), at(0, null, 1)]) assert.equal(none, null);
+  const page = renderAssetOverview(ready(piano({ limits: [{ purpose: "humidity", low: 40, high: 60, unit: "%", now: 50, now_unit: "%", compared: 50, standing: "inside" }] }))).value;
+  assert.match(page, /class="range" aria-hidden="true">[\s\S]*class="range-dot" style="inset-inline-start:50%"/);
+  assert.ok(page.includes("40 to 60 %") && page.includes("Within its range."), "the words stay");
+});
+
+test("a type shows the household's own name everywhere", () => {
+  const types = [{ type: "instrument", name: "Music <b>" }, { type: "type~1", name: "Rug" }];
+  const asset = piano({ type_name: "Music <b>", edit: { ...piano().edit, types } });
+  for (const page of [renderAssetOverview(ready(asset)).value, renderAssetSetup(ready(asset)).value]) {
+    assert.ok(page.includes("Music &lt;b&gt;") && !page.includes("Music <b>"));
+  }
+  assert.ok(renderAssetSetup(ready(asset)).value.includes(">Rug</option>"));
 });
 
 test("a suggested range fills in both values and is named and shown with its unit", () => {

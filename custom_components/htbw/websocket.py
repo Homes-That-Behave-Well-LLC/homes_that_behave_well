@@ -130,6 +130,7 @@ from .posture_control import (
 from .role_settings import (
     SettingsError,
     async_refresh_capabilities,
+    async_save_asset_types,
     async_save_postures,
     async_save_settings,
     async_settings_view,
@@ -214,6 +215,7 @@ COMMAND_CARETAKER_PERMISSIONS = "htbw/people/caretakers/permissions"
 COMMAND_SETTINGS_ROLES_GET = "htbw/settings/roles/get"
 COMMAND_SETTINGS_ROLES_SAVE = "htbw/settings/roles/save"
 COMMAND_SETTINGS_POSTURES_SAVE = "htbw/settings/postures/save"
+COMMAND_SETTINGS_ASSET_TYPES_SAVE = "htbw/settings/asset_types/save"
 COMMAND_SETTINGS_CAPABILITIES_REFRESH = "htbw/settings/capabilities/refresh"
 COMMAND_SETTINGS_HOME_SAVE = "htbw/settings/home/save"
 COMMAND_CONCIERGE_GET = "htbw/concierge/get"
@@ -293,6 +295,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_settings_roles_get,
         ws_settings_roles_save,
         ws_settings_postures_save,
+        ws_settings_asset_types_save,
         ws_settings_capabilities_refresh,
         ws_settings_home_save,
         ws_concierge_get,
@@ -1479,6 +1482,42 @@ async def ws_settings_postures_save(
         return
     try:
         await async_save_postures(
+            hass,
+            entry,
+            connection.user,
+            adds=msg["adds"],
+            renames=msg["renames"],
+            retires=msg["retires"],
+        )
+    except SettingsError as err:
+        connection.send_error(msg["id"], err.code, "This change is not available")
+        return
+    connection.send_result(msg["id"], await async_settings_view(hass, entry))
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_SETTINGS_ASSET_TYPES_SAVE,
+        probatio.Optional("adds", default=dict): {str: str},
+        probatio.Optional("renames", default=dict): {str: str},
+        probatio.Optional("retires", default=list): [str],
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_settings_asset_types_save(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Save the changes of the home's asset types on their own; returns the settings again.
+
+    Administrators only, enforced again in ``role_settings`` (DL-329).
+    """
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    try:
+        await async_save_asset_types(
             hass,
             entry,
             connection.user,

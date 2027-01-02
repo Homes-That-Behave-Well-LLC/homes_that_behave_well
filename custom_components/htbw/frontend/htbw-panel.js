@@ -43,6 +43,7 @@ import {
   saveMergedPlace,
   saveRoom,
   saveHomeResources,
+  saveAssetTypes,
   savePostureSettings,
   refreshCapabilities,
   saveSettings,
@@ -495,6 +496,12 @@ ${ENTITY_ICON_STYLE}
 .limit-boxes input { width: 84px; min-height: 40px; box-sizing: border-box; padding: 0 8px; border: 1px solid var(--divider-color); border-radius: 4px; background: var(--card-background-color); color: var(--primary-text-color); font: inherit; }
 .limit-boxes input:disabled { opacity: 0.5; }
 .limit-now:empty { display: none; }
+.range { flex: 0 0 100%; }
+.range-bar { position: relative; max-width: 320px; height: 6px; margin: 12px 0 26px; border-radius: 3px; background: var(--divider-color); }
+.range-within { position: absolute; top: 0; height: 100%; border-radius: 3px; background: var(--primary-color); opacity: 0.4; }
+.range-mark { position: absolute; top: -4px; width: 2px; height: 14px; margin-inline-start: -1px; background: var(--secondary-text-color); }
+.range-end { position: absolute; top: 12px; transform: translateX(-50%); color: var(--secondary-text-color); font-size: 12px; line-height: 16px; }
+.range-dot { position: absolute; top: -5px; width: 12px; height: 12px; margin-inline-start: -8px; border: 2px solid var(--card-background-color); border-radius: 50%; background: var(--primary-color); }
 @media (min-width: 601px) { .limit-now, .limit-now:empty { display: block; flex: 0 0 112px; } }
 .limit-unit { min-width: 52px; color: var(--secondary-text-color); }
 .limit-na { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
@@ -3472,7 +3479,7 @@ class HtbwPanel extends HTMLElement {
   }
 
   // One card's save path, for its Save button and for Save when leaving: asks first when it
-  // removes a role or a posture, then saves only that card's changes. True only when that
+  // removes a role, a posture or an asset type, then saves only that card's changes. True only when that
   // card was saved; every other card keeps its own input.
   async _saveSettingsCard(card) {
     const view = this._settingsView();
@@ -3482,7 +3489,8 @@ class HtbwPanel extends HTMLElement {
     }
     if (card !== "permissions" && !isChoice(card)) {
       const removing = removingNames(view, drafts[card], card);
-      const ask = card === "roles" ? STRINGS.settings.confirmRemove : STRINGS.settings.confirmRemovePosture;
+      const S = STRINGS.settings;
+      const ask = { roles: S.confirmRemove, postures: S.confirmRemovePosture, asset_types: S.assetTypes.confirmRemove }[card];
       if (removing.length && !(await this._confirm.ask(ask(removing)))) {
         return false;
       }
@@ -3496,6 +3504,8 @@ class HtbwPanel extends HTMLElement {
           ? await this._saveSource(payload)
           : card === "postures"
           ? await savePostureSettings(this._hass, payload)
+          : card === "asset_types"
+          ? await saveAssetTypes(this._hass, payload)
           : await this._reviewed((confirmed) =>
               saveSettings(this._hass, card === "roles" ? { ...payload, permissions: {} } : { adds: {}, renames: {}, retires: [], ...payload }, confirmed),
             );

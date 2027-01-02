@@ -2146,6 +2146,8 @@ bringing the total to 186: `../models/communication.md` and
 
 **Revised 2027-01-01 (the Assets page is one list, DL-328; Issue #222).** No new Markdown file. `decision-ledger.md` records DL-328; `../user-guide/htbw-in-home-assistant.md` and `../patterns/ui-patterns.md` follow. `../blueprint/release-1-implementation-baseline.md` is version 1.28.0.
 
+**Revised 2027-01-01 (asset types and where environment limits stand, DL-329; Issue #222).** No new Markdown file. `decision-ledger.md` records DL-329; `../contracts/stewardship-contract.md` and `../user-guide/htbw-in-home-assistant.md` follow. `../blueprint/release-1-implementation-baseline.md` is version 1.29.0.
+
 **Revised 2027-01-01 (music requests in Activity & Evidence, DL-307; Issues #234 and #254).** No new Markdown file. `decision-ledger.md` records DL-307; `../contracts/foundation-contract.md` gains four obligations; `../user-guide/htbw-in-home-assistant.md` describes them. `../blueprint/release-1-implementation-baseline.md` is version 1.07.0.
 
 **Revised 2027-01-01 (a Room's speakers together, DL-308; Issues #254, #256 and #257).** No new Markdown file. `decision-ledger.md` records DL-308; `../contracts/room-configuration-contract.md` gains four obligations and `../contracts/continuity-contract.md` one; `../user-guide/htbw-in-home-assistant.md` describes them. `../blueprint/release-1-implementation-baseline.md` is version 1.08.0.

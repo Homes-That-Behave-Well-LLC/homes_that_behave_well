@@ -145,8 +145,9 @@ export function newAssetChanges(draft) {
 
 // --- The list --------------------------------------------------------------------------------
 
-function typeName(type) {
-  return T.types[type] ?? type;
+// A type's shown name: the household's own, else the one it started with (DL-329).
+function typeName(type, name) {
+  return name || T.types[type] || type;
 }
 
 function belongsTo(asset) {
@@ -176,7 +177,7 @@ function listed(view) {
       name: asset.name,
       floor,
       place: belongsTo(asset),
-      type: typeName(asset.type),
+      type: typeName(asset.type, asset.type_name),
       limits: String(asset.limits),
     };
   });
@@ -323,7 +324,7 @@ export function renderAssetNew(state, edit = null) {
     "asset-new-title",
     T.cards.about,
     T.newIntro,
-    html`${textField("name", T.name, draft.name ?? "", off, { max: 120 })}${selectField("type", T.type, view.types.map((t) => option(t, typeName(t), type)), off)}${selectField("area_id", T.belongsTo, areaOptions(view.areas, draft.area_id ?? ""), off, T.belongsHelp)}${outcome(edit, NEW_ASSET)}<p class="care-actions"><button type="button" class="${ready ? "button accent" : "button outlined"}" data-action="asset-create"${ready ? "" : html` disabled`}>${T.create}</button> <a class="button outlined" href="${buildPath({ destination: "assets" })}" data-nav>${T.cancel}</a></p>`,
+    html`${textField("name", T.name, draft.name ?? "", off, { max: 120 })}${selectField("type", T.type, view.types.map((t) => option(t.type, typeName(t.type, t.name), type)), off)}${selectField("area_id", T.belongsTo, areaOptions(view.areas, draft.area_id ?? ""), off, T.belongsHelp)}${outcome(edit, NEW_ASSET)}<p class="care-actions"><button type="button" class="${ready ? "button accent" : "button outlined"}" data-action="asset-create"${ready ? "" : html` disabled`}>${T.create}</button> <a class="button outlined" href="${buildPath({ destination: "assets" })}" data-nav>${T.cancel}</a></p>`,
   )}</section>`;
 }
 
@@ -374,13 +375,13 @@ export function renderAssetOverview(state, { live = null, overview = null, edit 
   const area = asset.area_id && !asset.area_missing ? html`<a href="${placePath(asset.area_id)}" data-nav>${asset.area}</a>` : text(belongsTo(asset));
   const parts = {
     concierge: overviewCard("asset-told-title", C.told, "", descriptionsShown(asset), link(C.told)),
-    stewardship: rowsCard("asset-matters-title", C.matters, [...matters, ...caretakers], link(C.matters)),
-    truth: html`${rowsCard("asset-where-title", T.whereNow, whereShown(asset), link(C.about))}${rowsCard("asset-limits-title", C.limits, limitsShown(asset), link(C.limits), asset.placement.sealed === "yes" ? T.sealedNote : "")}${rowsCard("asset-details-title", C.details, Object.entries(asset.details).filter(([key]) => key !== "placement").map(([key, value]) => statusRow(T.details[key] ?? key, text(value))), link(C.details))}`,
+    stewardship: html`${rowsCard("asset-matters-title", C.matters, [...matters, ...caretakers], link(C.matters))}${rowsCard("asset-limits-title", C.limits, limitsShown(asset), link(C.limits), asset.placement.sealed === "yes" ? T.sealedNote : "")}`,
+    truth: html`${rowsCard("asset-where-title", T.whereNow, whereShown(asset), link(C.about))}${rowsCard("asset-details-title", C.details, Object.entries(asset.details).filter(([key]) => key !== "placement").map(([key, value]) => statusRow(T.details[key] ?? key, text(value))), link(C.details))}`,
     foundation: html`${rowsCard("asset-place-title", C.place, placeRows(asset, area), link(C.place))}${rowsCard(
       "asset-about-title",
       C.about,
       [
-        statusRow(T.type, text(typeName(asset.type))),
+        statusRow(T.type, text(typeName(asset.type, asset.type_name))),
         asset.labels.length ? statusRow(T.labels, text(asset.labels.map((l) => l.name).join(", "))) : "",
         statusRow(T.called, called.length ? list(called) : html`<span class="subject-meta">${T.notCalled}</span>`),
         ...device,
@@ -430,7 +431,7 @@ function aboutCard(asset, edit, off, isAdmin, making) {
     "asset-about-title",
     T.cards.about,
     "",
-    html`${textField("name", T.name, at("name"), off, { max: 120 })}${selectField("type", T.type, E.types.map((t) => option(t, typeName(t), at("type"))), off)}
+    html`${textField("name", T.name, at("name"), off, { max: 120 })}${selectField("type", T.type, E.types.map((t) => option(t.type, typeName(t.type, t.name), at("type"))), off)}
 ${labelPicker({ target: "asset", label: T.labels, chosen: at("labels"), choices: E.labels.map((l) => ({ id: l.label_id, name: l.name })), disabled: Boolean(edit?.pending), canMake: isAdmin, making })}<p class="subject-meta">${T.labelsHelp}</p>
 <div class="concierge-field"><p class="setup-label">${T.device}</p>${picker}<p class="subject-meta">${T.deviceHelp}</p></div>
 <div class="concierge-field"><p class="setup-label">${T.tracker}</p>${trackers}<p class="subject-meta">${T.trackerHelp}</p></div>${footer(asset, edit, "about", T.cards.about)}`,
@@ -525,11 +526,32 @@ function whereShown({ tracker }) {
   return [statusRow(T.byTracker, tracker.where === "room" ? html`<a href="${placePath(tracker.area_id)}" data-nav>${tracker.area}</a>` : text(said))];
 }
 
+// Where a reading is between its low and high, in percent of the bar (DL-329). The two limits
+// always stand at the same places; a reading outside them is drawn past its mark, never beyond
+// the bar. With one limit the bar starts at zero. Nothing is drawn that can't be compared.
+export function rangePlace({ low, high, compared }) {
+  if (compared === null || compared === undefined) return null;
+  const at = (value) => Math.min(98, Math.max(2, Math.round(value)));
+  if (low !== null && high !== null) {
+    return high > low ? { from: 20, to: 80, at: at(20 + (60 * (compared - low)) / (high - low)) } : null;
+  }
+  if (high !== null) return high > 0 ? { from: 0, to: 80, at: at((80 * compared) / high) } : null;
+  return low > 0 ? { from: 50, to: 100, at: at((50 * compared) / low) } : null;
+}
+
+// The words beside it say the same, so the picture is hidden from a screen reader.
+function rangeBar(limit) {
+  const place = rangePlace(limit);
+  if (!place) return "";
+  const mark = (value, at) => (value === null ? "" : html`<span class="range-mark" style="inset-inline-start:${at}%"></span><span class="range-end" style="inset-inline-start:${at}%">${value}</span>`);
+  return html`<div class="range" aria-hidden="true"><div class="range-bar"><span class="range-within" style="inset-inline-start:${place.from}%;width:${place.to - place.from}%"></span>${mark(limit.low, place.from)}${mark(limit.high, place.to)}<span class="range-dot" style="inset-inline-start:${place.at}%"></span></div></div>`;
+}
+
 function limitsShown(asset) {
   const L = T.limits;
   return asset.limits
     .filter((limit) => limit.applies !== false)
-    .map((limit) => statusRow(capabilityLabel(limit.purpose, null), html`${text(rangeText(limit))}<p class="role-status subject-meta">${limit.now === null ? "" : `${L.now(limit.now, limit.now_unit)}. `}${L.standing[limit.standing]}</p>`));
+    .map((limit) => statusRow(capabilityLabel(limit.purpose, null), html`${text(rangeText(limit))}${rangeBar(limit)}<p class="role-status subject-meta">${limit.now === null ? "" : `${L.now(limit.now, limit.now_unit)}. `}${L.standing[limit.standing]}</p>`));
 }
 
 // What using one suggestion puts in the unsaved input.
@@ -620,8 +642,8 @@ export function renderAssetSetup(state, { isAdmin = false, edit = null, making =
   const remove = overviewCard("asset-remove-title", T.cards.remove, T.removeIntro, html`${outcome(edit, "remove")}<p class="care-actions"><button type="button" class="button plain danger" data-action="asset-remove"${off}>${T.remove}</button></p>`);
   const parts = {
     concierge: descriptionsCard(asset, edit, off),
-    stewardship: mattersCard(asset, edit, off),
-    truth: html`${detailsCard(asset, edit, off)}${limitsCard(asset, edit, off)}${researchCard(asset, edit, research, off)}`,
+    stewardship: html`${mattersCard(asset, edit, off)}${limitsCard(asset, edit, off)}`,
+    truth: html`${detailsCard(asset, edit, off)}${researchCard(asset, edit, research, off)}`,
     foundation: html`${placeCard(asset, edit, off)}${aboutCard(asset, edit, off, isAdmin, making)}${remove}`,
   };
   return html`<section class="room setup" aria-label="${STRINGS.tabs.setup}">${frameworkSections("asset-setup", parts, collapsed)}</section>`;

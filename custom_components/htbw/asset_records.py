@@ -36,8 +36,9 @@ from homeassistant.helpers import floor_registry as fr
 from homeassistant.helpers import label_registry as lr
 
 from .activity import async_activity_view
-from .asset_limits import NOT_APPLICABLE, PURPOSES, default_unit, number, standing
+from .asset_limits import NOT_APPLICABLE, PURPOSES, compared, default_unit, number, standing
 from .asset_trackers import free_trackers, tracker_choices, tracker_view
+from .asset_types import asset_types, types_view
 from .assets import (
     ASSET_ID_PREFIX,
     CAPABILITY_ASSETS,
@@ -48,7 +49,6 @@ from .assets import (
     PLACEMENT,
     PRIVATE_DETAILS,
     REASONS,
-    TYPES,
     Asset,
     AssetError,
     apply_asset,
@@ -140,12 +140,13 @@ def _role(hass: HomeAssistant, household: Mapping[str, Any], user: User) -> str:
     return setup.effective_role if setup is not None else GUEST_ROLE
 
 
-def _summary(hass: HomeAssistant, asset: Asset) -> dict[str, Any]:
+def _summary(hass: HomeAssistant, household: Mapping[str, Any], asset: Asset) -> dict[str, Any]:
     area = ar.async_get(hass).async_get_area(asset.area_id) if asset.area_id else None
     return {
         "asset_id": asset.asset_id,
         "name": asset.name,
         "type": asset.type,
+        "type_name": asset_types(household)[asset.type].name,
         "icon": asset.icon,
         "area_id": asset.area_id,
         "area": area.name if area else None,
@@ -169,14 +170,14 @@ def assets_view(hass: HomeAssistant, entry: HTBWConfigEntry, user: User) -> dict
         "available": True,
         "can_view": can_view or can_change,
         "can_change": can_change,
-        "types": list(TYPES),
+        "types": types_view(household),
         "areas": _areas(hass),
         "floors": [
             {"floor_id": floor.floor_id, "name": floor.name}
             for floor in fr.async_get(hass).async_list_floors()
         ],
         "assets": sorted(
-            (_summary(hass, a) for a in held.values()),
+            (_summary(hass, household, a) for a in held.values()),
             key=lambda a: (a["name"].casefold(), a["asset_id"]),
         )
         if can_view or can_change
@@ -228,7 +229,7 @@ async def async_asset_view(
         return None
     names = person_names(hass)
     device = dr.async_get(hass).async_get(asset.device_id) if asset.device_id else None
-    view = _summary(hass, asset) | {
+    view = _summary(hass, household, asset) | {
         "description": asset.description_for(owner=can_change or role == HOUSEHOLD_ROLE),
         "details": {
             k: asset.details[k]
@@ -256,7 +257,7 @@ async def async_asset_view(
     }
     if can_change:
         view["edit"] = {
-            "types": list(TYPES),
+            "types": types_view(household),
             "areas": _areas(hass),
             "labels": [
                 {"label_id": one.label_id, "name": one.name, "icon": one.icon, "color": one.color}
@@ -365,6 +366,7 @@ def _limits(
                 **limit,
                 "now": None if value is None else round(value, 2),
                 "now_unit": unit,
+                "compared": compared(purpose, limit, value, unit),
                 "standing": standing(purpose, limit, value, unit),
             }
         )

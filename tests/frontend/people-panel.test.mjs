@@ -608,6 +608,11 @@ async function withSettings({ fail = null, answer = true } = {}) {
       { posture_id: "disrupted", name: null, default_name: "Disrupted", seeded: true, current_in: [] },
     ],
     posture_places: ["Den"],
+    asset_types: [
+      { type: "instrument", name: null, required: false, assets: 1 },
+      { type: "type~1", name: "Rug", required: false, assets: 0 },
+      { type: "other", name: null, required: true, assets: 0 },
+    ],
     home: {
       vocabulary: [{ name: "Family", capability: "calendar", targets: [{ id: "c1", label: "Family", exists: true, available: true }] }],
       capabilities: { calendar: ["c1", "c2"].map((id) => ({ id, entity_id: `calendar.${id}`, kind: "entity", domain: "calendar", label: id, in_scope: true, exists: true, available: true, labels: [] })) },
@@ -650,10 +655,16 @@ async function withSettings({ fail = null, answer = true } = {}) {
       ha.settings.catalog = { refreshed_at: "2026-12-28T10:00:00+00:00", refresh_suggested: false };
       return { refresh: { new: ["lock"], returned: [], unavailable: [], changed: [], started: ["lock"] }, ...structuredClone(ha.settings) };
     }
-    if (msg.type === "htbw/settings/roles/save" || msg.type === "htbw/settings/postures/save") {
+    if (["roles", "postures", "asset_types"].some((card) => msg.type === `htbw/settings/${card}/save`)) {
       ha.calls.push(msg);
       if (fail) {
         throw { code: fail };
+      }
+      if (msg.type.includes("asset_types")) {
+        ha.settings.asset_types = ha.settings.asset_types
+          .filter((t) => !msg.retires.includes(t.type))
+          .map((t) => (t.type in msg.renames ? { ...t, name: msg.renames[t.type] } : t));
+        return structuredClone(ha.settings);
       }
       if (msg.type.includes("postures")) {
         ha.settings.postures = ha.settings.postures
@@ -865,6 +876,27 @@ test("Settings: removing a role or a posture asks first, from Save and from Save
   await settle();
   assert.deepEqual(posture.asked, ["Remove the Disrupted posture?"]);
   assert.equal(settingsSaves(posture.ha).length, 0, "Keep posture saves nothing");
+});
+
+test("Settings: asset types are renamed, added and removed on their own card, and one in use stays", async () => {
+  const { ha, panel, html, asked } = await withSettings();
+  const page = html();
+  const order = ["settings-postures-title", "settings-asset-types-title"].map((id) => page.indexOf(`id="${id}"`));
+  assert.ok(order[0] > 0 && order[0] < order[1]);
+  const removes = (id) => html().includes(`data-action="settings-retire" data-card="asset_types" data-item-id="${id}"`);
+  assert.deepEqual(["instrument", "type~1", "other"].map(removes), [false, true, false]);
+  rename(panel, "asset_types", "instrument", "Music");
+  click(panel, { tag: "button", "data-action": "settings-add", "data-card": "asset_types" });
+  assert.match(html(), /data-type-new="new:\d+"/);
+  click(panel, { tag: "button", "data-action": "settings-retire", "data-card": "asset_types", "data-item-id": "type~1" });
+  const key = html().match(/data-type-new="(new:\d+)"/)[1];
+  panel._settingsName(Object.assign(new Element({ tag: "input", "data-settings-new": key, "data-card": "asset_types" }), { value: "Clock" }));
+  click(panel, CARD_SAVE("asset_types"));
+  await settle();
+  assert.deepEqual(asked, ["Remove the Rug type?"]);
+  assert.deepEqual(settingsSaves(ha), [{ type: "htbw/settings/asset_types/save", adds: { [key]: "Clock" }, renames: { instrument: "Music" }, retires: ["type~1"] }]);
+  assert.match(html(), /value="Music" data-settings-rename="instrument"/);
+  assert.equal(panel._settingsSources.asset_types.isDirty(), false);
 });
 
 test("Settings: a refused save is shown on its card, keeps the choices, and the page is read again", async () => {

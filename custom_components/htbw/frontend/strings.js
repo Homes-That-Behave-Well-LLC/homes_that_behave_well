@@ -604,6 +604,7 @@ export const STRINGS = Object.freeze({
       role: "Role",
       role_caretaker: "Can be a caretaker",
       posture_name: "Room Posture",
+      asset_type_name: "Asset type",
       person_role: "Role",
       minor: "Minor",
       requires_caretaker: "Needs a caretaker",
@@ -1682,6 +1683,29 @@ export const STRINGS = Object.freeze({
     discardNewPostureLabel: (name) => `Discard the new posture ${name}`,
     posturePlaces: (names) => `Used by ${names.join(", ")}.`,
     noPosturePlaces: "No Place uses Room Postures yet. Turn them on in a Place's Setup.",
+    // What an Asset can be (DL-329).
+    assetTypes: Object.freeze({
+      title: "Asset types",
+      intro: "What an asset in your home can be. Renaming a type changes it on every asset of that type.",
+      nameFor: (name) => `Name of the ${name} type`,
+      newName: "New asset type name",
+      unnamed: "New type",
+      add: "Add type",
+      used: (n) => (n ? `${n} ${n === 1 ? "asset" : "assets"}` : "No assets"),
+      inUse: "Can't be removed while an asset has it",
+      required: "Can't be removed: new assets start with it",
+      removeLabel: (name) => `Remove the ${name} type`,
+      keepLabel: (name) => `Keep the ${name} type`,
+      discardLabel: (name) => `Discard the new type ${name}`,
+      save: "Save asset types",
+      confirmRemove: (names) =>
+        Object.freeze({
+          title: names.length === 1 ? `Remove the ${names[0]} type?` : `Remove ${names.length} types?`,
+          message: `${names.join(", ")} will no longer be offered for assets.`,
+          cancel: names.length === 1 ? "Keep type" : "Keep types",
+          confirm: names.length === 1 ? "Remove type" : "Remove types",
+        }),
+    }),
     // A new AI source moves the conversation agents BehavesWell created (DL-243 clause 7).
     confirmMoveAgents: Object.freeze({
       title: "Change the home's AI source?",
@@ -1735,6 +1759,12 @@ export const STRINGS = Object.freeze({
         "A posture that's the current posture of a Place can't be removed. Change that Place's " +
         "posture first.",
       no_such_posture: "That posture no longer exists. The settings were read again.",
+      invalid_asset_types: "Every asset type needs a name of up to 64 characters.",
+      asset_type_name_taken: "Two asset types can't have the same name.",
+      asset_type_in_use: "A type that an asset has can't be removed. Give those assets another type first.",
+      asset_type_required: "This type can't be removed.",
+      no_such_asset_type: "That type no longer exists. The settings were read again.",
+      asset_types_not_saved: "The asset types couldn't be saved. Nothing changed.",
       postures_not_saved: "The Room Postures couldn't be saved. Nothing changed.",
       home_not_saved: "The home's resources couldn't be saved. Nothing changed.",
       agents_move_unconfirmed: "The AI source wasn't changed.",

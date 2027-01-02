@@ -35,6 +35,7 @@ mechanism). A save is checked in full first. Then the permissions are written to
 from __future__ import annotations
 
 import copy
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from typing import Any
@@ -42,6 +43,8 @@ from typing import Any
 from homeassistant.auth.models import User
 from homeassistant.core import HomeAssistant
 
+from .asset_types import OTHER, AssetTypeError, active_types, apply_asset_types
+from .assets import assets
 from .assist_setup import fallback_view, speech_view
 from .capability_catalog import (
     CatalogEntry,
@@ -135,6 +138,7 @@ ERR_LEARNING_NOT_SAVED = "learning_not_saved"
 # Moved, but not everything it was set up as elsewhere could be removed (DL-276).
 ERR_MOVE_INCOMPLETE = "move_incomplete"
 ERR_POSTURES_NOT_SAVED = "postures_not_saved"
+ERR_ASSET_TYPES_NOT_SAVED = "asset_types_not_saved"
 ERR_CATALOG_NOT_SAVED = "catalog_not_saved"
 # Refreshed, but the starting permissions were not saved: no role gained anything (DL-251).
 ERR_START_NOT_SAVED = "start_not_saved"
@@ -208,6 +212,7 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
         home["only_elsewhere"] = _only_elsewhere(hass, entry, home, placed, trust)
         ai_source = ai_source_view(hass, household)
         asset_labels = asset_labels_view(hass, household)
+        held_types = Counter(asset.type for asset in assets(household).values())
         fallback = fallback_view(hass, entry, household)
         speech = speech_view(hass, entry, household)
     except ValueError:
@@ -371,6 +376,16 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
         "energy": energy_view(hass, entry.runtime_data.energy),
         "ai_source": ai_source,
         "asset_labels": asset_labels,
+        # What an Asset can be (DL-329), and how many of each there are.
+        "asset_types": [
+            {
+                "type": kind.type_id,
+                "name": kind.name,
+                "required": kind.type_id == OTHER,
+                "assets": held_types[kind.type_id],
+            }
+            for kind in active_types(household)
+        ],
         # Who gets what BehavesWell doesn't recognize (DL-286).
         "assist_fallback": fallback,
         # Who turns speech into text while BehavesWell compares the voice (DL-293).
@@ -643,6 +658,41 @@ async def async_save_postures(
         raise SettingsError(err.code) from err
     except (PersonSetupError, ValueError) as err:
         raise SettingsError(ERR_POSTURES_NOT_SAVED) from err
+
+
+async def async_save_asset_types(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    user: User,
+    *,
+    adds: Mapping[str, str],
+    renames: Mapping[str, str],
+    retires: list[str],
+) -> None:
+    """Save the changes of the home's asset types (administrators only; DL-329).
+
+    A type that an Asset has is never removed. Raises ``SettingsError``.
+    """
+    _require_admin(user)
+    if entry.runtime_data.stores is None or household_content(entry) is None:
+        raise SettingsError(ERR_UNAVAILABLE)
+    at = datetime.now(UTC).isoformat()
+
+    def _apply(content: dict[str, Any]) -> None:
+        apply_asset_types(
+            content,
+            adds=adds.values(),
+            renames=renames,
+            removes=retires,
+            in_use={asset.type for asset in assets(content).values()},
+        )
+
+    try:
+        await async_commit_household(hass, entry, _apply, by=SavedBy(user.id, at))
+    except AssetTypeError as err:
+        raise SettingsError(err.code) from err
+    except (PersonSetupError, ValueError) as err:
+        raise SettingsError(ERR_ASSET_TYPES_NOT_SAVED) from err
 
 
 async def async_refresh_capabilities(

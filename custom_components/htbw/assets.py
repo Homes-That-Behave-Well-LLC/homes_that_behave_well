@@ -39,6 +39,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from .asset_limits import limits_valid, ordered
+from .asset_types import OTHER, asset_types
 from .household_roles import HOUSEHOLD_ROLE
 from .person_setup import (
     BASIS_REVOKED,
@@ -55,19 +56,6 @@ SECTION_ASSETS = "assets"
 ASSET_ID_PREFIX = "asset~"
 CAPABILITY_ASSETS = "assets"
 
-TYPES = (
-    "artwork",
-    "rare_book",
-    "collectable",
-    "instrument",
-    "furniture",
-    "electronics",
-    "appliance",
-    "home_system",
-    "infrastructure",
-    "vehicle",
-    "other",
-)
 # What is known about the thing itself, in the order it is shown.
 DETAILS = (
     "maker",
@@ -240,6 +228,7 @@ def assets(content: Mapping[str, Any]) -> dict[str, Asset]:
     stored = content.get(SECTION_ASSETS, {})
     if not isinstance(stored, dict):
         raise ValueError("Malformed assets")
+    known_types = asset_types(content)
     result: dict[str, Asset] = {}
     for asset_id, raw in stored.items():
         if (
@@ -251,7 +240,7 @@ def assets(content: Mapping[str, Any]) -> dict[str, Asset]:
             or not limits_valid(raw.get("limits", {}))
             or not isinstance(raw["name"], str)
             or not raw["name"]
-            or raw["type"] not in TYPES
+            or raw["type"] not in known_types
             or not _optional(raw["area_id"])
             or not _optional(raw["device_id"])
             or not _optional(raw.get("tracker_id"))
@@ -411,7 +400,7 @@ def apply_asset(
         asset_id = f"{ASSET_ID_PREFIX}{uuid.uuid4().hex}"
         record: dict[str, Any] = {
             "name": "",
-            "type": "other",
+            "type": OTHER,
             "area_id": None,
             "descriptions": {},
             "details": {},
@@ -431,7 +420,8 @@ def apply_asset(
     if "name" in changes:
         record["name"] = _named(content, changes["name"], asset_id)
     if "type" in changes:
-        if changes["type"] not in TYPES:
+        chosen = asset_types(content).get(changes["type"])
+        if chosen is None or chosen.removed:
             raise AssetError(ERR_INVALID)
         record["type"] = changes["type"]
     for field, valid in (("icon", _icon), ("matters", _matters)):

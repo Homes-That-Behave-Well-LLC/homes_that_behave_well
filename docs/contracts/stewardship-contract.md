@@ -198,6 +198,9 @@ They are not collapsed.
   An undeclared one must never be filled in or judged (DL-326).
 - A declared range must be compared only with the source the Asset's own Area uses for that reading. A missing reading must be
   shown as missing, never as within its range (DL-326).
+- An Asset's type must be one of the household's own list, kept by identifier. A rename must be seen on every Asset of that type,
+  and a type that an Asset has must not be removed (DL-329).
+- A picture of a reading and its declared range must not show a reading outside the range as within it (DL-329).
 - What an AI suggests about an Asset must never be saved unless a person who may change Assets uses and saves it, and must be
   shown with the source the AI gave or the statement that it gave none (DL-324).
 - Only an Asset's kind, maker, model, serial number, year and materials may be sent for research, and only when somebody asks
