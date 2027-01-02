@@ -38,6 +38,7 @@ from homeassistant.util import dt as dt_util
 
 from .activity import async_activity_view
 from .asset_care import care_view
+from .asset_custody import custody_view
 from .asset_documents import documents_seen, documents_view
 from .asset_duty import Condition, duties_view
 from .asset_duty import standing as standing_duties
@@ -202,6 +203,7 @@ def assets_view(hass: HomeAssistant, entry: HTBWConfigEntry, user: User) -> dict
                     **_summary(hass, household, a),
                     "status": status_view(entry, a.asset_id),
                     "care": _next(a),
+                    "away": custody_view(a.custody, dt_util.now().date(), full=False)["away"],
                     "documents": len(documents_seen(a.documents, full=can_change)),
                 }
                 for a in held.values()
@@ -336,6 +338,7 @@ async def async_asset_view(
         "status": status_view(entry, asset_id),
         "profile": _profile(hass, household, asset_id, can_change=can_change),
         "duties": duties_view(asset.duties, dt_util.now().date(), full=can_change),
+        "custody": custody_view(asset.custody, dt_util.now().date(), full=can_change),
         "documents": documents_view(
             asset.documents, asset.duties, root=storage_root(entry), full=can_change
         ),

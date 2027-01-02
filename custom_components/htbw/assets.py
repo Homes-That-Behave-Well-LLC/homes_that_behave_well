@@ -42,6 +42,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
+from .asset_custody import checked_in, checked_out, custody_dropped, custody_valid
 from .asset_documents import document_dropped, document_saved, documents_valid
 from .asset_duty import duties_valid, duty_dropped, duty_saved, visit_added, visit_dropped
 from .asset_limits import danger_outside, limits_valid, ordered
@@ -138,6 +139,7 @@ _FIELDS = {
     "worth",
     "duties",
     "documents",
+    "custody",
     "device_id",
     "tracker_id",
     "icon",
@@ -146,15 +148,17 @@ _FIELDS = {
     "changed",
 }
 # Added since the first Assets: an older record has none.
-_LATER = {"limits", "placement", "tracker_id", "profile", "worth", "duties", "documents"}
+_LATER = {"limits", "placement", "tracker_id", "profile", "worth", "duties", "documents", "custody"}
 _DUTY_CHANGES = {"duty", "drop_duty", "visit", "drop_visit"}
 _DOCUMENT_CHANGES = {"document", "drop_document"}
+_CUSTODY_CHANGES = {"checkin", "drop_custody"}
 _CHANGES = (_FIELDS - {"created", "changed", "duties", "documents"}) | {
     "caretakers",
     "value",
     "drop_value",
     *_DUTY_CHANGES,
     *_DOCUMENT_CHANGES,
+    *_CUSTODY_CHANGES,
 }
 
 ERR_INVALID = "invalid_asset"
@@ -164,6 +168,7 @@ ERR_NAME_TAKEN = "asset_name_taken"
 ERR_TOO_LONG = "asset_text_too_long"
 ERR_NO_ASSET = "no_such_asset"
 ERR_LIMIT_ORDER = "asset_limit_order"
+ERR_DATE_ORDER = "asset_date_order"
 ERR_LINK = "asset_link_invalid"
 ERR_DANGER_ORDER = "asset_danger_order"
 _WORTH_ERRORS = {
@@ -172,6 +177,7 @@ _WORTH_ERRORS = {
     "amount": "asset_amount_invalid",
     "long": ERR_TOO_LONG,
     "link": ERR_LINK,
+    "order": ERR_DATE_ORDER,
 }
 
 
@@ -200,6 +206,7 @@ class Asset:
     worth: Mapping[str, Any] | None
     duties: Mapping[str, Any]
     documents: Mapping[str, Any]
+    custody: Mapping[str, Any]
     device_id: str | None
     tracker_id: str | None
     icon: str | None
@@ -275,6 +282,7 @@ def assets(content: Mapping[str, Any]) -> dict[str, Asset]:
             or not worth_valid(raw.get("worth"))
             or not duties_valid(raw.get("duties", {}))
             or not documents_valid(raw.get("documents", {}))
+            or not custody_valid(raw.get("custody", {}))
             or not isinstance(raw["name"], str)
             or not raw["name"]
             or raw["type"] not in known_types
@@ -303,6 +311,7 @@ def assets(content: Mapping[str, Any]) -> dict[str, Asset]:
             raw.get("worth"),
             raw.get("duties", {}),
             raw.get("documents", {}),
+            raw.get("custody", {}),
             raw["device_id"],
             raw.get("tracker_id"),
             raw["icon"],
@@ -399,6 +408,23 @@ def _duties(
             held = visit_dropped(held, changes["drop_visit"])
         if "drop_duty" in changes:
             held = duty_dropped(held, changes["drop_duty"])
+    except WorthError as err:
+        raise AssetError(_WORTH_ERRORS.get(err.reason, ERR_INVALID)) from err
+    return held
+
+
+def _custody(
+    held: Mapping[str, Any], changes: Mapping[str, Any], actor: str, at: str
+) -> Mapping[str, Any]:
+    """Checked out, checked in again, or one period that was a mistake taken away."""
+    today = datetime.fromisoformat(at).date()
+    try:
+        if "custody" in changes:
+            held = checked_out(held, changes["custody"], today=today, actor=actor, at=at)
+        if "checkin" in changes:
+            held = checked_in(held, changes["checkin"], today=today, actor=actor, at=at)
+        if "drop_custody" in changes:
+            held = custody_dropped(held, changes["drop_custody"])
     except WorthError as err:
         raise AssetError(_WORTH_ERRORS.get(err.reason, ERR_INVALID)) from err
     return held
@@ -531,6 +557,7 @@ def apply_asset(
             "worth": None,
             "duties": {},
             "documents": {},
+            "custody": {},
             "device_id": None,
             "tracker_id": None,
             "icon": None,
@@ -577,6 +604,8 @@ def apply_asset(
         record["duties"] = _duties(record.get("duties", {}), changes, currency, actor, at)
     if not _DOCUMENT_CHANGES.isdisjoint(changes):
         record["documents"] = _documents(record, changes, stored, actor, at)
+    if not {"custody", *_CUSTODY_CHANGES}.isdisjoint(changes):
+        record["custody"] = _custody(record.get("custody", {}), changes, actor, at)
     # After the rest: it depends on where the Asset stands and what is known about it.
     if "profile" in changes:
         record["profile"] = _profile(record, changes["profile"], actor, at)

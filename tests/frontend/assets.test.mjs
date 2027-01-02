@@ -133,6 +133,7 @@ const piano = (more = {}) => ({
   worth: { about: {}, values: [], currency: "USD" },
   duties: [],
   documents: [],
+  custody: { away: null, periods: [] },
   matters: { level: "critical", reason: "household" },
   caretakers: [{ person_id: "person.alex", name: "Alex" }],
   called: [{ place: "Den", name: "Piano" }, { place: null, name: "Instruments" }],
@@ -987,4 +988,61 @@ test("a document is changed, opened and removed; a link needs no file", async ()
   panel._confirm = { ask: async () => true };
   await panel._dropRecord("document", "m1");
   assert.deepEqual(calls.at(-1).changes, { drop_document: "m1" });
+});
+
+const LOAN = { id: "c1", holder: "A Museum <b>", begin: "2026-12-01", expected: "2026-12-20", purpose: "Exhibition", closed: null };
+const BACK = { id: "c0", holder: "A Workshop", begin: "2025-01-01", expected: null, closed: { end: "2025-02-01", outcome: "returned", condition: "Cleaned" } };
+const LATE = { since: "2026-12-01", expected: "2026-12-20", late: true };
+
+test("a check-out says who has it and that it is late, never that an asset is here (DL-336)", () => {
+  const asset = piano({ custody: { away: LATE, periods: [LOAN, BACK] } });
+  const page = clear(renderAssetOverview(ready(asset)).value);
+  assert.ok(page.includes("A Museum &lt;b&gt;") && page.includes("It was due back on"));
+  assert.match(page, /readings of its room may say nothing about it now/);
+  const setup = clear(renderAssetSetup(ready(asset)).value);
+  assert.ok(setup.includes("Ended on") && setup.includes("A Workshop") && setup.includes("Condition when it came back: Cleaned"));
+  assert.ok(!setup.includes('name="f:custody:holder"') && !setup.includes('data-asset-field="f:custody:holder"'), "one check-out at a time");
+  const others = clear(renderAssetOverview(ready(piano({ edit: null, custody: { away: LATE } }))).value);
+  assert.ok(others.includes("It was due back on") && !others.includes("Who has it"));
+  const none = clear(renderAssetSetup(ready(piano())).value);
+  assert.match(none, /data-duty="unknown">Not checked out/);
+  assert.ok(none.includes("Not checked out") && none.includes("Nobody has it on a check-out."));
+  const named = activityDetails({ kind: "saved", at: "2027-01-01T12:00:00+00:00", capabilities: [], actor: { who: "you" }, changes: [{ before: null, after: "checked out", field: "asset_custody", item: "A|B|2026-12-01" }, { before: null, after: "Manual", field: "asset_document", item: "name" }] }, asset, {}).changes;
+  assert.ok(named[0].label.startsWith("A|B, ") && named[0].label.includes("2026"));
+  assert.equal(named[1].label, "name");
+});
+
+test("the list shows, sorts and filters by what is checked out (DL-336)", () => {
+  const view = list();
+  view.assets[0] = { ...view.assets[0], away: LATE };
+  view.assets[1] = { ...view.assets[1], away: { since: "2026-12-01", expected: null, late: false } };
+  assert.equal(assetRows(view, { ...ASSET_LIST, custody: "late" }).length, 1);
+  assert.equal(assetRows(view, { ...ASSET_LIST, custody: "out" }).length, 1);
+  assert.deepEqual(assetRows(view, { ...ASSET_LIST, sort: "custody" }).slice(0, 2).map((row) => row.custodyText.split(" ")[0]), ["Late", "Checked"]);
+  const page = renderAssetsList(ready(view)).value;
+  assert.ok(page.includes("Late since") && page.includes("Not checked out"));
+});
+
+test("an asset is checked out, put right, checked in and a mistake removed (DL-336)", async () => {
+  const answers = { "htbw/assets/get": piano(), "htbw/assets/save": piano({ custody: { away: LATE, periods: [LOAN] } }) };
+  const { panel, calls, page } = await open(`/assets/${PIANO}/setup`, answers);
+  type(panel, "f:custody:holder", "A Museum");
+  await panel._saveAssetCards("custody");
+  assert.match(clear(page()), /Something here isn't filled in yet/);
+  type(panel, "f:custody:begin", "2026-12-01");
+  await panel._saveAssetCards("custody");
+  assert.deepEqual(calls.at(-1).changes, { custody: { holder: "A Museum", begin: "2026-12-01" } });
+  click(panel, { "data-action": "asset-custody-edit", "data-id": "c1" });
+  assert.match(page(), /Change this check-out/);
+  assert.match(page(), /data-action="asset-save" data-card="custody"[^>]*disabled/, "nothing differs yet");
+  type(panel, "f:custody:expected", "2027-02-01");
+  await panel._saveAssetCards("custody");
+  assert.equal(calls.at(-1).changes.custody.id, "c1");
+  assert.equal(calls.at(-1).changes.custody.expected, "2027-02-01");
+  type(panel, "f:checkin:end", "2026-12-31");
+  await panel._saveAssetCards("checkin");
+  assert.deepEqual(calls.at(-1).changes, { checkin: { end: "2026-12-31" } });
+  panel._confirm = { ask: async () => true };
+  await panel._dropRecord("custody", "c1");
+  assert.deepEqual(calls.at(-1).changes, { drop_custody: "c1" });
 });

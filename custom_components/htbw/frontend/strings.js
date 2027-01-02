@@ -13,6 +13,8 @@ const PERSONAL_WORDS = Object.freeze({
     "Something that already belongs to the home or to another Person isn't listed. What everyone shares belongs to the home, in Entire Home > Setup.",
 });
 
+import { dayText } from "./days.js";
+
 export const STRINGS = Object.freeze({
   // Before a change removes access somebody has now (DL-239 clause 8).
   accessReview: Object.freeze({
@@ -577,6 +579,7 @@ export const STRINGS = Object.freeze({
       asset_duty: "Care planned",
       asset_visit: "Care",
       asset_document: "Document",
+      asset_custody: "Checked out",
       asset_weight: "How much it affects it",
       asset_hours: "Hours it can take",
       asset_care_settle: "Minutes before a reading counts",
@@ -720,8 +723,8 @@ export const STRINGS = Object.freeze({
     add: "Add Asset",
     search: "Find an asset",
     filters: "Show only",
-    columns: Object.freeze({ name: "Name", floor: "Floor", place: "Place", type: "Asset type", status: "Status", care: "Next care", documents: "Documents", limits: "Environment limits" }),
-    all: Object.freeze({ status: "All", care: "All", documents: "All", floor: "All floors", place: "All places", type: "All types", limits: "All" }),
+    columns: Object.freeze({ name: "Name", floor: "Floor", place: "Place", type: "Asset type", status: "Status", care: "Next care", documents: "Documents", custody: "Checked out", limits: "Environment limits" }),
+    all: Object.freeze({ status: "All", care: "All", documents: "All", custody: "All", floor: "All floors", place: "All places", type: "All types", limits: "All" }),
     limitsSet: Object.freeze({ some: "Set", none: "Not set" }),
     noFloor: "No floor",
     sortBy: "Sort by",
@@ -907,6 +910,39 @@ export const STRINGS = Object.freeze({
       useLabel: (name) => `Use ${name}`,
       sent: "Sends the maker, model, year, materials and asset type to your home's AI, never the serial number, price or who you are. Nothing is saved until you add it.",
     }),
+    custody: Object.freeze({
+      intro: "Who answers for it while it's away, such as a borrower, a museum, a repair shop or a carrier. It doesn't say where it is, and doesn't change whose it is or where it belongs.",
+      states: Object.freeze({ here: "Not checked out", out: "Checked out", late: "Late" }),
+      here: "Nobody has it on a check-out.",
+      since: (day) => `Checked out since ${day}.`,
+      back: (day) => `Due back on ${day}.`,
+      late: (day) => `It was due back on ${day}.`,
+      noReturn: "No day to be back.",
+      from: (day) => `from ${day}`,
+      brief: (away) => (!away ? "Not checked out" : away.late ? `Late since ${dayText(away.expected)}` : away.expected ? `Back on ${dayText(away.expected)}` : "Checked out"),
+      filter: Object.freeze({ late: "Late", out: "Checked out", none: "Not checked out" }),
+      now: "Now",
+      checkOut: "Check out",
+      checkIn: "Check in",
+      editing: "Change this check-out",
+      stopEdit: "Stop changing it",
+      fields: Object.freeze({ holder: "Who has it", begin: "From", expected: "Due back on", purpose: "Why", location: "Where they keep it", insured_by: "Who insures it meanwhile", agreement: "Agreement", condition: "Condition when it left", notes: "Notes" }),
+      checkin: Object.freeze({ end: "Ended on", outcome: "What happened", condition: "Condition when it came back", notes: "Notes on its return" }),
+      outcomes: Object.freeze({ returned: "It came back", lost: "It was lost", stolen: "It was stolen", kept: "It doesn't come back, such as sold or given away" }),
+      ended: Object.freeze({
+        returned: (day) => `back on ${day}`,
+        lost: (day) => `lost, said on ${day}`,
+        stolen: (day) => `stolen, said on ${day}`,
+        kept: (day) => `not coming back, since ${day}`,
+      }),
+      history: "Check-outs",
+      to: (holder, day) => `${holder}, ${day}`,
+      edit: "Edit",
+      editLabel: (holder, day) => `Edit the check-out to ${holder} from ${day}`,
+      dropLabel: (holder, day) => `Remove the check-out to ${holder} from ${day}`,
+      confirmDrop: Object.freeze({ title: "Remove this check-out?", message: "Use this for a mistake. To say that it came back, use Check in instead.", cancel: "Keep check-out", confirm: "Remove check-out" }),
+      statusNote: "It's checked out, so the readings of its room may say nothing about it now.",
+    }),
     documents: Object.freeze({
       intro: "Papers that belong to it, such as its manual, receipt, warranty or appraisal. A file is kept on your home's Connected Storage. Nothing is sent to an AI.",
       none: "No documents yet.",
@@ -1031,6 +1067,7 @@ export const STRINGS = Object.freeze({
       worth: "Purchase and value",
       duty: "Care and maintenance",
       document: "Documents",
+      custody: "Check-out and check-in",
       profile: "Care profile",
       limits: "Environment limits",
       told: "Descriptions",
@@ -1075,6 +1112,7 @@ export const STRINGS = Object.freeze({
     errors: Object.freeze({
       reason: "Choose why it matters.",
       incomplete: "Something here isn't filled in yet. Finish it or cancel it.",
+      asset_date_order: "These dates can't follow each other. It can't come back before it was checked out.",
       asset_link_invalid: "Give a whole web address that starts with https:// or http://, without a password in it.",
       asset_storage_unavailable: "The storage for this file isn't connected, so nothing was changed. Check the home's Connected Storage and try again.",
       asset_file_type: "That kind of file isn't accepted, or the file isn't what its name says. Use a PDF, picture, text, Word, Excel, PowerPoint or OpenDocument file.",

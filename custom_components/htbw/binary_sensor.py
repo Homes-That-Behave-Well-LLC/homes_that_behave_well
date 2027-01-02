@@ -22,10 +22,16 @@ async def async_setup_entry(
     entry: HTBWConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Add At risk and Care due for every Asset."""
+    """Add At risk, Care due and Checked out for every Asset."""
     watch: AssetWatch = entry.runtime_data.asset_watch
     async_follow_assets(
-        entry, async_add_entities, lambda one: [AssetAtRisk(watch, one), AssetCareDue(watch, one)]
+        entry,
+        async_add_entities,
+        lambda one: [
+            AssetAtRisk(watch, one),
+            AssetCareDue(watch, one),
+            AssetCheckedOut(watch, one),
+        ],
     )
 
 
@@ -84,3 +90,17 @@ class AssetCareDue(AssetEntity, BinarySensorEntity):
             "due": self._names(Condition.DUE),
             "overdue": self._names(Condition.OVERDUE),
         }
+
+
+class AssetCheckedOut(AssetEntity, BinarySensorEntity):
+    """On from its check-out to its check-in; off never says that it is here (DL-336)."""
+
+    def __init__(self, watch: AssetWatch, asset_id: str) -> None:
+        """One for each Asset."""
+        super().__init__(watch, asset_id, "asset_checked_out")
+
+    @property
+    @override
+    def is_on(self) -> bool:
+        """Whether somebody else answers for it now. Who that is stays on its page."""
+        return self.away is not None

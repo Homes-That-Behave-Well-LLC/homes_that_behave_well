@@ -23,12 +23,16 @@ async def async_setup_entry(
     entry: HTBWConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Add a status and the next care date for every Asset."""
+    """Add a status, the next care date and the day it is expected back for every Asset."""
     watch: AssetWatch = entry.runtime_data.asset_watch
     async_follow_assets(
         entry,
         async_add_entities,
-        lambda one: [AssetStatusSensor(watch, one), AssetNextCare(watch, one)],
+        lambda one: [
+            AssetStatusSensor(watch, one),
+            AssetNextCare(watch, one),
+            AssetExpectedBack(watch, one),
+        ],
     )
 
 
@@ -90,3 +94,19 @@ class AssetNextCare(AssetEntity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any]:
         """What is due then."""
         return {"care": next((one.name for one in self.duties if one.due is not None), None)}
+
+
+class AssetExpectedBack(AssetEntity, SensorEntity):
+    """The day it is expected back while it is checked out, also once that has passed (DL-336)."""
+
+    _attr_device_class = SensorDeviceClass.DATE
+
+    def __init__(self, watch: AssetWatch, asset_id: str) -> None:
+        """One for each Asset."""
+        super().__init__(watch, asset_id, "asset_expected_back")
+
+    @property
+    @override
+    def native_value(self) -> date | None:
+        """Unknown while it isn't checked out, or nobody said when."""
+        return self.away.expected if self.away is not None else None

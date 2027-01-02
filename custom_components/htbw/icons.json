@@ -11,6 +11,9 @@
       },
       "asset_next_care": {
         "default": "mdi:calendar-clock"
+      },
+      "asset_expected_back": {
+        "default": "mdi:calendar-import"
       }
     },
     "binary_sensor": {
@@ -18,6 +21,12 @@
         "default": "mdi:check-circle-outline",
         "state": {
           "on": "mdi:wrench-clock"
+        }
+      },
+      "asset_checked_out": {
+        "default": "mdi:home-outline",
+        "state": {
+          "on": "mdi:hand-extended-outline"
         }
       }
     },

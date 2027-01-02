@@ -817,6 +817,9 @@
             "name": "Care"
           }
         }
+      },
+      "asset_expected_back": {
+        "name": "Expected back"
       }
     },
     "binary_sensor": {
@@ -838,6 +841,9 @@
             "name": "Overdue"
           }
         }
+      },
+      "asset_checked_out": {
+        "name": "Checked out"
       }
     },
     "todo": {

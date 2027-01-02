@@ -46,7 +46,11 @@ function itemLabel(change, view) {
     if (change.field === "asset_value") {
       return T.worth.on(dayText(change.item));
     }
-    if (change.field === "asset_duty") {
+    if (change.field === "asset_custody") {
+      const at = change.item.lastIndexOf("|");
+      return T.custody.to(change.item.slice(0, at), dayText(change.item.slice(at + 1)));
+    }
+    if (change.field === "asset_duty" || change.field === "asset_document") {
       return change.item;
     }
     if (change.field === "asset_visit") {

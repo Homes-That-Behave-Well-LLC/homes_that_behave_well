@@ -10,6 +10,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from .asset_custody import Away
 from .asset_duty import Duty
 from .asset_status import AssetStatus, AssetWatch
 from .const import DOMAIN
@@ -39,6 +40,11 @@ class AssetEntity(Entity):
     def duties(self) -> list[Duty]:
         """Its care duties as they stand today, the soonest first."""
         return self._watch.care.get(self._asset_id, ("", []))[1]
+
+    @property
+    def away(self) -> Away | None:
+        """Since when it is checked out; None while it isn't."""
+        return self._watch.away.get(self._asset_id)
 
     @property
     @override

@@ -694,6 +694,15 @@ turn the order around. On a phone, use **Sort by**. An asset's name opens its **
   - Select **Use** for the ones you want, then **Save** on the card they filled in. Nothing else is kept.
   - It is offered to people who can change assets and whose role uses AI Conversation, when the AI source has an **AI task**
     in Home Assistant. Your AI service looks things up on the web only if that AI task is set to do so there.
+- **Check-out and check-in** records who has the asset while it's away, such as a borrower, a museum or a repair shop.
+  - Write who has it and since when, then select **Check out**. The day it's due back, the reason, who insures it and its condition
+    are optional.
+  - When it's back, fill in the day and select **Check in**. You can also say that it was lost, stolen or isn't coming back.
+  - Only you can end it. A tracker that sees the asset at home doesn't, and neither does the day it was due back.
+  - **Not checked out** means that nobody has it on a check-out. It doesn't mean that the asset is at home.
+  - Everyone who can see the asset sees that it's checked out and when it's due back. Only people who can change assets see who has it.
+  - Home Assistant gets **Checked out** and **Expected back**, so you can make your own reminder when something is late.
+  - Ask *"What is checked out?"*, *"When is the piano coming back?"* or *"Who has the piano?"*
 - **Documents** keeps papers that belong to the asset, such as its manual, receipt, warranty, appraisal or certificate.
   - Choose a **File** of up to 25 MB, or write a **link**, and say what it is. A PDF, picture, text or office file works.
   - Files are kept on your home's [Connected Storage](#external-storage-optional). Without it, you can only add links.

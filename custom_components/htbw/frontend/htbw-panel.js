@@ -79,6 +79,7 @@ import { nextActive, normalize } from "./combobox.js";
 import { changedDraft, levelsDirty, levelsPayload } from "./security-levels.js";
 import { pinReady } from "./assist-pin.js";
 import { proposalDraft, proposalText } from "./asset-profile.js";
+import { custodyDraft } from "./asset-custody.js";
 import { FILE_MAX, documentDraft } from "./asset-docs.js";
 import { dutyDraft } from "./asset-duty.js";
 import { insuranceCsv } from "./asset-worth.js";
@@ -849,6 +850,7 @@ const DROPPED = {
   duty: STRINGS.assets.duties.confirmDrop,
   visit: STRINGS.assets.duties.confirmDropVisit,
   document: STRINGS.assets.documents.confirmDrop,
+  custody: STRINGS.assets.custody.confirmDrop,
 };
 
 class HtbwPanel extends HTMLElement {
@@ -3060,6 +3062,16 @@ class HtbwPanel extends HTMLElement {
           this._draftAsset(dutyDraft(id ? duty : { ...duty, id: "" }));
           this._render();
           this._focusQuietly("#asset-duty-form", "#main-heading");
+        }
+        break;
+      }
+      case "asset-custody-edit": {
+        const period = this._currentAsset()?.custody.periods.find((one) => one.id === action.dataset.id);
+        if (period && !this._assetState()?.pending) {
+          this._asset = { ...this._assetState(), key: this._data.key, draft: draftWithout(this._assetState()?.draft, "custody") };
+          this._draftAsset(custodyDraft(period));
+          this._render();
+          this._focusQuietly("#asset-custody-form", "#main-heading");
         }
         break;
       }

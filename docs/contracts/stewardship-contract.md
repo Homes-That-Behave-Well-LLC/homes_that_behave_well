@@ -239,6 +239,12 @@ They are not collapsed.
   time it is opened (DL-335).
 - BehavesWell must delete a document's file before its record, and must refuse to remove a document or an Asset while the storage
   that holds its files isn't connected (DL-335).
+- An Asset must be checked out only by a recorded check-out and back only by a recorded check-in, one at a time; neither a tracker
+  nor a day that passes may end it (DL-336).
+- While no Custody Period is open, BehavesWell must say that an Asset isn't checked out, never that it is here (DL-336).
+- Who has an Asset must be shown and told only to those who may change Assets, and never be on an entity (DL-336).
+- Late must be worked out from the agreed day and never be recorded; lost and stolen must be recorded only as how a person said a
+  Custody Period ended (DL-336).
 - What an AI suggests about an Asset must never be saved unless a person who may change Assets uses and saves it, and must be
   shown with the source the AI gave or the statement that it gave none (DL-324).
 - Only an Asset's kind, maker, model, serial number, year and materials may be sent for research, and only when somebody asks

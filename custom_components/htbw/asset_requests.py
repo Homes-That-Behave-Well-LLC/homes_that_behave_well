@@ -7,7 +7,8 @@ cause it, "How do I look after the piano?" with what its care profile says (DL-3
 well means for anybody, and the ranges with their reasons for its caretakers, the Household role
 and whoever may change Assets. Nothing else of its record is ever said, such as its insurance
 description, a serial number or why it matters. "Where is the piano?" is answered with where its
-tracker says it is, or where it belongs without one.
+tracker says it is, or where it belongs without one. An Asset that is checked out is said to be;
+who has it only to whoever may change Assets (DL-336).
 
 It is known by its own name and by what the Rooms and the home call it. Who may hear about it is
 decided as on its page, and by each Room's or the home's own choice for it, whichever asks more.
@@ -25,6 +26,7 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.util import dt as dt_util
 
+from .asset_custody import away
 from .asset_duty import Condition, Duty, standing
 from .asset_limits import NOT_APPLICABLE, PURPOSES, WATER, limit_words
 from .asset_profile import WELL
@@ -87,6 +89,16 @@ _DUE = re.compile(
     r"^what (?:(?:care|maintenance|upkeep|asset care) (?:is|needs to be) (?:due|overdue|done)"
     r"|needs (?:care|maintenance|servicing|looking after|taking care of))"
     r"(?: now| today| soon)?$"
+)
+_AWAY = re.compile(
+    r"^(?:(?:is|are) (?P<what>.+?) (?:checked out|on loan|loaned out|lent out|signed out)"
+    r"|who (?:has|have|borrowed|took|is holding) (?P<who>.+)"
+    r"|when (?:(?:is|are) (?P<back>.+?) (?:coming|expected|supposed to (?:be|come)) back"
+    r"|(?:does|do|will|should) (?P<will>.+?) (?:come|be) back))(?: now| right now)?$"
+)
+_ALL_AWAY = re.compile(
+    r"^what(?: (?:things|assets))? (?:is|are|do we have|have we)"
+    r" (?:checked out|on loan|loaned out|lent out)(?: now| right now)?$"
 )
 # "Tuned", "tuning" and "tune" are about the same duty.
 _ENDING = re.compile(r"(?:ement|ation|tion|ion|ing|ed|es|e|s)$")
@@ -242,7 +254,14 @@ def _one(
 def _owner(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker) -> bool:
     """Whether they are told what the household keeps for itself. ``ValueError`` if unreadable."""
     setup = people_setup(household_content(entry) or {}).get(asker.person_id or "")
-    return (setup is not None and setup.effective_role == HOUSEHOLD_ROLE) or allowed(
+    return (setup is not None and setup.effective_role == HOUSEHOLD_ROLE) or _may_change(
+        hass, entry, asker
+    )
+
+
+def _may_change(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker) -> bool:
+    """Whether they may change Assets, and so see all that is recorded."""
+    return allowed(
         hass,
         entry,
         asker,
@@ -364,6 +383,42 @@ def asset_duties_text(asset: Asset, asked: str = "", *, last: bool = False) -> s
     return f"{missing}{' '.join(said)}{rest}"
 
 
+def asset_away_text(asset: Asset) -> str:
+    """That it is checked out and until when, or nothing. Who has it is never part of it."""
+    if (out := away(asset.custody)) is None:
+        return ""
+    name = sentence(the(asset.name))
+    since = f"{name} has been checked out since {_day(out.since)}"
+    if out.expected is None:
+        return f"{since}. Nobody has said when it's due back."
+    late = out.expected < dt_util.now().date()
+    return f"{since}, and {'was due' if late else 'is due'} back on {_day(out.expected)}."
+
+
+def _who_has(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, asset: Asset) -> str:
+    """Who it was checked out to, for whoever may change Assets."""
+    if not (text := asset_away_text(asset)):
+        return f"{sentence(the(asset.name))} isn't checked out."
+    if not _may_change(hass, entry, asker):
+        return f"{text} I can't tell you who has it."
+    holder = next(one["holder"] for one in asset.custody.values() if one["closed"] is None)
+    return f"{holder} has it. {text}"
+
+
+def _all_away(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker) -> Reply:
+    """Every Asset that is checked out, of those the asker may hear about."""
+    try:
+        permitted = _permitted(hass, entry, asker, _known(hass, entry))
+    except ValueError:
+        return _UNREADABLE
+    if isinstance(permitted, Reply):
+        return permitted
+    said = [text for k in permitted if (text := asset_away_text(k.asset))]
+    rest = f" And {len(said) - MAX_VALUES} more." if len(said) > MAX_VALUES else ""
+    text = " ".join(said[:MAX_VALUES]) + rest
+    return Reply(Result.ANSWERED, text or "None of the home's assets is checked out.")
+
+
 def _all_due(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker) -> Reply:
     """Every Asset's care that is due, of those the asker may hear about."""
     try:
@@ -399,6 +454,7 @@ def asset_facts(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, what:
     except ValueError:
         return _UNREADABLE
     duties = f"\nIts care duties: {asset_duties_text(asset)}" if asset.duties else ""
+    duties += f"\n{out}" if (out := asset_away_text(asset)) else ""
     return Reply(
         Result.ANSWERED,
         f"{reply.text}\nIts condition now: {asset_condition(entry, asset)}\nIts care: {care}"
@@ -428,11 +484,13 @@ async def async_where_asset(
         tracker = asset_tracker(hass, asset)
         if tracker is None or not readable(asker, tracker.entity_id):
             said.append(f"{sentence(asset.name)} {belongs or 'has no room of its own'}.")
+            said.append(asset_away_text(asset))
             continue
         said.append(await async_where(hass, sentence(the(asset.name)), tracker))
         if belongs is not None and current_room(hass, tracker) != asset.area_id:
             said.append(f"It {belongs}.")
-    return Reply(Result.ANSWERED, " ".join(said))
+        said.append(asset_away_text(asset))
+    return Reply(Result.ANSWERED, " ".join(filter(None, said)))
 
 
 async def async_asset_by_words(
@@ -444,6 +502,18 @@ async def async_asset_by_words(
         return about_asset(hass, entry, asker, found["what"])
     if _DUE.match(said):
         return _all_due(hass, entry, asker)
+    if _ALL_AWAY.match(said):
+        return _all_away(hass, entry, asker)
+    if out := _AWAY.match(said):
+        groups = out.groupdict()
+        asked = next(one for one in groups.values() if one)
+        asset = _one(hass, entry, asker, asked, part=False)
+        if isinstance(asset, Reply):
+            return asset
+        if groups["who"]:
+            return Reply(Result.ANSWERED, _who_has(hass, entry, asker, asset))
+        none = f"{sentence(the(asset.name))} isn't checked out."
+        return Reply(Result.ANSWERED, asset_away_text(asset) or none)
     last = _LAST.match(said)
     if match := last or _NEXT.match(said):
         groups = match.groupdict()

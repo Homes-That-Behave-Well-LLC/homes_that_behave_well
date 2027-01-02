@@ -33,6 +33,7 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 
 from .asset_care import Care, care_for
+from .asset_custody import Away, away
 from .asset_duty import Duty, standing
 from .asset_limits import NOT_APPLICABLE, PURPOSES, WATER, compared, number
 from .asset_strain import Status, Wear, advance, status, without_red, worst
@@ -147,6 +148,8 @@ class AssetWatch:
         self._listeners: list[Callable[[], None]] = []
         # Each Asset's name and its care duties as they stand today (DL-334).
         self.care: dict[str, tuple[str, list[Duty]]] = {}
+        # Those that are checked out (DL-336).
+        self.away: dict[str, Away] = {}
         self.found: dict[str, AssetStatus] = {}
 
     @callback
@@ -216,6 +219,7 @@ class AssetWatch:
         self.found = {} if held is None else self._read(held, home, seconds)
         today = dt_util.now().date()
         self.care = {a.asset_id: (a.name, standing(a.duties, today)) for a in (held or {}).values()}
+        self.away = {a.asset_id: out for a in (held or {}).values() if (out := away(a.custody))}
         for listener in list(self._listeners):
             listener()
 

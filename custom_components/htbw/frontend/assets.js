@@ -5,6 +5,7 @@
 
 import { activityColumn } from "./activity.js";
 import { lineShown, profileOverviewCard, profileSetupCard, whyField, whyShown } from "./asset-profile.js";
+import { custodyDiffers, custodyOverviewCard, custodySetupCard } from "./asset-custody.js";
 import { documentDiffers, documentOverviewCard, documentReady, documentSetupCard } from "./asset-docs.js";
 import { dutyDiffers, dutyOverviewCard, dutySetupCard, dutyStands } from "./asset-duty.js";
 import { worthOverviewCard, worthSetupCard } from "./asset-worth.js";
@@ -38,7 +39,7 @@ export function assetsKey(subjectId) {
 
 // --- Unsaved input ---------------------------------------------------------------------------
 
-export const ASSET_CARDS = Object.freeze(["about", "place", "details", "worth", "value", "duty", "visit", "document", "profile", "limits", "matters", "descriptions"]);
+export const ASSET_CARDS = Object.freeze(["about", "place", "details", "worth", "value", "duty", "visit", "document", "custody", "checkin", "profile", "limits", "matters", "descriptions"]);
 const CARD_OF = { area_id: "place", "detail:placement": "place", level: "matters", reason: "matters", caretakers: "matters", "why:well": "profile", "ai:well": "profile" };
 const OWN = ["danger_low", "danger_high", "weight", "hours"]; // what a limit may say beyond its low and high (DL-331)
 const LIMIT = ["low", "high", "na", "unit", ...OWN];
@@ -48,7 +49,7 @@ const MAPS = { detail: "details", placement: "placement", description: "descript
 const MAP_CARDS = { detail: "details", placement: "place", description: "descriptions", worth: "worth" };
 // What is added as one more record, as "f:<form>:<field>", and what each can't do without. Its
 // form is a card of its own, with its own Save.
-const FORMS = { value: ["date", "amount", "method"], duty: ["name"], visit: ["duty", "date"], document: ["title"] };
+const FORMS = { value: ["date", "amount", "method"], duty: ["name"], visit: ["duty", "date"], document: ["title"], custody: ["holder", "begin"], checkin: ["end"] };
 
 function cardOf(field) {
   const [kind, form] = field.split(":");
@@ -160,6 +161,9 @@ export function assetChanges(asset, draft, card = null) {
   if (changes.document && !documentDiffers(asset, changes.document)) {
     delete changes.document;
   }
+  if (changes.custody && !custodyDiffers(asset, changes.custody)) {
+    delete changes.custody;
+  }
   return changes;
 }
 
@@ -197,9 +201,9 @@ function belongsTo(asset) {
 
 // What the list shows: what was typed, the filters, and the column it is sorted by. Kept while
 // BehavesWell is open, so opening an Asset and going back changes nothing.
-export const ASSET_LIST = Object.freeze({ query: "", floor: "", place: "", type: "", status: "", care: "", documents: "", limits: "", sort: "name", down: false });
-export const ASSET_COLUMNS = Object.freeze(["name", "floor", "place", "type", "status", "care", "documents", "limits"]);
-const FILTERS = ["floor", "place", "type", "status", "care", "documents", "limits"];
+export const ASSET_LIST = Object.freeze({ query: "", floor: "", place: "", type: "", status: "", care: "", documents: "", custody: "", limits: "", sort: "name", down: false });
+export const ASSET_COLUMNS = Object.freeze(["name", "floor", "place", "type", "status", "care", "documents", "custody", "limits"]);
+const FILTERS = ["floor", "place", "type", "status", "care", "documents", "custody", "limits"];
 // Sorted by how urgent it is, not by the word.
 const STATUSES = ["red", "yellow", "unknown", "green"];
 const WORDS = ["name", "floor", "place", "type"]; // what typing looks in
@@ -219,7 +223,7 @@ function listed(view) {
     const floor = floors.get(floorId) ?? "";
     return {
       id: asset.asset_id,
-      keys: { floor: floor ? floorId : NO_FLOOR, place: asset.area_missing ? GONE : asset.area_id ?? HOME, type: asset.type, status: statusOf(asset), care: asset.care?.condition ?? "none", documents: asset.documents ? "some" : "none", limits: asset.limits ? "some" : "none" },
+      keys: { floor: floor ? floorId : NO_FLOOR, place: asset.area_missing ? GONE : asset.area_id ?? HOME, type: asset.type, status: statusOf(asset), care: asset.care?.condition ?? "none", documents: asset.documents ? "some" : "none", custody: asset.away ? (asset.away.late ? "late" : "out") : "none", limits: asset.limits ? "some" : "none" },
       name: asset.name,
       floor,
       place: belongsTo(asset),
@@ -228,6 +232,8 @@ function listed(view) {
       care: asset.care?.due ?? "",
       careText: asset.care ? dutyStands(asset.care) : T.duties.noneShort,
       documents: String(asset.documents ?? 0),
+      custody: asset.away ? asset.away.expected ?? "9999" : "",
+      custodyText: T.custody.brief(asset.away),
       limits: String(asset.limits),
     };
   });
@@ -259,7 +265,7 @@ export function assetListWith(view, shown, change) {
 
 // Only what an Asset in the list has is offered; a floor narrows the places.
 function filterField(rows, shown, key) {
-  const names = new Map(rows.filter((row) => key !== "place" || !shown.floor || row.keys.floor === shown.floor).map((row) => [row.keys[key], key === "limits" ? T.limitsSet[row.keys.limits] : key === "documents" ? T.documents.filter[row.keys.documents] : key === "care" ? T.duties.filter[row.keys.care] : row[key] || T.noFloor]));
+  const names = new Map(rows.filter((row) => key !== "place" || !shown.floor || row.keys.floor === shown.floor).map((row) => [row.keys[key], key === "limits" ? T.limitsSet[row.keys.limits] : key === "documents" ? T.documents.filter[row.keys.documents] : key === "custody" ? T.custody.filter[row.keys.custody] : key === "care" ? T.duties.filter[row.keys.care] : row[key] || T.noFloor]));
   const options = [...names].sort(([, a], [, b]) => a.localeCompare(b, undefined, { numeric: true }));
   return html`<label class="list-filter" for="asset-filter-${key}"><span>${T.columns[key]}</span><select id="asset-filter-${key}" data-assets-filter="${key}">${option("", T.all[key], shown[key])}${options.map(([id, name]) => option(id, name, shown[key]))}</select></label>`;
 }
@@ -275,7 +281,7 @@ export function renderAssetResults(view, shown = ASSET_LIST) {
   const chosen = Boolean(shown.query.trim()) || FILTERS.some((key) => shown[key]);
   const clear = chosen ? html` <button type="button" class="button outlined" data-action="asset-list-clear">${T.clearFilters}</button>` : "";
   const list = view.can_change && rows.length ? html` <button type="button" class="button outlined" data-action="asset-insurance" aria-describedby="asset-insurance-help">${T.worth.list}</button><p class="subject-meta" id="asset-insurance-help">${T.worth.listHelp}</p>` : "";
-  const line = (row) => html`<tr role="row"><th scope="row" role="rowheader"><a href="${assetPath(row.id)}" data-nav>${row.name}</a></th><td role="cell" data-label="${T.columns.floor}">${row.floor || T.noFloor}</td><td role="cell" data-label="${T.columns.place}">${row.place}</td><td role="cell" data-label="${T.columns.type}">${row.type}</td><td role="cell" data-label="${T.columns.status}">${statusPill(row.keys.status)}</td><td role="cell" data-label="${T.columns.care}"><span class="asset-status" data-duty="${row.keys.care}">${row.careText}</span></td><td role="cell" data-label="${T.columns.documents}">${row.documents}</td><td role="cell" data-label="${T.columns.limits}">${row.limits}</td></tr>`;
+  const line = (row) => html`<tr role="row"><th scope="row" role="rowheader"><a href="${assetPath(row.id)}" data-nav>${row.name}</a></th><td role="cell" data-label="${T.columns.floor}">${row.floor || T.noFloor}</td><td role="cell" data-label="${T.columns.place}">${row.place}</td><td role="cell" data-label="${T.columns.type}">${row.type}</td><td role="cell" data-label="${T.columns.status}">${statusPill(row.keys.status)}</td><td role="cell" data-label="${T.columns.care}"><span class="asset-status" data-duty="${row.keys.care}">${row.careText}</span></td><td role="cell" data-label="${T.columns.documents}">${row.documents}</td><td role="cell" data-label="${T.columns.custody}">${row.custodyText}</td><td role="cell" data-label="${T.columns.limits}">${row.limits}</td></tr>`;
   const table = rows.length
     ? html`<table class="vocabulary-table asset-table" role="table" aria-label="${STRINGS.destinations.assets}"><thead role="rowgroup"><tr role="row">${ASSET_COLUMNS.map((column) => columnHead(shown, column))}</tr></thead>${rows.map((row) => html`<tbody role="rowgroup">${line(row)}</tbody>`)}</table>`
     : "";
@@ -430,7 +436,7 @@ function statusCard(asset, edit) {
   const water = asset.water ? html`<dl class="setup-rows">${statusRow(L.water, text(new Date(asset.water.at).toLocaleString()))}${statusRow("", text(waiting ? L.waterWaiting : L.waterChecked(new Date(asset.water.checked.at).toLocaleString(), asset.water.checked.name)))}</dl>` : "";
   const button = waiting && asset.can_change ? html`<p class="subject-meta">${L.checkHelp}</p><p class="care-actions"><button type="button" class="button accent" data-action="asset-checked"${edit?.pending ? html` disabled` : ""}>${L.checked}</button></p>` : "";
   const strained = found?.reasons.some((r) => r.strain && r.why !== "water");
-  return overviewCard("asset-status-title", T.cards.status, L.intro, html`<p data-asset-status-now>${statusPill(statusOf(asset))}</p>${body}${strained ? html`<p class="subject-meta">${L.strainHelp}</p>` : ""}${water}${outcome(edit, "checked")}${button}`);
+  return overviewCard("asset-status-title", T.cards.status, L.intro, html`<p data-asset-status-now>${statusPill(statusOf(asset))}</p>${asset.custody.away ? html`<p class="subject-meta">${T.custody.statusNote}</p>` : ""}${body}${strained ? html`<p class="subject-meta">${L.strainHelp}</p>` : ""}${water}${outcome(edit, "checked")}${button}`);
 }
 
 export function renderAssetOverview(state, { live = null, overview = null, edit = null, collapsed = new Set() } = {}) {
@@ -449,7 +455,7 @@ export function renderAssetOverview(state, { live = null, overview = null, edit 
   const area = asset.area_id && !asset.area_missing ? html`<a href="${placePath(asset.area_id)}" data-nav>${asset.area}</a>` : text(belongsTo(asset));
   const parts = {
     concierge: overviewCard("asset-told-title", C.told, "", descriptionsShown(asset), link(C.told)),
-    stewardship: html`${statusCard(asset, edit)}${profileOverviewCard(asset, link(C.profile))}${dutyOverviewCard(asset, link(C.duty))}${documentOverviewCard(asset, link(C.document), edit)}${rowsCard("asset-matters-title", C.matters, [...matters, ...caretakers], link(C.matters))}${rowsCard("asset-limits-title", C.limits, limitsShown(asset), link(C.limits), asset.placement.sealed === "yes" ? T.sealedNote : "")}`,
+    stewardship: html`${statusCard(asset, edit)}${profileOverviewCard(asset, link(C.profile))}${dutyOverviewCard(asset, link(C.duty))}${documentOverviewCard(asset, link(C.document), edit)}${custodyOverviewCard(asset, link(C.custody))}${rowsCard("asset-matters-title", C.matters, [...matters, ...caretakers], link(C.matters))}${rowsCard("asset-limits-title", C.limits, limitsShown(asset), link(C.limits), asset.placement.sealed === "yes" ? T.sealedNote : "")}`,
     truth: html`${rowsCard("asset-where-title", T.whereNow, whereShown(asset), link(C.about))}${rowsCard("asset-details-title", C.details, Object.entries(asset.details).filter(([key]) => key !== "placement").map(([key, value]) => statusRow(T.details[key] ?? key, text(value))), link(C.details))}${worthOverviewCard(asset, link(C.worth))}`,
     foundation: html`${rowsCard("asset-place-title", C.place, placeRows(asset, area), link(C.place))}${rowsCard(
       "asset-about-title",
@@ -745,7 +751,7 @@ export function renderAssetSetup(state, { isAdmin = false, edit = null, making =
   const remove = overviewCard("asset-remove-title", T.cards.remove, T.removeIntro, html`${outcome(edit, "remove")}<p class="care-actions"><button type="button" class="button plain danger" data-action="asset-remove"${off}>${T.remove}</button></p>`);
   const parts = {
     concierge: descriptionsCard(asset, edit, off),
-    stewardship: html`${mattersCard(asset, edit, off)}${profileSetupCard(asset, edit, proposal)}${limitsCard(asset, edit, off)}${dutySetupCard(asset, edit, off, ideas)}${documentSetupCard(asset, edit, off)}`,
+    stewardship: html`${mattersCard(asset, edit, off)}${profileSetupCard(asset, edit, proposal)}${limitsCard(asset, edit, off)}${dutySetupCard(asset, edit, off, ideas)}${documentSetupCard(asset, edit, off)}${custodySetupCard(asset, edit, off)}`,
     truth: html`${detailsCard(asset, edit, off)}${worthSetupCard(asset, edit, off)}${researchCard(asset, edit, research, off)}`,
     foundation: html`${placeCard(asset, edit, off)}${aboutCard(asset, edit, off, isAdmin, making)}${remove}`,
   };
