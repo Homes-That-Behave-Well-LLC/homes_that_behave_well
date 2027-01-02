@@ -460,6 +460,11 @@ export function researchAsset(hass, assetId) {
   return hass.callWS({ type: "htbw/assets/research", asset_id: assetId });
 }
 
+// A care profile the home's AI proposes, or one line again after a challenge (DL-332).
+export function proposeProfile(hass, assetId, challenge = null) {
+  return hass.callWS({ type: "htbw/assets/profile", asset_id: assetId, ...(challenge ? { challenge } : {}) });
+}
+
 // Somebody checked an Asset after water (DL-331); resolves with its page again.
 export function checkedAsset(hass, assetId) {
   return hass.callWS({ type: "htbw/assets/checked", asset_id: assetId });

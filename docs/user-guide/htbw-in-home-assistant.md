@@ -664,7 +664,21 @@ turn the order around. On a phone, use **Sort by**. An asset's name opens its **
   - Carbon dioxide, pressure and noise never turn it red.
   - The times BehavesWell starts with are a starting point, not a conservator's advice. Change them if you know better.
   - BehavesWell doesn't send a message yet. You can, with an automation on **At risk**; see **In Home Assistant** below.
-- **Research this** asks your home's AI source for what is still empty: environment limits, maker,
+- **Care profile** says what doing well means for this asset, what can harm it, and why. A piano and a shelf of books need
+  different things.
+  - In **Setup**, select **Suggest a care profile** to have your home's AI source propose it. It takes a minute or two. For each
+    condition it gives a range, when it becomes dangerous, how long the asset can take it, the reason, and a source if it has
+    one. It can also say that a condition doesn't matter.
+  - Select **Use** for a line you agree with. It fills in the card it belongs to, where you can change it. Then select **Save**
+    there. Nothing else is kept.
+  - Select **Challenge** for a line you doubt, and write why, such as what a conservator or tuner told you. The AI then
+    proposes that line again.
+  - You can also write all of it yourself: what doing well means on this card, and **Why it matters** under each limit.
+  - The AI only proposes. BehavesWell watches the limits you saved, with the same rules as for every asset.
+  - Once the asset moves or its details change, the page asks you to look again. Select **It still fits** if it does. What you
+    approved stays in force until you change it.
+  - It needs the same as **Research this** below.
+- **Research this** asks your home's AI source for what is still empty: maker,
   something about the maker, model, year, materials, expected life and the Guest description. Save its maker, model or materials
   first. A serial number often helps to find the year.
   - An AI can be wrong, so check each suggestion. Each shows the source the AI gave, if any.
@@ -714,7 +728,7 @@ preferred.
 | Ask | For example |
 |---|---|
 | Where something with a tracker is | "Where is my watch?" "Where is the camera bag?" |
-| Your [assets](#assets) | "Tell me about the piano" "Where is the piano?" "What art is in the den?" |
+| Your [assets](#assets) | "Tell me about the piano" "Where is the piano?" "What art is in the den?" "How is the piano?" "Why is the piano red?" "How do I look after the piano?" |
 | What a Place's devices say now | "What's the temperature in the den?" "How is the den?" "How many shades are in the den?" |
 | Its lights, shades and other devices | "Turn on the lights" "Dim the lamps in the den to 30%" "Close the shades" "Set the thermostat to 70" |
 | A Place's Room Posture | "What posture is the den in?" "Set the den to Night" |
@@ -1134,6 +1148,9 @@ secrets, or unredacted household identifiers.
 
 - **Research this** on an asset sends its asset type, maker, model, serial number, year and materials to the AI source, and only when
   someone selects it. The asset's name, room and descriptions are not sent.
+- **Suggest a care profile** sends the same without the serial number, and what you write when you challenge a line.
+- Anyone who may see an asset can ask how it is and what doing well means for it. Its ranges and the reasons are told only to the
+  people who look after it, the Household role and people who can change assets.
 - The Integration sends nothing to a cloud service itself. If you choose a cloud AI service as the AI source,
   questions and Personal Concierge text go to that service. So do the answers BehavesWell gives it about your home, such
   as a temperature, a calendar entry, a headline or what is on a list, when it is asked in your own words. So does your preferred name, if you

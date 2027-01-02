@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { rangePlace, ASSET_LIST, assetChanges, assetListWith, assetReady, assetRows, assetsKey, renderAssetNew, renderAssetOverview, renderAssetSetup, renderAssetsList, suggestionDraft } from "../../custom_components/htbw/frontend/assets.js";
+import { proposalDraft, proposalText } from "../../custom_components/htbw/frontend/asset-profile.js";
 import { activityDetails } from "../../custom_components/htbw/frontend/activity.js";
 import { renderPersonOverview } from "../../custom_components/htbw/frontend/people.js";
 import { STRINGS } from "../../custom_components/htbw/frontend/strings.js";
@@ -211,7 +212,7 @@ test("a limit has its own danger, weight and hours, or follows the home (DL-331)
   const asset = piano({ limits: [held], edit: { ...piano().edit, care, water_applies: true } });
   const setup = (draft = {}, one = asset) => renderAssetSetup(ready(one), { edit: { draft } }).value;
   assert.ok(setup().includes(shown("The home's (Moderate)")) && setup().includes('placeholder="24"') && !/limit-more" open/.test(setup()));
-  assert.equal(count(setup(), '<details class="limit-more"'), 1, "only for a reading that can turn it red");
+  assert.equal(count(setup(), 'data-asset-field="weight:'), 1, "only for a reading that can turn it red");
   assert.match(setup({ "weight:humidity": "high" }), /limit-more" open/);
   const changes = (draft) => assetChanges(asset, draft, "limits");
   assert.deepEqual(changes({ "danger_high:humidity": "70", "weight:humidity": "high", "hours:humidity": "0.5" }), {
@@ -609,14 +610,8 @@ test("a type shows the household's own name everywhere", () => {
   assert.ok(renderAssetSetup(ready(asset)).value.includes(">Rug</option>"));
 });
 
-test("a suggested range fills in both values and is named and shown with its unit", () => {
-  const found = [{ field: "limit:humidity", value: { low: 40, high: 55, unit: "%" }, source: null }];
-  assert.deepEqual(suggestionDraft(found[0]), { "low:humidity": "40", "high:humidity": "55", "na:humidity": false, "unit:humidity": "%" });
+test("a suggestion fills in its own field", () => {
   assert.deepEqual(suggestionDraft({ field: "detail:year", value: "1918" }), { "detail:year": "1918" });
-  const able = piano({ edit: { ...piano().edit, can_research: true } });
-  const page = (draft) => renderAssetSetup(ready(able), { edit: { draft }, research: { found } }).value;
-  assert.match(page({}), /Humidity:<\/strong> 40 to 55 %[\s\S]*data-action="asset-use"/);
-  assert.match(page(suggestionDraft(found[0])), /Filled in under Environment limits/);
 });
 
 test("a changed range is named by its reading", () => {
@@ -671,4 +666,87 @@ test("what changed about its placement and tracker is named in words", () => {
   ];
   const rows = activityDetails({ kind: "saved", at: "2027-01-01T12:00:00+00:00", capabilities: [], actor: { who: "you" }, changes }, piano(), {}).changes;
   assert.deepEqual(rows.map((r) => [r.label, r.after]), [["Faces", "South"], ["Attached tracker", "Piano tag"]]);
+});
+
+const DRY = "Dry air shrinks the soundboard.";
+const DRY_LINE = { purpose: "humidity", why: DRY, source: "https://synthetic.example/rh", limit: { low: 42, high: 55, unit: "%", danger_low: 30, hours: 24, weight: "moderate" } };
+const OZONE_LINE = { purpose: "ozone", why: "Wood isn't harmed by it.", source: "javascript:alert(1)", limit: { applies: false } };
+const WELL_LINE = { purpose: "well", why: "It stays in tune <b>.", source: null };
+const CARE = { weights: ["low", "moderate", "high"], hours_max: 8760, readings: [{ purpose: "humidity", weight: "moderate", hours: 24 }] };
+const able = (more = {}) => piano({ ...more, edit: { ...piano().edit, can_research: true, care: CARE, water_applies: true } });
+
+test("a proposed line fills in its limit and why, and keeps its source only while it is unchanged (DL-332)", () => {
+  assert.match(proposalText(DRY_LINE), /Dangerous below 30 %.*about 24 hours.*soundboard/);
+  const draft = proposalDraft(DRY_LINE);
+  const saved = (more = {}) => assetChanges(able(), { ...draft, ...more }, "limits");
+  assert.deepEqual(saved(), {
+    profile: { humidity: { text: DRY, source: DRY_LINE.source, by: "ai" } },
+    limits: { humidity: { low: 42, high: 55, unit: "%", danger_low: 30, weight: "moderate", hours: 24 } },
+  });
+  assert.deepEqual(saved({ "why:humidity": "Our own words." }).profile, { humidity: { text: "Our own words.", source: null, by: "person" } });
+  assert.deepEqual(assetChanges(able(), proposalDraft(OZONE_LINE), "limits").limits, { ozone: { applies: false } });
+  assert.deepEqual(assetChanges(able(), proposalDraft(WELL_LINE), "limits"), {}, "what doing well means is saved on its own card");
+  assert.deepEqual(assetChanges(able(), proposalDraft(WELL_LINE), "profile"), { profile: { well: { text: WELL_LINE.why, source: null, by: "ai" } } });
+  const held = able({ profile: { says: { well: { text: "Old.", source: null, by: "person" } }, reviewed: { at: "2027-01-01T12:00:00+00:00", name: null }, since: [] } });
+  assert.deepEqual(assetChanges(held, { "why:well": " " }, "profile"), { profile: { well: null } });
+  assert.deepEqual(assetChanges(held, { "ai:well": { text: "x", source: null } }), {}, "a helper is never a change by itself");
+});
+
+test("a care profile is proposed only with an AI source, and each line can be used or challenged (DL-332)", () => {
+  assert.ok(!renderAssetSetup(ready(piano())).value.includes("asset-propose"));
+  const setup = (proposal = null, asset = able(), edit = null) => renderAssetSetup(ready(asset), { proposal, edit }).value;
+  assert.match(setup(), /data-action="asset-propose">Suggest a care profile/);
+  assert.match(setup(null, able({ details: { year: "1918" } })), /data-action="asset-propose" disabled/);
+  const page = setup({ lines: [DRY_LINE, OZONE_LINE, WELL_LINE], open: "humidity", objection: "" });
+  assert.ok(page.includes("Source it gave: synthetic.example") && !page.includes("javascript:") && page.includes("It stays in tune &lt;b&gt;."));
+  assert.ok(page.includes(shown("Doesn't matter for it.")));
+  assert.match(page, /data-action="asset-challenge-send" data-purpose="humidity" disabled/);
+  assert.equal(count(page, 'data-action="asset-profile-use"'), 3);
+  const used = setup({ lines: [DRY_LINE] }, able(), { draft: proposalDraft(DRY_LINE) });
+  assert.ok(used.includes("Filled in under Environment limits") && !used.includes('data-action="asset-profile-use"'));
+  assert.match(setup({ error: "research_failed", lines: [DRY_LINE] }), /role="alert"[\s\S]*data-asset-proposed="humidity"/);
+  assert.ok(setup({ lines: [DRY_LINE], none: "humidity" }).includes(shown(STRINGS.assets.profile.nothingNew)));
+});
+
+test("the Overview tells what the profile says, who reviewed it and when to look again (DL-332)", () => {
+  const profile = {
+    says: { well: { text: "It stays in tune.", source: null, by: "person" }, humidity: { text: DRY, source: DRY_LINE.source, by: "ai" }, ozone: { text: "No harm.", source: null, by: "person" } },
+    reviewed: { at: "2027-01-01T12:00:00+00:00", name: "Alex" },
+    since: ["moved"],
+  };
+  const limits = [{ purpose: "ozone", applies: false }];
+  const page = renderAssetOverview(ready(piano({ profile, limits }))).value;
+  for (const text of ["It stays in tune.", DRY, "synthetic.example", "Doesn't matter for it.", "by Alex", "somewhere else since"]) {
+    assert.ok(page.includes(shown(text)), text);
+  }
+  assert.ok(!renderAssetOverview(ready(piano())).value.includes("asset-profile-title"));
+  assert.match(renderAssetSetup(ready(able({ profile }))).value, /data-action="asset-profile-keep"/);
+  const change = { field: "asset_why", item: "leak", before: null, after: "x" };
+  const named = activityDetails({ kind: "saved", at: "2027-01-01T12:00:00+00:00", capabilities: [], actor: { who: "you" }, changes: [change, { ...change, item: "well" }] }, piano(), {}).changes;
+  assert.deepEqual(named.map((one) => one.label), [STRINGS.assets.limits.water, STRINGS.assets.profile.well]);
+});
+
+test("on the page a line is used, challenged and asked again, and a review can be confirmed (DL-332)", async () => {
+  const answers = { "htbw/assets/get": able(), "htbw/assets/save": able(), "htbw/assets/profile": { lines: [DRY_LINE, WELL_LINE] } };
+  const { panel, calls } = await open(`/assets/${PIANO}/setup`, answers);
+  const asked = () => calls.filter((call) => call.type === "htbw/assets/profile");
+  click(panel, { "data-action": "asset-propose" });
+  await settle();
+  assert.deepEqual(asked()[0], { type: "htbw/assets/profile", asset_id: PIANO });
+  click(panel, { "data-action": "asset-profile-use", "data-purpose": "humidity" });
+  assert.equal(panel._asset.draft["low:humidity"], "42");
+  click(panel, { "data-action": "asset-challenge", "data-purpose": "humidity" });
+  click(panel, { "data-action": "asset-challenge-send", "data-purpose": "humidity" });
+  assert.equal(asked().length, 1, "nothing is sent without words");
+  panel._proposal.objection = " The tuner says 45. ";
+  answers["htbw/assets/profile"] = { lines: [{ ...DRY_LINE, limit: { ...DRY_LINE.limit, low: 45 } }] };
+  click(panel, { "data-action": "asset-challenge-send", "data-purpose": "humidity" });
+  await settle();
+  assert.deepEqual(asked()[1].challenge, { purpose: "humidity", objection: "The tuner says 45.", said: proposalText(DRY_LINE) });
+  assert.deepEqual(panel._proposal.lines.map((one) => one.purpose), ["humidity", "well"]);
+  assert.equal(panel._proposal.lines[0].limit.low, 45);
+  click(panel, { "data-action": "asset-profile-keep" });
+  await settle();
+  assert.deepEqual(calls.filter((call) => call.type === "htbw/assets/save").at(-1).changes, { profile: {} });
+  assert.equal(panel._asset.draft["low:humidity"], "42", "what wasn't saved yet stays");
 });

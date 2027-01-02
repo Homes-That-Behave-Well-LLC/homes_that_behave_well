@@ -17,6 +17,7 @@ import {
   listAssets,
   removeAsset,
   checkedAsset,
+  proposeProfile,
   researchAsset,
   saveAsset,
   savePin,
@@ -73,6 +74,7 @@ import { mergeDirty, mergeEligible, mergeProblem, toggleSelection, unmergeReady 
 import { nextActive, normalize } from "./combobox.js";
 import { changedDraft, levelsDirty, levelsPayload } from "./security-levels.js";
 import { pinReady } from "./assist-pin.js";
+import { proposalDraft, proposalText } from "./asset-profile.js";
 import {
   ASSET_CARDS,
   assetChanges,
@@ -525,6 +527,7 @@ ${ENTITY_ICON_STYLE}
 .limit-more > summary { min-height: 32px; display: inline-flex; align-items: center; cursor: pointer; color: var(--primary-color); }
 .limit-more > .limit-boxes { display: flex; flex-wrap: wrap; margin: 4px 0; }
 .limit-unit { min-width: 52px; color: var(--secondary-text-color); }
+.limit-more > textarea { margin-top: 4px; }
 .limit-na { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
 .list-page { container-type: inline-size; }
 .list-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 16px; margin: 0 0 8px; }
@@ -870,6 +873,8 @@ class HtbwPanel extends HTMLElement {
     this._asset = null;
     // What the home's AI suggests about an Asset (DL-324): { key, pending, error, found }.
     this._research = null;
+    // The care profile it proposes (DL-332): { key, pending, error, lines, open, objection, none }.
+    this._proposal = null;
     // A new Home Assistant label being made: { target, name, pending, error }.
     this._making = null;
     // A Care and responsibility change in progress, or its error (WP-21, DL-231).
@@ -1215,6 +1220,7 @@ class HtbwPanel extends HTMLElement {
       this._assist = null;
       this._asset = null;
       this._research = null;
+      this._proposal = null;
       this._making = null;
       this._reset = null;
       this._form = keepForm ? this._form : null;
@@ -1836,6 +1842,7 @@ class HtbwPanel extends HTMLElement {
       making: this._making,
       assetList: this._assetList,
       research: this._research?.key === this._data.key ? this._research : null,
+      proposal: this._proposal?.key === this._data.key ? this._proposal : null,
       care: this._care,
       reset: this._reset,
       concierge: this._concierge && this._concierge.key === this._data.key ? this._concierge : null,
@@ -2942,6 +2949,33 @@ class HtbwPanel extends HTMLElement {
         }
         break;
       }
+      case "asset-propose":
+        this._proposeProfile();
+        break;
+      case "asset-profile-use": {
+        const { purpose } = action.dataset;
+        const line = this._proposal?.lines?.find((one) => one.purpose === purpose);
+        if (line) {
+          this._draftAsset(proposalDraft(line));
+          this._render();
+          this._focusQuietly(`[data-asset-proposed-used="${purpose}"]`, "#main-heading");
+        }
+        break;
+      }
+      case "asset-challenge": {
+        const { purpose } = action.dataset;
+        const open = this._proposal?.open !== purpose;
+        this._proposal = { ...this._proposal, open: open ? purpose : null, objection: "", none: null };
+        this._render();
+        this._focus(open ? `#asset-objection-${purpose}` : `[data-action="asset-challenge"][data-purpose="${purpose}"]`);
+        break;
+      }
+      case "asset-challenge-send":
+        this._proposeProfile(action.dataset.purpose);
+        break;
+      case "asset-profile-keep":
+        this._keepProfile();
+        break;
       case "asset-checked":
         this._checkedAsset();
         break;
@@ -3040,6 +3074,65 @@ class HtbwPanel extends HTMLElement {
       done({ found: (await researchAsset(this._hass, asset.asset_id)).suggestions });
     } catch (err) {
       done({ error: err?.code ?? "unknown" });
+    }
+  }
+
+  // Only a proposal: what is used goes into the page's own unsaved draft (DL-332).
+  async _proposeProfile(purpose = null) {
+    const { key } = this._data;
+    const asset = this._currentAsset();
+    const held = this._proposal?.key === key ? this._proposal : {};
+    const doubted = purpose ? held.lines?.find((one) => one.purpose === purpose) : null;
+    if (!asset || held.pending || this._assetState()?.pending || (purpose && (!doubted || !held.objection?.trim()))) {
+      return;
+    }
+    const done = (result, focus) => {
+      if (this._data.key === key) {
+        this._proposal = { key, ...result };
+        this._render();
+        this._focusQuietly(focus, "#main-heading");
+      }
+    };
+    this._proposal = { ...held, key, pending: purpose ?? true, error: null, none: null };
+    this._render();
+    try {
+      const challenge = doubted ? { purpose, objection: held.objection.trim(), said: proposalText(doubted) } : null;
+      const { lines } = await proposeProfile(this._hass, asset.asset_id, challenge);
+      if (!doubted) {
+        done({ lines }, "[data-asset-proposal]");
+      } else if (lines.length) {
+        done({ lines: held.lines.map((one) => (one.purpose === purpose ? lines[0] : one)) }, `[data-asset-proposed="${purpose}"]`);
+      } else {
+        done({ ...held, none: purpose }, `[data-asset-proposed="${purpose}"]`);
+      }
+    } catch (err) {
+      done({ ...held, error: err?.code ?? "unknown" }, "[data-asset-proposal-error]");
+    }
+  }
+
+  // Somebody looked at the profile again and it still fits: saved as their review.
+  async _keepProfile() {
+    const { key } = this._data;
+    const asset = this._currentAsset();
+    if (!asset || this._assetState()?.pending) {
+      return;
+    }
+    const draft = this._assetState()?.draft ?? {};
+    this._asset = { key, draft, pending: "profile" };
+    this._render();
+    let outcome = { saved: "profile" };
+    try {
+      const data = await saveAsset(this._hass, asset.asset_id, { profile: {} });
+      if (this._data.key === key) {
+        this._data = { key, state: { ...this._data.state, status: "ready", data } };
+      }
+    } catch (err) {
+      outcome = { error: { card: "profile", code: err?.code ?? "unknown" } };
+    }
+    if (this._data.key === key) {
+      this._asset = { key, draft, ...outcome };
+      this._render();
+      this._focusQuietly(outcome.saved ? '[data-asset-saved="profile"]' : '[data-asset-error="profile"]', "#main-heading");
     }
   }
 
@@ -4248,6 +4341,14 @@ class HtbwPanel extends HTMLElement {
     }
     if (target instanceof Element && target.matches("input[data-settings-care]")) {
       this._settingsCare(target);
+      return;
+    }
+    if (target instanceof Element && target.matches("textarea[data-asset-objection]")) {
+      this._proposal = { ...this._proposal, objection: target.value };
+      const send = this.shadowRoot.querySelector('[data-action="asset-challenge-send"]');
+      if (send) {
+        send.disabled = !target.value.trim();
+      }
       return;
     }
     if (target instanceof Element && target.matches("input[data-asset-field], textarea[data-asset-field]")) {

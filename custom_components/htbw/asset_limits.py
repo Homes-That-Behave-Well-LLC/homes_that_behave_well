@@ -140,6 +140,14 @@ def danger_outside(limit: Mapping[str, Any]) -> bool:
     )
 
 
+def limit_words(limit: Mapping[str, Any]) -> str:
+    """A range as it is said: "40 to 60 %"."""
+    low, high, unit = limit["low"], limit["high"], limit["unit"]
+    if low is None:
+        return f"up to {high:g} {unit}"
+    return f"at least {low:g} {unit}" if high is None else f"{low:g} to {high:g} {unit}"
+
+
 def limits_valid(raw: Any) -> bool:
     """Whether an Asset's stored limits are well formed."""
     return isinstance(raw, dict) and all(

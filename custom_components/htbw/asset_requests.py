@@ -2,8 +2,11 @@
 
 "Tell me about the piano" is answered with what the household wrote about it: the Owner's
 description for the Household role and for whoever may change Assets, Guest's for anybody else.
-Nothing else of its record is ever said, such as its insurance description, a serial number or why
-it matters. "Where is the piano?" is answered with where its
+"How is the piano?" and "Why is the piano red?" are answered with its status and the readings that
+cause it, "How do I look after the piano?" with what its care profile says (DL-332): what doing
+well means for anybody, and the ranges with their reasons for its caretakers, the Household role
+and whoever may change Assets. Nothing else of its record is ever said, such as its insurance
+description, a serial number or why it matters. "Where is the piano?" is answered with where its
 tracker says it is, or where it belongs without one.
 
 It is known by its own name and by what the Rooms and the home call it. Who may hear about it is
@@ -20,8 +23,11 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 
+from .asset_limits import NOT_APPLICABLE, PURPOSES, WATER, limit_words
+from .asset_profile import WELL
+from .asset_strain import Status
 from .asset_trackers import asset_tracker
-from .assets import CAPABILITY_ASSETS, Asset, assets
+from .assets import CAPABILITY_ASSETS, Asset, asset_caretakers, assets
 from .assist_requests import (
     MAX_VALUES,
     UNKNOWN,
@@ -54,6 +60,38 @@ _ABOUT = re.compile(
     r"|what (?:can you tell (?:me|us)|do you know) about|describe)"
     r"\s+(?P<what>.+?)(?:\s+please)?$"
 )
+_HOW = re.compile(
+    r"^(?:(?:how (?:is|are)) (?P<what>.+?)(?: doing| feeling)?"
+    r"|(?:is|are) (?P<fine>.+?) (?:doing (?:well|ok|okay|fine)|ok|okay|fine|all right|alright"
+    r"|healthy|safe|at risk|in (?:good|bad) (?:condition|shape))"
+    r"|why (?:is|are) (?P<why>.+?) "
+    r"(?:red|yellow|gray|grey|at risk|not (?:green|ok|okay|fine|safe)))$"
+)
+_CARE = re.compile(
+    r"^(?:(?:tell (?:me|us) )?how (?:(?:do|should|can|must) (?:i|we|you)|to) "
+    r"(?:care for|take care of|look after|protect|preserve) (?P<what>.+?)"
+    r"|what (?:does|do) (?P<needs>.+?) need(?: to (?:stay|be) (?:well|healthy|safe))?)$"
+)
+# How a reading is said aloud, where its own name isn't a word.
+_SPOKEN = {
+    "illuminance": "light",
+    "voc": "chemical vapors",
+    "pm1": "fine dust",
+    "pm25": "fine dust",
+    "pm10": "dust",
+    "airq_mold_index": "the mold index",
+    WATER: "water",
+}
+_STANDS = {
+    "outside": "{} is outside its limits",
+    "danger": "{} is past its danger limit",
+    "worn": "{} has been outside its limits for too long",
+    "recovering": "{} is good again and it's recovering",
+    "missing": "there's no reading for {}",
+    "water": "water was detected in its room",
+}
+# As many as can be listened to; its page has the rest.
+_MOST = 3
 _START = re.compile(r"^(?:the|my|our|this|that)\s+")
 _UNREADABLE = Reply(Result.REFUSED, "BehavesWell can't read its settings right now.")
 
@@ -163,14 +201,12 @@ def _listed(known: list[_Known]) -> str:
     return f"{', '.join(names[:-1])} and {names[-1]}"
 
 
-def about_asset(
-    hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, what: str, *, part: bool = False
-) -> Reply:
-    """What the household wrote about it for this asker; ``UNKNOWN`` if nothing is called that."""
+def _one(
+    hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, what: str, *, part: bool
+) -> Asset | Reply:
+    """The one Asset that is meant and may be heard about, or what to say instead."""
     try:
         hits = _find(hass, entry, asker, what, part=part)
-        content = household_content(entry) or {}
-        setup = people_setup(content).get(asker.person_id or "")
     except ValueError:
         return _UNREADABLE
     if not hits:
@@ -182,8 +218,13 @@ def about_asset(
         return Reply(
             Result.ANSWERED, f"There's {_listed(found)}. Ask about one of them by its name."
         )
-    asset = found[0].asset
-    owner = (setup is not None and setup.effective_role == HOUSEHOLD_ROLE) or allowed(
+    return found[0].asset
+
+
+def _owner(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker) -> bool:
+    """Whether they are told what the household keeps for itself. ``ValueError`` if unreadable."""
+    setup = people_setup(household_content(entry) or {}).get(asker.person_id or "")
+    return (setup is not None and setup.effective_role == HOUSEHOLD_ROLE) or allowed(
         hass,
         entry,
         asker,
@@ -192,10 +233,93 @@ def about_asset(
         resource=own_resource(CAPABILITY_ASSETS, OWNER_HOME),
         operation=OPERATION_CONTROL,
     )
+
+
+def about_asset(
+    hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, what: str, *, part: bool = False
+) -> Reply:
+    """What the household wrote about it for this asker; ``UNKNOWN`` if nothing is called that."""
+    asset = _one(hass, entry, asker, what, part=part)
+    if isinstance(asset, Reply):
+        return asset
+    try:
+        owner = _owner(hass, entry, asker)
+    except ValueError:
+        return _UNREADABLE
     if text := asset.description_for(owner=owner):
         return Reply(Result.ANSWERED, text)
     where = f", but it {belongs}" if (belongs := _belongs(hass, asset)) else ""
     return Reply(Result.ANSWERED, f"Nothing is written about {asset.name} yet{where}.")
+
+
+def _reading(purpose: str) -> str:
+    return _SPOKEN.get(purpose, purpose.replace("_", " "))
+
+
+def _says(asset: Asset, key: str) -> str:
+    """One line of its care profile as a sentence of its own, or nothing."""
+    line = (asset.profile or {"says": {}})["says"].get(key)
+    text = line["text"] if line else ""
+    return f" {text}{'' if text.endswith(('.', '!', '?')) else '.'}" if text else ""
+
+
+def asset_condition(entry: HTBWConfigEntry, asset: Asset) -> str:
+    """Its status in words, with the readings that cause it and why each matters for it."""
+    watch = entry.runtime_data.asset_watch
+    found = watch.found.get(asset.asset_id) if watch is not None else None
+    name = the(asset.name)
+    if found is None or (found.status is Status.UNKNOWN and not found.reasons):
+        return f"I can't tell how {name} is: no environment limits are set for it."
+    if found.status is Status.GREEN:
+        return f"{sentence(name)} is green. Every reading is good for it."
+    causes = [r for r in found.reasons if r.status is found.status]
+    said = [
+        sentence(_STANDS[r.why].format(_reading(r.purpose)))
+        + "."
+        + (_says(asset, r.purpose) if r.why != "missing" else "")
+        for r in causes[:_MOST]
+    ]
+    start = (
+        f"I can't tell how {name} is."
+        if found.status is Status.UNKNOWN
+        else f"{sentence(name)} is {found.status.value}."
+    )
+    rest = " Its page shows the rest." if len(causes) > _MOST else ""
+    return f"{start} {' '.join(said)}{rest}"
+
+
+def asset_care_text(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, asset: Asset) -> str:
+    """What its care profile says for this asker. ``ValueError`` if who they are can't be read."""
+    content = household_content(entry) or {}
+    well = _says(asset, WELL).strip()
+    told = _owner(hass, entry, asker) or asker.person_id in asset_caretakers(
+        content, asset.asset_id
+    )
+    lines = [
+        f"{sentence(_reading(p))}: {limit_words(asset.limits[p])}.{_says(asset, p)}"
+        for p in PURPOSES
+        if told and asset.limits.get(p, NOT_APPLICABLE) != NOT_APPLICABLE
+    ]
+    if not well and not lines:
+        return f"Nothing is written yet about how to care for {the(asset.name)}."
+    rest = ["Its page has the rest."] if len(lines) > _MOST else []
+    return " ".join([*([well] if well else []), *lines[:_MOST], *rest])
+
+
+def asset_facts(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, what: str) -> Reply:
+    """All that this asker may hear about an Asset, for the AI to answer from."""
+    reply = about_asset(hass, entry, asker, what, part=True)
+    asset = _one(hass, entry, asker, what, part=True)
+    if reply.result is not Result.ANSWERED or isinstance(asset, Reply):
+        return reply
+    try:
+        care = asset_care_text(hass, entry, asker, asset)
+    except ValueError:
+        return _UNREADABLE
+    return Reply(
+        Result.ANSWERED,
+        f"{reply.text}\nIts condition now: {asset_condition(entry, asset)}\nIts care: {care}",
+    )
 
 
 async def async_where_asset(
@@ -230,9 +354,23 @@ async def async_where_asset(
 async def async_asset_by_words(
     hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, text: str
 ) -> Reply:
-    """Answer "Tell me about" something the household keeps as an Asset, by its whole name."""
-    found = _ABOUT.match(plain(text))
-    return about_asset(hass, entry, asker, found["what"]) if found is not None else UNKNOWN
+    """Answer how an Asset is, how to care for it and what it is, by its whole name."""
+    said = plain(text)
+    if found := _ABOUT.match(said):
+        return about_asset(hass, entry, asker, found["what"])
+    how, care = _HOW.match(said), _CARE.match(said)
+    if (match := how or care) is None:
+        return UNKNOWN
+    what = next(group for group in match.groups() if group)
+    asset = _one(hass, entry, asker, what, part=False)
+    if isinstance(asset, Reply):
+        return asset
+    if how:
+        return Reply(Result.ANSWERED, asset_condition(entry, asset))
+    try:
+        return Reply(Result.ANSWERED, asset_care_text(hass, entry, asker, asset))
+    except ValueError:
+        return _UNREADABLE
 
 
 def has_assets(entry: HTBWConfigEntry) -> bool:

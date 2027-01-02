@@ -245,7 +245,7 @@ function renderAssets(route, appState, context) {
   const collapsed = context.collapsed ?? new Set();
   const content =
     currentPerspective(route).key === "setup"
-      ? renderAssetSetup(data, { isAdmin: Boolean(appState.data && appState.data.is_admin), edit, making: context.making ?? null, research: context.research ?? null, collapsed })
+      ? renderAssetSetup(data, { isAdmin: Boolean(appState.data && appState.data.is_admin), edit, making: context.making ?? null, research: context.research ?? null, proposal: context.proposal ?? null, collapsed })
       : renderAssetOverview(data, { live: context.live ?? null, overview: context.overview ?? null, edit, collapsed });
   return renderSubject(route, { subjectName: assetName(data), content });
 }

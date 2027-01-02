@@ -11,6 +11,7 @@ painting. Home Assistant may have no device for it, one, or several. It is kept 
         "descriptions": {"guest" | "owner" | "insurance": "<text>"},
         "details": {"<one of DETAILS>": "<text>"},
         "limits": {"<reading>": {"low", "high", "unit", ...} or {"applies": False}},
+        "profile": <its care profile, asset_profile.py> | null,
         "icon": "mdi:<name>" | null,
         "matters": {"level": "<level>", "reason": "<reason>"} | null,
         "device_id": "<native device>" | null,
@@ -39,6 +40,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from .asset_limits import danger_outside, limits_valid, ordered
+from .asset_profile import basis_of, profile_valid, says_valid
 from .asset_types import OTHER, asset_types
 from .household_roles import HOUSEHOLD_ROLE
 from .person_setup import (
@@ -126,6 +128,7 @@ _FIELDS = {
     "details",
     "placement",
     "limits",
+    "profile",
     "device_id",
     "tracker_id",
     "icon",
@@ -134,7 +137,7 @@ _FIELDS = {
     "changed",
 }
 # Added since the first Assets: an older record has none.
-_LATER = {"limits", "placement", "tracker_id"}
+_LATER = {"limits", "placement", "tracker_id", "profile"}
 _CHANGES = (_FIELDS - {"created", "changed"}) | {"caretakers"}
 
 ERR_INVALID = "invalid_asset"
@@ -168,6 +171,7 @@ class Asset:
     details: Mapping[str, str]
     placement: Mapping[str, str]
     limits: Mapping[str, Mapping[str, Any]]
+    profile: Mapping[str, Any] | None
     device_id: str | None
     tracker_id: str | None
     icon: str | None
@@ -239,6 +243,7 @@ def assets(content: Mapping[str, Any]) -> dict[str, Asset]:
             or not isinstance(raw, dict)
             or set(raw) | _LATER != _FIELDS
             or not limits_valid(raw.get("limits", {}))
+            or not profile_valid(raw.get("profile"))
             or not isinstance(raw["name"], str)
             or not raw["name"]
             or raw["type"] not in known_types
@@ -263,6 +268,7 @@ def assets(content: Mapping[str, Any]) -> dict[str, Asset]:
             dict(raw["details"]),
             dict(raw.get("placement", {})),
             dict(raw.get("limits", {})),
+            raw.get("profile"),
             raw["device_id"],
             raw.get("tracker_id"),
             raw["icon"],
@@ -314,6 +320,19 @@ def _limits(held: Mapping[str, Any], changes: Any) -> dict[str, Any]:
     if not all(danger_outside(limit) for limit in result.values()):
         raise AssetError(ERR_DANGER_ORDER)
     return result
+
+
+def _profile(record: Mapping[str, Any], changes: Any, actor: str, at: str) -> dict[str, Any] | None:
+    """Each named line replaced, or removed when it is None. Saving it is reviewing it."""
+    if not isinstance(changes, Mapping):
+        raise AssetError(ERR_INVALID)
+    says = {**(record.get("profile") or {"says": {}})["says"], **changes}
+    says = {key: line for key, line in says.items() if line is not None}
+    if not says_valid(says):
+        raise AssetError(ERR_INVALID)
+    if not says:
+        return None
+    return {"says": says, "reviewed": {"at": at, "actor": actor}, "basis": basis_of(record)}
 
 
 def _named(content: Mapping[str, Any], raw: Any, asset_id: str) -> str:
@@ -409,6 +428,7 @@ def apply_asset(
             "details": {},
             "placement": {},
             "limits": {},
+            "profile": None,
             "device_id": None,
             "tracker_id": None,
             "icon": None,
@@ -449,6 +469,9 @@ def apply_asset(
         record["placement"] = placed
     if "limits" in changes:
         record["limits"] = _limits(record.get("limits", {}), changes["limits"])
+    # After the rest: it depends on where the Asset stands and what is known about it.
+    if "profile" in changes:
+        record["profile"] = _profile(record, changes["profile"], actor, at)
     if "descriptions" in changes:
         record["descriptions"] = _merged(
             _descriptions(record["descriptions"]),

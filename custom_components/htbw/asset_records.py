@@ -47,6 +47,7 @@ from .asset_limits import (
     number,
     standing,
 )
+from .asset_profile import basis_of, since_review
 from .asset_status import AssetWatch, status_view
 from .asset_trackers import free_trackers, tracker_choices, tracker_view
 from .asset_types import asset_types, types_view
@@ -60,6 +61,7 @@ from .assets import (
     PLACEMENT,
     PRIVATE_DETAILS,
     REASONS,
+    SECTION_ASSETS,
     Asset,
     AssetError,
     apply_asset,
@@ -261,6 +263,7 @@ async def async_asset_view(
         "placement": dict(asset.placement),
         "limits": _limits(asset, readings),
         "status": status_view(entry, asset_id),
+        "profile": _profile(hass, household, asset_id, can_change=can_change),
         "water": _water(hass, entry, asset_id),
         # It can tell what is worth most, so a Guest isn't told.
         "matters": dict(asset.matters)
@@ -329,6 +332,24 @@ async def async_asset_view(
             hass, entry, user, f"{HISTORY_ASSET}{asset_id}", changes_assets=True
         )
     return view
+
+
+def _profile(
+    hass: HomeAssistant, household: Mapping[str, Any], asset_id: str, *, can_change: bool
+) -> dict[str, Any] | None:
+    """Its care profile, and for whoever may change it who reviewed it and what changed since."""
+    record = household[SECTION_ASSETS][asset_id]
+    if (profile := record.get("profile")) is None:
+        return None
+    reviewed = profile["reviewed"]
+    return {
+        "says": profile["says"],
+        "reviewed": {
+            "at": reviewed["at"],
+            "name": user_name(hass, reviewed["actor"]) if can_change else None,
+        },
+        "since": since_review(profile, basis_of(record)) if can_change else [],
+    }
 
 
 def _readings(

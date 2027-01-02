@@ -32,6 +32,7 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
+from .asset_proposal import async_propose_profile
 from .asset_records import (
     assets_view,
     async_asset_checked,
@@ -234,6 +235,7 @@ COMMAND_ASSETS_SAVE = "htbw/assets/save"
 COMMAND_ASSETS_REMOVE = "htbw/assets/remove"
 COMMAND_ASSETS_RESEARCH = "htbw/assets/research"
 COMMAND_ASSETS_CHECKED = "htbw/assets/checked"
+COMMAND_ASSETS_PROFILE = "htbw/assets/profile"
 COMMAND_PLACE_POSTURES_SETUP = "htbw/places/postures/setup"
 COMMAND_PLACE_POSTURE_SET = "htbw/places/postures/set"
 COMMAND_PLACE_VOLUME_SET = "htbw/places/volumes/set"
@@ -314,6 +316,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_assets_save,
         ws_assets_removal,
         ws_assets_research,
+        ws_assets_profile,
         ws_assets_checked,
         ws_room_presence_subscribe,
         ws_follow_stop,
@@ -2039,10 +2042,42 @@ async def ws_assets_research(
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
         return
     try:
-        view = await async_asset_view(hass, entry, connection.user, msg["asset_id"])
+        found = await async_research_asset(hass, entry, connection.user, msg["asset_id"])
+    except AssetError as err:
+        connection.send_error(msg["id"], err.code, "This is not available")
+        return
+    connection.send_result(msg["id"], found)
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_ASSETS_PROFILE,
+        probatio.Required("asset_id"): str,
+        # {"purpose", "objection", "said"}: ask again about one line.
+        probatio.Optional("challenge"): dict,
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.async_response
+async def ws_assets_profile(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """A care profile the home's AI proposes for an Asset; nothing is saved (DL-332)."""
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    asset_id, user = msg["asset_id"], connection.user
+    try:
+        view = await async_asset_view(hass, entry, user, asset_id)
         readings = (view or {}).get("edit", {}).get("readings", [])
-        units = {r["purpose"]: r["unit"] for r in readings}
-        found = await async_research_asset(hass, entry, connection.user, msg["asset_id"], units)
+        found = await async_propose_profile(
+            hass,
+            entry,
+            user,
+            asset_id,
+            {r["purpose"]: r["unit"] for r in readings},
+            msg.get("challenge"),
+        )
     except AssetError as err:
         connection.send_error(msg["id"], err.code, "This is not available")
         return

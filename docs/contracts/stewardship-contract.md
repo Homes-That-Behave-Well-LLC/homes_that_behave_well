@@ -212,6 +212,15 @@ They are not collapsed.
 - At Risk must be on only while the status is red (DL-331).
 - An Asset must follow the home's times and weights until it has its own (DL-331).
 - An AI must never decide an Asset's status (DL-331).
+- An Asset's care profile must say why each condition matters for that Asset, or that it doesn't, and only a person may save it
+  (DL-332).
+- A person must be able to challenge a proposed line with their own words, and the answer must again be only a proposal (DL-332).
+- A care profile must keep who reviewed it and when, and must ask for another look once the Asset is moved or its details change;
+  until then what was approved must stay in force (DL-332).
+- A source an AI gave must not stay on words a person changed (DL-332).
+- A proposal for a care profile must never send the Asset's serial number, name, Place or descriptions (DL-332).
+- The ranges of a care profile and their reasons must be told only to the Asset's caretakers, the Household role and whoever may
+  change Assets (DL-332).
 - What an AI suggests about an Asset must never be saved unless a person who may change Assets uses and saves it, and must be
   shown with the source the AI gave or the statement that it gave none (DL-324).
 - Only an Asset's kind, maker, model, serial number, year and materials may be sent for research, and only when somebody asks

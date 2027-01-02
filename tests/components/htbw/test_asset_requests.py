@@ -169,4 +169,9 @@ async def test_the_ai_is_told_what_the_household_wrote(ai: House) -> None:  # no
     assert (await ai.say("What do I need to know of that piano?")).text == "No such tool"
     await _permit(ai.sam, "assets", ["household"], [])
     await _asset(ai, descriptions={"guest": FOR_GUEST})
-    assert (await ai.say("What do I need to know of that piano?")).text == FOR_GUEST
+    assert (await ai.say("What do I need to know of that piano?")).text == (
+        f"{FOR_GUEST}\n"
+        f"Its condition now: I can't tell how the {NAME} is: "
+        "no environment limits are set for it.\n"
+        f"Its care: Nothing is written yet about how to care for the {NAME}."
+    )

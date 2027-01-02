@@ -33,6 +33,9 @@ function itemLabel(change, view) {
   }
   if (change.field.startsWith("asset_")) {
     const T = STRINGS.assets;
+    if (change.field === "asset_why") {
+      return change.item === "well" ? T.profile.well : change.item === "leak" ? T.limits.water : capabilityLabel(change.item, view);
+    }
     if (change.field === "asset_limit") {
       return capabilityLabel(change.item, view);
     }

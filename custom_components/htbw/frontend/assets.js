@@ -4,6 +4,7 @@
 // anything; whoever can't change an Asset gets no Setup to fill in.
 
 import { activityColumn } from "./activity.js";
+import { lineShown, profileOverviewCard, profileSetupCard, whyField, whyShown } from "./asset-profile.js";
 import { combobox, mdiIcon, normalize } from "./combobox.js";
 import { frameworkSections } from "./framework-section.js";
 import { subjectIcon } from "./glyphs.js";
@@ -34,17 +35,18 @@ export function assetsKey(subjectId) {
 
 // --- Unsaved input ---------------------------------------------------------------------------
 
-export const ASSET_CARDS = Object.freeze(["about", "place", "details", "limits", "matters", "descriptions"]);
-const CARD_OF = { area_id: "place", "detail:placement": "place", level: "matters", reason: "matters", caretakers: "matters" };
+export const ASSET_CARDS = Object.freeze(["about", "place", "details", "profile", "limits", "matters", "descriptions"]);
+const CARD_OF = { area_id: "place", "detail:placement": "place", level: "matters", reason: "matters", caretakers: "matters", "why:well": "profile", "ai:well": "profile" };
 const OWN = ["danger_low", "danger_high", "weight", "hours"]; // what a limit may say beyond its low and high (DL-331)
-const LIMIT = ["low", "high", "na", "unit", ...OWN]; // each followed by ":<reading>"
+const LIMIT = ["low", "high", "na", "unit", ...OWN];
+const WHY = ["why", "ai"]; // its care profile's lines: the text, and what the AI proposed (DL-332) // each followed by ":<reading>"
 const WATER = "leak";
 const MAPS = { detail: "details", placement: "placement", description: "descriptions" };
 const MAP_CARDS = { detail: "details", placement: "place", description: "descriptions" };
 
 function cardOf(field) {
   const [kind] = field.split(":");
-  return CARD_OF[field] ?? MAP_CARDS[kind] ?? (LIMIT.includes(kind) ? "limits" : "about");
+  return CARD_OF[field] ?? MAP_CARDS[kind] ?? (LIMIT.includes(kind) || WHY.includes(kind) ? "limits" : "about");
 }
 
 const limitOf = (asset, purpose) => asset.limits.find((l) => l.purpose === purpose);
@@ -79,6 +81,8 @@ function savedValue(asset, field) {
     case "weight":
     case "hours":
       return String(limitOf(asset, key)?.[kind] ?? "");
+    case "why":
+      return asset.profile?.says[key]?.text ?? "";
     case "na":
       return key === WATER ? !asset.edit.water_applies : limitOf(asset, key)?.applies === false;
     case "unit":
@@ -117,12 +121,14 @@ export function assetChanges(asset, draft, card = null) {
     return changes;
   }
   for (const [field, value] of Object.entries(draft ?? {})) {
-    if ((card && cardOf(field) !== card) || !differs(asset, field, value)) {
+    if (field.startsWith("ai:") || (card && cardOf(field) !== card) || !differs(asset, field, value)) {
       continue;
     }
     const [kind, key] = field.split(/:(.*)/s);
     if (MAPS[kind]) {
       (changes[MAPS[kind]] ??= {})[key] = tidy(value);
+    } else if (kind === "why") {
+      (changes.profile ??= {})[key] = lineShown(asset, draft, key);
     } else if (LIMIT.includes(kind)) {
       (changes.limits ??= {})[key] = limitShown(asset, draft, key);
     } else if (kind === "level" || kind === "reason") {
@@ -289,7 +295,7 @@ const crumbs = (name) => html`<nav class="breadcrumbs" aria-label="${STRINGS.bre
 
 // --- Fields ---------------------------------------------------------------------------------
 
-const domId = (field) => `asset-${field.replace(/[^A-Za-z0-9_-]/g, "-")}`;
+export const domId = (field) => `asset-${field.replace(/[^A-Za-z0-9_-]/g, "-")}`;
 const option = (value, name, chosen) => html`<option value="${value}"${value === chosen ? html` selected` : ""}>${name}</option>`;
 
 function textField(field, label, value, off, { max = 200 } = {}) {
@@ -314,7 +320,7 @@ function outcome(state, card) {
   return state?.saved === card ? html`<p class="success" role="status" tabindex="-1" data-asset-saved="${card}">${T.saved}</p>` : "";
 }
 
-function footer(asset, state, card, title) {
+export function footer(asset, state, card, title) {
   const changes = assetChanges(asset, state?.draft, card);
   const busy = Boolean(state?.pending);
   const ready = assetReady(changes) && !busy;
@@ -381,7 +387,7 @@ function descriptionsShown(asset) {
 function statusCard(asset, edit) {
   const L = T.status;
   const found = asset.status;
-  const say = (r) => html`<li>${L.why[r.why](capabilityLabel(r.purpose, null))}${r.strain && r.why !== "water" ? html` <span class="subject-meta">${L.strain(r.strain)}</span>` : ""}</li>`;
+  const say = (r) => html`<li>${L.why[r.why](capabilityLabel(r.purpose, null))}${r.strain && r.why !== "water" ? html` <span class="subject-meta">${L.strain(r.strain)}</span>` : ""}${r.why !== "missing" && whyShown(asset, r.purpose) ? html`<p class="subject-meta">${whyShown(asset, r.purpose)}</p>` : ""}</li>`;
   const limits = asset.limits.some((limit) => limit.applies !== false);
   const body = !found
     ? html`<p>${L.noStatus}</p>`
@@ -411,7 +417,7 @@ export function renderAssetOverview(state, { live = null, overview = null, edit 
   const area = asset.area_id && !asset.area_missing ? html`<a href="${placePath(asset.area_id)}" data-nav>${asset.area}</a>` : text(belongsTo(asset));
   const parts = {
     concierge: overviewCard("asset-told-title", C.told, "", descriptionsShown(asset), link(C.told)),
-    stewardship: html`${statusCard(asset, edit)}${rowsCard("asset-matters-title", C.matters, [...matters, ...caretakers], link(C.matters))}${rowsCard("asset-limits-title", C.limits, limitsShown(asset), link(C.limits), asset.placement.sealed === "yes" ? T.sealedNote : "")}`,
+    stewardship: html`${statusCard(asset, edit)}${profileOverviewCard(asset, link(C.profile))}${rowsCard("asset-matters-title", C.matters, [...matters, ...caretakers], link(C.matters))}${rowsCard("asset-limits-title", C.limits, limitsShown(asset), link(C.limits), asset.placement.sealed === "yes" ? T.sealedNote : "")}`,
     truth: html`${rowsCard("asset-where-title", T.whereNow, whereShown(asset), link(C.about))}${rowsCard("asset-details-title", C.details, Object.entries(asset.details).filter(([key]) => key !== "placement").map(([key, value]) => statusRow(T.details[key] ?? key, text(value))), link(C.details))}`,
     foundation: html`${rowsCard("asset-place-title", C.place, placeRows(asset, area), link(C.place))}${rowsCard(
       "asset-about-title",
@@ -523,7 +529,7 @@ function detailsCard(asset, edit, off) {
   );
 }
 
-function webHost(address) {
+export function webHost(address) {
   try {
     const url = new URL(address);
     return ["http:", "https:"].includes(url.protocol) ? url.host : null;
@@ -532,7 +538,7 @@ function webHost(address) {
   }
 }
 
-const rangeText = ({ low, high, unit }) => T.limits.range(low, high, unit);
+export const rangeText = ({ low, high, unit }) => T.limits.range(low, high, unit);
 
 function limitRow(asset, draft, { purpose, now, now_unit: nowUnit, unit, sensor_unit: sensorUnit }, off, care) {
   const L = T.limits;
@@ -557,14 +563,15 @@ function limitRow(asset, draft, { purpose, now, now_unit: nowUnit, unit, sensor_
   const details = home && !na
     ? html`<details class="limit-more"${OWN.some((kind) => own(kind) !== "") ? html` open` : ""}><summary>${L.more}<span class="visually-hidden">, ${name}</span></summary><div class="limit-boxes">${more("danger_low", "")} ${more("danger_high", "")} <span class="limit-unit">${chosen}</span></div><p class="subject-meta">${L.dangerHelp}</p><div class="limit-boxes"><label for="${domId(weight)}">${L.weight}<span class="visually-hidden">, ${name}</span></label><select id="${domId(weight)}" data-asset-field="${weight}"${off}>${option("", L.follows(T.weights[home.weight]), own("weight"))}${care.weights.map((one) => option(one, T.weights[one], own("weight")))}</select></div><div class="limit-boxes">${more("hours", html` min="0" max="${care.hours_max}" placeholder="${home.hours}"`)}</div></details>`
     : "";
-  return html`<li class="limit-row"><strong class="limit-name">${name}</strong><span class="limit-boxes">${box("low")} ${box("high")} ${units}</span><label class="limit-na"><input type="checkbox" id="${domId(check)}" data-asset-check="${check}"${na ? html` checked` : ""}${off}> ${L.na}<span class="visually-hidden">, ${name}</span></label><span class="subject-meta limit-now">${now === null ? "" : L.now(now, nowUnit)}</span>${details}</li>`;
+  const why = html`<details class="limit-more"${draft?.[`why:${purpose}`] !== undefined ? html` open` : ""}><summary>${T.profile.why}<span class="visually-hidden">, ${name}</span></summary>${whyField(asset, draft, purpose, off)}</details>`;
+  return html`<li class="limit-row"><strong class="limit-name">${name}</strong><span class="limit-boxes">${box("low")} ${box("high")} ${units}</span><label class="limit-na"><input type="checkbox" id="${domId(check)}" data-asset-check="${check}"${na ? html` checked` : ""}${off}> ${L.na}<span class="visually-hidden">, ${name}</span></label><span class="subject-meta limit-now">${now === null ? "" : L.now(now, nowUnit)}</span>${details}${why}</li>`;
 }
 
 // Water has no low or high: it is red at once, unless it can't reach the Asset.
 function waterRow(asset, draft, off) {
   const L = T.limits;
   const na = `na:${WATER}`;
-  return html`<li class="limit-row"><strong class="limit-name">${L.water}</strong><label class="limit-na"><input type="checkbox" id="${domId(na)}" data-asset-check="${na}"${shownValue(asset, draft, na) ? html` checked` : ""}${off}> ${L.na}<span class="visually-hidden">, ${L.water}</span></label><span class="subject-meta limit-more">${L.waterHelp}</span></li>`;
+  return html`<li class="limit-row"><strong class="limit-name">${L.water}</strong><label class="limit-na"><input type="checkbox" id="${domId(na)}" data-asset-check="${na}"${shownValue(asset, draft, na) ? html` checked` : ""}${off}> ${L.na}<span class="visually-hidden">, ${L.water}</span></label><span class="subject-meta limit-more">${L.waterHelp}</span><details class="limit-more"${draft?.[`why:${WATER}`] !== undefined ? html` open` : ""}><summary>${T.profile.why}<span class="visually-hidden">, ${L.water}</span></summary>${whyField(asset, draft, WATER, off)}</details></li>`;
 }
 
 function limitsCard(asset, edit, off) {
@@ -622,8 +629,7 @@ function limitsShown(asset) {
 
 // What using one suggestion puts in the unsaved input.
 export function suggestionDraft({ field, value }) {
-  const [kind, key] = field.split(":");
-  return kind === "limit" ? { [`low:${key}`]: String(value.low ?? ""), [`high:${key}`]: String(value.high ?? ""), [`na:${key}`]: false, [`unit:${key}`]: value.unit } : { [field]: value };
+  return { [field]: value };
 }
 
 // ``research``: { pending, error: code, found: [{ field, value, source }] } (DL-324).
@@ -638,7 +644,6 @@ function researchCard(asset, edit, research, off) {
     const [name, card] = {
       detail: () => [T.details[key], T.cards.details],
       description: () => [R.description(T.descriptions[key]), T.cards.told],
-      limit: () => [capabilityLabel(key, null), T.cards.limits],
     }[kind]();
     const used = Object.entries(suggestionDraft({ field, value })).every(([one, wanted]) => shownValue(asset, edit?.draft, one) === wanted);
     const host = source ? webHost(source) : null;
@@ -646,7 +651,7 @@ function researchCard(asset, edit, research, off) {
     const use = used
       ? html`<span role="status" data-asset-used="${index}" tabindex="-1">${R.used(card)}</span>`
       : html`<button type="button" class="button outlined" data-action="asset-use" data-index="${index}" aria-label="${R.useLabel(name)}"${off}>${R.use}</button>`;
-    return html`<li><p><strong>${name}:</strong> ${kind === "limit" ? rangeText(value) : value}</p><p class="subject-meta">${from}</p><p>${use}</p></li>`;
+    return html`<li><p><strong>${name}:</strong> ${value}</p><p class="subject-meta">${from}</p><p>${use}</p></li>`;
   });
   const result = research?.pending
     ? html`<p role="status">${R.working}</p>`
@@ -695,7 +700,7 @@ function descriptionsCard(asset, edit, off) {
 }
 
 // ``edit``: { draft, pending: card | null, error: { card, code } | null, saved: card | null }.
-export function renderAssetSetup(state, { isAdmin = false, edit = null, making = null, research = null, collapsed = new Set() } = {}) {
+export function renderAssetSetup(state, { isAdmin = false, edit = null, making = null, research = null, proposal = null, collapsed = new Set() } = {}) {
   const waiting = assetWaiting(state);
   if (waiting) {
     return waiting;
@@ -708,7 +713,7 @@ export function renderAssetSetup(state, { isAdmin = false, edit = null, making =
   const remove = overviewCard("asset-remove-title", T.cards.remove, T.removeIntro, html`${outcome(edit, "remove")}<p class="care-actions"><button type="button" class="button plain danger" data-action="asset-remove"${off}>${T.remove}</button></p>`);
   const parts = {
     concierge: descriptionsCard(asset, edit, off),
-    stewardship: html`${mattersCard(asset, edit, off)}${limitsCard(asset, edit, off)}`,
+    stewardship: html`${mattersCard(asset, edit, off)}${profileSetupCard(asset, edit, proposal)}${limitsCard(asset, edit, off)}`,
     truth: html`${detailsCard(asset, edit, off)}${researchCard(asset, edit, research, off)}`,
     foundation: html`${placeCard(asset, edit, off)}${aboutCard(asset, edit, off, isAdmin, making)}${remove}`,
   };
