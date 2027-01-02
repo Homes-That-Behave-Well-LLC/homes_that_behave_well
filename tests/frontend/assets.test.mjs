@@ -5,8 +5,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { rangePlace, ASSET_LIST, assetChanges, assetListWith, assetReady, assetRows, assetsKey, renderAssetNew, renderAssetOverview, renderAssetSetup, renderAssetsList, suggestionDraft } from "../../custom_components/htbw/frontend/assets.js";
-import { proposalDraft, proposalText } from "../../custom_components/htbw/frontend/asset-profile.js";
+import { rangePlace, ASSET_LIST, assetChanges, assetListWith, assetReady, assetRows, assetsKey, newAssetChanges, renderAssetNew, renderAssetOverview, renderAssetSetup, renderAssetsList, suggestionDraft } from "../../custom_components/htbw/frontend/assets.js";
+import { proposalDraft, proposalMarks, proposalText } from "../../custom_components/htbw/frontend/asset-profile.js";
 import { dutyDraft } from "../../custom_components/htbw/frontend/asset-duty.js";
 import { insuranceCsv } from "../../custom_components/htbw/frontend/asset-worth.js";
 import { activityDetails } from "../../custom_components/htbw/frontend/activity.js";
@@ -517,7 +517,8 @@ test("research is offered only where it can be done, and only fills in the page'
   assert.ok(!renderAssetSetup(ready(piano())).value.includes("asset-research"), "no AI source, no option");
   assert.match(renderAssetSetup(able()).value, /data-action="asset-research">Research this/);
   assert.match(renderAssetSetup(able({ details: { year: "1918" } })).value, /maker, model or materials first[\s\S]*data-action="asset-research" disabled/);
-  assert.match(renderAssetSetup(able(), { edit: { draft: { "detail:year": "1" } } }).value, /data-action="asset-research" disabled/);
+  const unsaved = renderAssetSetup(able(), { edit: { draft: { "detail:year": "1" } } }).value;
+  assert.ok(/data-action="asset-research">/.test(unsaved) && /Sent from its record: [^<]*Year/.test(unsaved), "what isn't saved yet is sent too (DL-340)");
   const working = renderAssetSetup(able(), { research: { pending: true } }).value;
   assert.ok(working.includes("Researching") && working.includes('data-action="asset-research" disabled'));
   assert.match(renderAssetSetup(able(), { research: { error: "research_failed" } }).value, /role="alert"[^>]*>The AI source gave no usable answer/);
@@ -715,6 +716,45 @@ test("a care profile is proposed only with an AI source, and each line can be us
   assert.ok(used.includes("Filled in under Environment limits") && !used.includes('data-action="asset-profile-use"'));
   assert.match(setup({ error: "research_failed", lines: [DRY_LINE] }), /role="alert"[\s\S]*data-asset-proposed="humidity"/);
   assert.ok(setup({ lines: [DRY_LINE], none: "humidity" }).includes(shown(STRINGS.assets.profile.nothingNew)));
+});
+
+test("a proposal covers every measure: what nobody recommends is marked N/A, and what a person said stays (DL-340)", async () => {
+  const limits = [{ purpose: "noise", low: null, high: 60, unit: "dB" }];
+  const base = able();
+  const more = ["pm1", "noise", "pressure", "ozone", "voc"].filter((purpose) => !base.edit.readings.some((one) => one.purpose === purpose));
+  const readings = [...base.edit.readings, ...more.map((purpose) => ({ purpose, now: null, now_unit: null, unit: "ppb", sensor_unit: null }))];
+  const held = { ...able({ limits }), edit: { ...base.edit, readings } };
+  const answer = { lines: [WELL_LINE, DRY_LINE, OZONE_LINE], rest: ["pm1", "noise", "pressure"], unsure: ["voc", "leak"] };
+  const marks = proposalMarks(held, { "low:pressure": "900" }, answer);
+  assert.deepEqual(marks, { marked: ["ozone"], draft: { "na:pm1": true, ...proposalDraft(OZONE_LINE) } });
+  assert.deepEqual(proposalMarks(able(), {}, { lines: [{ ...OZONE_LINE, purpose: "leak" }] }), { marked: [], draft: {} }, "water is only ruled out by a person");
+  // A later range takes N/A off again.
+  const range = { purpose: "pm1", why: "Dust.", source: null, limit: { low: null, high: 10, unit: "µg/m³" } };
+  assert.equal(proposalDraft(range)["na:pm1"], false);
+
+  const answers = { "htbw/assets/get": held, "htbw/assets/save": held, "htbw/assets/profile": answer };
+  const { panel, calls, page } = await open(`/assets/${PIANO}/setup`, answers);
+  click(panel, { "data-action": "asset-propose" });
+  await settle();
+  assert.ok(!calls.some((call) => call.type === "htbw/assets/save"), "nothing is saved by itself");
+  assert.ok(panel._asset.draft["na:pm1"] && panel._asset.draft["na:ozone"] && panel._asset.draft["na:noise"] === undefined);
+  const P = STRINGS.assets.profile;
+  const text = clear(page());
+  assert.ok(text.includes(P.noneMatter(1)) && /data-asset-no-matter>/.test(text), "folded away");
+  assert.match(text, /Nothing was recommended for [^.]*PM1[^.]*\. Marked N\/A/i);
+  assert.match(text, /Nothing was recommended for Noise[^.]*\. Your own limits stay/i);
+  assert.match(text, /no usable limit for [^.]*Water/i);
+  // One of those that don't matter can still be challenged, and stays in sight.
+  click(panel, { "data-action": "asset-challenge", "data-purpose": "ozone" });
+  assert.match(page(), /data-asset-no-matter open>/);
+  panel._proposal.objection = "It has rubber parts.";
+  answers["htbw/assets/profile"] = { lines: [{ ...OZONE_LINE, why: "Rubber cracks.", limit: { low: null, high: 20, unit: "ppb" } }] };
+  click(panel, { "data-action": "asset-challenge-send", "data-purpose": "ozone" });
+  await settle();
+  assert.ok(!page().includes("data-asset-no-matter") && page().includes("Rubber cracks."));
+  assert.ok(clear(page()).includes("no usable limit"), "the rest is still told");
+  click(panel, { "data-action": "asset-profile-use", "data-purpose": "ozone" });
+  assert.equal(panel._asset.draft["na:ozone"], false);
 });
 
 test("the Overview tells what the profile says, who reviewed it and when to look again (DL-332)", () => {
@@ -1162,7 +1202,7 @@ test("Add Asset researches from a photo, and each suggestion is used or discarde
   click(panel, { "data-action": "asset-research" });
   await settle();
   restore();
-  assert.deepEqual(calls.at(-1), { type: "htbw/assets/research", asset_id: null, said: { name: "", about: "From a sale" }, photos: ["f1"] });
+  assert.deepEqual(calls.at(-1), { type: "htbw/assets/research", asset_id: null, said: { about: "From a sale" }, photos: ["f1"] });
   assert.deepEqual(drawn, [[0, 0, 1600, 400]], "the AI gets a smaller copy that was drawn again");
   assert.equal(await sent[0].text(), "small");
   assert.ok(page().includes("Grand piano &lt;b&gt;") && page().includes("about $12,000.00") && page().includes("Like ones sell for that."));
@@ -1178,7 +1218,8 @@ test("Add Asset researches from a photo, and each suggestion is used or discarde
   click(panel, { "data-action": "asset-research" });
   await settle();
   assert.ok(!("photos" in calls.at(-1)));
-  assert.ok(page().includes('value="A Maker"') && !page().includes("Another") && page().includes("1918"));
+  assert.ok(page().includes('value="A Maker"') && page().includes("1918"), "what was used stays");
+  assert.ok(page().includes("Another") && page().includes(STRINGS.assets.research.useInstead), "another answer only replaces it when somebody says so (DL-340)");
   const maker = panel._research.found.findIndex((one) => one.field === "detail:maker");
   click(panel, { "data-action": "asset-discard", "data-index": String(maker) });
   assert.ok(!page().includes("A Maker"));
@@ -1234,4 +1275,58 @@ test("an asset that is there can be researched by photo, and its photos kept (DL
   assert.ok(!page().includes("Two brothers."));
   assert.equal(await panel._saveAssetCards("photos"), true);
   assert.deepEqual(calls.at(-1).changes, { papers: { photos: [{ upload: "f2", title: "Photo", type: "photo" }] } });
+});
+
+test("the AI's questions are answered on the page, and what it finds then can take the place of the first (DL-340)", async () => {
+  const answer = (message) =>
+    message.answers
+      ? { suggestions: [{ field: "detail:maker", value: "A. Maker", source: null }, { field: "detail:maker_about", value: "Two sisters.", source: null }, { field: "worth:from", value: "A gallery", source: null }], questions: ["Is it <b>signed</b>?"] }
+      : { suggestions: IDEAS.slice(0, 4), questions: ["Is it an original?", "How large is it?"] };
+  const { panel, calls, page } = await open("/assets/new", { "htbw/assets/list": list(ABLE), "htbw/assets/research": answer, "htbw/assets/save": piano({ asset_id: "asset~9" }) });
+  const reply = (index, value) => panel._onInput({ target: Object.assign(new Element({ tag: "input", "data-asset-answer": index }), { value }) });
+  type(panel, "name", "Painting");
+  click(panel, { "data-action": "asset-research" });
+  await settle();
+  assert.match(page(), /Is it an original\?<[\s\S]*data-action="asset-answer" disabled/);
+  click(panel, { "data-action": "asset-answer" });
+  await settle();
+  assert.equal(calls.length, 1, "nothing to send yet");
+  for (const index of ["2", "3"]) click(panel, { "data-action": "asset-use", "data-index": index });
+  reply("0", " Yes ");
+  reply("1", " ");
+  click(panel, { "data-action": "asset-answer" });
+  await settle();
+  const sent = calls.at(-1);
+  assert.deepEqual(sent.answers, [{ question: "Is it an original?", answer: "Yes" }]);
+  assert.deepEqual(sent.said, { name: "Painting", details: { maker: "A Maker" } });
+  assert.ok(page().includes("What you told it") && page().includes("<strong>Yes</strong>") && page().includes("Is it &lt;b&gt;signed&lt;/b&gt;?"));
+  assert.ok(page().includes('value="A Maker"') && page().includes("Use instead"), "what was used stays until it is replaced");
+  const at = (value) => String(panel._research.found.findIndex((one) => one.value === value));
+  click(panel, { "data-action": "asset-discard", "data-index": at("Two sisters.") });
+  assert.ok(page().includes("Two brothers."), "turning down the later one keeps the first");
+  click(panel, { "data-action": "asset-use", "data-index": at("A. Maker") });
+  click(panel, { "data-action": "asset-use", "data-index": at("A gallery") });
+  assert.ok(page().includes('value="A. Maker"') && !page().includes('value="A Maker"') && !page().includes("Use instead"));
+  reply("0", "At the back");
+  panel._hass.callWS = async () => { throw { code: "research_failed" }; };
+  click(panel, { "data-action": "asset-answer" });
+  await settle();
+  assert.ok(page().includes('value="At the back"') && page().includes("gave no usable answer"), "answers survive a failure");
+  const changes = newAssetChanges(panel._asset.draft);
+  assert.deepEqual([changes.details, changes.worth], [{ maker: "A. Maker", maker_about: "Two brothers." }, { from: "A gallery" }]);
+});
+
+test("an asset that is there says what is sent, and what would be replaced (DL-340)", async () => {
+  const held = piano({ edit: { ...piano().edit, can_research: true } });
+  const found = { suggestions: [{ field: "detail:maker", value: "A. Maker", source: null, replaces: true }], questions: [] };
+  const { panel, calls, page } = await open(`/assets/${PIANO}/setup`, { "htbw/assets/get": held, "htbw/assets/research": found });
+  assert.match(page(), /Sent from its record: Asset type, Maker or artist/);
+  type(panel, "about", "A gift");
+  assert.ok(!panel._assetIsDirty(), "it is only for asking");
+  click(panel, { "data-action": "asset-research" });
+  await settle();
+  assert.deepEqual(calls.at(-1), { type: "htbw/assets/research", asset_id: PIANO, said: { about: "A gift" } });
+  assert.ok(clear(page()).includes("This would replace what's filled in now.") && page().includes("Use instead"));
+  click(panel, { "data-action": "asset-use", "data-index": "0" });
+  assert.ok(page().includes("Filled in under About it"));
 });

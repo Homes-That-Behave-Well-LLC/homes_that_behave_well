@@ -8,7 +8,7 @@ import { lineShown, profileOverviewCard, profileSetupCard, whyField, whyShown } 
 import { custodyDiffers, custodyOverviewCard, custodySetupCard } from "./asset-custody.js";
 import { documentDiffers, documentOverviewCard, documentReady, documentSetupCard } from "./asset-docs.js";
 import { dutyDiffers, dutyOverviewCard, dutySetupCard, dutyStands, visitReady } from "./asset-duty.js";
-import { PHOTOS, photosOf, researchThis, researchable } from "./asset-photo.js";
+import { SENT, photosOf, researchThis, researchable } from "./asset-photo.js";
 import { worthOverviewCard, worthSetupCard } from "./asset-worth.js";
 import { combobox, mdiIcon, normalize } from "./combobox.js";
 import { frameworkSections } from "./framework-section.js";
@@ -133,7 +133,7 @@ export function assetChanges(asset, draft, card = null) {
     return changes;
   }
   for (const [field, value] of Object.entries(draft ?? {})) {
-    if (field.startsWith("ai:") || (card && cardOf(field) !== card) || !differs(asset, field, value)) {
+    if (field === "about" || field.startsWith("ai:") || (card && cardOf(field) !== card) || !differs(asset, field, value)) {
       continue;
     }
     const [kind, key] = field.split(/:(.*)/s);
@@ -194,7 +194,7 @@ export function newAssetChanges(draft, storage = true) {
   const changes = { name: tidy(draft?.name ?? ""), type: draft?.type ?? "other", area_id: draft?.area_id || null };
   for (const [field, value] of Object.entries(draft ?? {})) {
     const [kind, key] = field.split(/:(.*)/s);
-    if ((kind === "detail" || kind === "description") && tidy(value)) {
+    if ((kind === "detail" || kind === "description" || kind === "worth") && tidy(value)) {
       (changes[MAPS[kind]] ??= {})[key] = tidy(value);
     }
   }
@@ -423,7 +423,6 @@ export function renderAssetNew(state, edit = null, research = null) {
         holds: (field, value) => (draft[field] ?? (field === "type" ? "other" : "")) === value,
         needs: researchable(draft) ? "" : view.can_show_photos ? R.newNeedsPhoto : R.newNeeds,
         intro: R.newIntro,
-        input: html`${textField("about", R.known, draft.about ?? "", off, { max: 500 })}<p class="subject-meta">${R.knownHelp}</p>`,
         after: finish,
       })
     : "";
@@ -717,14 +716,15 @@ export function suggestionDraft({ field, value, reason, source }) {
   return { "f:value:date": day, "f:value:amount": value, "f:value:method": "ai", "f:value:notes": notes };
 }
 
+// Whether enough is known about an Asset, saved or not, to ask about it.
+export const assetResearchable = (asset, draft) => Boolean(draft?.about?.trim() || photosOf(draft).length || ["maker", "model", "materials"].some((key) => shownValue(asset, draft, `detail:${key}`)));
+
 // ``research``: as in asset-photo.js (DL-324, DL-339).
 function researchCard(asset, edit, research, off) {
   const R = T.research;
   if (!asset.edit.can_research) return "";
-  const { details } = asset;
   const photos = photosOf(edit?.draft);
-  const unsaved = Object.keys(assetChanges(asset, edit?.draft, "details")).length > 0;
-  const known = details.maker || details.model || details.materials || photos.length;
+  const sent = [T.type, ...SENT.filter((key) => shownValue(asset, edit?.draft, `detail:${key}`)).map((key) => T.details[key]), photos.length ? R.photos.count(photos.length) : ""].filter(Boolean);
   return researchThis({
     research,
     edit,
@@ -733,8 +733,9 @@ function researchCard(asset, edit, research, off) {
     photos: asset.edit.can_show_photos,
     here: false,
     holds: (field, value) => shownValue(asset, edit?.draft, field) === value,
-    needs: !known ? (asset.edit.can_show_photos ? R.needsPhoto : R.needs) : unsaved && !research?.found ? R.unsaved : "",
+    needs: assetResearchable(asset, edit?.draft) ? "" : asset.edit.can_show_photos ? R.needsPhoto : R.needs,
     intro: R.intro,
+    sent: R.sent(sent.join(", ")),
     after: photos.length && asset.edit.storage ? html`<h3>${R.photos.keep}</h3>${footer(asset, edit, "photos", R.photos.title)}` : "",
   });
 }

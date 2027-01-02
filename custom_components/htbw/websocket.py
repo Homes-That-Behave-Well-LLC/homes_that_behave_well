@@ -2100,6 +2100,8 @@ async def ws_assets_checked(
         probatio.Required("asset_id"): probatio.Any(str, None),
         probatio.Optional("said", default=dict): dict,
         probatio.Optional("photos", default=list): [str],
+        # {"question", "answer"}: what the AI asked before, and what was said (DL-340).
+        probatio.Optional("answers", default=list): list,
     }
 )
 @websocket_api.ws_require_user(allow_system_user=False)
@@ -2119,6 +2121,7 @@ async def ws_assets_research(
             msg["asset_id"],
             said=msg["said"],
             photo_ids=msg["photos"],
+            answers=msg["answers"],
         )
     except AssetError as err:
         connection.send_error(msg["id"], err.code, "This is not available")

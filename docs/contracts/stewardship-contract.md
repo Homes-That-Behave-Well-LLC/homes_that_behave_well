@@ -258,10 +258,18 @@ They are not collapsed.
   them, or neither may be kept (DL-339).
 - A value an AI suggests must be recorded only as an AI's estimate that a person used, and what was paid for an Asset or its
   earlier values must never be sent with the request (DL-339).
+- What a person answers or writes for an AI about an Asset must be sent only when they ask for research, and must not be kept unless
+  they use and save a suggestion made from it (DL-340).
+- A suggestion for something that is filled in already must say that it would replace it, and must change nothing until a person uses
+  and saves it (DL-340).
+- A care profile must be proposed for every measure an Asset can have a limit for and for water, and a measure that came without a
+  usable range must be named and not dropped in silence (DL-340).
+- A measure may be marked as not applicable without a person's choice only in the unsaved input after a proposal, never over what a
+  person said, and never for water (DL-340).
 - What an AI suggests about an Asset must never be saved unless a person who may change Assets uses and saves it, and must be
   shown with the source the AI gave or the statement that it gave none (DL-324).
-- Only an Asset's kind, maker, model, serial number, year and materials, and photos as above, may be sent for research, and only
-  when somebody asks for it. A suggestion that repeats the serial number must not be shown (DL-325).
+- Only an Asset's kind, maker, model, serial number, year and materials, photos as above, and what a person writes or answers
+  for that request, may be sent for research, and only when somebody asks for it. A suggestion that repeats the serial number must not be shown (DL-325).
 
 ## What consumers may rely upon
 

@@ -671,7 +671,12 @@ turn the order around. On a phone, use **Sort by**. An asset's name opens its **
   different things.
   - In **Setup**, select **Suggest a care profile** to have your home's AI source propose it. It takes a minute or two. For each
     condition it gives a range, when it becomes dangerous, how long the asset can take it, the reason, and a source if it has
-    one. It can also say that a condition doesn't matter.
+    one. It asks about every measure in **Environment limits**, and about water.
+  - Measures that don't matter for this asset, and those it recommended nothing for, are marked **N/A** under
+    **Environment limits** for you. Check them and select **Save** there. Limits you set yourself stay. If you use a range later,
+    **N/A** is turned off.
+  - If it says that something matters but gives no usable limit, the page names it, so you can set it yourself. Water is never
+    marked **N/A** for you.
   - Select **Use** for a line you agree with. It fills in the card it belongs to, where you can change it. Then select **Save**
     there. Nothing else is kept.
   - Select **Challenge** for a line you doubt, and write why, such as what a conservator or tuner told you. The AI then
@@ -697,7 +702,12 @@ turn the order around. On a phone, use **Sort by**. An asset's name opens its **
   - Only people who can change assets can record care, and only they see who did it, the cost and notes.
 - **Research this** asks your home's AI source for what is still empty: maker,
   something about the maker, model, year, materials, expected life, the Guest description and what it may be worth now. Add a
-  photo, or save its maker, model or materials first. A serial number often helps to find the year.
+  photo, write what you know about it, or save its maker, model or materials first. A serial number often helps to find the year.
+  - **Questions:** it may ask up to three, such as whether it's an original or where you got it. Answer what you can, then select
+    **Research with my answers**. Your answers aren't kept, but a suggestion made from them is if you use and save it.
+  - For a maker or artist it looks for who they were, when and where they worked and what they're known for.
+  - When you tell it something new, it may suggest a change to what's already filled in. That shows **Use instead**, and nothing
+    changes until you select it and save.
   - **Photos:** add up to four. A label or signature helps most. This is offered when your AI source can see pictures. Save the
     photos to keep the originals under **Documents**, where only people who can change assets see them.
   - **Estimated value** is a guess from what similar things sell for, not an appraisal. If you use it, it's recorded as an
@@ -1203,7 +1213,8 @@ secrets, or unredacted household identifiers.
 ## Privacy and security
 
 - **Research this** on an asset sends its asset type, maker, model, serial number, year and materials to the AI source, and only when
-  someone selects it. The asset's name, room and descriptions are not sent, nor what you paid for it. While you add an asset, the
+  someone selects it. What you write under **What you know about it**, your answers and details you typed but haven't
+  saved are sent too. The asset's name, room and descriptions are not sent, nor what you paid for it. While you add an asset, the
   name you typed, what you wrote about it and the names of your asset types are sent instead.
 - **Photos** you add to **Research this** are sent as a smaller copy without the details a camera adds, such as where they were taken.
   Everything else in the picture is sent. Home Assistant's Media page shows an empty **BehavesWell Core** entry; photos never appear there.

@@ -78,11 +78,11 @@ import { mergeDirty, mergeEligible, mergeProblem, toggleSelection, unmergeReady 
 import { nextActive, normalize } from "./combobox.js";
 import { changedDraft, levelsDirty, levelsPayload } from "./security-levels.js";
 import { pinReady } from "./assist-pin.js";
-import { proposalDraft, proposalText } from "./asset-profile.js";
+import { proposalDraft, proposalMarks, proposalText } from "./asset-profile.js";
 import { custodyDraft } from "./asset-custody.js";
 import { FILE_MAX, PAPER_FORMS, documentDraft, fileTitle, papersWith } from "./asset-docs.js";
 import { dutyDraft, visitSent } from "./asset-duty.js";
-import { photosOf, researchSaid, researchable, smallCopy } from "./asset-photo.js";
+import { answersOf, hasReplies, photosOf, researchSaid, researchable, smallCopy, suggestionsWith } from "./asset-photo.js";
 import { insuranceCsv } from "./asset-worth.js";
 import {
   assetRows,
@@ -101,6 +101,7 @@ import {
   newAssetChanges,
   offeredDetails,
   shownValue,
+  assetResearchable,
   newAssetDirty,
   suggestionDraft,
 } from "./assets.js";
@@ -564,6 +565,7 @@ ${ENTITY_ICON_STYLE}
 .document-head .care-select { min-height: 40px; }
 .suggestions > li { padding: 8px 0; border-top: 1px solid var(--divider-color, #e0e0e0); }
 .suggestions .subject-meta { margin: 0; }
+.answer { box-sizing: border-box; width: 100%; min-height: 40px; padding: 8px; font: inherit; color: var(--primary-text-color); background: var(--card-background-color); border: 1px solid var(--divider-color, #e0e0e0); border-radius: 4px; }
 .asset-table thead th { padding-top: 0; padding-bottom: 0; }
 .group-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 section.vocabulary { max-width: 720px; }
@@ -2899,9 +2901,10 @@ class HtbwPanel extends HTMLElement {
     };
     if (this._data.key === "assets") {
       set(this.shadowRoot.querySelector('[data-action="asset-create"]'), Boolean(newAssetChanges(draft).name), true);
-      set(this.shadowRoot.querySelector('[data-action="asset-research"]'), researchable(draft) && !this._research?.pending, false);
-      this.shadowRoot.querySelector("[data-asset-research-needs]")?.toggleAttribute("hidden", researchable(draft));
     }
+    const enough = this._data.key === "assets" ? researchable(draft) : assetResearchable(this._currentAsset(), draft);
+    set(this.shadowRoot.querySelector('[data-action="asset-research"]'), enough && !this._research?.pending, false);
+    this.shadowRoot.querySelector("[data-asset-research-needs]")?.toggleAttribute("hidden", enough);
     for (const card of this._data.key === "assets" ? [] : ASSET_CARDS) {
       const changes = assetChanges(this._currentAsset(), draft, card);
       set(this.shadowRoot.querySelector(`[data-action="asset-save"][data-card="${card}"]`), assetReady(changes), true);
@@ -3041,11 +3044,21 @@ class HtbwPanel extends HTMLElement {
         const suggestion = this._research?.found?.[Number(action.dataset.index)];
         if (suggestion) {
           this._draftAsset(suggestionDraft(suggestion));
+          if (suggestion.again) {
+            // It takes the place of the one that was used before.
+            const found = this._research.found.filter((one) => one === suggestion || one.field !== suggestion.field).map((one) => (one === suggestion ? { ...one, again: false } : one));
+            this._research = { ...this._research, found };
+          }
           this._render();
           this._focusQuietly(`[data-asset-used="${action.dataset.index}"]`, "#main-heading");
         }
         break;
       }
+      case "asset-answer":
+        if (hasReplies(this._research)) {
+          this._researchAsset();
+        }
+        break;
       case "asset-discard":
         this._discardSuggestion(Number(action.dataset.index));
         break;
@@ -3221,14 +3234,14 @@ class HtbwPanel extends HTMLElement {
     const asset = this._currentAsset();
     const draft = this._assetState()?.draft;
     const before = this._research?.key === key ? this._research : null;
-    if ((!asset && !making) || before?.pending || this._assetState()?.pending || (making && !researchable(draft))) {
+    if ((!asset && !making) || before?.pending || this._assetState()?.pending || !(making ? researchable(draft) : assetResearchable(asset, draft) || answersOf(before).length)) {
       return;
     }
-    const asked = { key, pending: true };
-    const used = () => (making ? (before?.found ?? []).filter((one) => one.field.includes(":") || one.field === "value").filter((one) => Object.keys(suggestionDraft(one)).every((field) => this._assetState()?.draft?.[field] !== undefined)) : []);
+    const answers = answersOf(before);
+    const asked = { ...before, key, pending: true, error: undefined };
     const done = (result) => {
       if (this._research === asked) {
-        this._research = { key, ...result };
+        this._research = { ...before, key, error: undefined, ...result };
         this._render();
         this._focusQuietly("[data-asset-research]", "#main-heading");
       }
@@ -3240,12 +3253,26 @@ class HtbwPanel extends HTMLElement {
       for (const { file } of photosOf(draft)) {
         photos.push(await uploadFile(this._hass, await smallCopy(file)));
       }
-      const more = { ...(making ? { said: researchSaid(draft) } : {}), ...(photos.length ? { photos } : {}) };
-      const { suggestions } = await researchAsset(this._hass, asset?.asset_id ?? null, more);
-      const kept = used();
-      done({ found: [...kept, ...suggestions.filter((one) => !kept.some((held) => held.field === one.field))] });
+      const said = researchSaid(draft, making);
+      const more = { ...(Object.keys(said).length ? { said } : {}), ...(photos.length ? { photos } : {}), ...(answers.length ? { answers } : {}) };
+      const { suggestions, questions = [] } = await researchAsset(this._hass, asset?.asset_id ?? null, more);
+      const found = making ? suggestionsWith(before?.found, this._assetState()?.draft, suggestions) : suggestions;
+      done({ found, questions, answers, replies: {}, discarded: false });
     } catch (err) {
-      done({ error: err?.code ?? "unknown", ...(before?.found ? { found: before.found } : {}) });
+      done({ error: err?.code ?? "unknown" });
+    }
+  }
+
+  // An answer is kept while it is typed, without drawing the page again.
+  _onAssetAnswer(target) {
+    const question = this._research?.questions?.[Number(target.dataset.assetAnswer)];
+    if (question === undefined || this._research.pending) {
+      return;
+    }
+    this._research = { ...this._research, replies: { ...this._research.replies, [question]: target.value } };
+    const send = this.shadowRoot.querySelector('[data-action="asset-answer"]');
+    if (send) {
+      send.disabled = !hasReplies(this._research);
     }
   }
 
@@ -3256,7 +3283,7 @@ class HtbwPanel extends HTMLElement {
       return;
     }
     this._research = { ...this._research, found: this._research.found.filter((one) => one !== gone), discarded: true };
-    if (this._data.key === "assets" && gone.field !== "name" && gone.field !== "type") {
+    if (this._data.key === "assets" && !gone.again && gone.field !== "name" && gone.field !== "type") {
       this._draftAsset(Object.fromEntries(Object.keys(suggestionDraft(gone)).map((field) => [field, undefined])));
     }
     this._render();
@@ -3283,11 +3310,19 @@ class HtbwPanel extends HTMLElement {
     this._render();
     try {
       const challenge = doubted ? { purpose, objection: held.objection.trim(), said: proposalText(doubted) } : null;
-      const { lines } = await proposeProfile(this._hass, asset.asset_id, challenge);
+      const { lines, rest = [], unsure = [] } = await proposeProfile(this._hass, asset.asset_id, challenge);
       if (!doubted) {
-        done({ lines }, "[data-asset-proposal]");
+        let marked = [];
+        if (this._data.key === key) {
+          const marks = proposalMarks(this._currentAsset() ?? asset, this._assetState()?.draft, { lines, rest });
+          ({ marked } = marks);
+          if (Object.keys(marks.draft).length) {
+            this._draftAsset(marks.draft);
+          }
+        }
+        done({ lines, rest, unsure, marked }, "[data-asset-proposal]");
       } else if (lines.length) {
-        done({ lines: held.lines.map((one) => (one.purpose === purpose ? lines[0] : one)) }, `[data-asset-proposed="${purpose}"]`);
+        done({ ...held, open: null, objection: "", looked: purpose, lines: held.lines.map((one) => (one.purpose === purpose ? lines[0] : one)) }, `[data-asset-proposed="${purpose}"]`);
       } else {
         done({ ...held, none: purpose }, `[data-asset-proposed="${purpose}"]`);
       }
@@ -4611,6 +4646,10 @@ class HtbwPanel extends HTMLElement {
     }
     if (target instanceof Element && target.matches("input[data-asset-field], textarea[data-asset-field]")) {
       this._onAssetInput(target);
+      return;
+    }
+    if (target instanceof Element && target.matches("input[data-asset-answer]")) {
+      this._onAssetAnswer(target);
       return;
     }
     if (target instanceof Element && target.matches("input[data-assets-query]")) {

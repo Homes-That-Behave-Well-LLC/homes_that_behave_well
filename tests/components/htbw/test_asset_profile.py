@@ -12,6 +12,7 @@ import pytest
 from homeassistant.core import HomeAssistant
 
 from custom_components.htbw import asset_records, asset_requests
+from custom_components.htbw.asset_limits import PURPOSES
 from custom_components.htbw.asset_profile import profile_valid, web_address
 from custom_components.htbw.asset_requests import (
     asset_care_text,
@@ -128,7 +129,7 @@ ANSWER: dict[str, Any] = {
     "pm25_high": 12,
     "leak_matters": True,
     "leak_why": "Water ruins the case.",
-    "noise_why": "Not asked.",
+    "noise_why": "It doesn't say that either.",
 }
 
 
@@ -146,7 +147,9 @@ async def test_the_ai_proposes_and_nothing_is_saved(
     before = await _ok(home.admin, get)
     asked.answer = ANSWER
     ask = {"type": COMMAND_ASSETS_PROFILE, "asset_id": asset_id}
-    lines = {line["purpose"]: line for line in (await _ok(home.admin, ask))["lines"]}
+    found = await _ok(home.admin, ask)
+    assert found["unsure"] == ["temperature", "voc", "ozone", "noise"]
+    lines = {line["purpose"]: line for line in found["lines"]}
     assert lines == {
         "well": {
             "purpose": "well",
@@ -191,6 +194,33 @@ async def test_the_ai_proposes_and_nothing_is_saved(
     assert (await _save(home.admin, asset_id, limits=limits, profile=says))["success"]
 
 
+async def test_every_measure_is_asked_about_and_silence_is_told(
+    hass: HomeAssistant,
+    home: Home,  # noqa: F811
+    asked: SimpleNamespace,  # noqa: F811
+) -> None:
+    """BW-REQ-2737: nothing is dropped in silence, and a failed answer marks nothing."""
+    asset_id = await _piano(home.admin, materials="Spruce")
+    ask = {"type": COMMAND_ASSETS_PROFILE, "asset_id": asset_id}
+    asked.answer = {
+        "noise_matters": True,
+        "noise_why": "It rattles.",
+        "noise_high": 70,
+        "pm1_matters": False,
+    }
+    found = await _ok(home.admin, ask)
+    assert [line["purpose"] for line in found["lines"]] == ["noise"]
+    assert found["unsure"] == ["leak"], "nobody said that water can't harm it"
+    assert set(found["rest"]) == set(PURPOSES) - {"noise"}
+    fields = {str(key) for key in asked.tasks[0]["structure"].schema}
+    assert {f"{purpose}_matters" for purpose in PURPOSES} <= fields
+    assert "pm10_danger_high" in fields and "noise_danger_high" not in fields
+    for nothing in ({}, {"well": "It lasts."}):
+        asked.answer = nothing
+        found = await _ok(home.admin, ask)
+        assert found["rest"] == [] and found["unsure"] == []
+
+
 async def test_a_line_can_be_challenged(
     hass: HomeAssistant,
     home: Home,  # noqa: F811
@@ -207,7 +237,7 @@ async def test_a_line_can_be_challenged(
     await _ok(home.admin, {**ask, "challenge": {**doubt, "purpose": "well", "said": ""}})
     for wrong in (
         {},
-        {**doubt, "purpose": "noise"},
+        {**doubt, "purpose": "gravity"},
         {**doubt, "objection": "  "},
         {**doubt, "objection": "x" * 1001},
         {**doubt, "said": 1},

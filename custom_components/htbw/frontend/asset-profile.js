@@ -39,6 +39,22 @@ export function proposalDraft({ purpose, why, source, limit }) {
   return { ...says, [`na:${purpose}`]: false, [`unit:${purpose}`]: limit.unit, ...Object.fromEntries(values) };
 }
 
+const saysNo = (line) => line.purpose !== WATER && line.limit?.applies === false;
+
+// Nobody said anything about this measure yet, on the page or saved.
+const untouched = (asset, draft, purpose) => !shownValue(asset, draft, `na:${purpose}`) && ["low", "high", "why"].every((kind) => !String(shownValue(asset, draft, `${kind}:${purpose}`)).trim());
+
+// What a new proposal marks as not applicable in the unsaved input (DL-340): what it says doesn't
+// matter and what it recommended nothing for. What a person said stays, and so does water.
+export function proposalMarks(asset, draft, { lines, rest = [] }) {
+  const no = lines.filter((line) => saysNo(line) && untouched(asset, draft, line.purpose));
+  const none = rest.filter((purpose) => untouched(asset, draft, purpose));
+  return {
+    marked: no.map((line) => line.purpose),
+    draft: Object.assign({}, ...no.map(proposalDraft), ...none.map((purpose) => ({ [`na:${purpose}`]: true }))),
+  };
+}
+
 // A proposed line in words: what was proposed, as it is shown and as it is sent with a challenge.
 export function proposalText({ purpose, why, limit }) {
   if (purpose === WELL || (purpose === WATER && !limit)) return why;
@@ -47,7 +63,22 @@ export function proposalText({ purpose, why, limit }) {
   return [`${rangeText(limit)}.`, ...danger, limit.hours !== undefined ? P.hours(limit.hours) : "", why].filter(Boolean).join(" ");
 }
 
-// ``proposal``: { pending: true | <condition>, error, lines, open: <condition>, objection, none }.
+// The lines to decide on first, then those that only say that a measure doesn't matter, and the
+// measures without a line.
+function proposedLines(asset, edit, proposal, off) {
+  const { lines, marked = [], rest = [], unsure = [] } = proposal;
+  const folded = lines.filter((line) => saysNo(line) && marked.includes(line.purpose));
+  const list = (some) => html`<ul class="references plain asset-proposal">${some.map((line) => proposedLine(asset, edit, proposal, line, off))}</ul>`;
+  const active = [proposal.open, proposal.pending, proposal.none, proposal.looked];
+  const names = (some) => some.map(nameOf).join(", ");
+  const na = (purpose) => Boolean(shownValue(asset, edit?.draft, `na:${purpose}`));
+  const note = (words, some) => (some.length ? html`<p class="subject-meta">${words(names(some))}</p>` : "");
+  return html`${list(lines.filter((line) => !folded.includes(line)))}${folded.length ? html`<details class="limit-more" data-asset-no-matter${folded.some((line) => active.includes(line.purpose)) ? html` open` : ""}><summary>${P.noneMatter(folded.length)}</summary>${list(folded)}</details>` : ""}${note(P.rest, rest.filter(na))}${note(P.keeps, rest.filter((purpose) => !na(purpose)))}${note(P.unsure, unsure)}`;
+}
+
+// ``proposal``: { pending: true | <condition>, error, lines, open: <condition>, objection, none,
+// rest and unsure: [<condition>] without a line, marked: [<condition>] that it marked N/A itself,
+// looked: <condition> asked about again last }.
 function proposedLine(asset, edit, proposal, line, off) {
   const { purpose } = line;
   const name = nameOf(purpose);
@@ -74,7 +105,7 @@ export function profileSetupCard(asset, edit, proposal) {
   const needs = !details.maker && !details.model && !details.materials ? STRINGS.assets.research.needs : unsaved ? STRINGS.assets.research.unsaved : "";
   const lines = proposal?.lines;
   const found = lines
-    ? html`<p role="status" data-asset-proposal tabindex="-1">${lines.length ? P.review : STRINGS.assets.research.none}</p>${lines.length ? html`<ul class="references plain asset-proposal">${lines.map((line) => proposedLine(asset, edit, proposal, line, off))}</ul>` : ""}`
+    ? html`<p role="status" data-asset-proposal tabindex="-1">${lines.length ? P.review : STRINGS.assets.research.none}</p>${lines.length ? proposedLines(asset, edit, proposal, off) : ""}`
     : "";
   const error = proposal?.error ? html`<p class="notice" role="alert" data-asset-proposal-error tabindex="-1">${STRINGS.assets.errors[proposal.error] ?? STRINGS.assets.errors.research_failed}</p>` : "";
   const ask = asset.edit.can_research

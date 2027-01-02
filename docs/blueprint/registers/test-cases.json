@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 2078,
-  "cited": 366,
-  "file_level_only": 1712
+  "cases": 2083,
+  "cited": 369,
+  "file_level_only": 1714
  },
  "entries": [
   {
@@ -903,6 +903,27 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
+   "id": "tests/components/htbw/test_asset_profile.py::test_every_measure_is_asked_about_and_silence_is_told",
+   "file": "tests/components/htbw/test_asset_profile.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2737: nothing is dropped in silence, and a failed answer marks nothing.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2737"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
    "id": "tests/components/htbw/test_asset_profile.py::test_a_line_can_be_challenged",
    "file": "tests/components/htbw/test_asset_profile.py",
    "runner": "pytest",
@@ -1070,6 +1091,28 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_asset_research.py::test_it_asks_and_uses_what_it_is_told",
+   "file": "tests/components/htbw/test_asset_research.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2735 and BW-REQ-2736: answers are sent when asked again, and nothing is kept.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2735",
+    "BW-REQ-2736"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -33421,6 +33464,27 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/assets.test.mjs::a proposal covers every measure: what nobody recommends is marked N/A, and what a person said stays (DL-340)",
+   "file": "tests/frontend/assets.test.mjs",
+   "runner": "node:test",
+   "behaviour": "a proposal covers every measure: what nobody recommends is marked N/A, and what a person said stays (DL-340)",
+   "cites": [
+    "DL-340"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/assets.test.mjs::the Overview tells what the profile says, who reviewed it and when to look again (DL-332)",
    "file": "tests/frontend/assets.test.mjs",
    "runner": "node:test",
@@ -33822,6 +33886,48 @@
    "behaviour": "an asset that is there can be researched by photo, and its photos kept (DL-339)",
    "cites": [
     "DL-339"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/assets.test.mjs::the AI's questions are answered on the page, and what it finds then can take the place of the first (DL-340)",
+   "file": "tests/frontend/assets.test.mjs",
+   "runner": "node:test",
+   "behaviour": "the AI's questions are answered on the page, and what it finds then can take the place of the first (DL-340)",
+   "cites": [
+    "DL-340"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/assets.test.mjs::an asset that is there says what is sent, and what would be replaced (DL-340)",
+   "file": "tests/frontend/assets.test.mjs",
+   "runner": "node:test",
+   "behaviour": "an asset that is there says what is sent, and what would be replaced (DL-340)",
+   "cites": [
+    "DL-340"
    ],
    "components": [],
    "capabilities": [],
@@ -45085,8 +45191,8 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 514,
-  "UNRESOLVED": 917,
+  "REQUIREMENT": 516,
+  "UNRESOLVED": 920,
   "FEATURE-LEVEL ONLY": 647
  }
 }
