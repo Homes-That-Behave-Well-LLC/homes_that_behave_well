@@ -10,7 +10,7 @@ painting. Home Assistant may have no device for it, one, or several. It is kept 
         "name": "<formal name>", "type": "<type>", "area_id": "<area>" | null,
         "descriptions": {"guest" | "owner" | "insurance": "<text>"},
         "details": {"<one of DETAILS>": "<text>"},
-        "limits": {"<reading>": {"low", "high", "unit"} or {"applies": False}},
+        "limits": {"<reading>": {"low", "high", "unit", ...} or {"applies": False}},
         "icon": "mdi:<name>" | null,
         "matters": {"level": "<level>", "reason": "<reason>"} | null,
         "device_id": "<native device>" | null,
@@ -38,7 +38,7 @@ from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from .asset_limits import limits_valid, ordered
+from .asset_limits import danger_outside, limits_valid, ordered
 from .asset_types import OTHER, asset_types
 from .household_roles import HOUSEHOLD_ROLE
 from .person_setup import (
@@ -144,6 +144,7 @@ ERR_NAME_TAKEN = "asset_name_taken"
 ERR_TOO_LONG = "asset_text_too_long"
 ERR_NO_ASSET = "no_such_asset"
 ERR_LIMIT_ORDER = "asset_limit_order"
+ERR_DANGER_ORDER = "asset_danger_order"
 
 
 class AssetError(Exception):
@@ -310,6 +311,8 @@ def _limits(held: Mapping[str, Any], changes: Any) -> dict[str, Any]:
         raise AssetError(ERR_INVALID)
     if not all(ordered(limit) for limit in result.values()):
         raise AssetError(ERR_LIMIT_ORDER)
+    if not all(danger_outside(limit) for limit in result.values()):
+        raise AssetError(ERR_DANGER_ORDER)
     return result
 
 

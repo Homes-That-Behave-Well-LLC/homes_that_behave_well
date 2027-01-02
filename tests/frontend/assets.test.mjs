@@ -152,18 +152,88 @@ const piano = (more = {}) => ({
   ...more,
 });
 
-test("every Asset is one row with its floor, place, type and limits, and its name opens Setup", () => {
+test("every Asset is one row with its floor, place, type and limits, and its name opens its Overview", () => {
   const page = renderAssetsList(ready(list())).value;
   assert.equal(count(page, '<tr role="row">'), 4, "a heading and three Assets");
   assert.ok(page.includes("Lost &lt;b&gt;"), "names are escaped");
-  assert.ok(page.includes('href="/htbw/assets/asset~1/setup"') && page.includes("3 assets") && page.includes('data-action="asset-add"'));
+  assert.ok(page.includes('href="/htbw/assets/asset~1"') && !page.includes("asset~1/setup") && page.includes("3 assets") && page.includes('data-action="asset-add"'));
   assert.match(page, /Piano<\/a>[\s\S]*Upstairs<[\s\S]*Den<[\s\S]*Musical instrument<[\s\S]*>2</);
   assert.match(page, /aria-sort="ascending"><button[^>]*data-column="name"/);
   assert.ok(!page.includes("Empty Room"), "only what is in the list can be chosen");
   assert.ok(!page.includes("asset-list-clear"));
-  const viewer = renderAssetsList(ready(list({ can_change: false }))).value;
-  assert.ok(viewer.includes('href="/htbw/assets/asset~1"') && !viewer.includes("asset~1/setup"));
+  assert.ok(renderAssetsList(ready(list({ can_change: false }))).value.includes('href="/htbw/assets/asset~1"'));
   assert.match(renderAssetsList(ready(list({ assets: [] }))).value, /No assets yet/);
+});
+
+test("the status says its color in words and why, and is found and sorted by urgency (DL-331)", () => {
+  const view = list();
+  view.assets[0].status = { status: "yellow", reasons: [] };
+  view.assets[2].status = { status: "red", reasons: [] };
+  const names = (shown) => assetRows(view, { ...ASSET_LIST, ...shown }).map((row) => row.name);
+  assert.deepEqual(names({ sort: "status" }), ["Piano", "Furnace", "Lost <b>"]);
+  assert.deepEqual(names({ status: "red" }), ["Piano"]);
+  assert.deepEqual(names({ status: "unknown" }), ["Lost <b>"], "what isn't known is never good");
+  assert.match(renderAssetsList(ready(view)).value, /data-asset-status="red">Red</);
+
+  const limits = [{ purpose: "humidity", low: 40, high: 60, unit: "%", now: 65, now_unit: "%", compared: 65, standing: "above" }];
+  const over = (more) => renderAssetOverview(ready(piano({ limits, ...more }))).value;
+  const reason = (why, strain = 0, purpose = "humidity") => ({ purpose, status: "yellow", why, strain });
+  const page = over({ status: { status: "yellow", reasons: [reason("outside", 21), reason("missing", 0, "ozone")] } });
+  assert.match(page, /data-asset-status="yellow">Yellow</);
+  assert.ok(page.includes("Humidity is outside its limits.") && page.includes("Strain 21 %") && page.includes("There is no reading for Ozone."));
+  assert.ok(page.includes("At 100 % the asset is at risk."));
+  assert.ok(over({ status: { status: "green", reasons: [] } }).includes("Every reading is within its limits."));
+  assert.ok(over({ limits: [], status: { status: "unknown", reasons: [] } }).includes("No environment limits are set for it."));
+  assert.ok(over({}).includes(shown("Its status can't be read right now.")));
+});
+
+test("after water somebody says they checked it, and a refusal says why", async () => {
+  const wet = piano({ status: { status: "red", reasons: [{ purpose: "leak", status: "red", why: "water", strain: 100 }] }, water: { at: "2027-01-01T10:00:00Z", checked: null } });
+  const without = renderAssetOverview(ready({ ...wet, can_change: false })).value;
+  assert.ok(without.includes("Water was detected in its room.") && without.includes("Not checked yet") && !without.includes("asset-checked"));
+  const answers = { "htbw/assets/get": wet };
+  const { panel, page, calls } = await open(`/assets/${PIANO}`, answers);
+  assert.ok(page().includes('data-action="asset-checked"') && !page().includes("Strain 100"));
+  answers["htbw/assets/checked"] = () => Promise.reject({ code: "asset_still_wet" });
+  click(panel, { "data-action": "asset-checked" });
+  await settle();
+  assert.ok(page().includes("A leak sensor in its room still detects water."));
+  answers["htbw/assets/checked"] = () => ({ ...wet, status: { status: "green", reasons: [] }, water: { ...wet.water, checked: { at: "2027-01-01T11:00:00Z", name: "Alex" } } });
+  click(panel, { "data-action": "asset-checked" });
+  await settle();
+  assert.deepEqual(calls.at(-1), { type: "htbw/assets/checked", asset_id: PIANO });
+  assert.ok(page().includes(" by Alex") && !page().includes('data-action="asset-checked"'));
+});
+
+test("a limit has its own danger, weight and hours, or follows the home (DL-331)", () => {
+  const care = { weights: ["low", "moderate", "high"], hours_max: 8760, readings: [{ purpose: "humidity", weight: "moderate", hours: 24 }] };
+  const held = { purpose: "humidity", low: 40, high: 60, unit: "%", now: null, standing: "unknown", compared: null };
+  const asset = piano({ limits: [held], edit: { ...piano().edit, care, water_applies: true } });
+  const setup = (draft = {}, one = asset) => renderAssetSetup(ready(one), { edit: { draft } }).value;
+  assert.ok(setup().includes(shown("The home's (Moderate)")) && setup().includes('placeholder="24"') && !/limit-more" open/.test(setup()));
+  assert.equal(count(setup(), '<details class="limit-more"'), 1, "only for a reading that can turn it red");
+  assert.match(setup({ "weight:humidity": "high" }), /limit-more" open/);
+  const changes = (draft) => assetChanges(asset, draft, "limits");
+  assert.deepEqual(changes({ "danger_high:humidity": "70", "weight:humidity": "high", "hours:humidity": "0.5" }), {
+    limits: { humidity: { low: 40, high: 60, unit: "%", danger_high: 70, weight: "high", hours: 0.5 } },
+  });
+  const own = piano({ limits: [{ ...held, danger_high: 70, weight: "high" }], edit: asset.edit });
+  assert.deepEqual(assetChanges(own, { "low:humidity": "45" }), { limits: { humidity: { low: 45, high: 60, unit: "%", danger_high: 70, weight: "high" } } }, "what it has of its own stays");
+  assert.deepEqual(assetChanges(own, { "weight:humidity": "" }), { limits: { humidity: { low: 40, high: 60, unit: "%", danger_high: 70 } } });
+  assert.deepEqual(changes({ "na:leak": true }), { limits: { leak: { applies: false } } });
+  const dry = piano({ limits: [], edit: { ...asset.edit, water_applies: false } });
+  assert.deepEqual(assetChanges(dry, { "na:leak": false }), { limits: { leak: null } });
+});
+
+test("the home's times and weights are saved only where they differ and make sense (DL-331)", () => {
+  const view = { asset_care: { settle: 5, clear: 10, minutes_max: 120, hours_max: 8760, weights: ["low", "moderate"], readings: [{ purpose: "humidity", weight: "moderate", hours: 24 }] } };
+  const sent = (draft) => cardPayload(view, { asset_care: draft }, "asset_care").changes;
+  assert.deepEqual(sent({ settle: "5", "hours:humidity": " 24 " }), {});
+  assert.deepEqual(sent({ settle: "8", "weight:humidity": "low" }), { asset_care: { settle: 8, readings: { humidity: { weight: "low", hours: 24 } } } });
+  for (const wrong of [{ settle: "0" }, { clear: "1.5" }, { clear: "121" }, { "hours:humidity": "" }, { "hours:humidity": "9000" }]) {
+    assert.deepEqual(sent(wrong), {}, JSON.stringify(wrong));
+  }
+  assert.deepEqual(cardPayload({}, { asset_care: { settle: "8" } }, "asset_care").changes, {});
 });
 
 test("filters and words narrow the list, and each column sorts both ways", () => {
@@ -233,7 +303,7 @@ test("an Overview says what is known, by Framework layer, and links to who and w
   assert.deepEqual([...order].sort((a, b) => a - b), order);
   assert.ok(page.includes("How much it matters") && page.includes('data-action="activity-details"'));
   const bare = renderAssetOverview(ready(piano({ description: null, details: {}, matters: null, caretakers: [], called: [], labels: [], edit: { ...piano().edit, descriptions: {} } }))).value;
-  assert.ok(!bare.includes('data-framework-section="stewardship"') && bare.includes("Nothing has been written"));
+  assert.ok(!bare.includes("asset-matters-title") && !bare.includes("asset-limits-title") && bare.includes("Nothing has been written"));
   assert.match(renderAssetOverview({ status: "error", data: null, error: { kind: "not_found" } }).value, /isn&#39;t available|isn't available/);
 });
 

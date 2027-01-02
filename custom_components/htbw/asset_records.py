@@ -36,15 +36,18 @@ from homeassistant.helpers import floor_registry as fr
 from homeassistant.helpers import label_registry as lr
 
 from .activity import async_activity_view
+from .asset_care import care_view
 from .asset_limits import (
     NOT_APPLICABLE,
     OTHER_UNIT,
     PURPOSES,
+    WATER,
     compared,
     default_unit,
     number,
     standing,
 )
+from .asset_status import AssetWatch, status_view
 from .asset_trackers import free_trackers, tracker_choices, tracker_view
 from .asset_types import asset_types, types_view
 from .assets import (
@@ -64,7 +67,7 @@ from .assets import (
     asset_caretakers,
     assets,
 )
-from .authorization import is_household_user, linked_person_id
+from .authorization import is_household_user, linked_person_id, user_name
 from .change_history import HISTORY_ASSET, SavedBy
 from .const import DOMAIN
 from .function_permissions import (
@@ -185,7 +188,10 @@ def assets_view(hass: HomeAssistant, entry: HTBWConfigEntry, user: User) -> dict
             for floor in fr.async_get(hass).async_list_floors()
         ],
         "assets": sorted(
-            (_summary(hass, household, a) for a in held.values()),
+            (
+                {**_summary(hass, household, a), "status": status_view(entry, a.asset_id)}
+                for a in held.values()
+            ),
             key=lambda a: (a["name"].casefold(), a["asset_id"]),
         )
         if can_view or can_change
@@ -254,6 +260,8 @@ async def async_asset_view(
         "tracker": tracker_view(hass, asset),
         "placement": dict(asset.placement),
         "limits": _limits(asset, readings),
+        "status": status_view(entry, asset_id),
+        "water": _water(hass, entry, asset_id),
         # It can tell what is worth most, so a Guest isn't told.
         "matters": dict(asset.matters)
         if asset.matters and (can_change or role != GUEST_ROLE)
@@ -277,6 +285,9 @@ async def async_asset_view(
             "placement": {k: list(v) for k, v in PLACEMENT.items() if v is not None},
             "reasons": list(REASONS),
             "descriptions": dict(asset.descriptions),
+            "water_applies": WATER not in asset.limits,
+            # What a reading counts for where its limit doesn't say (DL-331).
+            "care": care_view(home_resources(household).asset_care),
             "trackers": tracker_choices(hass, household, asset_id),
             # Every reading there can be a limit for, in the unit to write it in.
             "readings": [
@@ -390,6 +401,30 @@ def _limits(
             }
         )
     return shown
+
+
+def _water(hass: HomeAssistant, entry: HTBWConfigEntry, asset_id: str) -> dict[str, Any] | None:
+    """The last water at it, and who checked it since."""
+    watch: AssetWatch | None = entry.runtime_data.asset_watch
+    if watch is None or (held := watch.water(asset_id)) is None:
+        return None
+    checked = held["checked"]
+    return {
+        "at": held["at"],
+        "checked": checked and {"at": checked["at"], "name": user_name(hass, checked["user"])},
+    }
+
+
+async def async_asset_checked(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, asset_id: str
+) -> None:
+    """Somebody who may change Assets says that they checked this one after water (DL-331)."""
+    watch: AssetWatch | None = entry.runtime_data.asset_watch
+    if not may_change_assets(hass, entry, user):
+        raise AssetError(ERR_NOT_ALLOWED)
+    if watch is None:
+        raise AssetError(ERR_NOT_SAVED)
+    await watch.async_checked(asset_id, user.id)
 
 
 def _labels(hass: HomeAssistant, entry: HTBWConfigEntry, asset_id: str) -> list[dict[str, Any]]:
@@ -568,6 +603,10 @@ def async_sync_asset_devices(hass: HomeAssistant, entry: HTBWConfigEntry) -> Non
     for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
         if (asset_id := asset_of(device)) is not None and asset_id not in held:
             registry.async_remove_device(device.id)
+    # A new Asset, a new room or a new limit counts at once.
+    watch: AssetWatch | None = entry.runtime_data.asset_watch
+    if watch is not None:
+        watch.async_look()
 
 
 async def async_seed_asset_label(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:

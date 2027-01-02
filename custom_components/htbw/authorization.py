@@ -82,6 +82,13 @@ def proxy_authority(hass: HomeAssistant, user: User, person_id: str) -> SubjectR
     return SubjectRelationship.PROXY_NOT_ESTABLISHED
 
 
+def user_name(hass: HomeAssistant, user_id: str) -> str | None:
+    """The Person a user is linked to, by name; None without one."""
+    return next(
+        (s.name for s in _person_states(hass) if s.attributes.get(ATTR_USER_ID) == user_id), None
+    )
+
+
 def linked_name(hass: HomeAssistant, person_id: str) -> str | None:
     """What Home Assistant calls a Person now; None if there is no such Person."""
     return next(

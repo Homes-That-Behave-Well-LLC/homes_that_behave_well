@@ -1,0 +1,14 @@
+{
+  "entity": {
+    "sensor": {
+      "asset_status": {
+        "default": "mdi:shield-outline",
+        "state": {
+          "green": "mdi:shield-check-outline",
+          "yellow": "mdi:shield-half-full",
+          "red": "mdi:shield-alert"
+        }
+      }
+    }
+  }
+}

@@ -999,8 +999,12 @@ async def test_a_value_is_rounded_and_put_in_words(house: House) -> None:
     """As Home Assistant shows it: its own rounding, and a word instead of a code."""
     value = assist_requests.value_in_words
     assert value(house.hass, State("sensor.wet", "45", {"unit_of_measurement": "%"})) == "45%"
-    assert value(house.hass, State("binary_sensor.door", "on", {"device_class": "door"})) == "on"
-    house.hass.config.components.add("sensor")
+    # Core has sensors of its own since DL-331, so Home Assistant's words for them are there.
+    door = State("binary_sensor.door", "on", {"device_class": "door"})
+    assert value(house.hass, door) == "open"
+    house.hass.config.components.remove("binary_sensor")
+    assert value(house.hass, door) == "on", "the code itself where there is no word"
+    house.hass.config.components.add("binary_sensor")
     state = house.hass.states.get("sensor.den_temperature")
     assert state is not None and value(house.hass, state) == "71.5 \u00b0F"
 

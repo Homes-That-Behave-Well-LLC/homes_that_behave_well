@@ -319,6 +319,9 @@ and the Room Postures. The page's title includes your home's name from Home Assi
   anything happen by itself yet.
 - **Asset types**: what an asset can be, such as Artwork or Appliance. Rename them, add your own or remove those you don't use. A
   new name shows on every asset of that type. A type can't be removed while an asset has it, and **Something else** always stays.
+- **Asset status**: how many minutes a reading must be outside before it counts, how long it must be good before red can end, and
+  for each reading how much it affects assets and for how many hours they can take it at a limit. Every asset follows these
+  unless its own Setup says otherwise.
 - **Labels for new assets**: the Home Assistant labels every new asset starts with. See [Assets](#assets).
 
 #### Capability settings and permissions
@@ -618,8 +621,8 @@ Once the home uses **Music & Audio**, an administrator also finds **Music** unde
 An asset is something in your home that matters, such as a piano, a painting or the furnace.
 
 **Assets** lists them all. Type part of a name, or choose a floor, a place, an asset type or whether environment limits are set, to
-narrow the list. Select a column's heading to sort by it, and again to turn the order around. On a phone, use **Sort by**. An
-asset's name opens its **Setup** if you can change assets, and its **Overview** if you can't.
+narrow the list, or choose a status to see, for example, only what is red. Select a column's heading to sort by it, and again to
+turn the order around. On a phone, use **Sort by**. An asset's name opens its **Overview**.
 
 1. An administrator decides who may use them in **Entire Home** > **Setup** > **Capability settings and permissions** >
    **Assets**. **Can view** sees assets; **Can control** also adds, changes and removes them. Administrators always can on
@@ -646,7 +649,21 @@ asset's name opens its **Setup** if you can change assets, and its **Overview** 
   - If a room's sensor uses another unit, such as ppb instead of µg/m³, the reading can't be compared. Choose the sensor's unit
     next to the limit in **Setup** and check that the numbers are right for it.
   - For something in a sealed case, the page reminds you that the air inside can differ from the room's.
-  - BehavesWell doesn't warn you yet when a reading leaves its range.
+  - **Danger and timing**, under each limit in **Setup**, is for an asset that needs more care than the rest: a value past which
+    it turns red within minutes, how much the reading affects it, and how many hours it can take at a limit. What you leave
+    empty follows **Entire Home** > **Setup** > **Asset status**.
+- **Status** is the asset's own color, from how its room has been, not only how it is now:
+  - **Green:** every limit has a reading and all are good.
+  - **Yellow:** a reading has been outside its limits for a few minutes, or is good again and the asset is recovering.
+  - **Red:** it has been outside for too long, went past a danger value, or water was detected in its room.
+  - **Not known:** it has no limits, or a reading is missing. Choose **N/A** for a reading that its room doesn't measure.
+  - **Strain** shows how far along it is. It builds while a reading is outside, faster the further out, and drains slowly
+    afterwards. At 100 % the asset is red. The worst reading decides.
+  - After water, it stays red until someone who can change assets has looked and selected **I've checked it**. Choose **N/A** for
+    water if it doesn't matter for this asset.
+  - Carbon dioxide, pressure and noise never turn it red.
+  - The times BehavesWell starts with are a starting point, not a conservator's advice. Change them if you know better.
+  - BehavesWell doesn't send a message yet. You can, with an automation on **At risk**; see **In Home Assistant** below.
 - **Research this** asks your home's AI source for what is still empty: environment limits, maker,
   something about the maker, model, year, materials, expected life and the Guest description. Save its maker, model or materials
   first. A serial number often helps to find the year.
@@ -664,7 +681,9 @@ asset's name opens its **Setup** if you can change assets, and its **Overview** 
 - **Labels** are Home Assistant's own. New assets get the ones chosen in **Entire Home** > **Setup** > **Labels for new
   assets**, which starts with **Asset**. Add others, such as Art, to find assets when you set up a vocabulary.
 - **In Home Assistant**, each asset is a device of BehavesWell Core in its room. Change its name and room in BehavesWell. Use
-  its labels to leave assets out of a device list. It has no entities yet.
+  its labels to leave assets out of a device list. It has two entities for your dashboards and automations: **Status** (green,
+  yellow or red) and **At risk**, which is on while the status is red. Both say which readings are the cause. Everyone who uses
+  your Home Assistant can see them.
 - **Removing** an asset removes everything BehavesWell keeps about it, and its own device.
 
 ### Ask BehavesWell in Assist
@@ -961,7 +980,7 @@ To use your Voiceprint in everyday requests, see [Recognize voices](#recognize-v
   questions, and one for Guest. BehavesWell Core creates, updates and removes only its own.
 - **One assistant**, `conversation.behaveswell_core`, that you can choose in Assist.
 - **One speech-to-text choice**, `stt.behaveswell_core`, for [recognizing voices](#recognize-voices).
-- **One device for each [asset](#assets)**, without entities.
+- **One device for each [asset](#assets)**, with a **Status** sensor and an **At risk** binary sensor.
 - **Repairs** for problems you can fix (see [Troubleshooting](#troubleshooting)).
 - **Diagnostics** you can download from the BehavesWell Core entry. Room, entry, reference, and person
   identifiers are redacted; secrets and biometric material are never included.
@@ -970,7 +989,7 @@ To use your Voiceprint in everyday requests, see [Recognize voices](#recognize-v
   reached it.
 - **External Storage health**, when a location is chosen: whether it is reachable and writable.
 
-Apart from these, BehavesWell Core creates **no entities, devices, actions, triggers or conditions of its own**, so there is nothing of its own to put on a dashboard or into an automation yet.
+Apart from these, BehavesWell Core creates **no entities, devices, actions, triggers or conditions of its own**, so an asset's two entities are what you can put on a dashboard or into an automation.
 
 ## How data is updated
 

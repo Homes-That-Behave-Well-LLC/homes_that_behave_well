@@ -3249,17 +3249,17 @@
     "id": "AC-04",
     "output": "Asset At Risk",
     "entity": "binary_sensor (device class problem) on the Asset Device",
-    "governing": "CAP-061; OD-98 (open)",
+    "governing": "CAP-061; DL-331",
     "native": "binary_sensor",
     "authority": "FR-06",
-    "meaning": "Not defined: withheld until OD-98 is decided",
+    "meaning": "On only while the Asset's status is red (DL-331)",
     "freshness": "Inherits inputs",
     "unknown": "unknown when inputs are stale",
     "authorization": "Household scope",
     "explainability": "Record reference in an unrecorded attribute",
     "gold": "entity-device-class, devices, stale-devices",
     "lifecycle": "With the Asset Device",
-    "status": "WITHHELD until OD-98 is explicitly decided (DL-196); meaning not defined"
+    "status": "APPROVED (DL-196, DL-331); built in Core 0.66.0"
    },
    {
     "id": "AC-05",

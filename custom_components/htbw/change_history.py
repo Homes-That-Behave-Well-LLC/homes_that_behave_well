@@ -37,7 +37,8 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import label_registry as lr
 
-from .asset_limits import limit_text
+from .asset_care import MINUTES, care_view
+from .asset_limits import danger_text, limit_text
 from .asset_types import asset_types
 from .assets import asset_caretakers, assets
 from .authorization import linked_name
@@ -339,6 +340,13 @@ def _home(
                 [label(s) for s in new.asset_labels] or None,
             )
         )
+    care = [care_view(one.asset_care) for one in (old, new)]
+    for field in MINUTES:
+        if care[0][field] != care[1][field]:
+            result.append(change(f"asset_care_{field}", care[0][field], care[1][field]))
+    for field in ("weight", "hours"):
+        shown = ({r["purpose"]: f"{r[field]}" for r in one["readings"]} for one in care)
+        result += _mapped(f"asset_{field}", *shown)
     if old.web_search != new.web_search:
         result.append(change("web_search", old.web_search, new.web_search))
     learning = [learned_behavior(c) for c in (before, after)]
@@ -511,6 +519,13 @@ def _asset(
     result += _mapped("asset_placement", old.placement if old else {}, new.placement)
     limits = [{k: limit_text(v) for k, v in (a.limits if a else {}).items()} for a in (old, new)]
     result += _mapped("asset_limit", *limits)
+    held = [a.limits if a else {} for a in (old, new)]
+    for field, text in (
+        ("asset_danger", danger_text),
+        ("asset_weight", lambda one: one.get("weight")),
+        ("asset_hours", lambda one: f"{one['hours']:g}" if "hours" in one else None),
+    ):
+        result += _mapped(field, *({k: text(v) for k, v in one.items()} for one in held))
     result += _mapped("asset_description", old.descriptions if old else {}, new.descriptions)
     if (old.device_id if old else None) != new.device_id:
         result.append(

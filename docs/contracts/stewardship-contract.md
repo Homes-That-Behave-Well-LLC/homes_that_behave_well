@@ -204,6 +204,14 @@ They are not collapsed.
 - The color of one reading must say only how it stands against its limits at that moment, with the same said in words, and must
   not be given as the Asset's status (DL-330).
 - A limit must keep the unit it was declared or suggested in, and its unit must change only when a person changes it (DL-330).
+- An Asset's status must be that of its worst reading, never an average, and must not be given as green while a reading it has
+  limits for is missing (DL-331).
+- A moment outside a limit must not change the status. Time outside must count, and must be remembered over a restart; time
+  nobody measured must not (DL-331).
+- Water must turn an Asset red at once, and only a person who may change Assets may end it by saying they checked it (DL-331).
+- At Risk must be on only while the status is red (DL-331).
+- An Asset must follow the home's times and weights until it has its own (DL-331).
+- An AI must never decide an Asset's status (DL-331).
 - What an AI suggests about an Asset must never be saved unless a person who may change Assets uses and saves it, and must be
   shown with the source the AI gave or the statement that it gave none (DL-324).
 - Only an Asset's kind, maker, model, serial number, year and materials may be sent for research, and only when somebody asks

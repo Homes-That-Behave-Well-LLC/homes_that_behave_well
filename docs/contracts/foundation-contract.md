@@ -1054,21 +1054,21 @@ Contract testing against a stub appliance covers:
 - Existing Concierge and automation behaviour does not change solely because Foundation now governs the
   configuration.
 - **Withheld outputs:** AC-03 (Person environmental evidence) until DEC-20; AC-05 (identity resolution
-  status), because Home Assistant cannot limit an entity's visibility to authorized users; AC-04 (Asset
-  At Risk) until OD-98 is explicitly decided. AC-04 has no meaning until then.
+  status), because Home Assistant cannot limit an entity's visibility to authorized users.
 
 | Output | Name | Home Assistant surface | Native mechanism | Authority | Meaning | Unknown and unavailable | Visibility | Lifecycle | Status |
 |---|---|---|---|---|---|---|---|---|---|
 | AC-01 | Room Environmental Status | sensor (enum) on a Place service device | sensor entity; DeviceEntryType.SERVICE device placed in the Place's Area | FR-05 evaluation of Room declarations | Whether the Room is within its declared environment | unknown when inputs are stale or missing; unavailable when Core is not loaded | Room scope; visible to every Home Assistant user | Created when a Place declares environmental authority; removed with the Place or the integration | APPROVED (DL-196); not built |
 | AC-02 | Room environmental completeness | diagnostic sensor on the Place service device | sensor with entity_category diagnostic | FR-05 | Share of declared sources currently reporting | unavailable when Core is not loaded | Room scope | As AC-01 | APPROVED (DL-196); not built |
 | AC-03 | Person environmental evidence | Not exposed | No per-user entity visibility exists in Home Assistant | FR-04, FR-05 | n/a | n/a | An entity would reveal a Person's requirements to every user | n/a | WITHHELD PENDING DEC-20 (DL-196) |
-| AC-04 | Asset At Risk | binary_sensor (device class problem) on the Asset Device | binary_sensor | FR-06 | Not defined: withheld until OD-98 is decided | unknown when inputs are stale | Household scope | With the Asset Device | WITHHELD until OD-98 is explicitly decided (DL-196); meaning not defined |
+| AC-04 | Asset At Risk | binary_sensor (device class problem) on the Asset Device | binary_sensor | FR-06 | On only while the Asset's status is red (DL-331) | unknown when inputs are stale and nothing else is red | Household scope | With the Asset Device | APPROVED (DL-196, DL-331) |
 | AC-05 | Identity resolution status | Not exposed | Native person entities remain the presence surface | FR-07 | n/a | n/a | Entities cannot be limited to authorized users, so an identity entity would disclose to all | n/a | WITHHELD (DL-196) |
 | AC-06 | Communication outcome | event entity on the household service device | event entity (NF-7); notify has no acknowledgement (NF-6) | FR-09 | Event types: delivered to surface, failed, escalated, expired | unavailable when Core is not loaded | Audience class only, never content or Person identity | With the integration | APPROVED (DL-196); not built |
 | AC-07 | Operational readiness | diagnostic sensors and binary_sensors on the household service device | Diagnostic entities plus Repairs | FR-16 | Connected Storage state, archive backlog count and age, App connection, recovery protection | unavailable when Core is not loaded | Household scope | With the integration | APPROVED (DL-196); not built |
 | AC-08 | Send a Communication | action htbw.send_communication | Action registered in async_setup with SupportsResponse; ServiceValidationError and HomeAssistantError (NF-8) | FR-09 with FR-08 policy | Returns the Communication identifier | Typed errors | Person audiences governed by trust policy | With the integration | APPROVED (DL-196); not built |
 | AC-09 | Repairs issues | Native issue registry | Repairs | FR-16 | Conditions that need the household | n/a | Admin | Deleted on removal | IMPLEMENTED (P-09) |
 | AC-10 | Asset measurements and maintenance | sensors on Asset Devices adopted from Asset Intelligence | sensor entities | FR-13 | As the migrated entities | unknown when stale | Household scope | Governed migration (VIEW-L) | APPROVED (DL-196); not built |
+| AC-11 | Asset status | sensor (enum: green, yellow, red) on the Asset Device | sensor | FR-06 | The worst of the Asset's readings, by strain, danger and water (DL-331) | unknown without limits, or with a missing reading and nothing yellow or red | As AC-04 | With the Asset Device | APPROVED (DL-331); built in Core 0.66.0 |
 
 ---
 

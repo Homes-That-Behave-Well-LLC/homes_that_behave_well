@@ -16,6 +16,7 @@ import {
   getAsset,
   listAssets,
   removeAsset,
+  checkedAsset,
   researchAsset,
   saveAsset,
   savePin,
@@ -321,6 +322,16 @@ dl.functions dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 .care-list li.settings-role { display: block; }
 .settings-role-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .settings-role-note { margin: 4px 0 0; }
+.care-list li.settings-role:has(.settings-used) { margin-bottom: 8px; }
+.settings-used { margin: 0; }
+.care-minutes { display: grid; grid-template-columns: minmax(0, max-content) 88px; gap: 8px 16px; align-items: center; margin: 0 0 12px; }
+.care-number { width: 88px; box-sizing: border-box; }
+.asset-status { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; }
+.asset-status::before { content: ""; width: 14px; height: 14px; border-radius: 50%; box-sizing: border-box; background: var(--disabled-color, #bdbdbd); }
+.asset-status[data-asset-status="green"]::before { background: var(--success-color, #43a047); }
+.asset-status[data-asset-status="yellow"]::before { background: var(--warning-color, #ffa600); }
+.asset-status[data-asset-status="red"]::before { background: var(--error-color, #db4437); }
+.asset-status[data-asset-status="unknown"]::before { background: none; border: 2px solid var(--secondary-text-color); }
 /* Capability settings and permissions (DL-249, DL-250): a card for each capability, as many across as fit, with Can
    view beside Can control; never wider than the page. */
 .settings-capabilities { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 16px; align-items: start; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
@@ -498,7 +509,7 @@ ${ENTITY_ICON_STYLE}
 .limit-now:empty { display: none; }
 .limit-boxes select { min-height: 40px; padding: 0 4px; border: 1px solid var(--divider-color); border-radius: 4px; background: var(--card-background-color); color: var(--primary-text-color); font: inherit; }
 .setup-row:has(> dd > .range) { align-items: center; }
-.range { flex: 1 1 260px; max-width: 400px; box-sizing: border-box; padding: 0 36px; }
+.range { flex: 3 1 200px; max-width: 400px; box-sizing: border-box; padding: 0 36px; }
 .range-bar { position: relative; height: 6px; margin: 24px 0; border-radius: 3px; background: var(--divider-color); }
 .range-within { position: absolute; top: 0; height: 100%; border-radius: 3px; background: var(--secondary-text-color); opacity: 0.45; }
 .range-mark { position: absolute; top: -4px; width: 2px; height: 14px; margin-inline-start: -1px; background: var(--secondary-text-color); }
@@ -508,8 +519,11 @@ ${ENTITY_ICON_STYLE}
 .range-dot { position: absolute; top: -6px; width: 14px; height: 14px; margin-inline-start: -9px; border: 2px solid var(--card-background-color); border-radius: 50%; background: var(--success-color, #43a047); }
 .range-dot[data-tone="close"] { background: var(--warning-color, #ffa600); }
 .range-dot[data-tone="outside"] { background: var(--error-color, #db4437); }
-.range-said { flex: 1 1 120px; font-size: 14px; }
+.range-said { flex: 1 1 96px; font-size: 14px; }
 @media (min-width: 601px) { .limit-now, .limit-now:empty { display: block; flex: 0 0 112px; } }
+.limit-more { flex: 1 1 100%; }
+.limit-more > summary { min-height: 32px; display: inline-flex; align-items: center; cursor: pointer; color: var(--primary-color); }
+.limit-more > .limit-boxes { display: flex; flex-wrap: wrap; margin: 4px 0; }
 .limit-unit { min-width: 52px; color: var(--secondary-text-color); }
 .limit-na { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
 .list-page { container-type: inline-size; }
@@ -2928,6 +2942,9 @@ class HtbwPanel extends HTMLElement {
         }
         break;
       }
+      case "asset-checked":
+        this._checkedAsset();
+        break;
       case "asset-remove":
         this._removeAsset();
         break;
@@ -3023,6 +3040,32 @@ class HtbwPanel extends HTMLElement {
       done({ found: (await researchAsset(this._hass, asset.asset_id)).suggestions });
     } catch (err) {
       done({ error: err?.code ?? "unknown" });
+    }
+  }
+
+  // After water: only somebody saying so ends it (DL-331).
+  async _checkedAsset() {
+    const { key } = this._data;
+    const asset = this._currentAsset();
+    if (!asset || this._assetState()?.pending) {
+      return;
+    }
+    const draft = this._assetState()?.draft ?? {};
+    this._asset = { key, draft, pending: "checked" };
+    this._render();
+    let outcome = { saved: "checked" };
+    try {
+      const data = await checkedAsset(this._hass, asset.asset_id);
+      if (this._data.key === key) {
+        this._data = { key, state: { ...this._data.state, status: "ready", data } };
+      }
+    } catch (err) {
+      outcome = { error: { card: "checked", code: err?.code ?? "unknown" } };
+    }
+    if (this._data.key === key) {
+      this._asset = { key, draft, ...outcome };
+      this._render();
+      this._focusQuietly(outcome.saved ? '[data-asset-saved="checked"]' : '[data-asset-error="checked"]', "#main-heading");
     }
   }
 
@@ -3333,6 +3376,11 @@ class HtbwPanel extends HTMLElement {
       }
       return true;
     }
+    if (target.matches("[data-settings-care]")) {
+      this._settingsCare(target);
+      this._renderKeepingFocus();
+      return true;
+    }
     if (target.matches("input[data-settings-web]")) {
       if (this._settingsView() && !(this._settings && this._settings.pending)) {
         this._setSettingsDraft("ai_source", { ...this._settingsDrafts().ai_source, web: target.checked });
@@ -3420,6 +3468,10 @@ class HtbwPanel extends HTMLElement {
       const key = target.dataset.settingsNew;
       this._setSettingsDraft(card, { ...draft, adds: draft.adds.map((a) => (a.key === key ? { ...a, name: target.value } : a)) });
     }
+    this._settingsSaveFollows(card);
+  }
+
+  _settingsSaveFollows(card) {
     const save = this.shadowRoot.querySelector(`[data-action="settings-save"][data-card="${card}"]`);
     const dirty = this._settingsCardDirty(card);
     if (save) {
@@ -3427,6 +3479,14 @@ class HtbwPanel extends HTMLElement {
       save.className = dirty ? "button accent" : "button outlined";
     }
     this._guard.sync();
+  }
+
+  // A time or weight for the status of Assets (DL-331), kept as it is typed.
+  _settingsCare(target) {
+    if (this._settingsView() && !(this._settings && this._settings.pending)) {
+      this._setSettingsDraft("asset_care", { ...this._settingsDrafts().asset_care, [target.dataset.settingsCare]: target.value });
+      this._settingsSaveFollows("asset_care");
+    }
   }
 
   // The page's save state with how its capability list is shown. Something new opens the list,
@@ -4184,6 +4244,10 @@ class HtbwPanel extends HTMLElement {
     const target = event.target;
     if (target instanceof Element && target.matches("input[data-settings-rename], input[data-settings-new]")) {
       this._settingsName(target);
+      return;
+    }
+    if (target instanceof Element && target.matches("input[data-settings-care]")) {
+      this._settingsCare(target);
       return;
     }
     if (target instanceof Element && target.matches("input[data-asset-field], textarea[data-asset-field]")) {

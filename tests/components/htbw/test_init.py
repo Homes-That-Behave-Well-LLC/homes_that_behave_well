@@ -15,7 +15,7 @@ from .conftest import DEN_ROOM_ID, den, household_entry, room_record, set_den_as
 async def test_setup_and_unload_entry(
     hass: HomeAssistant, setup_integration: MockConfigEntry
 ) -> None:
-    """The household entry loads and unloads cleanly, with no entities created."""
+    """The household entry loads and unloads cleanly."""
     assert setup_integration.state is ConfigEntryState.LOADED
     assert setup_integration.runtime_data is not None
     assert setup_integration.runtime_data.assignments == []

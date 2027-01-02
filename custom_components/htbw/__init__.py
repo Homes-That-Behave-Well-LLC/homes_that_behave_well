@@ -50,6 +50,7 @@ from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.typing import ConfigType
 
 from .asset_records import async_seed_asset_label, async_sync_asset_devices
+from .asset_status import AssetWatch
 from .assist_pin import PinDesk
 from .capability_catalog import async_track_capabilities
 from .capability_review import async_track_new_capabilities
@@ -312,12 +313,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
         runtime_data.assist = True
         # As a speech-to-text choice, so that voices can be compared (DL-293).
         runtime_data.speech = "stt" in hass.config.components
-        await hass.config_entries.async_forward_entry_setups(entry, _platforms(runtime_data))
 
     # Each Asset's own device, so that it can be chosen wherever a device can (DL-322), and the
     # label a new one starts with.
     await async_seed_asset_label(hass, entry)
     async_sync_asset_devices(hass, entry)
+    # Its status and whether it is at risk are entities on that device (DL-331).
+    runtime_data.asset_watch = AssetWatch(hass, entry)
+    runtime_data.asset_watch.async_start()
+    await hass.config_entries.async_forward_entry_setups(entry, _platforms(runtime_data))
 
     await async_register_panel(hass)
 
@@ -335,20 +339,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
 
 
 def _platforms(runtime_data: HTBWRuntimeData) -> list[Platform]:
-    return [Platform.CONVERSATION, *([Platform.STT] if runtime_data.speech else [])]
+    return [
+        Platform.BINARY_SENSOR,
+        Platform.SENSOR,
+        *([Platform.CONVERSATION] if runtime_data.assist else []),
+        *([Platform.STT] if runtime_data.speech else []),
+    ]
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool:
     """Unload a config entry.
 
-    The assistant and its speech-to-text choice are the only platforms. Every listener and the
-    Voice Evidence background synchronization were registered through entry.async_on_unload.
+    Every listener and the Voice Evidence background synchronization were registered through
+    entry.async_on_unload.
     """
-    if entry.runtime_data.assist:
-        return await hass.config_entries.async_unload_platforms(
-            entry, _platforms(entry.runtime_data)
-        )
-    return True
+    return await hass.config_entries.async_unload_platforms(entry, _platforms(entry.runtime_data))
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:

@@ -89,7 +89,7 @@ Asset label (DL-150) → Asset-derived Entities; Attached Device and Attached Tr
 | `links.device_id`, `links.entity_ids` | Attached Device by reference | Resolve by `device_id`, not identifier tuple (defect D2) |
 | `trackers` | Attached Tracker (Truth location source) | No cached state (DL-46) |
 | Environment requirements | Per-Asset limit declarations | Vendor defaults become **proposals until accepted** (DL-75); silent defaults retired |
-| `debounce`, `hysteresis` | Input to OD-98 semantics | Held as proposals until OD-98 is decided |
+| `debounce`, `hysteresis` | Input to OD-98 semantics | Not taken over as they are: DL-331 uses the home's settling and clearing times, which a household may change for each asset |
 | `documents` | Digital documents under the Connected Storage root (DL-151) | Copy, then verify checksum |
 | `physical_documents` | Blocked on OD-99 | Not adopted until decided |
 | `loans`, custody | DL-49 Custody Periods with DL-48 Care Evidence | Mapped |

@@ -460,6 +460,11 @@ export function researchAsset(hass, assetId) {
   return hass.callWS({ type: "htbw/assets/research", asset_id: assetId });
 }
 
+// Somebody checked an Asset after water (DL-331); resolves with its page again.
+export function checkedAsset(hass, assetId) {
+  return hass.callWS({ type: "htbw/assets/checked", asset_id: assetId });
+}
+
 export function removeAsset(hass, assetId) {
   return hass.callWS({ type: "htbw/assets/remove", asset_id: assetId });
 }

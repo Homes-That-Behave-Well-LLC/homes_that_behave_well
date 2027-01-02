@@ -804,8 +804,9 @@ def assign_ids(
                 continue
             if r["source"]["section"] != cand["source"]["section"]:
                 continue
+            # Without autojunk: it misjudges statements of more than 200 characters.
             score = difflib.SequenceMatcher(
-                None, norm(r["statement"]), norm(cand["statement"])
+                None, norm(r["statement"]), norm(cand["statement"]), autojunk=False
             ).ratio()
             if score > ratio:
                 best, ratio = r, score

@@ -251,7 +251,7 @@ Each approval statement is text the Owner may make, amend or refuse; none is rec
 ### DEC-12 — Automation outputs, projection devices and Delivery Surface declarations (Group B, OWNER APPROVED)
 
 - **A. Title:** Automation outputs, projection devices and Delivery Surface declarations
-- **B. Governing requirements:** 126 active requirements of CAP-122 (Home Assistant automation interfaces (entities, events, actions)), CAP-082 (Delivery Surface capability declarations (voice assistants, Sonos, kiosks, phones, remotes)), CAP-081 (Communication and delivery lifecycle (the directive's 'messaging')); ledger: no ledger entry amended
+- **B. Governing requirements:** 127 active requirements of CAP-122 (Home Assistant automation interfaces (entities, events, actions)), CAP-082 (Delivery Surface capability declarations (voice assistants, Sonos, kiosks, phones, remotes)), CAP-081 (Communication and delivery lifecycle (the directive's 'messaging')); ledger: no ledger entry amended
 - **Owner direction:** Owner approval of 2026-12-19, recorded verbatim as DL-196: the automation catalog AC-01 to AC-10, device anchoring and the event entity for outcomes approved, with AC-03 and AC-05 withheld and AC-04 (Asset At Risk) withheld until OD-98 is explicitly decided; its meaning is not defined. DEC-21 governed names (Room Environmental Status, Communication) preserved; existing Concierge and automation behaviour unchanged; Native Home Assistant first; no unsupported custom interface without explicit approval. Incorporated in the Foundation contract (Automation interface).
 - **C. Current approved architecture:** Repairs only (P-09); proposed catalog rule at 5f2a03e.
 - **D. Proposed change:** A ten-row catalog (AC-01 to AC-10) with meaning, freshness, unknown and unavailable behaviour, authorization, Explainability, Gold rules and lifecycle; Person outputs and identity status withheld.
@@ -535,7 +535,7 @@ Policy words: CONTINUE, DEGRADE, STOP SAFELY, RECOVER, EXPLAIN.
 | AC-01 | Room Environmental Status | sensor (enum) on a Place service device | CAP-008, CAP-050; DL-61 | sensor entity; DeviceEntryType.SERVICE device placed in the Place's Area | FR-05 evaluation of Room declarations | Whether the Room is within its declared environment | Inherits its inputs' freshness; stale inputs give unknown | unknown when inputs are stale or missing; unavailable when Core is not loaded | Room scope; visible to every Home Assistant user | Record reference in an unrecorded attribute (NF-10) | devices, entity-unique-id, has-entity-name, entity-translations, entity-unavailable, icon-translations | Created when a Place declares environmental authority; removed with the Place or the integration | APPROVED (DL-196); not built |
 | AC-02 | Room environmental completeness | diagnostic sensor on the Place service device | CAP-008 | sensor with entity_category diagnostic | FR-05 | Share of declared sources currently reporting | Live | unavailable when Core is not loaded | Room scope | None needed | entity-category, entity-disabled-by-default | As AC-01 | APPROVED (DL-196); not built |
 | AC-03 | Person environmental evidence | Not exposed | CAP-024; DEC-20 (open) | No per-user entity visibility exists in Home Assistant | FR-04, FR-05 | n/a | n/a | n/a | An entity would reveal a Person's requirements to every user | Available through authorized Assist answers only | EXEMPT: no entity | n/a | WITHHELD PENDING DEC-20 (DL-196) |
-| AC-04 | Asset At Risk | binary_sensor (device class problem) on the Asset Device | CAP-061; OD-98 (open) | binary_sensor | FR-06 | Not defined: withheld until OD-98 is decided | Inherits inputs | unknown when inputs are stale | Household scope | Record reference in an unrecorded attribute | entity-device-class, devices, stale-devices | With the Asset Device | WITHHELD until OD-98 is explicitly decided (DL-196); meaning not defined |
+| AC-04 | Asset At Risk | binary_sensor (device class problem) on the Asset Device | CAP-061; DL-331 | binary_sensor | FR-06 | On only while the Asset's status is red (DL-331) | Inherits inputs | unknown when inputs are stale | Household scope | Record reference in an unrecorded attribute | entity-device-class, devices, stale-devices | With the Asset Device | APPROVED (DL-196, DL-331); built in Core 0.66.0 |
 | AC-05 | Identity resolution status | Not exposed | CAP-030; DL-36 | Native person entities remain the presence surface | FR-07 | n/a | n/a | n/a | Entities cannot be limited to authorized users, so an identity entity would disclose to all | n/a | EXEMPT: no entity | n/a | WITHHELD (DL-196) |
 | AC-06 | Communication outcome | event entity on the household service device | CAP-081; DL-142 | event entity (NF-7); notify has no acknowledgement (NF-6) | FR-09 | Event types: delivered to surface, failed, escalated, expired | Momentary | unavailable when Core is not loaded | Audience class only, never content or Person identity | Communication reference in an unrecorded attribute | entity-translations, exception-translations | With the integration | APPROVED (DL-196); not built |
 | AC-07 | Operational readiness | diagnostic sensors and binary_sensors on the household service device | CAP-113; DL-41 | Diagnostic entities plus Repairs | FR-16 | Connected Storage state, archive backlog count and age, App connection, recovery protection | Live | unavailable when Core is not loaded | Household scope | None needed | entity-category, diagnostics, repair-issues | With the integration | APPROVED (DL-196); not built |
@@ -595,11 +595,11 @@ no AMENDMENT REQUIRED requirement; they are listed in section 7.1.
 <!-- generated:pkg_coverage -->
 | Release 1.0 coverage | Requirements |
 |---|---|
-| HOME | 2536 |
+| HOME | 2545 |
 | HOME, CONDITIONAL ON A DECISION | 19 |
-| NOT ASSESSABLE (DEFINITION GAP) | 102 |
+| NOT ASSESSABLE (DEFINITION GAP) | 100 |
 
-Total Release 1.0: 2657. Amendments by decision: . Every AMENDMENT REQUIRED requirement appears in the amendment table above (checked by blueprint.py validate).
+Total Release 1.0: 2664. Amendments by decision: . Every AMENDMENT REQUIRED requirement appears in the amendment table above (checked by blueprint.py validate).
 <!-- /generated:pkg_coverage -->
 
 <!-- generated:pkg_amendments -->

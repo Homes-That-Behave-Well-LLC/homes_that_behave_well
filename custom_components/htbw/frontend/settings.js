@@ -26,11 +26,11 @@ const OPERATIONS = Object.freeze(["view", "control"]);
 const NEW_KEY = "new:";
 // Material Design Icons "information-outline": an i in a circle.
 const INFO_PATH = "M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z";
-export const SETTINGS_CARDS = Object.freeze(["ai_source", "assist", "speech", "roles", "permissions", "postures", "asset_types", "asset_labels"]);
+export const SETTINGS_CARDS = Object.freeze(["ai_source", "assist", "speech", "roles", "permissions", "postures", "asset_types", "asset_labels", "asset_care"]);
 // Cards with one choice from a list: how it is held in the settings, and sent.
 const CHOICES = Object.freeze({ ai_source: "ai_source", assist: "assist_fallback", speech: "speech_to_text" });
 // Saved as one of the home's own choices, in one change.
-export const isChoice = (card) => card in CHOICES || card === "asset_labels";
+export const isChoice = (card) => card in CHOICES || card === "asset_labels" || card === "asset_care";
 
 function emptyVocabularyDraft() {
   return { adds: [], renames: {}, retires: {}, eligibility: {}, next: 1 };
@@ -279,7 +279,41 @@ export function shownLabels(view, draft) {
   return draft?.labels ?? view?.asset_labels?.chosen ?? [];
 }
 
+// One of the home's own choices for the status of Assets (DL-331): "settle", "clear",
+// "weight:<reading>" or "hours:<reading>", as typed, else as saved.
+export function shownCare(view, draft, field) {
+  const [kind, purpose] = field.split(":");
+  const care = view.asset_care;
+  return draft?.[field] ?? String(purpose ? care.readings.find((r) => r.purpose === purpose)[kind] : care[kind]);
+}
+
+// Only what differs; nothing while a number isn't one that can be saved.
+function carePayload(view, draft) {
+  const care = view?.asset_care;
+  if (!care) {
+    return { changes: {} };
+  }
+  const changed = Object.keys(draft ?? {}).filter((field) => trimmed(draft[field]) !== shownCare(view, null, field));
+  const value = (field) => (field.startsWith("weight:") ? shownCare(view, draft, field) : Number(trimmed(shownCare(view, draft, field))));
+  const fits = (field) => field.startsWith("weight:") || (field.startsWith("hours:") ? value(field) > 0 && value(field) <= care.hours_max : Number.isInteger(value(field)) && value(field) >= 1 && value(field) <= care.minutes_max);
+  if (!changed.length || !changed.every(fits)) {
+    return { changes: {} };
+  }
+  const readings = [...new Set(changed.filter((f) => f.includes(":")).map((f) => f.split(":")[1]))];
+  return {
+    changes: {
+      asset_care: {
+        ...Object.fromEntries(changed.filter((f) => !f.includes(":")).map((f) => [f, value(f)])),
+        ...(readings.length ? { readings: Object.fromEntries(readings.map((p) => [p, { weight: value(`weight:${p}`), hours: value(`hours:${p}`) }])) } : {}),
+      },
+    },
+  };
+}
+
 function choicePayload(view, draft, card) {
+  if (card === "asset_care") {
+    return carePayload(view, draft);
+  }
   if (card === "asset_labels") {
     const held = shownLabels(view, null);
     const labels = shownLabels(view, draft);
@@ -328,7 +362,7 @@ export function settingsDirty(view, drafts) {
   return SETTINGS_CARDS.some((card) => cardDirty(view, drafts, card));
 }
 
-const CARD_TITLES = Object.freeze({ ai_source: S.aiSource.title, assist: S.fallback.title, speech: S.speech.title, asset_labels: S.assetLabels.title, roles: S.rolesTitle, permissions: S.functionsTitle, postures: S.posturesTitle, asset_types: S.assetTypes.title });
+const CARD_TITLES = Object.freeze({ ai_source: S.aiSource.title, assist: S.fallback.title, speech: S.speech.title, asset_labels: S.assetLabels.title, roles: S.rolesTitle, permissions: S.functionsTitle, postures: S.posturesTitle, asset_types: S.assetTypes.title, asset_care: S.assetCare.title });
 
 // The card's own Save and Cancel, its error and its saved confirmation.
 function cardFooter(view, drafts, card, settings, label) {
@@ -445,6 +479,34 @@ function assetLabelsCard(view, drafts, settings, making) {
     T.title,
     T.intro,
     html`${labelPicker({ target: "home", label: T.label, chosen: shownLabels(view, drafts.asset_labels), choices: held.choices, disabled: Boolean(settings && settings.pending), canMake: true, making })}${cardFooter(view, drafts, "asset_labels", settings, T.save)}`,
+  );
+}
+
+// When a reading turns an Asset yellow or red (DL-331): the home's own, which each Asset follows.
+function assetCareCard(view, drafts, settings) {
+  const care = view.asset_care;
+  if (!care) {
+    return "";
+  }
+  const T = S.assetCare;
+  const draft = drafts.asset_care;
+  const off = settings && settings.pending ? html` disabled` : "";
+  const box = (field, label, max, hidden = false) => {
+    const id = `settings-care-${field.replace(":", "-")}`;
+    return html`<label${hidden ? html` class="visually-hidden"` : ""} for="${id}">${label}</label><input type="number" id="${id}" class="care-select care-number" min="${field.startsWith("hours") ? 0 : 1}" max="${max}" step="${field.startsWith("hours") ? "any" : 1}" inputmode="decimal" value="${shownCare(view, draft, field)}" data-settings-care="${field}"${off}>`;
+  };
+  const row = ({ purpose }) => {
+    const name = functionName(purpose);
+    const field = `weight:${purpose}`;
+    const chosen = shownCare(view, draft, field);
+    return html`<tr role="row"><th scope="row" role="rowheader">${name}</th><td role="cell" data-label="${T.weight}"><label class="visually-hidden" for="settings-care-weight-${purpose}">${name}: ${T.weight}</label><select id="settings-care-weight-${purpose}" class="care-select" data-settings-care="${field}"${off}>${care.weights.map((one) => html`<option value="${one}"${one === chosen ? html` selected` : ""}>${STRINGS.assets.weights[one]}</option>`)}</select></td><td role="cell" data-label="${T.hours}">${box(`hours:${purpose}`, `${name}: ${T.hours}`, care.hours_max, true)}</td></tr>`;
+  };
+  const head = [T.reading, T.weight, T.hours].map((one) => html`<th scope="col" role="columnheader">${one}</th>`);
+  return overviewCard(
+    "settings-asset-care-title",
+    T.title,
+    T.intro,
+    html`<div class="care-minutes">${box("settle", T.settle, care.minutes_max)}${box("clear", T.clear, care.minutes_max)}</div><table class="vocabulary-table care-table" role="table" aria-label="${T.readings}"><thead role="rowgroup"><tr role="row">${head}</tr></thead><tbody role="rowgroup">${care.readings.map(row)}</tbody></table><p class="subject-meta">${T.help}</p><p class="subject-meta">${T.never}</p>${cardFooter(view, drafts, "asset_care", settings, T.save)}`,
   );
 }
 
@@ -778,7 +840,7 @@ function postureRow(posture, draft, busy) {
     action = html`<button type="button" class="button outlined" data-action="settings-retire" data-card="postures" data-item-id="${posture.posture_id}" aria-label="${S.removePostureLabel(shown)}"${busy ? html` disabled` : ""}>${S.removeRole}</button>`;
   }
   const note = current.length ? S.currentIn(current) : S.notCurrent;
-  return html`<li class="settings-role" data-posture="${posture.posture_id}"><label class="visually-hidden" for="${id}">${S.postureNameFor(shown)}</label><input type="text" id="${id}" class="care-select" maxlength="64" value="${name}" data-settings-rename="${posture.posture_id}" data-card="postures"${busy || removing ? html` disabled` : ""}> ${action}<p class="subject-meta">${note}</p></li>`;
+  return html`<li class="settings-role" data-posture="${posture.posture_id}"><label class="visually-hidden" for="${id}">${S.postureNameFor(shown)}</label><div class="settings-role-line"><input type="text" id="${id}" class="care-select" maxlength="64" value="${name}" data-settings-rename="${posture.posture_id}" data-card="postures"${busy || removing ? html` disabled` : ""}>${action}<span class="subject-meta settings-used">${note}</span></div></li>`;
 }
 
 function posturesCard(view, drafts, settings) {
@@ -808,7 +870,7 @@ function assetTypeRow(type, draft, busy) {
     : type.required || type.assets
       ? html`<span class="subject-meta">${type.required ? T.required : T.inUse}</span>`
       : press("retire", T.removeLabel(shown), S.removeRole);
-  return html`<li class="settings-role" data-asset-type="${type.type}"><label class="visually-hidden" for="${id}">${T.nameFor(shown)}</label><input type="text" id="${id}" class="care-select" maxlength="64" value="${draft.renames[type.type] ?? shown}" data-settings-rename="${type.type}" data-card="asset_types"${busy || removing ? html` disabled` : ""}> ${action}<p class="subject-meta">${T.used(type.assets)}</p></li>`;
+  return html`<li class="settings-role" data-asset-type="${type.type}"><label class="visually-hidden" for="${id}">${T.nameFor(shown)}</label><div class="settings-role-line"><input type="text" id="${id}" class="care-select" maxlength="64" value="${draft.renames[type.type] ?? shown}" data-settings-rename="${type.type}" data-card="asset_types"${busy || removing ? html` disabled` : ""}>${action}<span class="subject-meta settings-used">${T.used(type.assets)}</span></div></li>`;
 }
 
 function assetTypesCard(view, drafts, settings) {
@@ -850,6 +912,7 @@ export function renderSettings(state, { isAdmin, settings, form = null, trust = 
     "settings",
     {
       "operational-trust": html`${securityLevelsCard(trust, levels, { editable: true })}${rolesCard(view, drafts, settings)}${functionsCard(view, drafts, settings)}`,
+      stewardship: assetCareCard(view, drafts, settings),
       truth: energyCard(view),
       foundation: html`${sourceCard(view, drafts, settings)}${fallbackCard(view, drafts, settings)}${speechCard(view, drafts, settings)}${posturesCard(view, drafts, settings)}${assetTypesCard(view, drafts, settings)}${assetLabelsCard(view, drafts, settings, making)}${homeCard(view, form)}`,
     },

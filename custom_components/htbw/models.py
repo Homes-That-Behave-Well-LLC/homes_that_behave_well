@@ -145,6 +145,8 @@ class HTBWRuntimeData:
     audio: dict[str, Any] = field(default_factory=dict)
     # Whose music follows them from Room to Room (``music_follow``, DL-312); memory only.
     followed: Any = None
+    # Each Asset's status, from the readings of its Room (``asset_status``, DL-331).
+    asset_watch: Any = None
     # One change to the Merged Places' speaker groups at a time (``speaker_groups``).
     groups_lock: Lock = field(default_factory=Lock)
     # Voices just heard, until the assistant receives their words; seconds, in memory only.

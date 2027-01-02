@@ -13,6 +13,7 @@ Both are household configuration in ``htbw.household``:
         "ai_source": ["<config entry id>"],
         "web_search": true | false,             (left out until chosen: off)
         "asset_labels": ["<label id>"],         (left out until chosen: none)
+        "asset_care": {...},                    (left out until chosen: ``asset_care.py``)
         "changed": {"at", "actor"}}}
 
 - Each resource is Home Assistant's own stable identifier: an entity's registry id, which a
@@ -31,7 +32,7 @@ Both are household configuration in ``htbw.household``:
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Set
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
@@ -42,6 +43,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import label_registry as lr
 
+from .asset_care import care_valid
 from .assets import CAPABILITY_ASSETS
 from .models import HTBWConfigEntry
 from .person_setup import PersonSetupError, household_content
@@ -71,6 +73,7 @@ KEY_FALLBACK = "assist_fallback"
 KEY_WEB_SEARCH = "web_search"
 KEY_SPEECH = "speech_to_text"
 KEY_ASSET_LABELS = "asset_labels"
+KEY_ASSET_CARE = "asset_care"
 # The AI services whose own web search BehavesWell can turn on for a conversation agent, together
 # with its tools (DL-291). Google's can't be used with any tools.
 WEB_SEARCH_PROVIDERS = frozenset({"anthropic", "openai_conversation"})
@@ -130,6 +133,8 @@ class HomeResources:
     speech_to_text: tuple[str, ...] = ()
     # Home Assistant's labels that each new Asset's device starts with (DL-322).
     asset_labels: tuple[str, ...] = ()
+    # How quickly each reading harms an Asset, where it doesn't follow the start (DL-331).
+    asset_care: Mapping[str, Any] = field(default_factory=dict)
 
     @property
     def resources(self) -> frozenset[str]:
@@ -157,6 +162,7 @@ def home_resources(content: Mapping[str, Any]) -> HomeResources:
         KEY_WEB_SEARCH,
         KEY_SPEECH,
         KEY_ASSET_LABELS,
+        KEY_ASSET_CARE,
         "changed",
     }:
         raise ValueError("Malformed Home resources")
@@ -178,6 +184,9 @@ def home_resources(content: Mapping[str, Any]) -> HomeResources:
     labels = raw.get(KEY_ASSET_LABELS, [])
     if not _identifiers(labels):
         raise ValueError("Malformed Asset labels")
+    care = raw.get(KEY_ASSET_CARE, {})
+    if not care_valid(care):
+        raise ValueError("Malformed Asset care")
     web = raw.get(KEY_WEB_SEARCH, False)
     if not isinstance(web, bool):
         raise ValueError("Malformed Home web search")
@@ -202,7 +211,7 @@ def home_resources(content: Mapping[str, Any]) -> HomeResources:
             NamedResources(group["name"], group["capability"], tuple(group["resources"]), others)
         )
     return HomeResources(
-        tuple(held), tuple(source), tuple(fallback), web, tuple(speech), tuple(labels)
+        tuple(held), tuple(source), tuple(fallback), web, tuple(speech), tuple(labels), care
     )
 
 
@@ -410,6 +419,7 @@ def apply_home_resources(
         KEY_WEB_SEARCH,
         KEY_SPEECH,
         KEY_ASSET_LABELS,
+        KEY_ASSET_CARE,
     }:
         raise HomeResourceError(ERR_INVALID)
     section = dict(content.get(SECTION_HOME_RESOURCES) or {})
@@ -447,6 +457,13 @@ def apply_home_resources(
         if not set(chosen) <= labels | set(held.asset_labels):
             raise HomeResourceError(ERR_NOT_OFFERED)
         section[KEY_ASSET_LABELS] = list(chosen)
+    if KEY_ASSET_CARE in changes:
+        # Each choice named replaces that one; the others stay.
+        care = changes[KEY_ASSET_CARE]
+        if not care_valid(care):
+            raise HomeResourceError(ERR_INVALID)
+        readings = {**held.asset_care.get("readings", {}), **care.get("readings", {})}
+        section[KEY_ASSET_CARE] = {**held.asset_care, **care, "readings": readings}
     content[SECTION_HOME_RESOURCES] = {**section, "changed": {"at": at, "actor": actor}}
 
 

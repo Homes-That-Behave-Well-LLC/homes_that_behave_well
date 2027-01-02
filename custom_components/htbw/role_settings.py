@@ -43,6 +43,7 @@ from typing import Any
 from homeassistant.auth.models import User
 from homeassistant.core import HomeAssistant
 
+from .asset_care import care_view
 from .asset_types import OTHER, AssetTypeError, active_types, apply_asset_types
 from .assets import assets
 from .assist_setup import fallback_view, speech_view
@@ -212,6 +213,7 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
         home["only_elsewhere"] = _only_elsewhere(hass, entry, home, placed, trust)
         ai_source = ai_source_view(hass, household)
         asset_labels = asset_labels_view(hass, household)
+        care = care_view(home_resources(household).asset_care)
         held_types = Counter(asset.type for asset in assets(household).values())
         fallback = fallback_view(hass, entry, household)
         speech = speech_view(hass, entry, household)
@@ -376,6 +378,8 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
         "energy": energy_view(hass, entry.runtime_data.energy),
         "ai_source": ai_source,
         "asset_labels": asset_labels,
+        # How quickly each reading harms an Asset (DL-331).
+        "asset_care": care,
         # What an Asset can be (DL-329), and how many of each there are.
         "asset_types": [
             {

@@ -21,17 +21,17 @@ Each requirement records its extraction confidence. Contract units and rules are
 |---|---|
 | Functions | 25 |
 | Features | 70 |
-| Numbered requirements (active) | 2694 |
-| Release 1.0 | 2657 |
+| Numbered requirements (active) | 2701 |
+| Release 1.0 | 2664 |
 | Release 2.0 | 6 |
 | Release 3.0 | 4 |
 | Exploratory | 1 |
 | Unassigned (open release, see section 9) | 26 |
-| Product requirements | 2640 |
+| Product requirements | 2647 |
 | Home Assistant quality requirements | 54 |
-| Definition gaps | 106 |
+| Definition gaps | 104 |
 | Compound (decompose) | 79 |
-| Extraction confidence HIGH / MEDIUM / LOW | 1842 / 273 / 572 |
+| Extraction confidence HIGH / MEDIUM / LOW | 1849 / 273 / 572 |
 | Decision units carried by contracts (not duplicated) | 79 |
 
 ## 3. Functions and features (view A)
@@ -81,14 +81,14 @@ Each requirement records its extraction confidence. Contract units and rules are
 | BW-FN-13 Explainability and Decision Trace | CAP-091 Explainability Record repository (SQLite in the optional Explainability App) | 1.0 | 68 | 0 | no | Not accepted | — |
 | BW-FN-13 Explainability and Decision Trace | CAP-092 Explanation presentation through Assist and governed historical retrieval | 1.0 | 42 | 0 | no | Not accepted | — |
 | BW-FN-13 Explainability and Decision Trace | CAP-093 Evidence Packages | 1.0 | 14 | 0 | no | Not accepted | — |
-| BW-FN-14 Automation interfaces | CAP-122 Home Assistant automation interfaces (entities, events, actions) | 1.0 | 31 | 2 | no | Not accepted | — |
+| BW-FN-14 Automation interfaces | CAP-122 Home Assistant automation interfaces (entities, events, actions) | 1.0 | 32 | 0 | no | Not accepted | — |
 | BW-FN-15 Operational Trust, security and authorization | CAP-040 Command authorization (authenticated, admin writes, self; proxy fails closed) | 1.0 | 1 | 1 | yes | Not accepted | #226 |
 | BW-FN-15 Operational Trust, security and authorization | CAP-041 Policy, disclosure and autonomy evaluation | 1.0 | 254 | 0 | partial | Not accepted | — |
 | BW-FN-15 Operational Trust, security and authorization | CAP-125 Learning evidence eligibility and delegation boundary for external adaptive behaviour | 1.0 | 26 | 0 | no | Not accepted | — |
 | BW-FN-16 Recovery and Repairs | CAP-009 Configuration Recovery: Merged Places (P-09) | 1.0 | 20 | 0 | yes | Owner accepted | #226 |
 | BW-FN-16 Recovery and Repairs | CAP-010 Configuration Recovery: individual Places | 1.0 | 1 | 0 | yes | Not accepted | #226 |
 | BW-FN-16 Recovery and Repairs | CAP-121 Repairs projection | 1.0 | 8 | 0 | yes | Not accepted | #226 |
-| BW-FN-17 Stewardship and Asset Intelligence absorption | CAP-060 Asset Records and Asset Device (Model B) | 1.0 | 41 | 0 | no | Not accepted | #222 |
+| BW-FN-17 Stewardship and Asset Intelligence absorption | CAP-060 Asset Records and Asset Device (Model B) | 1.0 | 47 | 0 | no | Not accepted | #222 |
 | BW-FN-17 Stewardship and Asset Intelligence absorption | CAP-061 Asset environmental risk evaluation (At Risk; governed replacement for 'Asset Health') | 1.0 | 19 | 0 | no | Not accepted | #220 #222 |
 | BW-FN-17 Stewardship and Asset Intelligence absorption | CAP-062 Asset documents (digital and physical-only) | 1.0 | 11 | 0 | no | Not accepted | #221 #222 |
 | BW-FN-17 Stewardship and Asset Intelligence absorption | CAP-063 Custody, loans and care evidence | 1.0 | 9 | 0 | no | Not accepted | #222 |
@@ -117,7 +117,7 @@ Implementation status comes from the feature's readiness unless a requirement ha
 |---|---|
 | AUTOMATED VERIFIED | 147 |
 | IMPLEMENTED | 485 |
-| NOT STARTED | 1320 |
+| NOT STARTED | 1327 |
 | OWNER ACCEPTED | 145 |
 | OWNER RUNTIME VERIFIED | 30 |
 | PARTIAL | 530 |
@@ -125,14 +125,14 @@ Implementation status comes from the feature's readiness unless a requirement ha
 | Release 1.0 test coverage | Requirements |
 |---|---|
 | FEATURE-LEVEL ONLY | 617 |
-| NONE | 1723 |
+| NONE | 1730 |
 | REQUIREMENT-LEVEL | 317 |
 
 | Runtime verification (all releases) | Requirements |
 |---|---|
 | AWAITING HA-DEV RUNTIME VERIFICATION | 1162 |
 | FEATURE-LEVEL HA-DEV RUNTIME VERIFIED | 76 |
-| NOT APPLICABLE (not implemented) | 1357 |
+| NOT APPLICABLE (not implemented) | 1364 |
 | OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation)) | 2 |
 | OWNER RUNTIME VERIFIED (Core 0.18.0 Framework People review (HA-DEV, Owner runtime validation)) | 1 |
 | OWNER RUNTIME VERIFIED (Core 0.18.0 Framework and Room Posture review (HA-DEV, Owner runtime validation)) | 13 |
@@ -245,9 +245,9 @@ Extended Intelligence's own design lives in the separate `home_steward` reposito
 | Test cases | Count |
 |---|---|
 | REQUIREMENT | 500 |
-| UNRESOLVED | 853 |
+| UNRESOLVED | 874 |
 | FEATURE-LEVEL ONLY | 647 |
-| Total | 2000 |
+| Total | 2021 |
 | Unclear purpose (name does not state the behaviour) | 2 |
 
 No test cites a requirement yet. Requirement-level links come only from explicit evidence: tests named in the Quality Scale assessment, and the curated map [registers/test-requirement-map.json](registers/test-requirement-map.json) (Merged Place recovery and diagnostics). Every other test is linked to its feature only. Annotating tests with `BW-REQ` references is work package WP-03; the builder picks them up automatically. Test files were not modified.
@@ -261,7 +261,6 @@ No test cites a requirement yet. Requirement-level links come only from explicit
 | CAP-021 Person Setup and consent records (DL-56) | 1 |
 | CAP-040 Command authorization (authenticated, admin writes, self; proxy fails closed) | 1 |
 | CAP-120 Diagnostics with redaction | 1 |
-| CAP-122 Home Assistant automation interfaces (entities, events, actions) | 2 |
 | CAP-161 Private coding AI appliance boundary | 1 |
 | CAP-163 Extended Intelligence directional capability families | 1 |
 | CAP-165 Advanced Analytics | 1 |
@@ -382,10 +381,10 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-3 | WP-32 | Explanation through Assist and governed retrieval | R1-COMMITTED | CAP-092 | 42 | DL-239 DL-240 DL-279 | APPROVED_NOT_BUILT |
 | PH-3 | WP-33 | Evidence Packages (DL-135) | R1-COMMITTED | CAP-093 | 14 | — | APPROVED_NOT_BUILT |
 | PH-4 | WP-40 | Truth current-state and historical Facts | R1-COMMITTED | CAP-050 CAP-051 CAP-052 | 188 | DL-246 | APPROVED_NOT_BUILT |
-| PH-4 | WP-41 | Automation interfaces (first governed entities and events) | R1-COMMITTED | CAP-122 | 31 | DEC-12 | APPROVED_NOT_BUILT |
+| PH-4 | WP-41 | Automation interfaces (first governed entities and events) | R1-COMMITTED | CAP-122 | 32 | DEC-12 | APPROVED_NOT_BUILT |
 | PH-4 | WP-42 | Assessment-to-Platform artifact and reassessment (DL-22, DL-105, DL-107) | R1-COMMITTED | CAP-114 | 17 | DL-311 | APPROVED_NOT_BUILT |
 | PH-4 | WP-80 | Core-side Extended Intelligence boundary and IF-11 contract acceptance (Release 1.0 deliverable) | R2-DEPENDENCY | CAP-162 | 45 | DEC-10 DL-298 | APPROVED_NOT_BUILT |
-| PH-5 | WP-50 | Asset absorption in Core (#222 IMPLEMENT NOW list) | R1-COMMITTED | CAP-060 CAP-061 CAP-062 CAP-063 | 80 | DL-311 DL-322 DL-323 DL-324 DL-325 DL-326 DL-327 DL-328 DL-329 DL-330 | APPROVED_NOT_BUILT |
+| PH-5 | WP-50 | Asset absorption in Core (#222 IMPLEMENT NOW list) | R1-COMMITTED | CAP-060 CAP-061 CAP-062 CAP-063 | 86 | DL-311 DL-322 DL-323 DL-324 DL-325 DL-326 DL-327 DL-328 DL-329 DL-330 DL-331 | APPROVED_NOT_BUILT |
 | PH-5 | WP-51 | Asset Intelligence adoption (migration) | R1-COMMITTED | CAP-065 | 12 | DEC-17 | APPROVED_NOT_BUILT |
 | PH-5 | WP-52 | Person Environmental Requirements | R1-COMMITTED | CAP-024 | 7 | DEC-20 | APPROVED_NOT_BUILT |
 | PH-5 | WP-53 | Stewardship obligations | R1-COMMITTED | CAP-064 | 74 | — | APPROVED_NOT_BUILT |
@@ -410,7 +409,7 @@ Work packages in phase order with the requirements their features carry. The cri
 
 | Feature | Release | Requirements | Implemented |
 |---|---|---|---|
-| CAP-060 Asset Records and Asset Device (Model B) | 1.0 | 41 | no |
+| CAP-060 Asset Records and Asset Device (Model B) | 1.0 | 47 | no |
 | CAP-061 Asset environmental risk evaluation (At Risk; governed replacement for 'Asset Health') | 1.0 | 19 | no |
 | CAP-062 Asset documents (digital and physical-only) | 1.0 | 11 | no |
 | CAP-063 Custody, loans and care evidence | 1.0 | 9 | no |

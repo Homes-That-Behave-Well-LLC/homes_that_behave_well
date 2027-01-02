@@ -147,7 +147,7 @@
         "occupancy": "Occupancy",
         "airq_mold_index": "air-Q Mold-Free Index",
         "todo": "To-do lists",
-        "assets": "Assets (Asset Intelligence)",
+        "assets": "Assets",
         "mail": "Mail",
         "ai_conversation": "AI Conversation",
         "ai_tasks": "AI Tasks",
@@ -168,7 +168,6 @@
         "water_heater": "Water heater",
         "household_energy": "Energy, water and gas use",
         "shared_trackers": "Things with a tracker",
-        "assets": "Assets",
         "music": "Music & Audio",
         "room_posture": "Room Posture"
       }
@@ -782,6 +781,36 @@
     "restore_reference_not_saved": {
       "title": "BehavesWell can't save its record of removed permissions",
       "description": "BehavesWell keeps a small record on your Connected Storage of permissions that were removed, so that restoring an older backup can't bring them back. The latest change couldn't be saved there. The removal itself is in effect, and BehavesWell keeps trying.\n\nCheck that the storage is connected and has free space. This notice clears by itself once the record is saved."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "asset_status": {
+        "name": "Status",
+        "state": {
+          "green": "Green",
+          "yellow": "Yellow",
+          "red": "Red"
+        },
+        "state_attributes": {
+          "because": {
+            "name": "Because of"
+          },
+          "strain": {
+            "name": "Strain"
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "asset_at_risk": {
+        "name": "At risk",
+        "state_attributes": {
+          "because": {
+            "name": "Because of"
+          }
+        }
+      }
     }
   }
 }

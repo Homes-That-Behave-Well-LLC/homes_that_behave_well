@@ -2,8 +2,13 @@
 
 The household declares them: a low and a high for each reading, or that the reading doesn't
 apply. They are part of the Asset's record (Foundation); nothing here is made up, and nothing
-here says that an Asset is at risk (OD-98). Each keeps the unit it was written in, so a change
-of Home Assistant's units never changes what was meant.
+here says that an Asset is at risk: ``asset_status.py`` does, from these (DL-331). Each keeps the
+unit it was written in, so a change of Home Assistant's units never changes what was meant.
+
+A limit may also say where the reading becomes dangerous at once (``danger_low``,
+``danger_high``), how much it affects this Asset (``weight``) and how many hours at the limit it
+can take (``hours``). Without them the home's own apply (``asset_care.py``). Water has no limit:
+it can only be said not to apply.
 """
 
 from __future__ import annotations
@@ -21,6 +26,8 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util.unit_conversion import PressureConverter, TemperatureConverter
+
+from .asset_strain import WEIGHTS
 
 BELOW = "below"
 ABOVE = "above"
@@ -58,6 +65,11 @@ _CONVERTERS = {
     "pressure": PressureConverter,
 }
 NOT_APPLICABLE: dict[str, Any] = {"applies": False}
+WATER = "leak"
+DANGER = ("danger_low", "danger_high")
+# What a limit may say beyond its low and high.
+_MORE = {*DANGER, "weight", "hours"}
+HOURS_MAX = 8760
 # How close to a limit is close: this part of the range, or of the limit where there is only one.
 _CLOSE = 0.1
 # Where a reading near its low is worth saying. Of what harms, less is never close to harm.
@@ -90,18 +102,26 @@ def _stored_number(raw: Any) -> bool:
     )
 
 
+def hours_valid(raw: Any) -> bool:
+    """Whether this is a time an Asset can take a reading at its limit."""
+    return raw is not None and _stored_number(raw) and 0 < raw <= HOURS_MAX
+
+
 def limit_valid(raw: Any) -> bool:
     """Whether one stored limit is well formed."""
     if raw == NOT_APPLICABLE:
         return raw["applies"] is False
     return (
         isinstance(raw, dict)
-        and set(raw) == {"low", "high", "unit"}
+        and set(raw) - _MORE == {"low", "high", "unit"}
         and _stored_number(raw["low"])
         and _stored_number(raw["high"])
         and not (raw["low"] is None and raw["high"] is None)
         and isinstance(raw["unit"], str)
         and 0 < len(raw["unit"]) <= UNIT_MAX
+        and all(raw[end] is not None and _stored_number(raw[end]) for end in DANGER if end in raw)
+        and raw.get("weight", "moderate") in WEIGHTS
+        and ("hours" not in raw or hours_valid(raw["hours"]))
     )
 
 
@@ -111,10 +131,21 @@ def ordered(limit: Mapping[str, Any]) -> bool:
     return low is None or high is None or bool(low <= high)
 
 
+def danger_outside(limit: Mapping[str, Any]) -> bool:
+    """Whether each danger limit lies beyond the limit it belongs to."""
+    low, high = limit.get("low"), limit.get("high")
+    danger_low, danger_high = (limit.get(end) for end in DANGER)
+    return (danger_low is None or (low is not None and danger_low < low)) and (
+        danger_high is None or (high is not None and danger_high > high)
+    )
+
+
 def limits_valid(raw: Any) -> bool:
     """Whether an Asset's stored limits are well formed."""
     return isinstance(raw, dict) and all(
-        purpose in PURPOSES and limit_valid(limit) for purpose, limit in raw.items()
+        limit_valid(limit)
+        and (purpose in PURPOSES or (purpose == WATER and limit == NOT_APPLICABLE))
+        for purpose, limit in raw.items()
     )
 
 
@@ -124,9 +155,19 @@ def limit_text(limit: Mapping[str, Any] | None) -> str | None:
         return None
     if "applies" in limit:
         return "not_applicable"
-    low, high = (None if limit[k] is None else f"{limit[k]:g}" for k in ("low", "high"))
-    values = f"{low} – {high}" if low and high else f"≥ {low}" if low else f"≤ {high}"
-    return f"{values} {limit['unit']}"
+    return f"{_range(limit['low'], limit['high'])} {limit['unit']}"
+
+
+def danger_text(limit: Mapping[str, Any] | None) -> str | None:
+    """A limit's danger limits as their history keeps them, or None without any."""
+    low, high = ((limit or {}).get(end) for end in DANGER)
+    return None if limit is None or low is high is None else f"{_range(low, high)} {limit['unit']}"
+
+
+def _range(low: float | None, high: float | None) -> str:
+    if low is None:
+        return f"≤ {high:g}"
+    return f"≥ {low:g}" if high is None else f"{low:g} – {high:g}"
 
 
 def _same_unit(one: str, other: str) -> bool:
