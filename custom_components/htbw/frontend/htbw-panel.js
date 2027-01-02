@@ -16,6 +16,7 @@ import {
   getAsset,
   listAssets,
   removeAsset,
+  researchAsset,
   saveAsset,
   savePin,
   decideVoiceConsent,
@@ -794,6 +795,8 @@ class HtbwPanel extends HTMLElement {
     this._assist = null;
     // An Asset being added or changed, until saved (DL-322): { key, draft, pending, error, saved }.
     this._asset = null;
+    // What the home's AI suggests about an Asset (DL-324): { key, pending, error, found }.
+    this._research = null;
     // A new Home Assistant label being made: { target, name, pending, error }.
     this._making = null;
     // A Care and responsibility change in progress, or its error (WP-21, DL-231).
@@ -1138,6 +1141,7 @@ class HtbwPanel extends HTMLElement {
       this._pin = null;
       this._assist = null;
       this._asset = null;
+      this._research = null;
       this._making = null;
       this._reset = null;
       this._form = keepForm ? this._form : null;
@@ -1757,6 +1761,7 @@ class HtbwPanel extends HTMLElement {
       assist: this._assist,
       asset: this._assetState(),
       making: this._making,
+      research: this._research?.key === this._data.key ? this._research : null,
       care: this._care,
       reset: this._reset,
       concierge: this._concierge && this._concierge.key === this._data.key ? this._concierge : null,
@@ -2830,6 +2835,18 @@ class HtbwPanel extends HTMLElement {
         this._render();
         this._focus("#asset-detail-maker");
         break;
+      case "asset-research":
+        this._researchAsset();
+        break;
+      case "asset-use": {
+        const { field, value } = this._research?.found?.[Number(action.dataset.index)] ?? {};
+        if (field) {
+          this._draftAsset({ [field]: value });
+          this._render();
+          this._focusQuietly(`[data-asset-used="${action.dataset.index}"]`, "#main-heading");
+        }
+        break;
+      }
       case "asset-remove":
         this._removeAsset();
         break;
@@ -2902,6 +2919,29 @@ class HtbwPanel extends HTMLElement {
         this._focus("[data-asset-error]");
       }
       return false;
+    }
+  }
+
+  // Only suggestions: what is used goes into the page's own unsaved draft.
+  async _researchAsset() {
+    const { key } = this._data;
+    const asset = this._currentAsset();
+    if (!asset || (this._research?.key === key && this._research.pending)) {
+      return;
+    }
+    const done = (result) => {
+      if (this._data.key === key) {
+        this._research = { key, ...result };
+        this._render();
+        this._focusQuietly("[data-asset-research]", "#main-heading");
+      }
+    };
+    this._research = { key, pending: true };
+    this._render();
+    try {
+      done({ found: (await researchAsset(this._hass, asset.asset_id)).suggestions });
+    } catch (err) {
+      done({ error: err?.code ?? "unknown" });
     }
   }
 

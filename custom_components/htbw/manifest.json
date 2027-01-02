@@ -1,7 +1,7 @@
 {
   "domain": "htbw",
   "name": "BehavesWell Core",
-  "after_dependencies": ["assist_pipeline", "assist_satellite", "bluetooth", "conversation", "energy", "frontend", "hassio", "panel_custom", "recorder", "stt", "tts"],
+  "after_dependencies": ["ai_task", "assist_pipeline", "assist_satellite", "bluetooth", "conversation", "energy", "frontend", "hassio", "panel_custom", "recorder", "stt", "tts"],
   "categories": ["ai_voice.voice_assistants"],
   "codeowners": ["@tom-tagmdl"],
   "config_flow": true,
@@ -11,5 +11,5 @@
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/Homes-That-Behave-Well-LLC/homes_that_behave_well/issues",
   "requirements": [],
-  "version": "0.59.1"
+  "version": "0.60.0"
 }

@@ -190,6 +190,9 @@ They are not collapsed.
 - Somebody who asks about an Asset must hear the Owner's description if they have the Household role or may change Assets, or
   Guest's otherwise and while the Owner's is empty, and no other detail of its record (DL-323). Where it belongs must not be said as where it is now.
 - Being an Asset's caretaker must give no permission.
+- What an AI suggests about an Asset must never be saved unless a person who may change Assets uses and saves it, and must be
+  shown with the source the AI gave or the statement that it gave none (DL-324).
+- Only an Asset's kind, maker, model, year and materials may be sent for research, and only when somebody asks for it (DL-324).
 
 ## What consumers may rely upon
 

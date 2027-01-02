@@ -32,7 +32,10 @@ function itemLabel(change, view) {
     return null;
   }
   if (change.field.startsWith("asset_")) {
-    return STRINGS.assets.details[change.item] ?? STRINGS.assets.descriptions[change.item] ?? STRINGS.assets[change.item] ?? change.item;
+    const T = STRINGS.assets;
+    return change.field === "asset_description"
+      ? T.research.description(T.descriptions[change.item] ?? plain(change.item))
+      : T.details[change.item] ?? T[change.item] ?? plain(change.item);
   }
   // "music" is both what a speaker is used for and a capability: the change says which.
   const role = ROLE_CHANGES.includes(change.field) ? STRINGS.functions[change.item] : null;
@@ -53,6 +56,10 @@ function changeLabel(change, view) {
   const field = fieldName(change);
   if (!about.length) {
     return field;
+  }
+  // "Maker or artist" says it all; "Maker or artist: About it" doesn't.
+  if (change.item && change.field.startsWith("asset_")) {
+    return item;
   }
   return A.fieldFor(about.length === 2 ? A.named(...about) : about[0], field);
 }

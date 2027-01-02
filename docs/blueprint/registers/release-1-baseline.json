@@ -25,14 +25,14 @@
   {
    "n": 1,
    "metric": "Total active requirements",
-   "value": 2684,
+   "value": 2686,
    "source": "requirements.json",
    "rule": "status ACTIVE"
   },
   {
    "n": 2,
    "metric": "Release 1.0 requirements",
-   "value": 2647,
+   "value": 2649,
    "source": "requirements.json",
    "rule": "release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY)"
   },
@@ -53,7 +53,7 @@
   {
    "n": 5,
    "metric": "Requirements not yet implemented",
-   "value": 1148,
+   "value": 1150,
    "source": "this register",
    "rule": "delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency)"
   },
@@ -1264,8 +1264,8 @@
     "CAP-063"
    ],
    "release": "R1-COMMITTED",
-   "requirements": 70,
-   "requirement_ids": "BW-REQ-0439 to BW-REQ-0446, BW-REQ-1156 to BW-REQ-1157, BW-REQ-1159 to BW-REQ-1160, BW-REQ-1162 to BW-REQ-1163, BW-REQ-1166, BW-REQ-1168 to BW-REQ-1170, BW-REQ-1176 to BW-REQ-1184, BW-REQ-1236 to BW-REQ-1237, BW-REQ-1241, BW-REQ-1298 to BW-REQ-1312, BW-REQ-1335, BW-REQ-1779 to BW-REQ-1788, BW-REQ-1796, BW-REQ-1815 to BW-REQ-1820, BW-REQ-2685 to BW-REQ-2691",
+   "requirements": 72,
+   "requirement_ids": "BW-REQ-0439 to BW-REQ-0446, BW-REQ-1156 to BW-REQ-1157, BW-REQ-1159 to BW-REQ-1160, BW-REQ-1162 to BW-REQ-1163, BW-REQ-1166, BW-REQ-1168 to BW-REQ-1170, BW-REQ-1176 to BW-REQ-1184, BW-REQ-1236 to BW-REQ-1237, BW-REQ-1241, BW-REQ-1298 to BW-REQ-1312, BW-REQ-1335, BW-REQ-1779 to BW-REQ-1788, BW-REQ-1796, BW-REQ-1815 to BW-REQ-1820, BW-REQ-2685 to BW-REQ-2693",
    "contracts": [
     "docs/contracts/stewardship-contract.md"
    ],
@@ -2348,7 +2348,7 @@
    "work_packages": [
     "WP-50"
    ],
-   "requirements": 31
+   "requirements": 33
   },
   {
    "id": "CAP-061",
@@ -62080,6 +62080,52 @@
   },
   {
    "id": "BW-REQ-2691",
+   "feature": "CAP-060",
+   "component": "CMP-STW",
+   "contract": "docs/contracts/stewardship-contract.md",
+   "work_packages": [
+    "WP-50"
+   ],
+   "issues": [
+    "#220",
+    "#221",
+    "#222"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-50"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2692",
+   "feature": "CAP-060",
+   "component": "CMP-STW",
+   "contract": "docs/contracts/stewardship-contract.md",
+   "work_packages": [
+    "WP-50"
+   ],
+   "issues": [
+    "#220",
+    "#221",
+    "#222"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-50"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2693",
    "feature": "CAP-060",
    "component": "CMP-STW",
    "contract": "docs/contracts/stewardship-contract.md",

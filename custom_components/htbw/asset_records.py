@@ -119,6 +119,17 @@ def _permits(
     )
 
 
+def may_change_assets(hass: HomeAssistant, entry: HTBWConfigEntry, user: User) -> bool:
+    """Whether this user may change Assets now; not while that can't be read."""
+    household = household_content(entry)
+    try:
+        return household is not None and _permits(
+            hass, user, household, trust_content(entry.runtime_data.stores), OPERATION_CONTROL
+        )
+    except ValueError:
+        return False
+
+
 def _role(hass: HomeAssistant, household: Mapping[str, Any], user: User) -> str:
     person_id = linked_person_id(hass, user)
     setup = people_setup(household).get(person_id) if person_id is not None else None

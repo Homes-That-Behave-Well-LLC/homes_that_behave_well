@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { assetChanges, assetReady, assetsKey, filterAssets, renderAssetNew, renderAssetOverview, renderAssetSetup, renderAssetsList, renderAssetsRoom } from "../../custom_components/htbw/frontend/assets.js";
+import { activityDetails } from "../../custom_components/htbw/frontend/activity.js";
 import { renderPersonOverview } from "../../custom_components/htbw/frontend/people.js";
 import { cardDirty, cardPayload } from "../../custom_components/htbw/frontend/settings.js";
 
@@ -384,4 +385,32 @@ test("the three descriptions are Guest, Owner and Insurance, whatever the roles 
   assert.ok(mine.includes("Insurance") && mine.includes("Synthetic cover.") && mine.includes("For &lt;b&gt;."));
   const seen = renderAssetOverview(ready(piano({ edit: undefined, can_change: false }))).value;
   assert.ok(seen.includes("Play it gently.") && !seen.includes("Insurance"));
+});
+
+test("research is offered only where it can be done, and only fills in the page's own draft", () => {
+  const able = (more = {}) => ready(piano({ ...more, edit: { ...piano().edit, can_research: true } }));
+  assert.ok(!renderAssetSetup(ready(piano())).value.includes("asset-research"), "no AI source, no option");
+  assert.match(renderAssetSetup(able()).value, /data-action="asset-research">Research this/);
+  assert.match(renderAssetSetup(able({ details: { year: "1918" } })).value, /maker or model first[\s\S]*data-action="asset-research" disabled/);
+  assert.match(renderAssetSetup(able(), { edit: { draft: { "detail:year": "1" } } }).value, /data-action="asset-research" disabled/);
+  assert.match(renderAssetSetup(able(), { research: { pending: true } }).value, /Researching[\s\S]*data-action="asset-research" disabled/);
+  assert.match(renderAssetSetup(able(), { research: { error: "research_failed" } }).value, /role="alert"[^>]*>The AI source gave no usable answer/);
+  assert.match(renderAssetSetup(able(), { research: { found: [] } }).value, /nothing to suggest/);
+  const found = [
+    { field: "detail:year", value: "1918 <b>", source: "https://synthetic.example/piano?a=1" },
+    { field: "description:guest", value: "A fine piano.", source: "javascript:alert(1)" },
+  ];
+  const page = renderAssetSetup(able(), { edit: { draft: { "description:guest": "A fine piano." } }, research: { found } }).value;
+  assert.ok(page.includes("1918 &lt;b&gt;") && page.includes("Source it gave: synthetic.example") && page.includes('rel="noopener noreferrer"'));
+  assert.ok(!page.includes("javascript:") && page.includes("It gave no source."));
+  assert.ok(page.includes('data-index="0"') && !page.includes('data-index="1"') && page.includes("Filled in under Descriptions"));
+});
+
+test("a change of an asset is named once", () => {
+  const label = (field, item) =>
+    activityDetails({ kind: "saved", at: "2027-01-01T12:00:00+00:00", capabilities: [], actor: { who: "you" }, changes: [{ field, item, before: null, after: "x" }] }, piano(), {}).changes[0].label;
+  assert.equal(label("asset_detail", "maker"), "Maker or artist");
+  assert.equal(label("asset_matters", "level"), "How much it matters");
+  assert.equal(label("asset_description", "guest"), "Guest description");
+  assert.equal(label("asset_description", "household"), "Household description");
 });

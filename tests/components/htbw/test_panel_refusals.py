@@ -33,6 +33,7 @@ COMMANDS: list[dict[str, Any]] = [
         "value": 1,
     },
     {"type": websocket.COMMAND_PLACE_LIGHT_SET, "area_id": NAME, "light": NAME, "level": 1},
+    {"type": websocket.COMMAND_ASSETS_RESEARCH, "asset_id": NAME},
     {"type": websocket.COMMAND_PEOPLE_LIST},
     {"type": websocket.COMMAND_PEOPLE_GET, "person_id": NAME},
     {"type": websocket.COMMAND_SETUP_RESET, "person_id": NAME},

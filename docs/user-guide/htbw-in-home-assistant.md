@@ -628,6 +628,12 @@ An asset is something in your home that matters, such as a piano, a painting or 
   - *Owner* is for the Household role and anyone who can change assets. Left empty, they hear Guest's.
   - *Insurance* is shown only on the asset's page, to people who can change assets. It is never said aloud or in Assist.
 - **Serial number:** shown only to people who can change assets.
+- **Research this** asks your home's AI source for what is still empty: maker, model, year, materials, expected life and the
+  Guest description. Save its maker or model first.
+  - An AI can be wrong, so check each suggestion. Each shows the source the AI gave, if any.
+  - Select **Use** for the ones you want, then **Save** on the card they filled in. Nothing else is kept.
+  - It is offered to people who can change assets and whose role uses AI Conversation, when the AI source has an **AI task**
+    in Home Assistant. Your AI service looks things up on the web only if that AI task is set to do so there.
 - **Looked after by** records who is responsible. It gives no permissions.
 - **Home Assistant device:** choose one only when the asset is also a device there, such as a washing machine. That device
   isn't changed.
@@ -1083,6 +1089,8 @@ secrets, or unredacted household identifiers.
 
 ## Privacy and security
 
+- **Research this** on an asset sends its kind, maker, model, year and materials to the AI source, and only when someone selects
+  it. The asset's name, room, descriptions and serial number are not sent.
 - The Integration sends nothing to a cloud service itself. If you choose a cloud AI service as the AI source,
   questions and Personal Concierge text go to that service. So do the answers BehavesWell gives it about your home, such
   as a temperature, a calendar entry, a headline or what is on a list, when it is asked in your own words. So does your preferred name, if you

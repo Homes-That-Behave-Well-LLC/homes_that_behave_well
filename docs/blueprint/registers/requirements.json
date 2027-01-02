@@ -19,12 +19,12 @@
   "OWNER ACCEPTED",
   "RELEASE READY"
  ],
- "next_number": 2692,
+ "next_number": 2694,
  "counts": {
-  "active": 2684,
+  "active": 2686,
   "superseded": 7,
   "by_release": {
-   "1.0": 2647,
+   "1.0": 2649,
    "2.0": 6,
    "3.0": 4,
    "Exploratory": 1,
@@ -33,10 +33,10 @@
   },
   "by_type": {
    "HA-QUALITY": 54,
-   "PRODUCT": 2630
+   "PRODUCT": 2632
   },
   "by_source_kind": {
-   "contract bullet": 1033,
+   "contract bullet": 1035,
    "contract para": 185,
    "contract row": 560,
    "decision clause": 273,
@@ -47,7 +47,7 @@
   "definition_gaps": 106,
   "compound": 79,
   "by_extraction_confidence": {
-   "HIGH": 1832,
+   "HIGH": 1834,
    "LOW": 572,
    "MEDIUM": 273,
    "NOT APPLICABLE": 7
@@ -56,13 +56,13 @@
   "with_requirement_level_tests": 317,
   "by_test_coverage": {
    "FEATURE-LEVEL ONLY": 617,
-   "NONE": 1750,
+   "NONE": 1752,
    "REQUIREMENT-LEVEL": 317
   },
   "by_runtime_verification": {
    "AWAITING HA-DEV RUNTIME VERIFICATION": 1162,
    "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED": 76,
-   "NOT APPLICABLE (not implemented)": 1347,
+   "NOT APPLICABLE (not implemented)": 1349,
    "OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation))": 2,
    "OWNER RUNTIME VERIFIED (Core 0.18.0 Framework People review (HA-DEV, Owner runtime validation))": 1,
    "OWNER RUNTIME VERIFIED (Core 0.18.0 Framework and Room Posture review (HA-DEV, Owner runtime validation))": 13,
@@ -82,27 +82,27 @@
   "release_1_by_implementation": {
    "AUTOMATED VERIFIED": 147,
    "IMPLEMENTED": 485,
-   "NOT STARTED": 1310,
+   "NOT STARTED": 1312,
    "OWNER ACCEPTED": 145,
    "OWNER RUNTIME VERIFIED": 30,
    "PARTIAL": 530
   },
   "release_1_by_test_coverage": {
    "FEATURE-LEVEL ONLY": 617,
-   "NONE": 1713,
+   "NONE": 1715,
    "REQUIREMENT-LEVEL": 317
   },
   "by_implementation": {
    "AUTOMATED VERIFIED": 147,
    "IMPLEMENTED": 485,
-   "NOT STARTED": 1347,
+   "NOT STARTED": 1349,
    "OWNER ACCEPTED": 145,
    "OWNER RUNTIME VERIFIED": 30,
    "PARTIAL": 530
   },
   "architecture": {
    "by_requirement_class": {
-    "ARCHITECTURAL CONSTRAINT": 1023,
+    "ARCHITECTURAL CONSTRAINT": 1025,
     "CONFIRMED REQUIREMENT": 840,
     "DEFINITION GAP": 106,
     "DUPLICATE STATEMENT": 5,
@@ -112,14 +112,14 @@
    },
    "by_coverage": {
     "EXTENSION POINT": 4,
-    "HOME": 2526,
+    "HOME": 2528,
     "HOME, CONDITIONAL ON A DECISION": 19,
     "INTERFACE DEFINED (PROPOSED)": 5,
     "NOT ASSESSABLE (DEFINITION GAP)": 106,
     "NOT COMMITTED (HOME AVAILABLE)": 24
    },
    "release_1_by_coverage": {
-    "HOME": 2526,
+    "HOME": 2528,
     "HOME, CONDITIONAL ON A DECISION": 19,
     "NOT ASSESSABLE (DEFINITION GAP)": 102
    },
@@ -136,7 +136,7 @@
     "FR-10": 254,
     "FR-11": 173,
     "FR-12": 46,
-    "FR-13": 54,
+    "FR-13": 56,
     "FR-14": 21,
     "FR-15": 18,
     "FR-16": 18,
@@ -30904,7 +30904,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -30971,7 +30972,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -31038,7 +31040,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -31105,7 +31108,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -31172,7 +31176,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -31239,7 +31244,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -31306,7 +31312,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -31373,7 +31380,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -31400,7 +31408,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "What consumers may rely upon",
-    "line": 198,
+    "line": 201,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -31460,7 +31468,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "What consumers may rely upon",
-    "line": 199,
+    "line": 202,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -31518,7 +31526,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "What consumers may rely upon",
-    "line": 200,
+    "line": 203,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -31576,7 +31584,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "What consumers must never assume",
-    "line": 204,
+    "line": 207,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -31634,7 +31642,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "What consumers must never assume",
-    "line": 205,
+    "line": 208,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -31692,7 +31700,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "What consumers must never assume",
-    "line": 206,
+    "line": 209,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -31750,7 +31758,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "What consumers must never assume",
-    "line": 207,
+    "line": 210,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -31808,7 +31816,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "What consumers must never assume",
-    "line": 208,
+    "line": 211,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -31866,7 +31874,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "What consumers must never assume",
-    "line": 209,
+    "line": 212,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -31924,7 +31932,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "What consumers must never assume",
-    "line": 210,
+    "line": 213,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -31984,7 +31992,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "What consumers must never assume",
-    "line": 213,
+    "line": 216,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32044,7 +32052,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "What consumers must never assume",
-    "line": 215,
+    "line": 218,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32102,7 +32110,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "What consumers must never assume",
-    "line": 216,
+    "line": 219,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32160,7 +32168,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "What Stewardship will never do",
-    "line": 222,
+    "line": 225,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32218,7 +32226,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "What Stewardship will never do",
-    "line": 223,
+    "line": 226,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32276,7 +32284,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "What Stewardship will never do",
-    "line": 224,
+    "line": 227,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32334,7 +32342,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "What Stewardship will never do",
-    "line": 225,
+    "line": 228,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32392,7 +32400,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "What Stewardship will never do",
-    "line": 226,
+    "line": 229,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32450,7 +32458,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "What Stewardship will never do",
-    "line": 227,
+    "line": 230,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32508,7 +32516,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "What Stewardship will never do",
-    "line": 228,
+    "line": 231,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32566,7 +32574,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "What Stewardship will never do",
-    "line": 229,
+    "line": 232,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32624,7 +32632,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "What Stewardship will never do",
-    "line": 230,
+    "line": 233,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32682,7 +32690,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "Uncertainty and unknown representation",
-    "line": 236,
+    "line": 239,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32740,7 +32748,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 245,
+    "line": 248,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32798,7 +32806,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 246,
+    "line": 249,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32858,7 +32866,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 247,
+    "line": 250,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32916,7 +32924,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 248,
+    "line": 251,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32974,7 +32982,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 249,
+    "line": 252,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -33034,7 +33042,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 250,
+    "line": 253,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -33092,7 +33100,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 251,
+    "line": 254,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -33153,7 +33161,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "Privacy constraints",
-    "line": 257,
+    "line": 260,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -33211,7 +33219,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/stewardship-contract.md",
     "section": "Explainability contributions",
-    "line": 265,
+    "line": 268,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -90878,7 +90886,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -90947,7 +90956,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -91091,7 +91101,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -91161,7 +91172,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -91305,7 +91317,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -91374,7 +91387,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -91594,7 +91608,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -91734,7 +91749,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -91803,7 +91819,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -91872,7 +91889,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -92257,7 +92275,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -92325,7 +92344,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -92393,7 +92413,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -92461,7 +92482,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -92529,7 +92551,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -92597,7 +92620,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -92665,7 +92689,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -92733,7 +92758,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -92803,7 +92829,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -96896,7 +96923,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -96967,7 +96995,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -97243,7 +97272,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -101373,7 +101403,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -101444,7 +101475,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -101515,7 +101547,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -101586,7 +101619,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -101662,7 +101696,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -101733,7 +101768,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -101804,7 +101840,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -101875,7 +101912,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -101947,7 +101985,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -102020,7 +102059,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -102093,7 +102133,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -102164,7 +102205,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -102236,7 +102278,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -102309,7 +102352,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -102380,7 +102424,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -103991,7 +104036,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -137157,7 +137203,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -137227,7 +137274,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -137297,7 +137345,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -137367,7 +137416,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -137437,7 +137487,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -137507,7 +137558,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -137577,7 +137629,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -137647,7 +137700,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -137718,7 +137772,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -137790,7 +137845,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -138381,7 +138437,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -139767,7 +139824,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -139838,7 +139896,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -139909,7 +139968,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -139979,7 +140039,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -140049,7 +140110,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -140121,7 +140183,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -212120,7 +212183,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -212195,7 +212259,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -212270,7 +212335,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -212349,7 +212415,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -212424,7 +212491,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -212504,7 +212572,8 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -212579,9 +212648,152 @@
    "required_decisions": [
     "DL-311",
     "DL-322",
-    "DL-323"
+    "DL-323",
+    "DL-324"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
+   "architecture": {
+    "responsibility": "FR-13",
+    "responsibilities": [
+     "FR-13",
+     "FR-01",
+     "FR-06",
+     "FR-12"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "What an AI suggests about an Asset must never be saved unless a person who may change Assets uses and saves it, and must be shown with the source the AI gave or the statement that it gave none (DL-324).",
+   "feature": "CAP-060",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/stewardship-contract.md",
+    "section": "Assets in BehavesWell Core (DL-322)",
+    "line": 193,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/stewardship-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "02564841f793bb55",
+   "id": "BW-REQ-2692",
+   "status": "ACTIVE",
+   "title": "What an AI suggests about an Asset must never be saved unless a person who may change Assets uses and saves...",
+   "function": "BW-FN-17",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-STW",
+   "decisions": [
+    "DL-322",
+    "DL-324"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [
+    222
+   ],
+   "work_packages": [
+    "WP-50"
+   ],
+   "native_ha": "HTBW-owned native Asset Device (DL-158) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DL-311",
+    "DL-322",
+    "DL-323",
+    "DL-324"
+   ],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-13",
+    "responsibilities": [
+     "FR-13",
+     "FR-01",
+     "FR-06",
+     "FR-12"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Only an Asset's kind, maker, model, year and materials may be sent for research, and only when somebody asks for it (DL-324).",
+   "feature": "CAP-060",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/stewardship-contract.md",
+    "section": "Assets in BehavesWell Core (DL-322)",
+    "line": 195,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/stewardship-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "013285f481b6973f",
+   "id": "BW-REQ-2693",
+   "status": "ACTIVE",
+   "title": "Only an Asset's kind, maker, model, year and materials may be sent for research, and only when somebody ask...",
+   "function": "BW-FN-17",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-STW",
+   "decisions": [
+    "DL-322",
+    "DL-324"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [
+    222
+   ],
+   "work_packages": [
+    "WP-50"
+   ],
+   "native_ha": "HTBW-owned native Asset Device (DL-158) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DL-311",
+    "DL-322",
+    "DL-323",
+    "DL-324"
+   ],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-13",
     "responsibilities": [

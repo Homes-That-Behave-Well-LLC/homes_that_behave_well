@@ -450,6 +450,11 @@ export function saveAsset(hass, assetId, changes) {
   return hass.callWS({ type: "htbw/assets/save", asset_id: assetId, changes });
 }
 
+// What the home's AI suggests about an Asset; nothing is saved (DL-324).
+export function researchAsset(hass, assetId) {
+  return hass.callWS({ type: "htbw/assets/research", asset_id: assetId });
+}
+
 export function removeAsset(hass, assetId) {
   return hass.callWS({ type: "htbw/assets/remove", asset_id: assetId });
 }

@@ -401,6 +401,49 @@ function detailsCard(asset, edit, off) {
   );
 }
 
+function webHost(address) {
+  try {
+    const url = new URL(address);
+    return ["http:", "https:"].includes(url.protocol) ? url.host : null;
+  } catch {
+    return null;
+  }
+}
+
+// ``research``: { pending, error: code, found: [{ field, value, source }] } (DL-324).
+function researchCard(asset, edit, research, off) {
+  const R = T.research;
+  if (!asset.edit.can_research) return "";
+  const { details } = asset;
+  const unsaved = Object.keys(assetChanges(asset, edit?.draft, "details")).length > 0;
+  const needs = !details.maker && !details.model ? R.needs : unsaved && !research?.found ? R.unsaved : "";
+  const rows = (research?.found ?? []).map(({ field, value, source }, index) => {
+    const [kind, key] = field.split(":");
+    const name = kind === "detail" ? T.details[key] : R.description(T.descriptions[key]);
+    const card = kind === "detail" ? T.cards.details : T.cards.told;
+    const host = source ? webHost(source) : null;
+    const from = host ? html`<a href="${source}" target="_blank" rel="noopener noreferrer">${R.source(host)}</a>` : R.noSource;
+    const use = shownValue(asset, edit?.draft, field) === value
+      ? html`<span role="status" data-asset-used="${index}" tabindex="-1">${R.used(card)}</span>`
+      : html`<button type="button" class="button outlined" data-action="asset-use" data-index="${index}" aria-label="${R.useLabel(name)}"${off}>${R.use}</button>`;
+    return html`<li><p><strong>${name}:</strong> ${value}</p><p class="subject-meta">${from}</p><p>${use}</p></li>`;
+  });
+  const result = research?.pending
+    ? html`<p role="status">${R.working}</p>`
+    : research?.error
+      ? html`<p class="notice" role="alert" data-asset-research tabindex="-1">${T.errors[research.error] ?? T.errors.research_failed}</p>`
+      : research?.found
+        ? html`<p role="status" data-asset-research tabindex="-1">${rows.length ? `${R.found(rows.length)}. ${R.check}` : R.none}</p>${rows.length ? html`<ul class="references plain">${rows}</ul>` : ""}`
+        : "";
+  const blocked = needs || research?.pending || edit?.pending;
+  return overviewCard(
+    "asset-research-title",
+    R.title,
+    R.intro,
+    html`${result}${needs ? html`<p class="subject-meta">${needs}</p>` : ""}<p><button type="button" class="button outlined" data-action="asset-research"${blocked ? html` disabled` : ""}>${research?.found ? R.again : R.start}</button></p>`,
+  );
+}
+
 function mattersCard(asset, edit, off) {
   const at = (field) => shownValue(asset, edit?.draft, field);
   const chosen = at("caretakers");
@@ -432,7 +475,7 @@ function descriptionsCard(asset, edit, off) {
 }
 
 // ``edit``: { draft, pending: card | null, error: { card, code } | null, saved: card | null }.
-export function renderAssetSetup(state, { isAdmin = false, edit = null, making = null, collapsed = new Set() } = {}) {
+export function renderAssetSetup(state, { isAdmin = false, edit = null, making = null, research = null, collapsed = new Set() } = {}) {
   const waiting = assetWaiting(state);
   if (waiting) {
     return waiting;
@@ -446,7 +489,7 @@ export function renderAssetSetup(state, { isAdmin = false, edit = null, making =
   const parts = {
     concierge: descriptionsCard(asset, edit, off),
     stewardship: mattersCard(asset, edit, off),
-    truth: detailsCard(asset, edit, off),
+    truth: html`${detailsCard(asset, edit, off)}${researchCard(asset, edit, research, off)}`,
     foundation: html`${aboutCard(asset, edit, off, isAdmin, making)}${remove}`,
   };
   return html`<section class="room setup" aria-label="${STRINGS.tabs.setup}">${frameworkSections("asset-setup", parts, collapsed)}</section>`;

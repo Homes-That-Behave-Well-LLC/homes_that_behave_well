@@ -38,6 +38,7 @@ from .asset_records import (
     async_remove_asset,
     async_save_asset,
 )
+from .asset_research import async_research_asset, may_research
 from .assets import ERR_NO_ASSET, AssetError
 from .assist_pin import async_save_pin
 from .assist_setup import AssistSetupError, assist_view, async_add_to_assist
@@ -228,6 +229,7 @@ COMMAND_ASSETS_LIST = "htbw/assets/list"
 COMMAND_ASSETS_GET = "htbw/assets/get"
 COMMAND_ASSETS_SAVE = "htbw/assets/save"
 COMMAND_ASSETS_REMOVE = "htbw/assets/remove"
+COMMAND_ASSETS_RESEARCH = "htbw/assets/research"
 COMMAND_PLACE_POSTURES_SETUP = "htbw/places/postures/setup"
 COMMAND_PLACE_POSTURE_SET = "htbw/places/postures/set"
 COMMAND_PLACE_VOLUME_SET = "htbw/places/volumes/set"
@@ -306,6 +308,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_assets_get,
         ws_assets_save,
         ws_assets_removal,
+        ws_assets_research,
         ws_room_presence_subscribe,
         ws_follow_stop,
         ws_place_presence_subscribe,
@@ -1894,6 +1897,8 @@ async def _async_send_asset(
     if view is None:
         connection.send_error(msg["id"], ERR_NO_ASSET, "There is nothing to show here")
         return
+    if "edit" in view:
+        view["edit"]["can_research"] = may_research(hass, entry, connection.user)
     connection.send_result(msg["id"], view)
 
 
@@ -1956,6 +1961,26 @@ async def ws_assets_removal(
         connection.send_error(msg["id"], err.code, "This change is not available")
         return
     connection.send_result(msg["id"], assets_view(hass, entry, connection.user))
+
+
+@websocket_api.websocket_command(
+    {probatio.Required("type"): COMMAND_ASSETS_RESEARCH, probatio.Required("asset_id"): str}
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.async_response
+async def ws_assets_research(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """What the home's AI suggests about an Asset; nothing is saved (DL-324)."""
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    try:
+        found = await async_research_asset(hass, entry, connection.user, msg["asset_id"])
+    except AssetError as err:
+        connection.send_error(msg["id"], err.code, "This is not available")
+        return
+    connection.send_result(msg["id"], found)
 
 
 @websocket_api.websocket_command(
