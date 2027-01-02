@@ -452,6 +452,18 @@ function rowsCard(id, title, rows, link = "", note = "") {
   return rows.length ? overviewCard(id, title, note, html`<dl class="setup-rows">${rows}</dl>`, link) : "";
 }
 
+// The picture of an Asset (DL-341): the newest dated one among its documents, else the first by
+// title. Only documents this person may open are in the list, and one of a visit isn't of it.
+export function pictureOf(asset) {
+  return asset?.documents?.find((one) => one.type === "photo" && one.available && !one.visit && /\.(jpe?g|png|webp)$/i.test(one.file?.name ?? "")) ?? null;
+}
+
+// ``picture``: { id, url }, once the page has it.
+function pictureShown(asset, picture) {
+  const one = pictureOf(asset);
+  return one && picture?.url && picture.id === one.id ? html`<p class="asset-picture"><img src="${picture.url}" alt="${T.pictureAlt(asset.name)}"></p>` : "";
+}
+
 // Whoever can change it sees all that are written; anybody else the one that is for them.
 function descriptionsShown(asset) {
   const none = html`<p class="subject-meta">${T.noDescription}</p>`;
@@ -478,7 +490,7 @@ function statusCard(asset, edit) {
   return overviewCard("asset-status-title", T.cards.status, L.intro, html`<p data-asset-status-now>${statusPill(statusOf(asset))}</p>${asset.custody.away ? html`<p class="subject-meta">${T.custody.statusNote}</p>` : ""}${body}${strained ? html`<p class="subject-meta">${L.strainHelp}</p>` : ""}${water}${outcome(edit, "checked")}${button}`);
 }
 
-export function renderAssetOverview(state, { live = null, overview = null, edit = null, collapsed = new Set() } = {}) {
+export function renderAssetOverview(state, { live = null, overview = null, edit = null, picture = null, collapsed = new Set() } = {}) {
   const waiting = assetWaiting(state);
   if (waiting) {
     return waiting;
@@ -493,7 +505,7 @@ export function renderAssetOverview(state, { live = null, overview = null, edit 
   const called = asset.called.map((c) => T.calledIn(c.name, c.place ?? T.entireHome));
   const area = asset.area_id && !asset.area_missing ? html`<a href="${placePath(asset.area_id)}" data-nav>${asset.area}</a>` : text(belongsTo(asset));
   const parts = {
-    concierge: overviewCard("asset-told-title", C.told, "", descriptionsShown(asset), link(C.told)),
+    concierge: overviewCard("asset-told-title", C.told, "", html`${pictureShown(asset, picture)}${descriptionsShown(asset)}`, link(C.told)),
     stewardship: html`${statusCard(asset, edit)}${profileOverviewCard(asset, link(C.profile))}${dutyOverviewCard(asset, link(C.duty))}${documentOverviewCard(asset, link(C.document), edit)}${custodyOverviewCard(asset, link(C.custody))}${rowsCard("asset-matters-title", C.matters, [...matters, ...caretakers], link(C.matters))}${rowsCard("asset-limits-title", C.limits, limitsShown(asset), link(C.limits), asset.placement.sealed === "yes" ? T.sealedNote : "")}`,
     truth: html`${rowsCard("asset-where-title", T.whereNow, whereShown(asset), link(C.about))}${rowsCard("asset-details-title", C.details, Object.entries(asset.details).filter(([key]) => key !== "placement").map(([key, value]) => statusRow(T.details[key] ?? key, text(value))), link(C.details))}${worthOverviewCard(asset, link(C.worth))}`,
     foundation: html`${rowsCard("asset-place-title", C.place, placeRows(asset, area), link(C.place))}${rowsCard(

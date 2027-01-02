@@ -640,6 +640,9 @@ turn the order around. On a phone, use **Sort by**. An asset's name opens its **
   - *Guest* is what the home tells anybody who may see assets.
   - *Owner* is for the Household role and anyone who can change assets. Left empty, they hear Guest's.
   - *Insurance* is shown only on the asset's page, to people who can change assets. It is never said aloud or in Assist.
+  - **Picture:** if the asset has a picture under **Documents**, it's shown above the descriptions on its **Overview**. With several,
+    the one with the newest date is shown, or the first by title when none has a date. People who can't change assets see it only if
+    you share that document. JPG, PNG and WebP pictures work; HEIC pictures from an iPhone aren't shown.
 - **Serial number:** shown only to people who can change assets.
 - **Placement** says where it stands: its room under **Place**, where in the room, whether it's near a window, which way it
   faces, the light it gets, and whether it's kept in a case or cabinet and if that is sealed. Nothing is decided from these yet.

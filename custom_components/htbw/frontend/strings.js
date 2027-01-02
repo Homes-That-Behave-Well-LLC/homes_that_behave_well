@@ -782,6 +782,7 @@ export const STRINGS = Object.freeze({
     reasonNeeded: "Choose why before you save.",
     caretakers: "Looked after by",
     caretakersHelp: "The people responsible for it. This doesn't change what they're permitted to do.",
+    pictureAlt: (name) => `Picture of ${name}`,
     noDescription: "Nothing has been written about it yet.",
     descriptions: Object.freeze({ guest: "Guest", owner: "Owner", insurance: "Insurance" }),
     descriptionsHelp: Object.freeze({

@@ -4,8 +4,8 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 2083,
-  "cited": 369,
+  "cases": 2084,
+  "cited": 370,
   "file_level_only": 1714
  },
  "entries": [
@@ -33695,6 +33695,27 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/assets.test.mjs::its picture is above its descriptions, for whoever may open that document (DL-341)",
+   "file": "tests/frontend/assets.test.mjs",
+   "runner": "node:test",
+   "behaviour": "its picture is above its descriptions, for whoever may open that document (DL-341)",
+   "cites": [
+    "DL-341"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/assets.test.mjs::a chosen file is sent to Home Assistant first, and then saved as a document",
    "file": "tests/frontend/assets.test.mjs",
    "runner": "node:test",
@@ -45192,7 +45213,7 @@
  ],
  "requirement_counts": {
   "REQUIREMENT": 516,
-  "UNRESOLVED": 920,
+  "UNRESOLVED": 921,
   "FEATURE-LEVEL ONLY": 647
  }
 }

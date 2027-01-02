@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { rangePlace, ASSET_LIST, assetChanges, assetListWith, assetReady, assetRows, assetsKey, newAssetChanges, renderAssetNew, renderAssetOverview, renderAssetSetup, renderAssetsList, suggestionDraft } from "../../custom_components/htbw/frontend/assets.js";
+import { rangePlace, ASSET_LIST, assetChanges, assetListWith, assetReady, assetRows, assetsKey, newAssetChanges, pictureOf, renderAssetNew, renderAssetOverview, renderAssetSetup, renderAssetsList, suggestionDraft } from "../../custom_components/htbw/frontend/assets.js";
 import { proposalDraft, proposalMarks, proposalText } from "../../custom_components/htbw/frontend/asset-profile.js";
 import { dutyDraft } from "../../custom_components/htbw/frontend/asset-duty.js";
 import { insuranceCsv } from "../../custom_components/htbw/frontend/asset-worth.js";
@@ -969,6 +969,43 @@ test("documents are listed with what they are, and only what is there can be ope
   assert.ok(setup.includes("Only for people who can change assets") && setup.includes("Shown to everyone who can see this asset"));
   const none = clear(renderAssetSetup(ready(piano({ edit: { ...piano().edit, storage: false } }))).value);
   assert.ok(!none.includes("data-asset-file") && none.includes("Files need your home's Connected Storage"));
+});
+
+test("its picture is above its descriptions, for whoever may open that document (DL-341)", async () => {
+  const photo = (id, more = {}) => ({ ...MANUAL, id, title: "Photo", type: "photo", date: null, file: { name: "IMG.JPG", size: 9 }, ...more });
+  const shows = (documents) => pictureOf(piano({ documents }))?.id;
+  assert.equal(shows([MANUAL, photo("h", { file: { name: "a.heic", size: 9 } }), photo("v", { visit: "t1/v1" }), photo("gone", { available: false }), photo("p1"), photo("p2")]), "p1");
+  assert.equal(shows([MANUAL]), undefined);
+  const real = { fetch: globalThis.fetch, make: URL.createObjectURL, drop: URL.revokeObjectURL };
+  const read = [];
+  const dropped = [];
+  let ok = true;
+  globalThis.fetch = async (address) => {
+    read.push(address);
+    return { ok, blob: async () => "picture" };
+  };
+  URL.createObjectURL = () => `blob:synthetic-${read.length}`;
+  URL.revokeObjectURL = (url) => dropped.push(url);
+  try {
+    const answers = { "htbw/assets/get": piano({ documents: [photo("p1")] }), "auth/sign_path": ({ path }) => ({ path: `${path}?signed` }) };
+    const { panel, page } = await open(`/assets/${PIANO}`, answers);
+    await settle();
+    assert.match(page(), /asset-told-title[\s\S]*<img src="blob:synthetic-1" alt="Picture of [^"]+">[\s\S]*<dl/);
+    assert.ok(read.length === 1 && read[0].endsWith("/p1?signed"));
+    panel._render();
+    await settle();
+    assert.equal(read.length, 1, "it is read once");
+    ok = false;
+    answers["htbw/assets/get"] = piano({ documents: [photo("p2")] });
+    await panel._loadData();
+    await settle();
+    assert.deepEqual(dropped, ["blob:synthetic-1"]);
+    assert.ok(read.length === 2 && !page().includes("<img"), "one that can't be read leaves no gap");
+  } finally {
+    globalThis.fetch = real.fetch;
+    URL.createObjectURL = real.make;
+    URL.revokeObjectURL = real.drop;
+  }
 });
 
 test("a chosen file is sent to Home Assistant first, and then saved as a document", async () => {

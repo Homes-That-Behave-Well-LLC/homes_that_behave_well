@@ -24,6 +24,7 @@ import {
   saveAsset,
   uploadFile,
   documentAddress,
+  documentPicture,
   savePin,
   decideVoiceConsent,
   getConcierge,
@@ -100,6 +101,7 @@ import {
   NEW_ASSET,
   newAssetChanges,
   offeredDetails,
+  pictureOf,
   shownValue,
   assetResearchable,
   newAssetDirty,
@@ -405,6 +407,8 @@ section.floor h2 { margin-top: 16px; }
 }
 .place-card:hover { background: var(--secondary-background-color); }
 .guest-card { border-style: dashed; background: transparent; }
+.asset-picture { margin: 0 0 12px; }
+.asset-picture img { display: block; max-width: 100%; max-height: 360px; border-radius: 8px; object-fit: contain; }
 .title-row .person-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex: none; }
 .card-media {
   display: grid; place-items: center; flex: none; height: 96px; overflow: hidden;
@@ -1136,6 +1140,7 @@ class HtbwPanel extends HTMLElement {
     this._unsubscribe = [];
     clearTimeout(this._refreshTimer);
     this._stopPresence();
+    this._dropPicture();
     this._guard.detach();
   }
 
@@ -1873,6 +1878,7 @@ class HtbwPanel extends HTMLElement {
       pin: this._pin,
       assist: this._assist,
       asset: this._assetState(),
+      picture: this._picture ?? null,
       making: this._making,
       assetList: this._assetList,
       research: this._research?.key === this._data.key ? this._research : null,
@@ -1909,6 +1915,7 @@ class HtbwPanel extends HTMLElement {
     this._syncMenuButton();
     this._syncEntityIcons();
     this._syncLive();
+    this._syncPicture();
     if (focusMain) {
       const mainHeading = this.shadowRoot.getElementById("main-heading");
       if (mainHeading) {
@@ -1923,6 +1930,40 @@ class HtbwPanel extends HTMLElement {
     if (this._rendered && this.shadowRoot) {
       hydrateEntityIcons(this.shadowRoot, this._hass?.states);
     }
+  }
+
+  // The picture on an Asset's Overview (DL-341): read once, and let go when another is shown.
+  async _syncPicture() {
+    const { key, state } = this._data;
+    if (state.status !== "ready" && this._picture?.key === key) {
+      return;
+    }
+    const asset = state.status === "ready" ? this._currentAsset() : null;
+    const id = pictureOf(asset)?.id ?? null;
+    if (id === (this._picture?.id ?? null)) {
+      return;
+    }
+    this._dropPicture();
+    if (id === null) {
+      return;
+    }
+    const held = { key, id, url: null };
+    this._picture = held;
+    // Without it the page is whole; the document itself says why it can't be opened.
+    const url = await documentPicture(this._hass, asset.asset_id, id).catch(() => null);
+    if (this._picture !== held) {
+      if (url) URL.revokeObjectURL(url);
+    } else if (url) {
+      this._picture = { ...held, url };
+      this._render();
+    }
+  }
+
+  _dropPicture() {
+    if (this._picture?.url) {
+      URL.revokeObjectURL(this._picture.url);
+    }
+    this._picture = null;
   }
 
   // Each Overview detail, read again from Home Assistant's own states (DL-273).

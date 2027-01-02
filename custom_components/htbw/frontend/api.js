@@ -469,6 +469,15 @@ export async function documentAddress(hass, assetId, documentId) {
   return hass.hassUrl ? hass.hassUrl(signed.path) : signed.path;
 }
 
+// One picture as an address inside this page, which stays good while the page is open.
+export async function documentPicture(hass, assetId, documentId) {
+  const response = await fetch(await documentAddress(hass, assetId, documentId));
+  if (!response.ok) {
+    throw { code: "asset_open_failed" };
+  }
+  return URL.createObjectURL(await response.blob());
+}
+
 export function saveAsset(hass, assetId, changes) {
   return hass.callWS({ type: "htbw/assets/save", asset_id: assetId, changes });
 }

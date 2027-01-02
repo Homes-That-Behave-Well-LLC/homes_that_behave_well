@@ -266,6 +266,7 @@ They are not collapsed.
   usable range must be named and not dropped in silence (DL-340).
 - A measure may be marked as not applicable without a person's choice only in the unsaved input after a proposal, never over what a
   person said, and never for water (DL-340).
+- A picture of an Asset may be shown with its descriptions only to somebody who may open that document (DL-341).
 - What an AI suggests about an Asset must never be saved unless a person who may change Assets uses and saves it, and must be
   shown with the source the AI gave or the statement that it gave none (DL-324).
 - Only an Asset's kind, maker, model, serial number, year and materials, photos as above, and what a person writes or answers
