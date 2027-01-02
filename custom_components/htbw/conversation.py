@@ -29,6 +29,7 @@ from homeassistant.helpers.chat_session import async_get_chat_session
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.start import async_at_started
 
+from .asset_requests import async_asset_by_words
 from .assist_api import API_ID, NOT_AVAILABLE
 from .assist_pin import PIN_MAX, PIN_MIN, pins
 from .assist_requests import (
@@ -308,6 +309,7 @@ class BehavesWellAssistant(conversation.ConversationEntity):
             self._suggested[who] = (at, item, False)
         for by_words in (
             async_service_by_words,
+            async_asset_by_words,
             async_music_by_words,
             async_by_words,
             async_control_by_words,

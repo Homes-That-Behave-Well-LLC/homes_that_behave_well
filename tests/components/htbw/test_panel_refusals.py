@@ -57,6 +57,10 @@ COMMANDS: list[dict[str, Any]] = [
     {"type": websocket.COMMAND_OPERATIONAL_TRUST_GET, "subject": "home"},
     {"type": websocket.COMMAND_OPERATIONAL_TRUST_SAVE, "subject": "home", "changes": {}},
     {"type": websocket.COMMAND_SETTINGS_CAPABILITIES_REFRESH},
+    {"type": websocket.COMMAND_ASSETS_LIST},
+    {"type": websocket.COMMAND_ASSETS_GET, "asset_id": NAME},
+    {"type": websocket.COMMAND_ASSETS_SAVE, "asset_id": None, "changes": {}},
+    {"type": websocket.COMMAND_ASSETS_REMOVE, "asset_id": NAME},
     {"type": websocket.COMMAND_PLACE_POSTURES_SETUP, "area_id": NAME, "enabled": True},
     {"type": websocket.COMMAND_PLACE_POSTURE_SET, "area_id": NAME, "posture_id": NAME},
 ]

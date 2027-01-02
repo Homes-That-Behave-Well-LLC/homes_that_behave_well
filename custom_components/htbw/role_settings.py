@@ -75,7 +75,13 @@ from .function_permissions import (
     function_permissions,
     starting_permissions,
 )
-from .home_resources import NamedResources, ai_source_view, home_resources, owner_offers
+from .home_resources import (
+    NamedResources,
+    ai_source_view,
+    asset_labels_view,
+    home_resources,
+    owner_offers,
+)
 from .household import async_commit
 from .household_energy import energy_view
 from .household_roles import (
@@ -201,6 +207,7 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
         home = owner_setup(hass, vocabulary, placed, private)
         home["only_elsewhere"] = _only_elsewhere(hass, entry, home, placed, trust)
         ai_source = ai_source_view(hass, household)
+        asset_labels = asset_labels_view(hass, household)
         fallback = fallback_view(hass, entry, household)
         speech = speech_view(hass, entry, household)
     except ValueError:
@@ -363,6 +370,7 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
         # The household's meters, chosen in Home Assistant and only read here (DL-252).
         "energy": energy_view(hass, entry.runtime_data.energy),
         "ai_source": ai_source,
+        "asset_labels": asset_labels,
         # Who gets what BehavesWell doesn't recognize (DL-286).
         "assist_fallback": fallback,
         # Who turns speech into text while BehavesWell compares the voice (DL-293).

@@ -272,7 +272,8 @@ async def test_choosing_saves_the_home_only_and_grants_nothing(
     assert _content(entry, STORE_TRUST) == trust
     # Only names and stable identifiers are kept: no location, time zone, unit or presence.
     stored = _content(entry)[SECTION_HOME_RESOURCES]
-    assert set(stored) == {"vocabulary", "changed"} and stored["vocabulary"] == groups
+    assert set(stored) == {"asset_labels", "vocabulary", "changed"}
+    assert stored["vocabulary"] == groups
     # A rename in Home Assistant never loses a resource, and its new name is shown (DL-248).
     er.async_get(hass).async_update_entity("weather.home_forecast", new_entity_id="weather.sky")
     hass.states.async_set("weather.sky", "sunny", {"friendly_name": "Sky"})
@@ -389,7 +390,8 @@ async def test_only_an_administrator_chooses_for_the_home(
     hass_read_only_access_token: str,
 ) -> None:
     """BW-REQ-2393: a non-administrator's save is refused and nothing is written."""
+    before = copy.deepcopy(_content(setup_integration))
     member = await hass_ws_client(hass, hass_read_only_access_token)
     refused = await _save(member, _group("Forecast", "weather", source["forecast"]))
     assert refused["error"]["code"] == "unauthorized"
-    assert SECTION_HOME_RESOURCES not in _content(setup_integration)
+    assert _content(setup_integration) == before

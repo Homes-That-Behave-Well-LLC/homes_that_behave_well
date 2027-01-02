@@ -71,14 +71,14 @@ test("only perspectives accepted architecture establishes are offered", () => {
   assert.deepEqual(perspectivesFor("places").map((l) => l.key), ["overview", "setup"]);
   assert.deepEqual(perspectivesFor("people").map((l) => l.key), ["overview", "setup"]);
   assert.deepEqual({ ...perspectivesFor("people")[1] }, { key: "setup", tab: true }, "a Person's Setup names no single Framework stage");
-  assert.deepEqual(perspectivesFor("assets"), []);
+  assert.deepEqual(perspectivesFor("assets").map((tab) => tab.key), ["overview", "setup"]);
   assert.deepEqual(perspectivesFor("settings"), []);
 });
 
 test("a subject without a requested perspective shows its first applicable one", () => {
   // A Place opens on Overview, its default tab (WP-19 test A).
   assert.equal(currentPerspective(parseRoute("/places/area_den")).key, "overview");
-  assert.equal(currentPerspective(parseRoute("/assets/boiler")), null);
+  assert.equal(currentPerspective(parseRoute("/assets/asset~1")).key, "overview");
   assert.equal(currentPerspective(parseRoute("/places")), null);
 });
 

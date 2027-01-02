@@ -2,6 +2,7 @@
 // escaped markup, so they are testable without a browser.
 
 import { assistButton, hasAssist } from "./assist.js";
+import { NEW_ASSET, assetName, isAssetSubject, renderAssetNew, renderAssetOverview, renderAssetSetup, renderAssetsList, renderAssetsRoom } from "./assets.js";
 import { icon, subjectIcon } from "./glyphs.js";
 import { html, raw } from "./html.js";
 import { ICONS } from "./icons.js";
@@ -155,7 +156,7 @@ export function renderPerspectives(route) {
   if (links.length === 0) {
     return "";
   }
-  const tabLabels = { people: STRINGS.people.tabsNavigation, "entire-home": STRINGS.entireHome.tabsNavigation };
+  const tabLabels = { people: STRINGS.people.tabsNavigation, "entire-home": STRINGS.entireHome.tabsNavigation, assets: STRINGS.assets.tabsNavigation };
   const label = tabs
     ? (tabLabels[route.destination] ?? STRINGS.tabs.navigation)
     : STRINGS.perspectiveNavigation;
@@ -222,10 +223,34 @@ export function renderMain(route, appState, context = {}) {
   if (route.destination === "entire-home") {
     return renderEntireHome(route, appState, context);
   }
+  if (route.destination === "assets") {
+    return renderAssets(route, appState, context);
+  }
   if (route.subjectId !== null) {
     return renderSubject(route);
   }
   return renderDestination(route);
+}
+
+// Assets (DL-322): the home's Assets by room, the Add page, and one Asset's two tabs.
+function renderAssets(route, appState, context) {
+  const data = context.data ?? INITIAL;
+  const edit = context.asset ?? null;
+  if (route.subjectId === null) {
+    return renderAssetsList(data);
+  }
+  if (route.subjectId === NEW_ASSET) {
+    return renderAssetNew(data, edit);
+  }
+  if (!isAssetSubject(route.subjectId)) {
+    return renderAssetsRoom(data, route.subjectId);
+  }
+  const collapsed = context.collapsed ?? new Set();
+  const content =
+    currentPerspective(route).key === "setup"
+      ? renderAssetSetup(data, { isAdmin: Boolean(appState.data && appState.data.is_admin), edit, making: context.making ?? null, collapsed })
+      : renderAssetOverview(data, { live: context.live ?? null, overview: context.overview ?? null, edit, collapsed });
+  return renderSubject(route, { subjectName: assetName(data), content });
 }
 
 // Entire Home (DL-273): its Overview for everybody, its Setup for administrators.
@@ -235,7 +260,7 @@ function renderEntireHome(route, appState, context) {
   const name = givenHomeName(context.live?.hass);
   const content =
     currentPerspective(route).key === "setup"
-      ? renderSettings(context.data ?? INITIAL, { isAdmin, settings: context.settings ?? null, form: context.form ?? null, trust: context.trust ?? null, levels: context.levels ?? null, collapsed })
+      ? renderSettings(context.data ?? INITIAL, { isAdmin, settings: context.settings ?? null, form: context.form ?? null, trust: context.trust ?? null, levels: context.levels ?? null, making: context.making ?? null, collapsed })
       : renderEntireHomeOverview({ isAdmin, setupPath: buildPath(HOME_SETUP), overview: context.overview ?? null, live: context.live ?? null, trust: context.trust ?? null, assist: context.assist ?? null, presence: context.presence ?? null, collapsed });
   return html`<div class="title-row">${subjectIcon("entire-home", 32)}${heading(name ? STRINGS.entireHome.named(name) : STRINGS.destinations["entire-home"])}</div>
 ${renderPerspectives(route)}

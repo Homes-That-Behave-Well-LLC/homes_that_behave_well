@@ -176,6 +176,21 @@ They are not collapsed.
 
 ---
 
+## Assets in BehavesWell Core (DL-322)
+
+- Who may see and who may change Assets must be decided by the *Assets* capability's permissions, as for any capability.
+  Somebody who isn't known may see them only where viewing does not confirm who asks.
+- An Asset must keep its identifier when it is renamed or moved, and must belong to one Area or to the home.
+- Each Asset must have one native device of BehavesWell Core's own, brought in line with the record at every save and start.
+  A device of another integration must never be changed or removed for it.
+- A serial number, the other roles' descriptions and what an Asset is worth must be given only to those who may change Assets,
+  and never be put on a Home Assistant device or entity.
+- A new Asset's device must be tagged once with the labels the household chose. A later change of its labels must be kept, and a
+  label must never decide what is an Asset or how it is treated.
+- Somebody who asks about an Asset must hear the description for their Household Role, or Guest's without one, and no other
+  detail of its record. Where it belongs must not be said as where it is now.
+- Being an Asset's caretaker must give no permission.
+
 ## What consumers may rely upon
 
 | Consumer | May rely upon |

@@ -56,6 +56,7 @@ SECTION_PLACEMENT = "capability_placement"
 PLACE_IGNORE = "ignore"
 PLACE_CHOICES = (SCOPE_HOME, SCOPE_PERSON, SCOPE_PLACE, PLACE_IGNORE)
 PLACE_NEW = "new"
+_PLACED_ITSELF = "assets"
 # Neither is offered anywhere or permits anything.
 PLACES_UNUSED = frozenset({PLACE_IGNORE, PLACE_NEW})
 
@@ -164,7 +165,9 @@ def placements(content: Mapping[str, Any]) -> dict[str, str]:
             or not all(isinstance(v, str) and v for v in held["changed"].values())
         ):
             raise ValueError("Malformed capability placement")
-        result[capability] = held["place"]
+        # Each Asset says where it belongs, so an earlier choice for all of them has ended.
+        if capability != _PLACED_ITSELF or held["place"] in PLACES_UNUSED:
+            result[capability] = held["place"]
     return result
 
 

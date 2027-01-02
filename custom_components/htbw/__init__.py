@@ -49,6 +49,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.typing import ConfigType
 
+from .asset_records import async_seed_asset_label, async_sync_asset_devices
 from .assist_pin import PinDesk
 from .capability_catalog import async_track_capabilities
 from .capability_review import async_track_new_capabilities
@@ -312,6 +313,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
         # As a speech-to-text choice, so that voices can be compared (DL-293).
         runtime_data.speech = "stt" in hass.config.components
         await hass.config_entries.async_forward_entry_setups(entry, _platforms(runtime_data))
+
+    # Each Asset's own device, so that it can be chosen wherever a device can (DL-322), and the
+    # label a new one starts with.
+    await async_seed_asset_label(hass, entry)
+    async_sync_asset_devices(hass, entry)
 
     await async_register_panel(hass)
 

@@ -159,7 +159,7 @@ test("Framework rows keep their existing canon icons", () => {
 test("unbuilt destinations say so rather than presenting future functionality", () => {
   // Places is built in Slice 2 (places.test.mjs) and People in Slice 3 (people.test.mjs,
   // WP-20); the rest are not yet.
-  for (const path of ["/assets", "/readiness", "/help"]) {
+  for (const path of ["/readiness", "/help"]) {
     assert.match(renderMain(parseRoute(path), READY).value, /not available yet/, path);
   }
   // Entire Home is built (DL-273, entire-home.test.mjs).

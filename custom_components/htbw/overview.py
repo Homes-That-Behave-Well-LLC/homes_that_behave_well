@@ -33,6 +33,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
 from .activity import async_activity_view
+from .asset_records import asset_of
 from .assist_setup import assist_view
 from .authorization import linked_person_id
 from .capability_catalog import async_capability_names
@@ -87,7 +88,10 @@ def _resource(hass: HomeAssistant, user: User, identifier: str) -> dict[str, Any
         }
     device = dr.async_get(hass).async_get(identifier)
     name = (device.name_by_user or device.name) if device is not None else None
-    return {"entity_id": None, "name": name or "", "missing": device is None}
+    view = {"entity_id": None, "name": name or "", "missing": device is None}
+    # An Asset has its own page to open (DL-322).
+    asset_id = asset_of(device) if device is not None else None
+    return view | ({"asset_id": asset_id} if asset_id is not None else {})
 
 
 def _open_to_all(trust: Mapping[str, Any], group: NamedResources, owner: str) -> bool:

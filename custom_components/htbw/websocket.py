@@ -32,6 +32,13 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
+from .asset_records import (
+    assets_view,
+    async_asset_view,
+    async_remove_asset,
+    async_save_asset,
+)
+from .assets import ERR_NO_ASSET, AssetError
 from .assist_pin import async_save_pin
 from .assist_setup import AssistSetupError, assist_view, async_add_to_assist
 from .authorization import linked_person_id
@@ -217,6 +224,10 @@ COMMAND_CONNECTIONS_SAVE = "htbw/people/connections/save"
 COMMAND_OPERATIONAL_TRUST_GET = "htbw/operational_trust/get"
 COMMAND_OPERATIONAL_TRUST_SAVE = "htbw/operational_trust/save"
 COMMAND_OVERVIEW_GET = "htbw/overview/get"
+COMMAND_ASSETS_LIST = "htbw/assets/list"
+COMMAND_ASSETS_GET = "htbw/assets/get"
+COMMAND_ASSETS_SAVE = "htbw/assets/save"
+COMMAND_ASSETS_REMOVE = "htbw/assets/remove"
 COMMAND_PLACE_POSTURES_SETUP = "htbw/places/postures/setup"
 COMMAND_PLACE_POSTURE_SET = "htbw/places/postures/set"
 COMMAND_PLACE_VOLUME_SET = "htbw/places/volumes/set"
@@ -291,6 +302,10 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_operational_trust_get,
         ws_operational_trust_save,
         ws_overview_get,
+        ws_assets_list,
+        ws_assets_get,
+        ws_assets_save,
+        ws_assets_removal,
         ws_room_presence_subscribe,
         ws_follow_stop,
         ws_place_presence_subscribe,
@@ -1482,6 +1497,7 @@ async def ws_settings_postures_save(
             probatio.Optional("assist_fallback"): [str],
             probatio.Optional("speech_to_text"): [str],
             probatio.Optional("web_search"): bool,
+            probatio.Optional("asset_labels"): [str],
             probatio.Optional("vocabulary"): [
                 {
                     probatio.Required("name"): str,
@@ -1851,6 +1867,95 @@ async def ws_overview_get(
         connection.send_error(msg["id"], err.code, "There is nothing to show here")
         return
     connection.send_result(msg["id"], view)
+
+
+@websocket_api.websocket_command({probatio.Required("type"): COMMAND_ASSETS_LIST})
+@websocket_api.ws_require_user(allow_system_user=False)
+@callback
+def ws_assets_list(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Every Asset this user may see; who may is decided in ``asset_records`` (DL-322)."""
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    connection.send_result(msg["id"], assets_view(hass, entry, connection.user))
+
+
+async def _async_send_asset(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    asset_id: str,
+) -> None:
+    """One Asset; one that is missing and one that isn't theirs to see answer the same."""
+    view = await async_asset_view(hass, entry, connection.user, asset_id)
+    if view is None:
+        connection.send_error(msg["id"], ERR_NO_ASSET, "There is nothing to show here")
+        return
+    connection.send_result(msg["id"], view)
+
+
+@websocket_api.websocket_command(
+    {probatio.Required("type"): COMMAND_ASSETS_GET, probatio.Required("asset_id"): str}
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.async_response
+async def ws_assets_get(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """One Asset's page, as this user may see it."""
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    await _async_send_asset(hass, entry, connection, msg, msg["asset_id"])
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_ASSETS_SAVE,
+        probatio.Required("asset_id"): probatio.Any(str, None),
+        probatio.Required("changes"): dict,
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.async_response
+async def ws_assets_save(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Add an Asset (``asset_id`` null) or change one; returns its page again."""
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    try:
+        asset_id = await async_save_asset(
+            hass, entry, connection.user, msg["asset_id"], msg["changes"]
+        )
+    except AssetError as err:
+        connection.send_error(msg["id"], err.code, "This change is not available")
+        return
+    await _async_send_asset(hass, entry, connection, msg, asset_id)
+
+
+@websocket_api.websocket_command(
+    {probatio.Required("type"): COMMAND_ASSETS_REMOVE, probatio.Required("asset_id"): str}
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.async_response
+async def ws_assets_removal(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Remove an Asset; returns the ones that are left."""
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    try:
+        await async_remove_asset(hass, entry, connection.user, msg["asset_id"])
+    except AssetError as err:
+        connection.send_error(msg["id"], err.code, "This change is not available")
+        return
+    connection.send_result(msg["id"], assets_view(hass, entry, connection.user))
 
 
 @websocket_api.websocket_command(

@@ -31,6 +31,9 @@ function itemLabel(change, view) {
   if (!change.item) {
     return null;
   }
+  if (change.field.startsWith("asset_")) {
+    return STRINGS.assets.details[change.item] ?? STRINGS.assets[change.item] ?? change.item;
+  }
   // "music" is both what a speaker is used for and a capability: the change says which.
   const role = ROLE_CHANGES.includes(change.field) ? STRINGS.functions[change.item] : null;
   const label = role ?? capabilityLabel(change.item, view);
@@ -74,6 +77,12 @@ function valueText(change, value) {
   }
   if (Array.isArray(value)) {
     return value.join(", ");
+  }
+  if (field === "asset_type") {
+    return STRINGS.assets.types[value] ?? plain(value);
+  }
+  if (field === "asset_matters") {
+    return STRINGS.assets.levels[value] ?? STRINGS.assets.reasons[value] ?? plain(value);
   }
   if (field.startsWith("confirm_")) {
     return A.switches.other[value === "on" ? 0 : 1];
@@ -219,5 +228,5 @@ export function activityColumn(overview, live) {
     body = html`${both ? filterButtons(filter) : ""}<ul class="activity-list">${rows.slice(0, SHOWN_FIRST)}</ul>${older.length ? html`<details class="activity-older"><summary>${A.older(older.length)}</summary><ul class="activity-list">${older}</ul></details>` : ""}${activity.more ? html`<p class="subject-meta">${A.more(activity.items.length - asked)}</p>` : ""}`;
   }
   return html`<aside class="overview-side" aria-labelledby="overview-activity-title"><section class="setup-card overview-card activity"><div class="card-head"><h3 id="overview-activity-title" class="card-title">${A.title}</h3></div>
-<p class="subject-meta">${A.intro}</p>${identified(activity.identified)}${body}</section></aside>`;
+<p class="subject-meta">${overview.view.asset_id ? A.assetIntro : A.intro}</p>${identified(activity.identified)}${body}</section></aside>`;
 }

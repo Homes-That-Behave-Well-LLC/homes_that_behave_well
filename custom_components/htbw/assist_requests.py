@@ -30,10 +30,12 @@ from homeassistant.const import (
 )
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import area_registry as ar
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.translation import async_translate_state
 from homeassistant.util import dt as dt_util
 
+from .assets import CAPABILITY_ASSETS
 from .assist_records import assist_records
 from .assist_words import (
     Kind,
@@ -352,6 +354,11 @@ def _called(hass: HomeAssistant, groups: list[NamedResources], what: str) -> lis
     return result
 
 
+def _asset_name(hass: HomeAssistant, device_id: str) -> str | None:
+    device = dr.async_get(hass).async_get(device_id)
+    return (device.name_by_user or device.name) if device is not None else None
+
+
 def room_values(
     hass: HomeAssistant,
     entry: HTBWConfigEntry,
@@ -383,10 +390,13 @@ def room_values(
     sources: dict[str, None] = {}
     withheld = unsure = False
     for group in groups:
+        things: list[str] = []
         for resource in group.resources:
             found = registry.entities.get_entry(resource)
             state = hass.states.get(found.entity_id if found is not None else resource)
-            if state is None:
+            # An Asset has no value to say: what it is called is the answer.
+            thing = _asset_name(hass, resource) if group.capability == CAPABILITY_ASSETS else None
+            if state is None and thing is None:
                 continue
             may = partial(
                 allowed,
@@ -397,11 +407,15 @@ def room_values(
                 resource=resource,
                 operation=OPERATION_VIEW,
             )
-            if not (may(asker) and readable(asker, state.entity_id)):
+            if not (may(asker) and (state is None or readable(asker, state.entity_id))):
                 withheld = True
                 unsure = unsure or (asker.band is not None and may(signed_in(asker)))
                 continue
             name = group.name or capability_label(group.capability).capitalize()
+            if thing is not None or state is None:
+                things.append(thing or name)
+                each[resource] = thing or name
+                continue
             if len(group.resources) > 1:
                 name = f"{name} ({state.attributes.get(ATTR_FRIENDLY_NAME, state.entity_id)})"
             value = value_in_words(hass, state)
@@ -409,6 +423,11 @@ def room_values(
             if (source := source_of(hass, state, named=True)) is not None:
                 sources[source] = None
             each[resource] = f"{state.attributes.get(ATTR_FRIENDLY_NAME, name)}: {value}"
+        if things:
+            others = len(things) - MAX_VALUES
+            things = things[:MAX_VALUES] + ([f"{others} more"] if others > 0 else [])
+            named = " and ".join(filter(None, (", ".join(things[:-1]), things[-1])))
+            said.append(f"{group.name}: {named}")
     place = the(room.names[0])
     if not said:
         if unsure:
@@ -722,6 +741,10 @@ async def async_find(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, 
         ]
         if found:
             return Reply(Result.ANSWERED, " ".join([await _async_where(hass, t) for t in found]))
+    from .asset_requests import where_asset  # noqa: PLC0415
+
+    if (asset := where_asset(hass, entry, asker, wanted)).result is not Result.UNKNOWN:
+        return asset
     if mine:
         return Reply(Result.ANSWERED, f"You don't have a tracker called {wanted}.")
     return UNKNOWN

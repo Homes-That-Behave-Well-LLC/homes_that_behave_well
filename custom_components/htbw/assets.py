@@ -1,0 +1,386 @@
+"""The household's Assets: what matters in the home and what is known (WP-50, #222; DL-322).
+
+An Asset is BehavesWell Core's own record (asset.md; DL-51, DL-158): a piano, a furnace, a
+painting. Home Assistant may have no device for it, one, or several. It is kept in
+``htbw.household`` beside the Places it belongs to:
+
+.. code-block:: text
+
+    {"assets": {"asset~<hex>": {
+        "name": "<formal name>", "type": "<type>", "area_id": "<area>" | null,
+        "descriptions": {"<role id>": "<text>"},
+        "details": {"<one of DETAILS>": "<text>"},
+        "icon": "mdi:<name>" | null,
+        "matters": {"level": "<level>", "reason": "<reason>"} | null,
+        "device_id": "<native device>" | null,
+        "created": {"at", "actor"}, "changed": {"at", "actor"}}}}
+
+- **Its identifier never changes** and is never made from its name, so renaming it changes nothing
+  that refers to it (DL-104, DL-158). What a Room calls it is Vocabulary and never replaces its
+  name. An Asset adopted from Asset Intelligence keeps the identifier it had after ``asset~``.
+- **How much it matters is the household's to say**, with why (DL-75). Nothing suggests it from
+  what the thing cost, and it never means a risk or how sure the home is.
+- **It belongs to one Area, or to the home** (``area_id`` null).
+- **Each household role has its own description.** A role without one hears Guest's.
+- **Caretakers are Stewardship's records** (``person_setup.relationships``), never copied here.
+- **An attached device is only referred to.** Nothing it reports is copied (DL-158).
+
+People and pets are never Assets. This module is pure; ``asset_records.py`` commits changes.
+"""
+
+from __future__ import annotations
+
+import re
+import uuid
+from collections.abc import Collection, Mapping
+from dataclasses import dataclass
+from typing import Any
+
+from .household_roles import GUEST_ROLE, active_roles
+from .person_setup import (
+    BASIS_REVOKED,
+    RELATIONSHIP_ID_PREFIX,
+    SECTION_RELATIONSHIPS,
+    SUBJECT_ASSET,
+    TYPE_CARETAKER_OF,
+    RelationshipStatus,
+    apply_revocation,
+    relationships,
+)
+
+SECTION_ASSETS = "assets"
+ASSET_ID_PREFIX = "asset~"
+CAPABILITY_ASSETS = "assets"
+
+TYPES = (
+    "artwork",
+    "rare_book",
+    "collectable",
+    "instrument",
+    "furniture",
+    "electronics",
+    "appliance",
+    "home_system",
+    "infrastructure",
+    "vehicle",
+    "other",
+)
+# What is known about the thing itself, in the order it is shown.
+DETAILS = (
+    "maker",
+    "model",
+    "serial_number",
+    "year",
+    "materials",
+    "placement",
+    "installer",
+    "service_company",
+    "expected_life",
+)
+# How much it matters, least first, and why (DL-75).
+LEVELS = ("routine", "important", "significant", "critical")
+REASONS = (
+    "household",
+    "value",
+    "preservation",
+    "safety",
+    "health",
+    "security",
+    "cost_of_deferral",
+)
+# Only for whoever may change the Asset.
+PRIVATE_DETAILS = frozenset({"serial_number"})
+
+_ICON = re.compile(r"mdi:[a-z0-9]+(-[a-z0-9]+)*")
+
+NAME_MAX = 120
+DETAIL_MAX = 200
+DESCRIPTION_MAX = 2000
+
+_FIELDS = {
+    "name",
+    "type",
+    "area_id",
+    "descriptions",
+    "details",
+    "device_id",
+    "icon",
+    "matters",
+    "created",
+    "changed",
+}
+_CHANGES = (_FIELDS - {"created", "changed"}) | {"caretakers"}
+
+ERR_INVALID = "invalid_asset"
+ERR_NAME = "asset_name_required"
+ERR_NAME_LONG = "asset_name_too_long"
+ERR_NAME_TAKEN = "asset_name_taken"
+ERR_TOO_LONG = "asset_text_too_long"
+ERR_NO_ASSET = "no_such_asset"
+
+
+class AssetError(Exception):
+    """An Asset change that is not allowed or not saved; ``code`` says why."""
+
+    def __init__(self, code: str) -> None:
+        """Keep the error code."""
+        super().__init__(code)
+        self.code = code
+
+
+@dataclass(frozen=True, slots=True)
+class Asset:
+    """One Asset as it is stored."""
+
+    asset_id: str
+    name: str
+    type: str
+    area_id: str | None
+    descriptions: Mapping[str, str]
+    details: Mapping[str, str]
+    device_id: str | None
+    icon: str | None
+    matters: Mapping[str, str] | None
+
+    def description_for(self, role_id: str) -> str | None:
+        """What somebody with this role is told about it."""
+        return self.descriptions.get(role_id) or self.descriptions.get(GUEST_ROLE)
+
+
+def _evidence(raw: Any) -> bool:
+    return (
+        isinstance(raw, dict)
+        and set(raw) == {"at", "actor"}
+        and all(isinstance(v, str) and v for v in raw.values())
+    )
+
+
+def _texts(raw: Any, allowed: Collection[str] | None = None) -> bool:
+    return isinstance(raw, dict) and all(
+        isinstance(k, str) and k and isinstance(v, str) and v and (allowed is None or k in allowed)
+        for k, v in raw.items()
+    )
+
+
+def _optional(raw: Any) -> bool:
+    return raw is None or (isinstance(raw, str) and bool(raw))
+
+
+def _icon(raw: Any) -> bool:
+    return raw is None or (isinstance(raw, str) and _ICON.fullmatch(raw) is not None)
+
+
+def _matters(raw: Any) -> bool:
+    return raw is None or (
+        isinstance(raw, dict)
+        and set(raw) == {"level", "reason"}
+        and raw["level"] in LEVELS
+        and raw["reason"] in REASONS
+    )
+
+
+def assets(content: Mapping[str, Any]) -> dict[str, Asset]:
+    """Every Asset by identifier; ``ValueError`` if malformed (fail closed)."""
+    stored = content.get(SECTION_ASSETS, {})
+    if not isinstance(stored, dict):
+        raise ValueError("Malformed assets")
+    result: dict[str, Asset] = {}
+    for asset_id, raw in stored.items():
+        if (
+            not isinstance(asset_id, str)
+            or not asset_id.startswith(ASSET_ID_PREFIX)
+            or asset_id == ASSET_ID_PREFIX
+            or not isinstance(raw, dict)
+            or set(raw) != _FIELDS
+            or not isinstance(raw["name"], str)
+            or not raw["name"]
+            or raw["type"] not in TYPES
+            or not _optional(raw["area_id"])
+            or not _optional(raw["device_id"])
+            or not _texts(raw["descriptions"])
+            or not _texts(raw["details"], DETAILS)
+            or not _icon(raw["icon"])
+            or not _matters(raw["matters"])
+            or not _evidence(raw["created"])
+            or not _evidence(raw["changed"])
+        ):
+            raise ValueError("Malformed asset")
+        result[asset_id] = Asset(
+            asset_id,
+            raw["name"],
+            raw["type"],
+            raw["area_id"],
+            dict(raw["descriptions"]),
+            dict(raw["details"]),
+            raw["device_id"],
+            raw["icon"],
+            dict(raw["matters"]) if raw["matters"] else None,
+        )
+    return result
+
+
+def asset_caretakers(content: Mapping[str, Any], asset_id: str) -> list[str]:
+    """The Persons who look after it now, in the order they were chosen."""
+    return [
+        r.caretaker_id
+        for r in relationships(content)
+        if r.active and r.subject_kind == SUBJECT_ASSET and r.subject_id == asset_id
+    ]
+
+
+def _tidy(raw: Any, limit: int) -> str:
+    if raw is None:
+        return ""
+    if not isinstance(raw, str):
+        raise AssetError(ERR_INVALID)
+    text = raw.strip()
+    if len(text) > limit:
+        raise AssetError(ERR_TOO_LONG)
+    return text
+
+
+def _merged(
+    held: Mapping[str, str], changes: Any, allowed: Collection[str], limit: int
+) -> dict[str, str]:
+    """Each named text replaced, or removed when it is empty; the others stay."""
+    if not isinstance(changes, Mapping) or not set(changes) <= set(allowed):
+        raise AssetError(ERR_INVALID)
+    result = {**held, **{key: _tidy(value, limit) for key, value in changes.items()}}
+    return {key: value for key, value in result.items() if value}
+
+
+def _named(content: Mapping[str, Any], raw: Any, asset_id: str) -> str:
+    name = " ".join(raw.split()) if isinstance(raw, str) else ""
+    if not name:
+        raise AssetError(ERR_NAME)
+    if len(name) > NAME_MAX:
+        raise AssetError(ERR_NAME_LONG)
+    if any(
+        a.name.casefold() == name.casefold() and a.asset_id != asset_id
+        for a in assets(content).values()
+    ):
+        raise AssetError(ERR_NAME_TAKEN)
+    return name
+
+
+def _reference(raw: Any, held: Any, offered: Collection[str]) -> str | None:
+    """A reference that exists now, or the one already kept."""
+    if raw is not None and raw != held and raw not in offered:
+        raise AssetError(ERR_INVALID)
+    result: str | None = raw
+    return result
+
+
+def _apply_caretakers(
+    content: dict[str, Any],
+    asset_id: str,
+    chosen: Any,
+    people: Collection[str],
+    actor: str,
+    at: str,
+) -> None:
+    held = asset_caretakers(content, asset_id)
+    if (
+        not isinstance(chosen, list)
+        or not all(isinstance(p, str) for p in chosen)
+        or len(set(chosen)) != len(chosen)
+        or not set(chosen) <= {*people, *held}
+    ):
+        raise AssetError(ERR_INVALID)
+    for record in relationships(content):
+        if (
+            record.active
+            and record.subject_kind == SUBJECT_ASSET
+            and record.subject_id == asset_id
+            and record.caretaker_id not in chosen
+        ):
+            apply_revocation(content, key=record.key, actor=actor, at=at, basis=BASIS_REVOKED)
+    for person_id in chosen:
+        if person_id not in held:
+            content.setdefault(SECTION_RELATIONSHIPS, {})[
+                f"{RELATIONSHIP_ID_PREFIX}{uuid.uuid4().hex}"
+            ] = {
+                "type": TYPE_CARETAKER_OF,
+                "subject": {"kind": SUBJECT_ASSET, "id": asset_id},
+                "caretaker": person_id,
+                "caretaker_role": None,
+                "scopes": [],
+                "status": RelationshipStatus.ACTIVE.value,
+                "assigned": {"at": at, "actor": actor},
+                "revoked": None,
+            }
+
+
+def apply_asset(
+    content: dict[str, Any],
+    *,
+    asset_id: str | None,
+    changes: Mapping[str, Any],
+    areas: Collection[str],
+    devices: Collection[str],
+    people: Collection[str],
+    actor: str,
+    at: str,
+) -> str:
+    """Add an Asset (``asset_id`` None) or change what ``changes`` names; returns its identifier.
+
+    ``areas``, ``devices`` and ``people`` are the ones Home Assistant has now. Raises
+    ``AssetError``; the caller discards the content then.
+    """
+    if not changes or not set(changes) <= _CHANGES:
+        raise AssetError(ERR_INVALID)
+    held = assets(content)
+    section = dict(content.get(SECTION_ASSETS, {}))
+    if asset_id is None:
+        asset_id = f"{ASSET_ID_PREFIX}{uuid.uuid4().hex}"
+        record: dict[str, Any] = {
+            "name": "",
+            "type": "other",
+            "area_id": None,
+            "descriptions": {},
+            "details": {},
+            "device_id": None,
+            "icon": None,
+            "matters": None,
+            "created": {"at": at, "actor": actor},
+        }
+        changes = {"name": None, **changes}
+    elif asset_id in held:
+        record = dict(section[asset_id])
+    else:
+        raise AssetError(ERR_NO_ASSET)
+    if "name" in changes:
+        record["name"] = _named(content, changes["name"], asset_id)
+    if "type" in changes:
+        if changes["type"] not in TYPES:
+            raise AssetError(ERR_INVALID)
+        record["type"] = changes["type"]
+    for field, valid in (("icon", _icon), ("matters", _matters)):
+        if field in changes:
+            if not valid(changes[field]):
+                raise AssetError(ERR_INVALID)
+            record[field] = changes[field]
+    if "area_id" in changes:
+        record["area_id"] = _reference(changes["area_id"], record["area_id"], areas)
+    if "device_id" in changes:
+        record["device_id"] = _reference(changes["device_id"], record["device_id"], devices)
+    if "details" in changes:
+        record["details"] = _merged(record["details"], changes["details"], DETAILS, DETAIL_MAX)
+    if "descriptions" in changes:
+        roles = {r.role_id for r in active_roles(content)} | set(record["descriptions"])
+        record["descriptions"] = _merged(
+            record["descriptions"], changes["descriptions"], roles, DESCRIPTION_MAX
+        )
+    record["changed"] = {"at": at, "actor": actor}
+    content[SECTION_ASSETS] = {**section, asset_id: record}
+    if "caretakers" in changes:
+        _apply_caretakers(content, asset_id, changes["caretakers"], people, actor, at)
+    return asset_id
+
+
+def apply_removal(content: dict[str, Any], *, asset_id: str, actor: str, at: str) -> None:
+    """Remove an Asset and end its caretakers' responsibility; their records stay as evidence."""
+    if asset_id not in assets(content):
+        raise AssetError(ERR_NO_ASSET)
+    _apply_caretakers(content, asset_id, [], (), actor, at)
+    content[SECTION_ASSETS] = {k: v for k, v in content[SECTION_ASSETS].items() if k != asset_id}

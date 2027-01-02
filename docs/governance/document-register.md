@@ -2132,6 +2132,8 @@ bringing the total to 186: `../models/communication.md` and
 
 **Revised 2027-01-01 (questions on the room's speaker, DL-321; Issue #254).** No new Markdown file. `decision-ledger.md` records DL-321 and its correction of DL-300 and DL-320; `../contracts/concierge-contract.md`, `../contracts/room-configuration-contract.md` and `../user-guide/htbw-in-home-assistant.md` follow. `../blueprint/release-1-implementation-baseline.md` is version 1.21.0.
 
+**Revised 2027-01-01 (Assets, DL-322; Issue #222).** No new Markdown file. `decision-ledger.md` records DL-322 and two supersessions; `../contracts/stewardship-contract.md` adds *Assets in BehavesWell Core*; `../patterns/core-object-experience-standard.md` is version 0.15.0; `../user-guide/htbw-in-home-assistant.md` and `../../README.md` follow. `../blueprint/release-1-implementation-baseline.md` is version 1.22.0.
+
 **Revised 2027-01-01 (music requests in Activity & Evidence, DL-307; Issues #234 and #254).** No new Markdown file. `decision-ledger.md` records DL-307; `../contracts/foundation-contract.md` gains four obligations; `../user-guide/htbw-in-home-assistant.md` describes them. `../blueprint/release-1-implementation-baseline.md` is version 1.07.0.
 
 **Revised 2027-01-01 (a Room's speakers together, DL-308; Issues #254, #256 and #257).** No new Markdown file. `decision-ledger.md` records DL-308; `../contracts/room-configuration-contract.md` gains four obligations and `../contracts/continuity-contract.md` one; `../user-guide/htbw-in-home-assistant.md` describes them. `../blueprint/release-1-implementation-baseline.md` is version 1.08.0.

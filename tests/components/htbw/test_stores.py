@@ -14,14 +14,16 @@ from __future__ import annotations
 
 import copy
 import json
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from typing import Any
+from unittest.mock import AsyncMock
 
 import pytest
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import CoreState, HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers import label_registry as lr
 from homeassistant.helpers import storage as storage_helper
 from homeassistant.helpers.storage import Store
 from homeassistant.setup import async_setup_component
@@ -168,6 +170,19 @@ def _corrupt(monkeypatch: pytest.MonkeyPatch, storage: dict[str, Any], key: str)
 # --- Configuration placement and C1 ----------------------------------------------------------
 
 
+@pytest.fixture(autouse=True)
+def only_the_stores(request: pytest.FixtureRequest) -> Iterator[None]:
+    """How a Store saves and loads, without the one thing a new installation records by itself.
+
+    The first run below keeps it, and shows exactly what is written; its own behaviour is in
+    ``test_assets.py``.
+    """
+    with pytest.MonkeyPatch.context() as patched:
+        if "first_run" not in request.node.name:
+            patched.setattr("custom_components.htbw.async_seed_asset_label", AsyncMock())
+        yield
+
+
 async def test_first_run_initializes_each_store_then_marks_it_without_a_reload(
     hass: HomeAssistant, hass_storage: dict[str, Any], monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -195,17 +210,26 @@ async def test_first_run_initializes_each_store_then_marks_it_without_a_reload(
     assert set(entry.data) == {CONF_STORE_MARKERS, CONF_RESTORE_KEY}
     assert entry.options == {}
     assert hass_storage[STORE_TRUST]["data"] == empty_document()
+    # The label new Assets start with is the only other thing a new installation records (DL-322).
+    label = lr.async_get(hass).async_get_label_by_name("Asset")
+    assert label is not None
+    home = hass_storage[STORE_HOUSEHOLD]["data"]["content"]["home_resources"]
+    assert home == {"asset_labels": [label.label_id], "changed": home["changed"]}
+    assert home["changed"]["actor"] == "behaveswell"
     assert hass_storage[STORE_HOUSEHOLD]["data"] == {
-        "generation": 1,
+        "generation": 2,
         "pending_operations": [],
-        "content": {"settings": {CONF_RETAIN_ENROLLMENT_RECORDINGS: RETENTION_DELETE}},
+        "content": {
+            "settings": {CONF_RETAIN_ENROLLMENT_RECORDINGS: RETENTION_DELETE},
+            "home_resources": home,
+        },
     }
     for key in (STORE_HOUSEHOLD, STORE_TRUST):
         assert (hass_storage[key]["version"], hass_storage[key]["minor_version"]) == (1, 1)
     section = hass_storage[RECOVERY_KEY]["data"]["entries"][entry.entry_id]
     assert section["records"] == {}
     assert section["settings"]["snapshot"] == {CONF_RETAIN_ENROLLMENT_RECORDINGS: RETENTION_DELETE}
-    assert section["settings"]["generation"] == 1
+    assert section["settings"]["generation"] == 2
     assert not [i for (d, i) in ir.async_get(hass).issues if d == DOMAIN]
     stores = _store_set(entry)
     assert stores.trust_available and not stores.destructive_changes_blocked

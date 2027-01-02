@@ -238,9 +238,10 @@ async def test_inventory_covers_every_configured_integration(
     assert state(AI_TASK) == ("commissionable", ["ai_tasks"], None)
     assert state(STT) == ("commissionable", ["speech_to_text"], None)
     assert state(TTS) == ("commissionable", ["text_to_speech"], None)
-    # Shopping List and Asset Intelligence.
+    # Shopping List and Asset Intelligence, whose sensors are never the household's Assets:
+    # those are BehavesWell's own records (DL-322).
     assert state(SHOPPING) == ("commissionable", ["todo"], None)
-    assert state(PIANO) == ("commissionable", ["assets"], None)
+    assert state(PIANO) == ("commissionable", ["sensor"], None)
     assert state(AI_DIAGNOSTIC) == ("excluded_category", [], "diagnostic")
     # The Place relationship is the native one, read and never changed.
     assert found[PIANO]["area_id"] == home["den"].id
@@ -275,7 +276,7 @@ async def test_capabilities_are_global_and_resources_place_first(
     # own Area holds; the selector's default scope is the Kitchen's Area only.
     assert scope("carbon_dioxide") == {KITCHEN_CO2: True, AIRQ_CO2: False}
     assert scope("formaldehyde") == {AIRQ_HCHO: False}
-    assert scope("assets") == {PIANO: False, LOANED: False}
+    assert scope("assets") == {}, "Asset Intelligence's sensors are not Assets"
     assert scope("scenes") == {SCENE: False}  # no Area: Show all, like everything else
     # Speech is a Place capability (DL-242), offered from the Data Closet under Show all.
     assert scope("speech_to_text") == {STT: False}
@@ -285,10 +286,8 @@ async def test_capabilities_are_global_and_resources_place_first(
     assert not every & {CONVERSATION, AI_TASK, SHOPPING, VOICE_SWITCH, AI_DIAGNOSTIC}
     assert "todo" not in caps and "ai_conversation" not in caps
     den = (await _call(client, {"type": "htbw/places/get", "area_id": home["den"].id}))["result"]
-    assert {o["id"]: o["in_scope"] for o in den["capabilities"]["assets"]} == {
-        PIANO: True,
-        LOANED: False,
-    }
+    sensors = {o["id"]: o["in_scope"] for o in den["capabilities"]["sensor"]}
+    assert (sensors[PIANO], sensors[LOANED]) == (True, False)
     assert AIRQ_DEW not in {o["id"] for o in den["capabilities"]["temperature"]}
 
 

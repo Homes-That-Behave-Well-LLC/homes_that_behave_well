@@ -30,6 +30,7 @@ from homeassistant.helpers import floor_registry as fr
 from homeassistant.helpers import label_registry as lr
 from homeassistant.helpers.target import TargetSelection, async_extract_referenced_entity_ids
 
+from .assets import CAPABILITY_ASSETS
 from .capability_catalog import build_live, capability_scopes
 from .commissioning import (
     Holder,
@@ -153,6 +154,26 @@ def _place_setups(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, list
         for group in groups:
             found.setdefault(group.capability, set()).add(area.name if area else record.title)
     return {c: sorted(names, key=str.casefold) for c, names in found.items()}
+
+
+def places_calling(
+    hass: HomeAssistant, entry: HTBWConfigEntry, device_id: str
+) -> list[tuple[str, str]]:
+    """What each Place calls a device, as (Place, name). A Place that can't be read is left out."""
+    areas = ar.async_get(hass)
+    found: set[tuple[str, str]] = set()
+    for record in household_records(entry):
+        try:
+            groups = load_holder(record.key, record).groups
+        except KeyError, TypeError, ValueError:
+            continue
+        area = areas.async_get_area(record.key)
+        found.update(
+            (area.name if area else record.title, group.name)
+            for group in groups
+            if device_id in group.device_ids
+        )
+    return sorted(found, key=lambda f: (f[0].casefold(), f[1].casefold()))
 
 
 def room_for_area(entry: HTBWConfigEntry, area_id: str) -> PlaceRecord | None:
@@ -464,7 +485,11 @@ def _capability_candidates(
             continue
         definition = capability_definition(capability)
         if definition is not None and definition.is_device_family:
-            result[capability] = _device_candidates(hass, capability, area_ids)
+            found = _device_candidates(hass, capability, area_ids)
+            # An Asset is offered where it belongs and nowhere else (DL-322).
+            result[capability] = (
+                [d for d in found if d["in_scope"]] if capability == CAPABILITY_ASSETS else found
+            )
             continue
         options = [
             {
@@ -556,7 +581,11 @@ def owner_setup(
     for capability, identifiers in offers.items() if taken is not None else ():
         definition = capability_definition(capability)
         if definition is not None and definition.is_device_family:
-            options = _device_candidates(hass, capability, set())
+            options = [
+                o
+                for o in _device_candidates(hass, capability, set())
+                if capability != CAPABILITY_ASSETS or o["id"] in identifiers
+            ]
         else:
             options = [_resource(identifier, capability) for identifier in identifiers]
             for option in options:

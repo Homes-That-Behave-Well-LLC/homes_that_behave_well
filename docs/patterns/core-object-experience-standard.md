@@ -9,7 +9,7 @@
 > [../architecture/htbw-framework-aligned-ux-and-information-architecture.md](../architecture/htbw-framework-aligned-ux-and-information-architecture.md)
 > (subject-first navigation, §18 to §20). **It authorizes no implementation**: the Owner direction is
 > "approved for inclusion in UI standards" and "is not authorization to implement the complete UI".
-> Nothing described here is built unless section 12 says so. Version 0.14.0, 2026-12-30 (section 14.13: the shared details popup, Core 0.26.0, DL-279; L-3 resolved for Activity & Evidence); 0.13.0, 2026-12-30 (section 14.12: the Activity & Evidence column, Core 0.25.0, DL-278); 0.12.0, 2026-12-30 (section 14.11: what each Overview shows and how, Core 0.24.0, DL-276); 0.11.0, 2026-12-30 (section 14.10: Entire Home, built in Core 0.23.0, DL-273); 0.10.0, 2026-12-30 (section 14: everything set up appears on Overview, and the pages as built in Core 0.22.0, DL-273); 0.9.0, 2026-12-29 (section 14: a device or service chosen once appears in every section that applies, rules in Setup and current values in Overview, volumes per Room, DL-248; nothing built); 0.8.0, 2026-12-28 (section 14 Owner accepted on HA-DEV for Places and People, Core 0.18.0 (DL-241); its obligations are BW-REQ-2371 to BW-REQ-2378 in the Foundation contract; Room Status shows the current Room Posture once, as the selected value of *Change Room Posture* (Core 0.19.0, not accepted)); 0.7.0, 2026-12-28 (section 14 implemented for Places and People Overview and Setup in Core 0.18.0, with the placements in 14.9; not accepted); 0.6.0, 2026-12-28 (section 14: Framework-aligned section organization of Places and People, collapsible Framework sections, Core Settings ownership, DL-239; L-1 resolved; nothing implemented); 0.5.0, 2026-12-23 (People lifecycle and Guest alignment: no native Person deletion from Core, approved Guest wording, the Remove BehavesWell Setup reset standard, DL-228, WP-20); 0.4.0, 2026-12-23 (People cards, Guest, Person Overview and Setup and native Person administration implemented, DL-227, WP-20); 0.3.2, 2026-12-22 (Places Phase 1 Owner accepted, DL-220); 0.3.1, 2026-12-22 (Room Environment Primary Authority Owner accepted, DL-219); 0.3.0, 2026-12-22 (section 12:
+> Nothing described here is built unless section 12 says so. Version 0.15.0, 2027-01-01 (section 10: Assets use Overview and Setup, Core 0.59.0, DL-322); 0.14.0, 2026-12-30 (section 14.13: the shared details popup, Core 0.26.0, DL-279; L-3 resolved for Activity & Evidence); 0.13.0, 2026-12-30 (section 14.12: the Activity & Evidence column, Core 0.25.0, DL-278); 0.12.0, 2026-12-30 (section 14.11: what each Overview shows and how, Core 0.24.0, DL-276); 0.11.0, 2026-12-30 (section 14.10: Entire Home, built in Core 0.23.0, DL-273); 0.10.0, 2026-12-30 (section 14: everything set up appears on Overview, and the pages as built in Core 0.22.0, DL-273); 0.9.0, 2026-12-29 (section 14: a device or service chosen once appears in every section that applies, rules in Setup and current values in Overview, volumes per Room, DL-248; nothing built); 0.8.0, 2026-12-28 (section 14 Owner accepted on HA-DEV for Places and People, Core 0.18.0 (DL-241); its obligations are BW-REQ-2371 to BW-REQ-2378 in the Foundation contract; Room Status shows the current Room Posture once, as the selected value of *Change Room Posture* (Core 0.19.0, not accepted)); 0.7.0, 2026-12-28 (section 14 implemented for Places and People Overview and Setup in Core 0.18.0, with the placements in 14.9; not accepted); 0.6.0, 2026-12-28 (section 14: Framework-aligned section organization of Places and People, collapsible Framework sections, Core Settings ownership, DL-239; L-1 resolved; nothing implemented); 0.5.0, 2026-12-23 (People lifecycle and Guest alignment: no native Person deletion from Core, approved Guest wording, the Remove BehavesWell Setup reset standard, DL-228, WP-20); 0.4.0, 2026-12-23 (People cards, Guest, Person Overview and Setup and native Person administration implemented, DL-227, WP-20); 0.3.2, 2026-12-22 (Places Phase 1 Owner accepted, DL-220); 0.3.1, 2026-12-22 (Room Environment Primary Authority Owner accepted, DL-219); 0.3.0, 2026-12-22 (section 12:
 > WP-19 Phase 1 for Places, DL-215; Room Environment Primary Authority, DEC-13 approved, DL-217,
 > implemented by WP-12 in Core 0.6.0, not accepted).
 
@@ -20,7 +20,7 @@ presents information "according to the household object it describes, rather tha
 helper or technical subsystem that currently stores it" (DL-214).
 
 - **Places and People share one Overview/Setup experience** (sections 2 to 9).
-- **Assets keep the existing Asset Intelligence experience** (section 10).
+- **Assets follow the same pages**, carrying Asset Intelligence's features forward (section 10).
 - **The Core UI applies the BehavesWell Framework** (PE-03, DL-203). It assembles information from its
   authoritative sources and "does not assume ownership of every underlying capability".
 - **Information appears with the object it describes**, and settings live at their natural object
@@ -305,15 +305,12 @@ evidence; Person music preferences.
 
 ## 10. Asset Intelligence preservation rule (H)
 
-1. **The existing Asset Intelligence experience is the visual baseline for Assets.**
-   - **Preserve:** its Asset layout; navigation; health presentation; activity and history;
-     maintenance; documentation; and lifecycle interactions.
-   - **Today's layout:** the Asset view has three columns (information, financial reference and
-     Documents; environment limits; risk and advisory, custody, and Activity with filter chips). The
-     Room view has two columns. Both stack at 1280 px and below.
-2. **No redesign for uniformity.** Places and People adopt Asset Intelligence's proven patterns
-   (two-column room layout, Activity chips, timeline items opening a detail dialog). Assets are not
-   reshaped into Overview/Setup.
+1. **Assets have Overview and Setup tabs in the Framework's layers**, as People and Places do, with the shared details popup
+   (Owner, DL-322; supersedes the three-column baseline of DL-214).
+   - **Carried forward from Asset Intelligence:** what it does, not how it was laid out: health, activity and history,
+     maintenance, documents, custody and limits, each in the layer it belongs to.
+   - **The list** shows Assets by room. Select a room to see only its Assets.
+2. **Proven patterns stay shared:** Activity chips, and timeline items that open a details dialog.
 3. **No competing Asset model.** Core never creates a second Asset health, risk, condition or lifecycle
    model. Asset health shown in a Room's status comes from Asset Intelligence.
    - The Asset Intelligence mold heuristic stays in Asset Intelligence, unsupported and never combined
@@ -350,6 +347,7 @@ link to it, but never hold a second copy.
 | **Places Phase 1 (WP-19, DL-215, Issue #265):** Overview and Setup tabs with Overview the default; Room Status from existing data; read-only Room Interaction, Room Environment and Vocabulary summaries; Activity & Evidence column; two-column layout by panel width | Implemented in Core 0.5.0; **Owner accepted** on Core 0.6.0 at `f5d5d6d` (DL-220); WP-19 COMPLETED |
 | Activity & Evidence events and their detail dialog | Setup and Room Posture changes from Core's own records are implemented in Core 0.25.0 (DL-278, WP-30B), **not accepted**. What each Save changed and the details popup are implemented in Core 0.26.0 (DL-279), **not accepted**. Device, occupancy and voice events and filters are **not implemented** |
 | Room Status: Room Posture, occupancy, resolved People, Asset Intelligence health; Audio & Media; device scope | **Not implemented** (WP-19 Phase 2, deferred by DL-215). Room health shows *Not available yet*: Asset Intelligence exposes no Room-health interface to Core |
+| Assets (WP-50, DL-322): the list by room, Overview and Setup, labels, descriptions by role, caretakers and their Activity & Evidence | Implemented in Core 0.59.0, **not accepted**. Limits and At Risk, care, documents, custody and migration are **not implemented** |
 | Concierge helper inventory | Prepared (documentation only): [../reference-home/production-behavior-preservation/concierge-helper-inventory.md](../reference-home/production-behavior-preservation/concierge-helper-inventory.md). Nothing migrated |
 | People Slice 3 (WP-20, Issue #267): the People list, Add Person through Home Assistant's own `person/create`, and a Person page in the Identity perspective with a read-only Voice Identity entry point (Person-specific steps shown only to that Person, L-6) | Implemented in Core 0.7.0; **superseded** in Core 0.8.0 by the row below |
 | **People alignment (WP-20, DL-227, Issue #267):** People cards in the Places grid (picture or icon, name, setup status, device trackers; sign-in status for administrators); the Guest card and pages (readiness only); Person Overview and Setup tabs built from the Places pieces; the Add Person and Edit Person dialog with Allow login, through Home Assistant's own commands and authorization; no native Person deletion from Core and the approved Guest wording (DL-228, Core 0.8.1) | Implemented in Core 0.8.1; **Owner accepted** (DL-229) |

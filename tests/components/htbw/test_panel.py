@@ -133,7 +133,7 @@ async def test_app_info_reports_version_admin_and_own_person(
         "version": version,
         "is_admin": True,
         "person_id": "alex",
-        "new_capabilities": 0,  # An administrator's alone (DL-272).
+        "new_capabilities": 1,  # Assets; an administrator's alone (DL-272).
     }
     # Minimization (O3): no other user's identifiers are ever returned.
     assert "another-user-id" not in str(response)

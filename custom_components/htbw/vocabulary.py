@@ -82,7 +82,7 @@ from homeassistant.core import HomeAssistant, valid_entity_id
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
-from .const import CONF_FUNCTION_NAMES, CONF_VOCABULARY, InteractionFunction
+from .const import CONF_FUNCTION_NAMES, CONF_VOCABULARY, DOMAIN, InteractionFunction
 
 NAME_MAX_LENGTH = 100
 # Other names for the same devices or services (DL-288), and how many one entry may have.
@@ -167,6 +167,8 @@ class Capability:
     # A device family admits native devices, not entities (DL-169): a device whose
     # config entries include one of these integrations.
     device_integrations: tuple[str, ...] = ()
+    # Only its devices with an identifier of the integration's that starts like this.
+    device_identifier: str = ""
     # Catalog metadata (DL-237). ``category`` groups the capability for presentation.
     category: str = "devices"
     # Whether its state can be viewed, and whether it can be operated at all.
@@ -216,8 +218,8 @@ def _comfort(*rules: CapabilityRule) -> Capability:
 # for (carbon monoxide in mg/m³ and formaldehyde), identified by the integration's
 # translation key. The air-Q mold index is a Provider-Derived Environmental Indicator and
 # keeps its provider-qualified name (DL-62); it is never relabelled as a risk score
-# (review §43). Assets are Asset Intelligence's own entities on an Asset's native device
-# (DL-170 G): Asset records stay Asset Intelligence's, and nothing is migrated or copied.
+# (review §43). Assets are BehavesWell Core's own records, each with its own native device
+# (DL-158, DL-322); only those devices are offered, never another integration's.
 _ENV = "environment"
 _INFO = "information"
 _PERSON: dict[str, Any] = {"scope": SCOPE_PERSON, "room_vocabulary": False}
@@ -348,8 +350,13 @@ CATALOG: dict[str, Capability] = {
     "text_to_speech": Capability((CapabilityRule("tts"),), category="interaction", control=True),
     "scenes": Capability((CapabilityRule("scene"),), control=True, risk=RISK_CONVENIENCE),
     "assets": Capability(
-        (CapabilityRule("sensor", platform="asset_intelligence", requires_device=True),),
+        (),
+        device_integrations=(DOMAIN,),
+        device_identifier="asset~",
         category=_INFO,
+        control=True,
+        home_too=True,
+        behaveswell=True,
     ),
     # Home Assistant domains a household operates: devices of their Place (DL-242).
     # Operating one never skips Operational Trust: arming or disarming an alarm, unlocking
@@ -730,6 +737,11 @@ def device_capable(hass: HomeAssistant, device_id: str, capability: str) -> bool
         return False
     device = dr.async_get(hass).async_get(device_id)
     if device is None or device.disabled_by is not None:
+        return False
+    if definition.device_identifier and not any(
+        domain in definition.device_integrations and value.startswith(definition.device_identifier)
+        for domain, value in device.identifiers
+    ):
         return False
     for entry_id in device.config_entries:
         entry = hass.config_entries.async_get_entry(entry_id)

@@ -12,6 +12,11 @@ import {
   assignCaretaker,
   createMergedPlace,
   addToAssist,
+  createLabel,
+  getAsset,
+  listAssets,
+  removeAsset,
+  saveAsset,
   savePin,
   decideVoiceConsent,
   getConcierge,
@@ -65,6 +70,7 @@ import { mergeDirty, mergeEligible, mergeProblem, toggleSelection, unmergeReady 
 import { nextActive, normalize } from "./combobox.js";
 import { changedDraft, levelsDirty, levelsPayload } from "./security-levels.js";
 import { pinReady } from "./assist-pin.js";
+import { ASSET_CARDS, NEW_ASSET, assetChanges, assetDirty, assetPath, assetReady, assetsKey, draftWithout, filterAssets, newAssetChanges, offeredDetails, shownValue } from "./assets.js";
 import { playlistChanges, playlistDirty } from "./my-playlist.js";
 import { SUGGESTED_RELIABILITY, trackerChanges } from "./tracker-evidence.js";
 import { conciergeDirty, conciergePayload, conciergeText } from "./concierge.js";
@@ -110,8 +116,8 @@ import { currentPerspective, resolvePerspective } from "./navigation.js";
 import { meterStatistics, readUsage } from "./entire-home.js";
 import { calendarEntities, hydrateLive, readEvents } from "./overview.js";
 import { GUEST_ID, careDirty, draftOperations, emptyCareDraft, personPath, setupChanges } from "./people.js";
-import { SETTINGS_CARDS, isChoice, addItem, capabilityListOpen, homePlace, cardDirty, cardPayload, emptyCardDraft, emptySettingsDraft, newCapabilities, removingNames, shownEligible, withPermission } from "./settings.js";
-import { parseRoute } from "./routes.js";
+import { SETTINGS_CARDS, isChoice, addItem, capabilityListOpen, homePlace, cardDirty, cardPayload, emptyCardDraft, emptySettingsDraft, newCapabilities, removingNames, shownEligible, shownLabels, withPermission } from "./settings.js";
+import { buildPath, parseRoute } from "./routes.js";
 import { STRINGS } from "./strings.js";
 import { UnsavedChangesGuard, domDialog, saveActionClass } from "./unsaved-changes.js";
 import { INITIAL, loadAppInfo, loadWith, transition } from "./view-state.js";
@@ -460,6 +466,11 @@ ${ENTITY_ICON_STYLE}
   font: inherit; font-size: 18px; line-height: 1; cursor: pointer; color: var(--secondary-text-color); background: none;
 }
 .chip-remove:hover, .chip-remove:focus-visible { background: var(--divider-color); color: var(--primary-text-color); }
+.label-picker { margin: 12px 0 4px; }
+.asset-caretakers { border: 0; margin: 12px 0; padding: 0; min-width: 0; }
+.asset-caretakers legend { padding: 0; }
+@media (min-width: 601px) { .asset-field label { flex-basis: 140px; } }
+.asset-find { margin: 0 0 16px; }
 .group-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 section.vocabulary { max-width: 720px; }
 .room-form fieldset.group {
@@ -715,6 +726,9 @@ function dataKeyFor(route) {
     }
     return route.subjectId === null ? "people" : `person:${route.subjectId}`;
   }
+  if (route.destination === "assets") {
+    return assetsKey(route.subjectId);
+  }
   if (route.destination === "entire-home") {
     // Setup is an administrator's, read whole; Overview is read for whoever is looking.
     const tab = currentPerspective(route)?.key;
@@ -778,6 +792,10 @@ class HtbwPanel extends HTMLElement {
     this._pin = null;
     // Adding BehavesWell Core to Assist, or how it ended (DL-286).
     this._assist = null;
+    // An Asset being added or changed, until saved (DL-322): { key, draft, pending, error, saved }.
+    this._asset = null;
+    // A new Home Assistant label being made: { target, name, pending, error }.
+    this._making = null;
     // A Care and responsibility change in progress, or its error (WP-21, DL-231).
     this._care = null;
     this._concierge = null;
@@ -868,6 +886,16 @@ class HtbwPanel extends HTMLElement {
       discard: () => this._discardLevels(),
       afterFailure: () => this._focus("[data-security-levels-error]") ?? this._focus("#security-levels-title"),
     };
+    this._assetSource = {
+      isDirty: () => this._assetIsDirty(),
+      save: () => (this._data.key === "assets" ? this._createAsset({ open: false }) : this._saveAssetCards()),
+      discard: () => {
+        this._asset = null;
+        this._render();
+      },
+      afterFailure: () => this._focus("[data-asset-error]") ?? this._focus("#main-heading"),
+    };
+    this._guard.register(this._assetSource);
     this._guard.register(this._levelsSource);
     this._guard.register(this._conciergeSource);
     this._guard.register(this._playlistSource);
@@ -1109,6 +1137,8 @@ class HtbwPanel extends HTMLElement {
       this._learning = null;
       this._pin = null;
       this._assist = null;
+      this._asset = null;
+      this._making = null;
       this._reset = null;
       this._form = keepForm ? this._form : null;
       this._merge = null;
@@ -1136,6 +1166,10 @@ class HtbwPanel extends HTMLElement {
         ? () => listPlaces(this._hass)
         : key === "people"
           ? () => listPeople(this._hass)
+          : key === "assets"
+            ? () => listAssets(this._hass)
+          : key.startsWith("asset:")
+            ? () => getAsset(this._hass, key.slice("asset:".length))
           : key === "guest"
             ? () => Promise.resolve({ guest: true })
             : key === "home"
@@ -1155,6 +1189,7 @@ class HtbwPanel extends HTMLElement {
         return; // The user has moved on; this result belongs to another view.
       }
       this._data = { key, state: transition(this._data.state, event) };
+      this._assetOverview();
       this._render();
     });
     // A Person's own vocabulary is on the page too: a save waits until both are read again.
@@ -1720,6 +1755,8 @@ class HtbwPanel extends HTMLElement {
       learning: this._learning,
       pin: this._pin,
       assist: this._assist,
+      asset: this._assetState(),
+      making: this._making,
       care: this._care,
       reset: this._reset,
       concierge: this._concierge && this._concierge.key === this._data.key ? this._concierge : null,
@@ -2696,6 +2733,260 @@ class HtbwPanel extends HTMLElement {
     return Boolean(result.saved);
   }
 
+  // --- Assets (DL-322) ----------------------------------------------------------------------
+  //
+  // The list, its rooms and the Add page share one answer; each card of an Asset's Setup saves
+  // only its own part, as the Save standard asks.
+
+  _assetState() {
+    return this._asset?.key === this._data.key ? this._asset : null;
+  }
+
+  _currentAsset() {
+    return this._data.key?.startsWith("asset:") ? this._data.state.data : null;
+  }
+
+  // Its history comes with the Asset itself, and is shown and opened as any Overview's is.
+  _assetOverview() {
+    const asset = this._currentAsset();
+    if (asset) {
+      this._overview = { key: this._data.key, view: asset, events: {}, filter: this._overview?.filter };
+    }
+  }
+
+  _assetIsDirty() {
+    const draft = this._assetState()?.draft;
+    return this._data.key === "assets" ? Boolean(newAssetChanges(draft).name) : assetDirty(this._currentAsset(), draft);
+  }
+
+  _draftAsset(change) {
+    this._asset = { key: this._data.key, draft: { ...this._assetState()?.draft, ...change } };
+  }
+
+  // Typing keeps the field as it is: only the card's own buttons follow.
+  _onAssetInput(target) {
+    if (this._assetState()?.pending) {
+      return;
+    }
+    this._draftAsset({ [target.dataset.assetField]: target.value });
+    const draft = this._asset.draft;
+    const set = (button, ready, accent) => {
+      if (button) {
+        button.disabled = !ready;
+        if (accent) {
+          button.className = ready ? "button accent" : "button outlined";
+        }
+      }
+    };
+    if (this._data.key === "assets") {
+      set(this.shadowRoot.querySelector('[data-action="asset-create"]'), Boolean(newAssetChanges(draft).name), true);
+    }
+    for (const card of this._data.key === "assets" ? [] : ASSET_CARDS) {
+      const changes = assetChanges(this._currentAsset(), draft, card);
+      set(this.shadowRoot.querySelector(`[data-action="asset-save"][data-card="${card}"]`), assetReady(changes), true);
+      set(this.shadowRoot.querySelector(`[data-action="asset-cancel"][data-card="${card}"]`), Object.keys(changes).length > 0, false);
+    }
+    this._guard.sync();
+  }
+
+  _onAssetChange(target) {
+    if (this._assetState()?.pending) {
+      return;
+    }
+    if (target.matches("[data-asset-caretaker]")) {
+      const id = target.dataset.assetCaretaker;
+      const others = shownValue(this._currentAsset(), this._assetState()?.draft, "caretakers").filter((p) => p !== id);
+      this._draftAsset({ caretakers: target.checked ? [...others, id] : others });
+    } else {
+      this._draftAsset({ [target.dataset.assetField]: target.value });
+    }
+    this._renderKeepingFocus();
+  }
+
+  _assetAction(action) {
+    const { card } = action.dataset;
+    switch (action.dataset.action) {
+      case "asset-add":
+        this._asset = { key: this._data.key, draft: action.dataset.area ? { area_id: action.dataset.area } : {} };
+        navigate(assetPath(NEW_ASSET));
+        break;
+      case "asset-create":
+        this._createAsset({ open: true });
+        break;
+      case "asset-save":
+        this._saveAssetCards(card).then((saved) => this._focusQuietly(saved ? `[data-asset-saved="${card}"]` : `[data-asset-error="${card}"]`, "#main-heading"));
+        break;
+      case "asset-cancel":
+        this._asset = { key: this._data.key, draft: draftWithout(this._assetState()?.draft, card) };
+        this._render();
+        break;
+      case "asset-clear-device":
+        this._draftAsset({ device_id: "" });
+        this._render();
+        this._focusQuietly('[data-combo-input="asset:device"]', "#main-heading");
+        break;
+      case "asset-fill":
+        this._draftAsset(offeredDetails(this._currentAsset(), this._assetState()?.draft));
+        this._render();
+        this._focus("#asset-detail-maker");
+        break;
+      case "asset-remove":
+        this._removeAsset();
+        break;
+      default:
+    }
+  }
+
+  // Resolves true once Home Assistant has confirmed it. ``card`` null saves every changed card.
+  async _saveAssetCards(card = null) {
+    const { key } = this._data;
+    const asset = this._currentAsset();
+    const draft = this._assetState()?.draft ?? {};
+    const changes = assetChanges(asset, draft, card);
+    if (!asset || this._assetState()?.pending) {
+      return false;
+    }
+    if (!Object.keys(changes).length) {
+      return true;
+    }
+    // The card an answer is said on: the one that isn't ready, else the first that is saved.
+    const shown = card ?? ASSET_CARDS.filter((c) => Object.keys(assetChanges(asset, draft, c)).length).sort((a, b) => assetReady(assetChanges(asset, draft, a)) - assetReady(assetChanges(asset, draft, b)))[0];
+    const fail = (code) => {
+      if (this._data.key === key) {
+        this._asset = { key, draft, error: { card: shown, code } };
+        this._render();
+      }
+      return false;
+    };
+    if (!assetReady(changes)) {
+      return fail(changes.name === "" ? "asset_name_required" : "reason");
+    }
+    this._asset = { key, draft, pending: shown };
+    this._render();
+    try {
+      const view = await saveAsset(this._hass, asset.asset_id, changes);
+      if (this._data.key === key) {
+        this._data = { key, state: { ...this._data.state, status: "ready", data: view } };
+        this._asset = { key, draft: card ? draftWithout(draft, card) : {}, saved: shown };
+        this._assetOverview();
+        this._render();
+      }
+      return true;
+    } catch (err) {
+      return fail(err?.code ?? "unknown");
+    }
+  }
+
+  async _createAsset({ open }) {
+    const { key } = this._data;
+    const draft = this._assetState()?.draft ?? {};
+    const changes = newAssetChanges(draft);
+    if (!changes.name || this._assetState()?.pending) {
+      return false;
+    }
+    this._asset = { key, draft, pending: NEW_ASSET };
+    this._render();
+    try {
+      const asset = await saveAsset(this._hass, null, changes);
+      if (this._data.key === key) {
+        this._asset = null;
+        if (open) {
+          navigate(assetPath(asset.asset_id, "setup"));
+        }
+      }
+      return true;
+    } catch (err) {
+      if (this._data.key === key) {
+        this._asset = { key, draft, error: { card: NEW_ASSET, code: err?.code ?? "unknown" } };
+        this._render();
+        this._focus("[data-asset-error]");
+      }
+      return false;
+    }
+  }
+
+  async _removeAsset() {
+    const { key } = this._data;
+    const asset = this._currentAsset();
+    if (!asset || this._assetState()?.pending || !(await this._confirm.ask(STRINGS.assets.confirmRemove(asset.name)))) {
+      return;
+    }
+    const draft = this._assetState()?.draft ?? {};
+    this._asset = { key, draft, pending: "remove" };
+    this._render();
+    try {
+      await removeAsset(this._hass, asset.asset_id);
+      if (this._data.key === key) {
+        this._asset = null;
+        navigate(buildPath({ destination: "assets" }));
+      }
+    } catch (err) {
+      if (this._data.key === key) {
+        this._asset = { key, draft, error: { card: "remove", code: err?.code ?? "unknown" } };
+        this._render();
+        this._focus('[data-asset-error="remove"]');
+      }
+    }
+  }
+
+  // --- Labels: this Asset's, or the ones new Assets start with (target "home") ---------------
+
+  _labelsBusy(target) {
+    return Boolean(this._making?.pending || (target === "home" ? this._settings?.pending : this._assetState()?.pending));
+  }
+
+  _changeLabels(target, change) {
+    if (target === "home") {
+      const draft = this._settingsDrafts().asset_labels;
+      this._setSettingsDraft("asset_labels", { ...draft, labels: change(shownLabels(this._settingsView(), draft)) });
+    } else {
+      this._draftAsset({ labels: change(shownValue(this._currentAsset(), this._assetState()?.draft, "labels")) });
+    }
+  }
+
+  _setLabel(target, id, on) {
+    if (!id || this._labelsBusy(target)) {
+      return;
+    }
+    this._changeLabels(target, (labels) => (on ? [...labels.filter((l) => l !== id), id] : labels.filter((l) => l !== id)));
+    this._render();
+    this._focusQuietly(`#label-add-${target}`, `#label-new-${target}`);
+  }
+
+  // Made in Home Assistant, offered here at once, and chosen; Save puts it on.
+  async _makeLabel(target) {
+    const { key } = this._data;
+    const name = (this._making?.target === target ? this._making.name : "").trim();
+    if (this._labelsBusy(target)) {
+      return;
+    }
+    if (!name) {
+      this._making = { target, name, error: "name" };
+      this._render();
+      this._focus(`#label-new-${target}`);
+      return;
+    }
+    this._making = { target, name, pending: true };
+    this._render();
+    try {
+      const label = await createLabel(this._hass, { name });
+      const data = await (target === "home" ? getSettings(this._hass) : getAsset(this._hass, key.slice("asset:".length)));
+      if (this._data.key !== key) {
+        return;
+      }
+      this._making = null;
+      this._data = { key, state: { ...this._data.state, status: "ready", data } };
+      this._assetOverview();
+      this._setLabel(target, label.label_id, true);
+    } catch (err) {
+      if (this._data.key === key) {
+        this._making = { target, name, error: err?.code ?? "unknown" };
+        this._render();
+      }
+    }
+    this._focusQuietly(`#label-new-${target}`, "#main-heading");
+  }
+
   _onPinInput(target) {
     const personId = this._currentPerson()?.person_id;
     if (!personId) {
@@ -3205,6 +3496,14 @@ class HtbwPanel extends HTMLElement {
     const target = event.target instanceof Element ? event.target : null;
     const option = target ? target.closest("[data-combo-option]") : null;
     if (option) {
+      if (option.dataset.comboOption === "asset:device") {
+        if (!this._assetState()?.pending) {
+          this._draftAsset({ device_id: option.dataset.value });
+          this._render();
+          this._focusQuietly('[data-combo-input="asset:device"]', "#main-heading");
+        }
+        return;
+      }
       if (this._form && !this._form.pending) {
         this._chooseOption(option.dataset.comboOption, option.dataset.value);
       }
@@ -3309,6 +3608,12 @@ class HtbwPanel extends HTMLElement {
         this._levelsAction(action.dataset.action);
       } else if (action.dataset.action === "reset-setup") {
         this._resetSetup(action.dataset.personId);
+      } else if (action.dataset.action.startsWith("asset-")) {
+        this._assetAction(action);
+      } else if (action.dataset.action === "label-remove") {
+        this._setLabel(action.dataset.target, action.dataset.label, false);
+      } else if (action.dataset.action === "label-make") {
+        this._makeLabel(action.dataset.target);
       } else if (action.dataset.action.startsWith("settings-")) {
         this._settingsAction(action);
       } else if (action.dataset.action === "add-person") {
@@ -3410,6 +3715,10 @@ class HtbwPanel extends HTMLElement {
     if (!samePage || (places && currentPerspective(target)?.key !== "setup")) {
       sources.push(this._levelsSource);
     }
+    // An Asset's input stays while its own page is shown; the Add page's while it is.
+    if (!samePage || (target.destination === "assets" && this._data.key === "assets" && target.subjectId !== NEW_ASSET)) {
+      sources.push(this._assetSource);
+    }
     const concierge = this._conciergeSubject();
     if (!(Boolean(target?.valid) && target.destination === "people" && concierge && dataKeyFor(target) === concierge.key)) {
       sources.push(this._conciergeSource, this._playlistSource);
@@ -3454,6 +3763,14 @@ class HtbwPanel extends HTMLElement {
       return;
     }
     if (this._merge && !this._merge.pending && this._onMergeChange(target)) {
+      return;
+    }
+    if (target.matches("[data-asset-caretaker], select[data-asset-field]")) {
+      this._onAssetChange(target);
+      return;
+    }
+    if (target.matches("select[data-label-add]")) {
+      this._setLabel(target.dataset.labelAdd, target.value, true);
       return;
     }
     if (this._onCareChange(target)) {
@@ -3734,6 +4051,18 @@ class HtbwPanel extends HTMLElement {
     const target = event.target;
     if (target instanceof Element && target.matches("input[data-settings-rename], input[data-settings-new]")) {
       this._settingsName(target);
+      return;
+    }
+    if (target instanceof Element && target.matches("input[data-asset-field], textarea[data-asset-field]")) {
+      this._onAssetInput(target);
+      return;
+    }
+    if (target instanceof Element && target.matches("input[data-assets-query]")) {
+      filterAssets(this.shadowRoot, target.value);
+      return;
+    }
+    if (target instanceof Element && target.matches("input[data-label-new]")) {
+      this._making = { target: target.dataset.labelNew, name: target.value };
       return;
     }
     if (target instanceof Element && target.matches("input[data-assist-pin]")) {

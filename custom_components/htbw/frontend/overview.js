@@ -9,6 +9,7 @@
 
 import { html } from "./html.js";
 import { overviewCard } from "./places.js";
+import { buildPath } from "./routes.js";
 import { STRINGS } from "./strings.js";
 import { capabilityLabel } from "./vocabulary.js";
 
@@ -162,6 +163,9 @@ function valueCell(resource, item, live) {
   const muted = (text) => html`<span class="subject-meta">${text}</span>`;
   if (resource.missing) {
     return cell(O.columns.value, muted(STRINGS.places.goneFromHomeAssistant));
+  }
+  if (resource.asset_id) {
+    return cell(O.columns.value, html`<a href="${buildPath({ destination: "assets", subjectId: resource.asset_id })}" data-nav aria-label="${O.openAssetLabel(resource.name)}">${O.openAsset}</a>`);
   }
   if (item.details === "none" || !resource.entity_id) {
     return cell(O.columns.value, muted(O.noValue));

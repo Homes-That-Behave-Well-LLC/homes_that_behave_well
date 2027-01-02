@@ -125,8 +125,8 @@ def test_what_a_new_installation_confirms() -> None:
     }
     private = {"calendar", "todo", "ai_tasks", "notifications", "text_to_speech", "camera"}
     guarded = {"lock", "alarm_control_panel", "door_access", "siren", "lawn_mower"}
-    guarded |= {"valve", "water_heater", "voice_assistant"}
-    told = {"mail", "assets", "household_energy", "speech_to_text", "leak", "vibration"}
+    guarded |= {"valve", "water_heater", "voice_assistant", "assets"}
+    told = {"mail", "household_energy", "speech_to_text", "leak", "vibration"}
     told |= {"shared_trackers"}
     assert start == {"view": private | guarded | told, "control": private | guarded}
     everyday = ("sensor.battery", "binary_sensor.battery", "binary_sensor.motion")

@@ -1,0 +1,448 @@
+// The Assets pages (WP-50, #222; DL-322): the home's Assets by room, and one Asset's Overview and
+// Setup tabs, as Places and People have. Pure functions from the backend's view and the unsaved
+// input to escaped markup. What a viewer may not have is never in the view, so nothing here hides
+// anything; whoever can't change an Asset gets no Setup to fill in.
+
+import { activityColumn } from "./activity.js";
+import { combobox, mdiIcon, normalize } from "./combobox.js";
+import { frameworkSections } from "./framework-section.js";
+import { icon, subjectIcon } from "./glyphs.js";
+import { html } from "./html.js";
+import { labelPicker } from "./labels.js";
+import { groupByFloor, loading, overviewCard, placePath, retryBlock, setupLink, statusRow } from "./places.js";
+import { buildPath } from "./routes.js";
+import { STRINGS } from "./strings.js";
+
+const T = STRINGS.assets;
+const LIST = "assets";
+// Pages under /assets that are no Asset: an Asset's identifier always starts with "asset~".
+export const NEW_ASSET = "new";
+export const HOME_ASSETS = "home";
+const ROOM = "room~";
+
+export function assetPath(id, perspective = null) {
+  return buildPath({ destination: "assets", subjectId: id, perspective });
+}
+
+const roomPath = (areaId) => assetPath(areaId ? `${ROOM}${areaId}` : HOME_ASSETS);
+
+export function isAssetSubject(subjectId) {
+  return Boolean(subjectId) && subjectId.startsWith("asset~");
+}
+
+// The lists and the Add page share one answer; an Asset has its own.
+export function assetsKey(subjectId) {
+  return isAssetSubject(subjectId) ? `asset:${subjectId}` : LIST;
+}
+
+// --- Unsaved input ---------------------------------------------------------------------------
+
+export const ASSET_CARDS = Object.freeze(["about", "details", "matters", "descriptions"]);
+const CARD_OF = { level: "matters", reason: "matters", caretakers: "matters" };
+const MAPS = { detail: "details", description: "descriptions" };
+
+function cardOf(field) {
+  return CARD_OF[field] ?? MAPS[field.split(":")[0]] ?? "about";
+}
+
+function savedValue(asset, field) {
+  const [kind, key] = field.split(/:(.*)/s);
+  switch (kind) {
+    case "detail":
+      return asset.details[key] ?? "";
+    case "description":
+      return asset.edit.descriptions[key] ?? "";
+    case "level":
+    case "reason":
+      return asset.matters?.[kind] ?? "";
+    case "caretakers":
+      return asset.caretakers.map((c) => c.person_id);
+    case "labels":
+      return asset.labels.map((l) => l.label_id);
+    case "device_id":
+      return asset.device?.device_id ?? "";
+    default:
+      return asset[field] ?? "";
+  }
+}
+
+export function shownValue(asset, draft, field) {
+  return draft?.[field] ?? savedValue(asset, field);
+}
+
+const tidy = (value) => (typeof value === "string" ? value.trim() : value);
+
+function differs(asset, field, value) {
+  const held = savedValue(asset, field);
+  return Array.isArray(held) ? held.length !== value.length || held.some((v) => !value.includes(v)) : tidy(value) !== held;
+}
+
+// What one card, or without a card every card, would save: only what is different.
+export function assetChanges(asset, draft, card = null) {
+  const changes = {};
+  if (!asset?.edit) {
+    return changes;
+  }
+  for (const [field, value] of Object.entries(draft ?? {})) {
+    if ((card && cardOf(field) !== card) || !differs(asset, field, value)) {
+      continue;
+    }
+    const [kind, key] = field.split(/:(.*)/s);
+    if (MAPS[kind]) {
+      (changes[MAPS[kind]] ??= {})[key] = tidy(value);
+    } else if (kind === "level" || kind === "reason") {
+      const level = shownValue(asset, draft, "level");
+      changes.matters = level ? { level, reason: shownValue(asset, draft, "reason") } : null;
+    } else if (kind === "area_id" || kind === "device_id") {
+      changes[kind] = value || null;
+    } else {
+      changes[field] = tidy(value);
+    }
+  }
+  return changes;
+}
+
+// A reason is part of saying how much it matters, and every Asset has a name.
+export function assetReady(changes) {
+  return Object.keys(changes).length > 0 && changes.name !== "" && !(changes.matters && !changes.matters.reason);
+}
+
+export function assetDirty(asset, draft) {
+  return Object.keys(assetChanges(asset, draft)).length > 0;
+}
+
+// Without one card's input, once it is saved or discarded.
+export function draftWithout(draft, card) {
+  return Object.fromEntries(Object.entries(draft ?? {}).filter(([field]) => cardOf(field) !== card));
+}
+
+export function newAssetChanges(draft) {
+  return { name: tidy(draft?.name ?? ""), type: draft?.type ?? "other", area_id: draft?.area_id || null };
+}
+
+// --- The lists -------------------------------------------------------------------------------
+
+function typeName(type) {
+  return T.types[type] ?? type;
+}
+
+function belongsTo(asset) {
+  return asset.area_missing ? T.areaGone : asset.area ?? T.entireHome;
+}
+
+const searchable = (asset) => normalize(`${asset.name} ${typeName(asset.type)} ${belongsTo(asset)}`);
+
+function assetCard(asset, { where = false, hidden = false } = {}) {
+  return html`<li data-asset-search="${searchable(asset)}"${hidden ? html` hidden` : ""}><a class="place-card" href="${assetPath(asset.asset_id)}" data-nav>
+<span class="card-media">${subjectIcon("assets", 40)}</span>
+<span class="card-body"><span class="subject-name">${asset.name}</span><span class="subject-meta">${typeName(asset.type)}${where ? ` · ${belongsTo(asset)}` : ""}</span></span>
+</a></li>`;
+}
+
+function roomCard(room) {
+  return html`<li><a class="place-card" href="${roomPath(room.area_id)}" data-nav>
+<span class="card-media">${icon(room.area_id ? "places" : "entire-home", 40)}</span>
+<span class="card-body"><span class="subject-name">${room.name}</span><span class="status configured">${T.count(room.count)}</span></span>
+</a></li>`;
+}
+
+function addButton(view, areaId = "") {
+  return view.can_change
+    ? html`<div class="toolbar" role="toolbar" aria-label="${T.toolbar}"><button type="button" class="button accent" data-action="asset-add" data-area="${areaId}">${mdiIcon("plus", 18)}<span>${T.add}</span></button></div>`
+    : "";
+}
+
+function rooms(view) {
+  return view.areas
+    .map((area) => ({ ...area, count: view.assets.filter((a) => a.area_id === area.area_id).length }))
+    .filter((area) => area.count);
+}
+
+// Without a room, or in one that Home Assistant no longer has.
+const ofTheHome = (view) => view.assets.filter((a) => !a.area_id || a.area_missing);
+
+// The answer's own states, before there is anything to list; null when there is.
+function notReady(state) {
+  if (state.status === "error" && !state.data) {
+    return retryBlock(state);
+  }
+  if (!state.data) {
+    return loading();
+  }
+  if (!state.data.available) {
+    return html`<p class="notice" role="alert">${T.cannotRead}</p>`;
+  }
+  return state.data.can_view ? null : html`<p class="notice" data-assets-not-permitted>${T.notPermitted}</p>`;
+}
+
+export function renderAssetsList(state) {
+  const waiting = notReady(state);
+  const view = state.data;
+  const title = html`<div class="title-row">${subjectIcon("assets", 32)}<h1 id="main-heading" tabindex="-1">${STRINGS.destinations.assets}</h1>${waiting ? "" : addButton(view)}</div>
+<p>${T.intro}</p>`;
+  if (waiting) {
+    return html`${title}${waiting}`;
+  }
+  if (!view.assets.length) {
+    return html`${title}<p class="notice">${T.empty}${view.can_change ? ` ${T.emptyAdd}` : ""}</p>`;
+  }
+  const home = ofTheHome(view);
+  const group = (id, name, cards) => html`<section class="floor" aria-labelledby="${id}"><h2 id="${id}">${name}</h2><ul class="place-grid">${cards}</ul></section>`;
+  const floors = groupByFloor(view.floors ?? [], rooms(view)).map((floor, index) => group(`asset-floor-${index}`, floor.name, floor.places.map(roomCard)));
+  return html`${title}<div class="field-row asset-find"><label for="asset-search">${T.search}</label><input type="search" id="asset-search" autocomplete="off" data-assets-query aria-controls="asset-results"></div>
+<section id="asset-results" aria-label="${T.results}" hidden><p role="status" class="subject-meta" data-assets-found></p><ul class="place-grid">${view.assets.map((a) => assetCard(a, { where: true }))}</ul></section>
+<div data-assets-rooms>${home.length ? group("asset-home", T.entireHome, [roomCard({ area_id: null, name: T.entireHome, count: home.length })]) : ""}${floors}</div>`;
+}
+
+// Typing shows what matches in place of the rooms, without drawing the page again.
+export function filterAssets(root, query) {
+  const words = normalize(query).split(/\s+/).filter(Boolean);
+  const results = root.querySelector("#asset-results");
+  let found = 0;
+  for (const card of results.querySelectorAll("[data-asset-search]")) {
+    card.hidden = !words.every((word) => card.dataset.assetSearch.includes(word));
+    found += card.hidden ? 0 : 1;
+  }
+  results.hidden = !words.length;
+  root.querySelector("[data-assets-rooms]").hidden = words.length > 0;
+  results.querySelector("[data-assets-found]").textContent = words.length ? T.found(found) : "";
+}
+
+const crumbs = (name) => html`<nav class="breadcrumbs" aria-label="${STRINGS.breadcrumb}"><ol><li><a href="${buildPath({ destination: "assets" })}" data-nav>${STRINGS.destinations.assets}</a></li><li><span aria-current="page">${name}</span></li></ol></nav>`;
+
+// One room's Assets, or the entire home's.
+export function renderAssetsRoom(state, subjectId) {
+  const waiting = notReady(state);
+  const areaId = subjectId === HOME_ASSETS ? null : subjectId.slice(ROOM.length);
+  const view = state.data;
+  const area = areaId ? view?.areas?.find((a) => a.area_id === areaId) : null;
+  const known = subjectId === HOME_ASSETS || (subjectId.startsWith(ROOM) && Boolean(area));
+  const name = subjectId === HOME_ASSETS ? T.entireHome : area?.name ?? STRINGS.destinations.assets;
+  const head = html`${crumbs(name)}<div class="title-row">${icon(areaId ? "places" : "entire-home", 32)}<h1 id="main-heading" tabindex="-1">${name}</h1>${waiting || !known ? "" : addButton(view, areaId ?? "")}</div>`;
+  if (waiting) {
+    return html`${head}${waiting}`;
+  }
+  if (!known) {
+    return html`${head}<p class="notice">${T.gone}</p>`;
+  }
+  const held = areaId ? view.assets.filter((a) => a.area_id === areaId) : ofTheHome(view);
+  const place = areaId ? html`<p><a href="${placePath(areaId)}" data-nav>${T.openPlace(name)}</a></p>` : "";
+  return html`${head}${held.length ? html`<ul class="place-grid">${held.map((a) => assetCard(a, { where: a.area_missing }))}</ul>` : html`<p class="notice">${T.noneHere}</p>`}${place}`;
+}
+
+// --- Fields ---------------------------------------------------------------------------------
+
+const domId = (field) => `asset-${field.replace(/[^A-Za-z0-9_-]/g, "-")}`;
+const option = (value, name, chosen) => html`<option value="${value}"${value === chosen ? html` selected` : ""}>${name}</option>`;
+
+function textField(field, label, value, off, { max = 200 } = {}) {
+  return html`<div class="field-row asset-field"><label for="${domId(field)}">${label}</label><input type="text" id="${domId(field)}" maxlength="${max}" autocomplete="off" data-asset-field="${field}" value="${value}"${off}></div>`;
+}
+
+function selectField(field, label, options, off, help = "") {
+  return html`<div class="field-row asset-field"><label for="${domId(field)}">${label}</label><select id="${domId(field)}" data-asset-field="${field}"${help ? html` aria-describedby="${domId(field)}-help"` : ""}${off}>${options}</select></div>${help ? html`<p class="subject-meta" id="${domId(field)}-help">${help}</p>` : ""}`;
+}
+
+function areaOptions(areas, chosen, missing = false) {
+  return html`${option("", T.entireHome, chosen)}${missing ? option(chosen, T.areaGone, chosen) : ""}${areas.map((a) => option(a.area_id, a.name, chosen))}`;
+}
+
+function outcome(state, card) {
+  if (state?.error?.card === card) {
+    return html`<p class="notice warning-box" role="alert" tabindex="-1" data-asset-error="${card}">${T.errors[state.error.code] ?? T.errors.unknown}</p>`;
+  }
+  if (state?.pending === card) {
+    return html`<p class="subject-meta" role="status">${T.working}</p>`;
+  }
+  return state?.saved === card ? html`<p class="success" role="status" tabindex="-1" data-asset-saved="${card}">${T.saved}</p>` : "";
+}
+
+function footer(asset, state, card, title) {
+  const changes = assetChanges(asset, state?.draft, card);
+  const busy = Boolean(state?.pending);
+  const ready = assetReady(changes) && !busy;
+  const dirty = Object.keys(changes).length > 0 && !busy;
+  return html`${outcome(state, card)}<p class="care-actions"><button type="button" class="${ready ? "button accent" : "button outlined"}" data-action="asset-save" data-card="${card}" aria-label="${T.saveLabel(title)}"${ready ? "" : html` disabled`}>${T.save}</button> <button type="button" class="button outlined" data-action="asset-cancel" data-card="${card}" aria-label="${T.cancelLabel(title)}"${dirty ? "" : html` disabled`}>${T.cancel}</button></p>`;
+}
+
+// --- Add an Asset ---------------------------------------------------------------------------
+
+export function renderAssetNew(state, edit = null) {
+  const waiting = notReady(state);
+  const head = html`${crumbs(T.add)}<div class="title-row">${subjectIcon("assets", 32)}<h1 id="main-heading" tabindex="-1">${T.add}</h1></div>`;
+  if (waiting) {
+    return html`${head}${waiting}`;
+  }
+  const view = state.data;
+  if (!view.can_change) {
+    return html`${head}<p class="notice">${T.cannotAdd}</p>`;
+  }
+  const draft = edit?.draft ?? {};
+  const off = edit?.pending ? html` disabled` : "";
+  const ready = Boolean(newAssetChanges(draft).name) && !edit?.pending;
+  const type = draft.type ?? "other";
+  return html`${head}<section class="room setup">${overviewCard(
+    "asset-new-title",
+    T.cards.about,
+    T.newIntro,
+    html`${textField("name", T.name, draft.name ?? "", off, { max: 120 })}${selectField("type", T.type, view.types.map((t) => option(t, typeName(t), type)), off)}${selectField("area_id", T.belongsTo, areaOptions(view.areas, draft.area_id ?? ""), off, T.belongsHelp)}${outcome(edit, NEW_ASSET)}<p class="care-actions"><button type="button" class="${ready ? "button accent" : "button outlined"}" data-action="asset-create"${ready ? "" : html` disabled`}>${T.create}</button> <a class="button outlined" href="${draft.area_id ? roomPath(draft.area_id) : buildPath({ destination: "assets" })}" data-nav>${T.cancel}</a></p>`,
+  )}</section>`;
+}
+
+// --- One Asset ------------------------------------------------------------------------------
+
+export function assetName(state) {
+  return state.data?.name ?? null;
+}
+
+// Before there is an Asset to show, or null. One that is missing and one that isn't theirs to
+// see have the same answer, so the page can't say which.
+function assetWaiting(state) {
+  if (state.status === "error" && state.error?.kind === "not_found") {
+    return html`<p class="notice">${T.gone}</p><p><a href="${buildPath({ destination: "assets" })}" data-nav>${T.back}</a></p>`;
+  }
+  return state.data ? null : state.status === "error" ? retryBlock(state) : loading();
+}
+
+const text = (value) => html`<span class="setup-value">${value}</span>`;
+const list = (items) => html`<ul class="references plain">${items.map((item) => html`<li>${item}</li>`)}</ul>`;
+const personLink = (p) => (p.name ? html`<a href="${buildPath({ destination: "people", subjectId: p.person_id })}" data-nav>${p.name}</a>` : T.personGone);
+
+function rowsCard(id, title, rows, link = "") {
+  return rows.length ? overviewCard(id, title, "", html`<dl class="setup-rows">${rows}</dl>`, link) : "";
+}
+
+export function renderAssetOverview(state, { live = null, overview = null, edit = null, collapsed = new Set() } = {}) {
+  const waiting = assetWaiting(state);
+  if (waiting) {
+    return waiting;
+  }
+  const asset = state.data;
+  const setup = assetPath(asset.asset_id, "setup");
+  const link = (title) => setupLink(setup, title, asset.can_change);
+  const C = T.cards;
+  const matters = asset.matters ? [statusRow(T.level, html`${text(T.levels[asset.matters.level])}<p class="role-status subject-meta">${T.reasons[asset.matters.reason]}</p>`)] : [];
+  const caretakers = asset.caretakers.length ? [statusRow(T.caretakers, list(asset.caretakers.map(personLink)))] : [];
+  const device = asset.device ? [statusRow(T.device, text(asset.device.missing ? T.deviceGone : asset.device.name))] : [];
+  const called = asset.called.map((c) => T.calledIn(c.name, c.place ?? T.entireHome));
+  const area = asset.area_id && !asset.area_missing ? html`<a href="${placePath(asset.area_id)}" data-nav>${asset.area}</a>` : text(belongsTo(asset));
+  const parts = {
+    concierge: overviewCard("asset-told-title", C.told, "", html`<p>${asset.description ?? html`<span class="subject-meta">${T.noDescription}</span>`}</p>`, link(C.told)),
+    stewardship: rowsCard("asset-matters-title", C.matters, [...matters, ...caretakers], link(C.matters)),
+    truth: rowsCard("asset-details-title", C.details, Object.entries(asset.details).map(([key, value]) => statusRow(T.details[key] ?? key, text(value))), link(C.details)),
+    foundation: rowsCard(
+      "asset-about-title",
+      C.about,
+      [
+        statusRow(T.type, text(typeName(asset.type))),
+        statusRow(T.belongsTo, area),
+        asset.labels.length ? statusRow(T.labels, text(asset.labels.map((l) => l.name).join(", "))) : "",
+        statusRow(T.called, called.length ? list(called) : html`<span class="subject-meta">${T.notCalled}</span>`),
+        ...device,
+      ],
+      link(C.about),
+    ),
+  };
+  const unsaved = assetDirty(asset, edit?.draft) ? html`<p class="notice" role="status">${STRINGS.overview.unsavedSetup} <a href="${setup}" data-nav>${STRINGS.overview.backToSetup}</a></p>` : "";
+  return html`<section class="room overview" aria-label="${STRINGS.tabs.overview}">${unsaved}<div class="overview-layout"><div class="overview-main">${frameworkSections("asset-overview", parts, collapsed)}</div>${activityColumn(overview, live)}</div></section>`;
+}
+
+function aboutCard(asset, edit, off, isAdmin, making) {
+  const at = (field) => shownValue(asset, edit?.draft, field);
+  const E = asset.edit;
+  const device = at("device_id");
+  const areas = new Map(E.areas.map((a) => [a.area_id, a.name]));
+  const found = E.devices.find((d) => d.device_id === device);
+  const selected = device ? { id: device, label: found?.name ?? T.deviceGone } : null;
+  const picker = combobox({
+    key: "asset:device",
+    label: T.device,
+    placeholder: T.devicePlaceholder,
+    options: E.devices.map((d) => ({ id: d.device_id, label: d.name, secondary: areas.get(d.area_id) ?? "", kind: "device" })),
+    empty: T.noDevice,
+    disabled: off,
+    selected,
+    icon: "devices",
+    context: found ? areas.get(found.area_id) ?? "" : "",
+    clear: selected ? { label: T.clearDevice, action: "asset-clear-device", group: "", row: "" } : null,
+  });
+  return overviewCard(
+    "asset-about-title",
+    T.cards.about,
+    "",
+    html`${textField("name", T.name, at("name"), off, { max: 120 })}${selectField("type", T.type, E.types.map((t) => option(t, typeName(t), at("type"))), off)}${selectField("area_id", T.belongsTo, areaOptions(E.areas, at("area_id"), asset.area_missing && at("area_id") === asset.area_id), off, T.belongsHelp)}
+${labelPicker({ target: "asset", label: T.labels, chosen: at("labels"), choices: E.labels.map((l) => ({ id: l.label_id, name: l.name })), disabled: Boolean(edit?.pending), canMake: isAdmin, making })}<p class="subject-meta">${T.labelsHelp}</p>
+<div class="concierge-field"><p class="setup-label">${T.device}</p>${picker}<p class="subject-meta">${T.deviceHelp}</p></div>${footer(asset, edit, "about", T.cards.about)}`,
+  );
+}
+
+// What the attached device says about itself, offered only for details that are still empty.
+export function offeredDetails(asset, draft) {
+  const device = asset.edit.devices.find((d) => d.device_id === shownValue(asset, draft, "device_id"));
+  return Object.fromEntries(["maker", "model", "serial_number"].filter((key) => device?.[key] && !shownValue(asset, draft, `detail:${key}`)).map((key) => [`detail:${key}`, device[key]]));
+}
+
+function detailsCard(asset, edit, off) {
+  const offered = Object.values(offeredDetails(asset, edit?.draft));
+  const fill = offered.length ? html`<p class="notice">${T.offered(offered.join(", "))} <button type="button" class="button outlined" data-action="asset-fill"${off}>${T.fill}</button></p>` : "";
+  return overviewCard(
+    "asset-details-title",
+    T.cards.details,
+    T.detailsIntro,
+    html`${fill}${Object.entries(T.details).map(([key, label]) => textField(`detail:${key}`, label, shownValue(asset, edit?.draft, `detail:${key}`), off))}${footer(asset, edit, "details", T.cards.details)}`,
+  );
+}
+
+function mattersCard(asset, edit, off) {
+  const at = (field) => shownValue(asset, edit?.draft, field);
+  const chosen = at("caretakers");
+  const gone = asset.caretakers.filter((c) => !asset.edit.people.some((p) => p.person_id === c.person_id));
+  const people = [...asset.edit.people, ...gone];
+  const reason = at("level") ? html`${selectField("reason", T.reason, html`${option("", T.chooseReason, at("reason"))}${asset.edit.reasons.map((r) => option(r, T.reasons[r] ?? r, at("reason")))}`, off)}${at("reason") ? "" : html`<p class="subject-meta">${T.reasonNeeded}</p>`}` : "";
+  return overviewCard(
+    "asset-matters-title",
+    T.cards.matters,
+    T.mattersIntro,
+    html`${selectField("level", T.level, html`${option("", T.levelNone, at("level"))}${asset.edit.levels.map((l) => option(l, T.levels[l] ?? l, at("level")))}`, off)}${reason}
+<fieldset class="asset-caretakers"><legend class="setup-label">${T.caretakers}</legend><p class="subject-meta">${T.caretakersHelp}</p>${people.map((p) => {
+      const id = domId(`caretaker-${p.person_id}`);
+      return html`<label class="care-permission" for="${id}"><input type="checkbox" id="${id}" data-asset-caretaker="${p.person_id}"${chosen.includes(p.person_id) ? html` checked` : ""}${off}> ${p.name ?? T.personGone}</label>`;
+    })}</fieldset>${footer(asset, edit, "matters", T.cards.matters)}`,
+  );
+}
+
+function descriptionsCard(asset, edit, off) {
+  const E = asset.edit;
+  const roles = [...E.roles, ...Object.keys(E.descriptions).filter((id) => !E.roles.some((r) => r.role_id === id)).map((id) => ({ role_id: id, name: T.roleGone }))];
+  return overviewCard(
+    "asset-told-title",
+    T.cards.told,
+    T.toldIntro,
+    html`${roles.map((role) => {
+      const field = `description:${role.role_id}`;
+      const name = role.name || STRINGS.people.care.roles[role.role_id] || role.role_id;
+      return html`<div class="concierge-field"><label class="setup-label" for="${domId(field)}">${T.toldTo(name)}</label><textarea id="${domId(field)}" class="concierge-text" rows="3" maxlength="2000" data-asset-field="${field}"${off}>${shownValue(asset, edit?.draft, field)}</textarea></div>`;
+    })}${footer(asset, edit, "descriptions", T.cards.told)}`,
+  );
+}
+
+// ``edit``: { draft, pending: card | null, error: { card, code } | null, saved: card | null }.
+export function renderAssetSetup(state, { isAdmin = false, edit = null, making = null, collapsed = new Set() } = {}) {
+  const waiting = assetWaiting(state);
+  if (waiting) {
+    return waiting;
+  }
+  const asset = state.data;
+  if (!asset.can_change) {
+    return html`<p class="notice" data-asset-read-only>${T.cannotChange}</p>`;
+  }
+  const off = edit?.pending ? html` disabled` : "";
+  const remove = overviewCard("asset-remove-title", T.cards.remove, T.removeIntro, html`${outcome(edit, "remove")}<p class="care-actions"><button type="button" class="button plain danger" data-action="asset-remove"${off}>${T.remove}</button></p>`);
+  const parts = {
+    concierge: descriptionsCard(asset, edit, off),
+    stewardship: mattersCard(asset, edit, off),
+    truth: detailsCard(asset, edit, off),
+    foundation: html`${aboutCard(asset, edit, off, isAdmin, making)}${remove}`,
+  };
+  return html`<section class="room setup" aria-label="${STRINGS.tabs.setup}">${frameworkSections("asset-setup", parts, collapsed)}</section>`;
+}

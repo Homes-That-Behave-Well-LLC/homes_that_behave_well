@@ -80,3 +80,11 @@ def proxy_authority(hass: HomeAssistant, user: User, person_id: str) -> SubjectR
     a Person in general, and no user, administrator or not, is a proxy by status.
     """
     return SubjectRelationship.PROXY_NOT_ESTABLISHED
+
+
+def linked_name(hass: HomeAssistant, person_id: str) -> str | None:
+    """What Home Assistant calls a Person now; None if there is no such Person."""
+    return next(
+        (s.name for s in _person_states(hass) if s.attributes.get(ATTR_PERSON_ID) == person_id),
+        None,
+    )

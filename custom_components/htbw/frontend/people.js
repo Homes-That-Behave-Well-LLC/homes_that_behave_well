@@ -362,6 +362,11 @@ function peopleLinks(people) {
   return html`<ul class="references plain" data-care-people>${people.map((c) => html`<li>${c.name ? html`<a href="${personPath(c.person_id)}" data-nav>${c.name}</a>` : P.care.inactive.person_missing}</li>`)}</ul>`;
 }
 
+// An Asset somebody looks after, by its name; null for anything else (DL-322).
+function assetLink(c) {
+  return c.kind === "asset" && c.name ? html`<a href="${buildPath({ destination: "assets", subjectId: c.person_id })}" data-nav data-care-asset>${c.name}</a>` : null;
+}
+
 // Care and responsibility on the Overview (DL-273): the Role, Minor, who looks after them and
 // whom they look after, by name.
 function careOverview(care, link) {
@@ -375,7 +380,7 @@ function careOverview(care, link) {
     care.setup.minor ? statusRow(K.minor, html`<span class="setup-value" data-care-minor>${K.yes}</span>`) : "",
     caretakers.length ? statusRow(K.caretaker, peopleLinks(caretakers)) : "",
     people.length || others.length
-      ? statusRow(K.caretakerOf, html`${people.length ? peopleLinks(people) : ""}${others.map((c) => html`<span class="setup-value">${K.kinds[c.kind]}</span>`)}`)
+      ? statusRow(K.caretakerOf, html`${people.length ? peopleLinks(people) : ""}${others.map((c) => html`<span class="setup-value">${assetLink(c) ?? K.kinds[c.kind]}</span>`)}`)
       : "",
   ];
   return overviewCard("person-care-overview-title", K.title, "", html`<dl class="setup-rows" data-care-overview>${rows}</dl>`, link);
@@ -636,7 +641,7 @@ function careCard(person, isAdmin, canChange, careState) {
     ? html`<h3 class="care-heading">${K.earlier}</h3><ul class="care-list">${earlier.map((c) => html`<li data-caretaker-earlier="${c.person_id}"><span class="setup-value">${c.name ?? K.inactive.person_missing}</span> <span class="subject-meta">${K.revokedOn(dateText(c.revoked_at))}</span></li>`)}</ul>`
     : "";
   const caretakerOf = care.caretaker_of.length
-    ? html`<h3 class="care-heading">${K.caretakerOf}</h3><ul class="care-list">${care.caretaker_of.map((c) => html`<li data-caretaker-of="${c.person_id}" data-kind="${c.kind ?? "person"}"><span class="setup-value">${K.kinds[c.kind] ?? c.name ?? K.inactive.person_missing}</span> <span class="subject-meta">${caretakerStanding(c, care)}</span>${c.kind === "person" || !c.kind ? html` <span class="subject-meta" data-care-operations="${(c.operations ?? []).join(" ")}">${readable ? operationsText(c.operations ?? []) : K.permissionsUnavailable}</span>` : ""}</li>`)}</ul>`
+    ? html`<h3 class="care-heading">${K.caretakerOf}</h3><ul class="care-list">${care.caretaker_of.map((c) => html`<li data-caretaker-of="${c.person_id}" data-kind="${c.kind ?? "person"}"><span class="setup-value">${assetLink(c) ?? K.kinds[c.kind] ?? c.name ?? K.inactive.person_missing}</span> <span class="subject-meta">${caretakerStanding(c, care)}</span>${c.kind === "person" || !c.kind ? html` <span class="subject-meta" data-care-operations="${(c.operations ?? []).join(" ")}">${readable ? operationsText(c.operations ?? []) : K.permissionsUnavailable}</span>` : ""}</li>`)}</ul>`
     : "";
   const error = careState && careState.error ? html`<p class="notice warning-box" role="alert" data-care-error>${K.errors[careState.error] ?? K.errors.unknown}</p>` : "";
   return overviewCard(

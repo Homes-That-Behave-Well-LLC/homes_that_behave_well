@@ -435,3 +435,21 @@ export function getUnmergePlan(hass, mergedId) {
 export function unmergePlace(hass, { mergedId, destinations }) {
   return hass.callWS({ type: "htbw/merged_places/unmerge", merged_id: mergedId, destinations });
 }
+
+// Assets (DL-322): who may see and change them is decided by the backend each time.
+export function listAssets(hass) {
+  return hass.callWS({ type: "htbw/assets/list" });
+}
+
+export function getAsset(hass, assetId) {
+  return hass.callWS({ type: "htbw/assets/get", asset_id: assetId });
+}
+
+// Adds an Asset (assetId null) or changes what ``changes`` names; resolves with its page again.
+export function saveAsset(hass, assetId, changes) {
+  return hass.callWS({ type: "htbw/assets/save", asset_id: assetId, changes });
+}
+
+export function removeAsset(hass, assetId) {
+  return hass.callWS({ type: "htbw/assets/remove", asset_id: assetId });
+}

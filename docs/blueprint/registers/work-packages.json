@@ -3065,7 +3065,8 @@
     "WP-40"
    ],
    "decisions": [
-    "DL-311"
+    "DL-311",
+    "DL-322"
    ],
    "scope": "#222 items 1-22; OD-98, OD-99 dependent items blocked",
    "tests": "#222 acceptance criteria",

@@ -458,6 +458,7 @@ async def test_labels_come_from_home_assistant_and_match_like_a_target(
     lamps = labels.async_create("Lamps", color="amber")
     audio = labels.async_create("Audio")
     labels.async_create("Unused")
+    before = {label.name for label in labels.async_list_labels()}
     # A Label on the plug's device tags its light, exactly as a service target would.
     dr.async_get(hass).async_update_device(home["plug"].id, labels={lamps.label_id})
     er.async_get(hass).async_update_entity(DEN_DIMMER, labels={lamps.label_id, audio.label_id})
@@ -472,7 +473,7 @@ async def test_labels_come_from_home_assistant_and_match_like_a_target(
     # Unlabeled resources stay listed: Labels filter discovery, never eligibility.
     assert _option(place, "lighting", DEN_ONOFF_LIGHT)["labels"] == []
     # Places never creates, renames or changes a Label.
-    assert {label.name for label in labels.async_list_labels()} == {"Lamps", "Audio", "Unused"}
+    assert {label.name for label in labels.async_list_labels()} == before
 
 
 async def test_assignments_survive_label_changes(

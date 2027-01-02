@@ -78,10 +78,11 @@ def test_one_catalog_with_one_identity_for_both_presentations() -> None:
     assert not set(LEGACY_FUNCTIONS) & set(FUNCTIONS)
     assert set(LEGACY_FUNCTIONS.values()) <= set(FUNCTIONS)
     # Every Place capability is offered to a Room, locks and fans as much as lights, and
-    # nothing else is (DL-242). Room Posture is BehavesWell's own, with its own setting.
+    # nothing else is (DL-242). Room Posture is BehavesWell's own, with its own setting;
+    # Assets are its own too, and each has a device a Room can choose (DL-322).
     assert set(CAPABILITIES) == {
         c for c, d in CATALOG.items() if d.scope == SCOPE_PLACE and not d.behaveswell
-    }
+    } | {"assets"}
     assert {"lock", "fan", "switch", "camera", "vacuum", "valve"} <= set(CAPABILITIES)
     assert "room_posture" not in CAPABILITIES
 
@@ -230,9 +231,13 @@ def test_changed_support_is_recorded_and_the_live_view_only_narrows_it() -> None
 
 
 def test_room_posture_follows_its_own_contract_and_needs_no_refresh() -> None:
-    """DL-236 with DL-237: available while a Place uses Room Postures."""
-    assert effective_operations({}, live_catalog({}, room_postures=True)) == {"room_posture": BOTH}
-    assert effective_operations({}, live_catalog({}, room_postures=False)) == {}
+    """DL-236 with DL-237: available while a Place uses Room Postures. Assets always are."""
+    own = {"assets": BOTH}
+    assert effective_operations({}, live_catalog({}, room_postures=False)) == own
+    assert effective_operations({}, live_catalog({}, room_postures=True)) == {
+        "room_posture": BOTH,
+        **own,
+    }
 
 
 def test_the_record_is_read_whole_or_not_at_all() -> None:

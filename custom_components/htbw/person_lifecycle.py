@@ -1052,7 +1052,7 @@ async def _async_revoke_for_removed_people(hass: HomeAssistant, entry: HTBWConfi
     gone = [
         r.key
         for r in active
-        if not _person_exists(hass, registry, r.subject_id)
+        if (r.for_person and not _person_exists(hass, registry, r.subject_id))
         or not _person_exists(hass, registry, r.caretaker_id)
     ]
     if not gone:

@@ -331,8 +331,9 @@ async def test_core_settings_manages_roles_and_function_permissions(
     view = (await _ws(client, {"type": COMMAND_SETTINGS_ROLES_GET}))["result"]
     assert [r["role_id"] for r in view["roles"]] == ["household", "guest"]
     assert view["guest_role"] == "guest"
-    # Nothing is recorded until an administrator refreshes, and a refresh is suggested.
-    assert view["functions"] == []
+    # Nothing of Home Assistant's is recorded until an administrator refreshes, and a refresh is
+    # suggested. Assets are BehavesWell's own and always there (DL-322).
+    assert [f["function"] for f in view["functions"]] == ["assets"]
     assert view["catalog"] == {"refreshed_at": None, "refresh_suggested": True}
     refreshed = await _ws(client, {"type": COMMAND_SETTINGS_CAPABILITIES_REFRESH})
     assert refreshed["result"]["refresh"] == {
@@ -345,7 +346,7 @@ async def test_core_settings_manages_roles_and_function_permissions(
     view = refreshed["result"]
     # Only capabilities Home Assistant has, with an enabled entity. It is new: what it would
     # start with is shown, and nothing is in effect until it is reviewed (DL-272).
-    assert view["functions"] == [
+    assert [f for f in view["functions"] if f["function"] != "assets"] == [
         {
             "function": "lighting",
             "category": "devices",
@@ -379,7 +380,7 @@ async def test_core_settings_manages_roles_and_function_permissions(
     roles = {r["name"] or r["role_id"]: r for r in saved["result"]["roles"]}
     resident = roles["Resident"]["role_id"]
     assert resident.startswith("role~") and roles["Family"]["role_id"] == "household"
-    (lighting,) = saved["result"]["functions"]
+    (lighting,) = (f for f in saved["result"]["functions"] if f["function"] == "lighting")
     assert lighting["view"] == ["household", resident, "guest"] and lighting["control"] == [
         resident
     ]
@@ -500,7 +501,7 @@ async def test_a_save_that_stops_half_way_leaves_no_unintended_permission(
     # Saving again completes it; the dangling identifier is dropped.
     response = await _save(client, **payload)
     assert response["success"], response
-    (lighting,) = response["result"]["functions"]
+    (lighting,) = (f for f in response["result"]["functions"] if f["function"] == "lighting")
     _, trust = _contents(entry)
     assert function_permissions(trust)["lighting"].control == tuple(lighting["control"])
     assert dangling not in lighting["control"]

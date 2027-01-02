@@ -34,11 +34,8 @@ export const LAYERS = Object.freeze([
 
 // Perspectives that accepted architecture establishes for each subject in #226. Settings
 // are never invented for symmetry (UX/IA §18); later issues add perspectives only as
-// architecture establishes them. Assets arrive with #222. Places and People use the
-// Overview and Setup tabs below.
-export const APPLICABLE = Object.freeze({
-  assets: Object.freeze([]),
-});
+// architecture establishes them. Places, People and Assets use the Overview and Setup tabs below.
+export const APPLICABLE = Object.freeze({});
 
 // A selected Place has two tabs, Overview (the default) then Setup (DL-214, WP-19), in
 // place of its Foundation perspective. A selected Person, and the household's Guest, have
@@ -55,6 +52,10 @@ export const SUBJECT_TABS = Object.freeze({
     Object.freeze({ key: "setup", tab: true }),
   ]),
   people: Object.freeze([
+    Object.freeze({ key: "overview", tab: true }),
+    Object.freeze({ key: "setup", tab: true }),
+  ]),
+  assets: Object.freeze([
     Object.freeze({ key: "overview", tab: true }),
     Object.freeze({ key: "setup", tab: true }),
   ]),

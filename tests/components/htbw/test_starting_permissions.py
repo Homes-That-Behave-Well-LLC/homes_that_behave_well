@@ -131,7 +131,7 @@ async def test_what_is_new_waits_for_a_review_and_is_used_nowhere(
     assert (lock["view"], lock["control"]) == (["household"], [])
     assert _outcome(setup_integration, "lock", "view") is FunctionOutcome.FUNCTION_NEW
     assert "fan" not in room_capabilities(hass, household_placements(setup_integration))[0]
-    assert (await _ok(client, {"type": COMMAND_APP_INFO}))["new_capabilities"] == 3
+    assert (await _ok(client, {"type": COMMAND_APP_INFO}))["new_capabilities"] == 4, "and Assets"
 
     # Nobody chooses "new"; choosing who may use it alone leaves it new.
     wrong = {"type": COMMAND_SETTINGS_ROLES_SAVE, "placements": {"lock": "new"}}
@@ -145,12 +145,15 @@ async def test_what_is_new_waits_for_a_review_and_is_used_nowhere(
     chosen = {
         "type": COMMAND_SETTINGS_ROLES_SAVE,
         "placements": {"lighting": None, "lock": "home", "fan": "ignore"},
+        # BehavesWell's own belongs where it is; it starts when it is accepted.
+        "accept": ["assets"],
         "permissions": {"lock": {"view": ["household", "guest"]}},
     }
     view = await _ok(client, chosen)
     assert not any(f["new"] for f in view["functions"])
     assert _view_of(view, "lock")["place"] == "home"
     assert _saved(setup_integration) == {
+        "assets": (("household",), ("household",)),
         "fan": (("household",), ("household",)),
         "lighting": (("guest", "household"), ("household",)),
         "lock": (("household", "guest"), ()),
@@ -184,7 +187,7 @@ async def test_accepting_takes_exactly_what_was_seen_as_suggested(
     # A later Refresh changes no choice.
     await _ok(client, {"type": COMMAND_SETTINGS_CAPABILITIES_REFRESH})
     again = await _ok(client, {"type": COMMAND_SETTINGS_ROLES_GET})
-    assert [f["function"] for f in again["functions"] if f["new"]] == ["lock"]
+    assert [f["function"] for f in again["functions"] if f["new"]] == ["assets", "lock"]
 
 
 async def test_home_assistants_changes_are_recorded_without_anyone_asking(
@@ -214,7 +217,8 @@ async def test_home_assistants_changes_are_recorded_without_anyone_asking(
     _add(hass, "fan")
     await hass.async_block_till_done()
     await _settle()
-    assert {f: n for f, n in (await _names()).items() if f != "ai_conversation"} == {
+    own = {"ai_conversation", "assets"}
+    assert {f: n for f, n in (await _names()).items() if f not in own} == {
         "fan": True,
         "lighting": True,
     }

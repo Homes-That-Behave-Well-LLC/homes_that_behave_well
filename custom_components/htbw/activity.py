@@ -39,6 +39,7 @@ from homeassistant.util import dt as dt_util
 from .authorization import ATTR_PERSON_ID, ATTR_USER_ID, PERSON_DOMAIN, linked_person_id
 from .change_history import (
     ACTOR_REPAIRS,
+    HISTORY_ASSET,
     HISTORY_HOME,
     HISTORY_LIMIT,
     HISTORY_PERSON,
@@ -364,7 +365,7 @@ def _requests(
 
     How somebody was known is for them, their caretaker and, where nobody was, administrators.
     """
-    if subject == OWNER_HOME:
+    if subject == OWNER_HOME or subject.startswith(HISTORY_ASSET):
         return [], None
     made = requests_made(entry)
     viewer = linked_person_id(hass, user)
@@ -616,9 +617,18 @@ async def _async_actor(
 
 
 async def async_activity_view(
-    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, subject: str
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    user: User,
+    subject: str,
+    *,
+    changes_assets: bool = False,
 ) -> dict[str, Any] | None:
-    """What was changed there, as this viewer may see it; None when it isn't theirs to see."""
+    """What was changed there, as this viewer may see it; None when it isn't theirs to see.
+
+    An Asset's is for whoever may change Assets, which ``asset_records`` decides and passes as
+    ``changes_assets``. Every other request for one is refused.
+    """
     household, trust = household_content(entry), trust_content(entry.runtime_data.stores)
     person_id = subject.removeprefix(_PERSON) if subject.startswith(_PERSON) else None
     if person_id is not None:
@@ -635,6 +645,9 @@ async def async_activity_view(
             and not may_ask_what_plays(hass, entry, user, place_id)
         ):
             return None
+    elif subject.startswith(HISTORY_ASSET):
+        if not changes_assets:
+            return None
     elif subject not in (OWNER_HOME, OWNER_GUEST) or not is_administrator(user):
         return None
     if household is None or trust is None:
@@ -642,6 +655,8 @@ async def async_activity_view(
     try:
         if person_id is not None:
             found = _collected(_person(hass, entry, household, trust, person_id))
+        elif subject.startswith(HISTORY_ASSET):
+            found = _collected(_saves(household, subject))
         elif subject == OWNER_GUEST:
             found = _collected(_guest(hass, entry, household, trust))
         elif subject == OWNER_HOME:

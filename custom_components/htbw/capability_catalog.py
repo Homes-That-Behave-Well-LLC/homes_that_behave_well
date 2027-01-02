@@ -276,6 +276,10 @@ def live_catalog(
     chosen a meter in Home Assistant's Energy dashboard (DL-252).
     """
     live = dict(base or {})
+    # BehavesWell's own records (DL-322): there from the start, so that they can be permitted.
+    live["assets"] = CatalogEntry(
+        view=True, control=True, sources=(SOURCE_BEHAVESWELL,), scopes=(SCOPE_PLACE, SCOPE_HOME)
+    )
     if room_postures:
         definition = CATALOG["room_posture"]
         live["room_posture"] = CatalogEntry(

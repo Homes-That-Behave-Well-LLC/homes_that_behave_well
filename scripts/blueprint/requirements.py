@@ -96,7 +96,13 @@ CONTRACTS: dict[str, tuple[str, list[tuple[str, str]]]] = {
         ],
     ),
     "continuity": ("CAP-070", [("Scope rules", "CAP-023")]),
-    "stewardship": ("CAP-064", [("Cooperation with the asset model", "CAP-060")]),
+    "stewardship": (
+        "CAP-064",
+        [
+            ("Cooperation with the asset model", "CAP-060"),
+            ("Assets in BehavesWell Core", "CAP-060"),
+        ],
+    ),
     "operational-trust": (
         "CAP-041",
         [

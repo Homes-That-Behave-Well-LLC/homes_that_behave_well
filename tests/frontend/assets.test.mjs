@@ -1,0 +1,376 @@
+// The Assets pages (WP-50, #222; DL-322): the home's Assets by room, one Asset's Overview and
+// Setup, adding, changing and removing one, and its Home Assistant labels. The markup first, then
+// the real panel element with minimal browser stand-ins and a scripted connection. Synthetic only.
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { assetChanges, assetReady, assetsKey, filterAssets, renderAssetNew, renderAssetOverview, renderAssetSetup, renderAssetsList, renderAssetsRoom } from "../../custom_components/htbw/frontend/assets.js";
+import { renderPersonOverview } from "../../custom_components/htbw/frontend/people.js";
+import { cardDirty, cardPayload } from "../../custom_components/htbw/frontend/settings.js";
+
+class FakeRoot {
+  constructor() {
+    this.html = "";
+  }
+  addEventListener() {}
+  set innerHTML(value) {
+    this.html = value;
+  }
+  get innerHTML() {
+    return this.html;
+  }
+  getElementById() {
+    return null;
+  }
+  querySelector() {
+    return null;
+  }
+  querySelectorAll() {
+    return [];
+  }
+}
+
+let Panel = null;
+let lastPath = null;
+let navigations = 0;
+globalThis.HTMLElement = class {
+  attachShadow() {
+    this.shadowRoot = new FakeRoot();
+    return this.shadowRoot;
+  }
+  get isConnected() {
+    return true;
+  }
+  dispatchEvent() {}
+};
+globalThis.customElements = {
+  get: () => Panel ?? undefined,
+  define: (_name, constructor) => {
+    Panel = constructor;
+  },
+};
+globalThis.history = {
+  pushState: (_state, _title, path) => (navigations++, (lastPath = path)),
+  replaceState: () => {},
+};
+globalThis.window = { dispatchEvent: () => {}, addEventListener: () => {}, removeEventListener: () => {} };
+globalThis.CSS = { escape: (value) => String(value) };
+// A minimal element: closest() and matches() over its own attributes and classes only.
+globalThis.Element = class {
+  constructor(attributes = {}) {
+    this.attributes = attributes;
+    this.dataset = Object.fromEntries(
+      Object.entries(attributes)
+        .filter(([name]) => name.startsWith("data-"))
+        .map(([name, value]) => [name.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase()), value]),
+    );
+  }
+  getAttribute(name) {
+    return this.attributes[name] ?? null;
+  }
+  closest(selector) {
+    // A selector list matches when any of its selectors does.
+    if (selector.includes(",")) {
+      return selector.split(",").some((one) => this.closest(one.trim()) !== null) ? this : null;
+    }
+    const tag = selector.match(/^(\w+)?/)[1];
+    const attrs = [...selector.matchAll(/\[([\w-]+)\]/g)].map((m) => m[1]);
+    const classes = [...selector.matchAll(/\.([\w-]+)/g)].map((m) => m[1]);
+    const own = (this.attributes.class ?? "").split(" ");
+    const ok =
+      (!tag || this.attributes.tag === tag) &&
+      attrs.every((a) => a in this.attributes) &&
+      classes.every((c) => own.includes(c));
+    return ok ? this : null;
+  }
+  matches(selector) {
+    return this.closest(selector) !== null;
+  }
+};
+const click = (panel, attributes) =>
+  panel._onClick({ target: new Element(attributes), button: 0, defaultPrevented: false, preventDefault() {} });
+
+await import(new URL("../../custom_components/htbw/frontend/htbw-panel.js", import.meta.url).href);
+
+const PIANO = "asset~1";
+const ready = (data) => ({ status: "ready", data, error: null });
+const count = (text, part) => text.split(part).length - 1;
+
+const list = (more = {}) => ({
+  available: true,
+  can_view: true,
+  can_change: true,
+  types: ["instrument", "other"],
+  floors: [{ floor_id: "up", name: "Upstairs" }],
+  areas: [
+    { area_id: "den", name: "Den", floor_id: "up" },
+    { area_id: "hall", name: "Hall", floor_id: null },
+    { area_id: "empty", name: "Empty Room", floor_id: "up" },
+  ],
+  assets: [
+    { asset_id: "asset~2", name: "Furnace", type: "other", icon: null, area_id: null, area: null, area_missing: false },
+    { asset_id: "asset~3", name: "Lost <b>", type: "other", icon: null, area_id: "gone", area: null, area_missing: true },
+    { asset_id: PIANO, name: "Piano", type: "instrument", icon: null, area_id: "den", area: "Den", area_missing: false },
+  ],
+  ...more,
+});
+
+const piano = (more = {}) => ({
+  asset_id: PIANO, name: "Piano", type: "instrument", icon: null, area_id: "den", area: "Den", area_missing: false,
+  description: "Play it gently.",
+  details: { maker: "Synthetic Pianos", serial_number: "S-1" },
+  device: null,
+  matters: { level: "critical", reason: "household" },
+  caretakers: [{ person_id: "person.alex", name: "Alex" }],
+  called: [{ place: "Den", name: "Piano" }, { place: null, name: "Instruments" }],
+  labels: [{ label_id: "asset", name: "Asset" }],
+  can_change: true,
+  edit: {
+    types: ["instrument", "other"],
+    areas: [{ area_id: "den", name: "Den" }, { area_id: "hall", name: "Hall" }],
+    labels: [{ label_id: "art", name: "Art" }, { label_id: "asset", name: "Asset" }],
+    levels: ["routine", "critical"],
+    reasons: ["household", "safety"],
+    roles: [{ role_id: "guest", name: null }, { role_id: "owner", name: "Owner" }],
+    descriptions: { guest: "Play it gently." },
+    people: [{ person_id: "person.alex", name: "Alex" }, { person_id: "person.sam", name: "Sam" }],
+    devices: [{ device_id: "d1", name: "Player", area_id: "den", maker: "Else", model: "P1", serial_number: null }],
+  },
+  activity: { items: [{ at: "2027-01-01T10:00:00+00:00", kind: "saved", actor: { who: "you" }, capabilities: [], name: null, basis: null, changes: [{ field: "asset_matters", item: "level", before: null, after: "critical" }] }], more: false },
+  ...more,
+});
+
+test("rooms that hold Assets are shown by floor, the entire home's first, and nothing empty", () => {
+  const page = renderAssetsList(ready(list())).value;
+  assert.match(page, /asset-home[\s\S]*Entire Home[\s\S]*2 assets[\s\S]*Upstairs[\s\S]*Den[\s\S]*1 asset</);
+  assert.ok(!page.includes("Empty Room"));
+  assert.ok(page.includes("Lost &lt;b&gt;"), "names are escaped");
+  assert.ok(page.includes('data-action="asset-add"'));
+  const room = renderAssetsRoom(ready(list()), "room~den").value;
+  assert.ok(room.includes("Piano") && !room.includes("Furnace") && room.includes('data-area="den"'));
+  const home = renderAssetsRoom(ready(list()), "home").value;
+  assert.ok(home.includes("Furnace") && home.includes("Lost") && !home.includes("Piano"));
+  assert.match(renderAssetsRoom(ready(list()), "room~nowhere").value, /nothing here/);
+  assert.match(renderAssetsRoom(ready(list()), "other").value, /nothing here/);
+});
+
+test("without the right there is nothing to start: no list, no Add, no Setup", () => {
+  const none = renderAssetsList(ready(list({ can_view: false, can_change: false, assets: [] }))).value;
+  assert.ok(none.includes("data-assets-not-permitted") && !none.includes("asset-add"));
+  const viewer = list({ can_change: false });
+  assert.ok(!renderAssetsList(ready(viewer)).value.includes("asset-add"));
+  assert.ok(!renderAssetNew(ready(viewer)).value.includes("asset-create"));
+  const asset = ready(piano({ can_change: false, edit: undefined, activity: undefined, details: {}, matters: null }));
+  const setup = renderAssetSetup(asset).value;
+  assert.ok(setup.includes("data-asset-read-only") && !setup.includes("<input"));
+  assert.ok(!renderAssetOverview(asset).value.includes("Change in Setup"));
+  assert.match(renderAssetsList(ready({ available: false, assets: [] })).value, /can&#39;t be read|can't be read/);
+});
+
+test("searching shows what matches in place of the rooms, every word, without case", () => {
+  const cards = [{ dataset: { assetSearch: "piano musical instrument den" } }, { dataset: { assetSearch: "furnace something else entire home" } }];
+  const found = {};
+  const results = { hidden: true, querySelectorAll: () => cards, querySelector: () => found };
+  const byRoom = { hidden: false };
+  const root = { querySelector: (s) => (s === "#asset-results" ? results : byRoom) };
+  filterAssets(root, " DEN pia ");
+  assert.deepEqual([cards[0].hidden, cards[1].hidden, results.hidden, byRoom.hidden, found.textContent], [false, true, false, true, "1 found."]);
+  filterAssets(root, "");
+  assert.deepEqual([results.hidden, byRoom.hidden], [true, false]);
+});
+
+test("an Overview says what is known, by Framework layer, and links to who and where", () => {
+  const overview = { view: piano(), filter: null };
+  const page = renderAssetOverview(ready(piano()), { overview, live: { hass: {} } }).value;
+  for (const part of ["Play it gently.", "Critical", "It means a lot", "Synthetic Pianos", "Piano (Den)", "Instruments (Entire Home)", 'href="/htbw/people/person.alex"', 'href="/htbw/places/den"']) {
+    assert.ok(page.includes(part), part);
+  }
+  const order = ["concierge", "stewardship", "truth", "foundation"].map((l) => page.indexOf(`data-framework-section="${l}"`));
+  assert.deepEqual([...order].sort((a, b) => a - b), order);
+  assert.ok(page.includes("How much it matters") && page.includes('data-action="activity-details"'));
+  const bare = renderAssetOverview(ready(piano({ description: null, details: {}, matters: null, caretakers: [], called: [], labels: [] }))).value;
+  assert.ok(!bare.includes('data-framework-section="stewardship"') && bare.includes("Nothing has been written"));
+  assert.match(renderAssetOverview({ status: "error", data: null, error: { kind: "not_found" } }).value, /isn&#39;t available|isn't available/);
+});
+
+test("only what differs is saved, each card its own part, and a level needs its reason", () => {
+  const asset = piano();
+  const draft = { name: " Piano ", area_id: "", "detail:maker": "", "detail:year": " 1920 ", "description:owner": "Mine", level: "routine", caretakers: ["person.alex"] };
+  assert.deepEqual(assetChanges(asset, draft, "about"), { area_id: null });
+  assert.deepEqual(assetChanges(asset, draft, "details"), { details: { maker: "", year: "1920" } });
+  assert.deepEqual(assetChanges(asset, draft, "descriptions"), { descriptions: { owner: "Mine" } });
+  assert.deepEqual(assetChanges(asset, draft, "matters"), { matters: { level: "routine", reason: "household" } });
+  assert.deepEqual(assetChanges(asset, { level: "" }), { matters: null });
+  const without = piano({ matters: null });
+  assert.equal(assetReady(assetChanges(without, { level: "critical" })), false);
+  assert.equal(assetReady(assetChanges(without, { level: "critical", reason: "safety" })), true);
+  assert.equal(assetReady(assetChanges(asset, { name: "  " })), false);
+  assert.deepEqual(assetChanges(asset, { labels: ["asset"] }), {});
+  assert.deepEqual(assetChanges(asset, { labels: [] }), { labels: [] });
+});
+
+test("a device's own details are offered, never filled in alone", () => {
+  const page = renderAssetSetup(ready(piano()), { edit: { draft: { device_id: "d1" } } }).value;
+  assert.ok(page.includes("Its Home Assistant device says: P1."), "the maker is already known, so isn't offered");
+  assert.match(page, /id="asset-detail-model"[^>]*value=""/);
+  const gone = renderAssetSetup(ready(piano({ area_missing: true, area_id: "old" }))).value;
+  assert.ok(gone.includes("A room no longer in Home Assistant"));
+});
+
+test("only an administrator is offered a new label", () => {
+  assert.ok(renderAssetSetup(ready(piano()), { isAdmin: true }).value.includes('data-action="label-make"'));
+  assert.ok(!renderAssetSetup(ready(piano())).value.includes('data-action="label-make"'));
+});
+
+test("the labels new Assets start with are saved with the home's choices", () => {
+  const view = { asset_labels: { chosen: ["asset"], choices: [] } };
+  assert.equal(cardDirty(view, { asset_labels: {} }, "asset_labels"), false);
+  assert.deepEqual(cardPayload(view, { asset_labels: { labels: ["asset", "art"] } }, "asset_labels"), { changes: { asset_labels: ["asset", "art"] } });
+  assert.deepEqual(cardPayload(view, { asset_labels: { labels: [] } }, "asset_labels"), { changes: { asset_labels: [] } });
+});
+
+// --- The panel ------------------------------------------------------------------------------
+
+async function open(path, answers = {}) {
+  const calls = [];
+  const panel = new Panel();
+  const hass = {
+    user: { is_admin: true },
+    callWS: async (message) => {
+      calls.push(message);
+      const answer = { "htbw/app/info": { version: "0", is_admin: true }, "htbw/assets/list": list(), "htbw/assets/get": piano(), ...answers }[message.type];
+      const value = typeof answer === "function" ? answer(message) : answer;
+      if (value === undefined) {
+        throw { code: "unknown_command" };
+      }
+      return value;
+    },
+  };
+  panel.hass = hass;
+  panel.route = { prefix: "/htbw", path };
+  await settle();
+  calls.length = 0;
+  return { panel, calls, page: () => panel.shadowRoot.html };
+}
+const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
+const type = (panel, field, value) => {
+  const target = new Element({ tag: "input", "data-asset-field": field });
+  target.value = value;
+  panel._onInput({ target });
+};
+const choose = (panel, attributes, more) => panel._onChange({ target: Object.assign(new Element(attributes), more) });
+
+test("Add starts in the room it was pressed in, and opens the new Asset's Setup once saved", async () => {
+  const { panel, calls, page } = await open("/assets/room~den", { "htbw/assets/save": piano({ asset_id: "asset~9" }) });
+  click(panel, { "data-action": "asset-add", "data-area": "den" });
+  assert.equal(lastPath, "/htbw/assets/new");
+  panel.route = { prefix: "/htbw", path: "/assets/new" };
+  assert.match(page(), /value="den" selected/);
+  assert.equal(panel._assetIsDirty(), false, "a room alone is nothing to lose");
+  type(panel, "name", "Cello");
+  assert.equal(panel._assetIsDirty(), true);
+  assert.equal(panel._departing("/assets").includes(panel._assetSource), true);
+  click(panel, { "data-action": "asset-create" });
+  await settle();
+  assert.deepEqual(calls.at(-1), { type: "htbw/assets/save", asset_id: null, changes: { name: "Cello", type: "other", area_id: "den" } });
+  assert.equal(lastPath, "/htbw/assets/asset~9/setup");
+});
+
+test("one card's Save keeps the others' input, and a refusal keeps what was typed", async () => {
+  let refuse = false;
+  const { panel, calls, page } = await open(`/assets/${PIANO}/setup`, {
+    "htbw/assets/save": ({ changes }) => {
+      if (refuse) {
+        throw { code: "asset_name_taken" };
+      }
+      return piano({ details: { ...changes.details } });
+    },
+  });
+  type(panel, "detail:year", "1920");
+  type(panel, "name", "Grand");
+  click(panel, { "data-action": "asset-save", "data-card": "details" });
+  await settle();
+  assert.deepEqual(calls.at(-1).changes, { details: { year: "1920" } });
+  assert.ok(page().includes('data-asset-saved="details"') && page().includes('value="Grand"'));
+  assert.equal(panel._departing(`/assets/${PIANO}`).includes(panel._assetSource), false, "its own tabs keep it");
+  assert.equal(panel._departing("/people").includes(panel._assetSource), true);
+  refuse = true;
+  click(panel, { "data-action": "asset-save", "data-card": "about" });
+  await settle();
+  assert.ok(page().includes("Another asset already has that name.") && page().includes('value="Grand"'));
+  click(panel, { "data-action": "asset-cancel", "data-card": "about" });
+  assert.ok(page().includes('value="Piano"') && !panel._assetIsDirty());
+});
+
+test("saving when leaving says what isn't ready, and saves every changed card at once", async () => {
+  const { panel, calls, page } = await open(`/assets/${PIANO}/setup`, { "htbw/assets/get": piano({ matters: null }), "htbw/assets/save": piano() });
+  type(panel, "detail:year", "1920");
+  choose(panel, { tag: "select", "data-asset-field": "level" }, { value: "critical" });
+  assert.equal(await panel._assetSource.save(), false);
+  assert.ok(page().includes('data-asset-error="matters"') && !calls.length);
+  choose(panel, { tag: "select", "data-asset-field": "reason" }, { value: "safety" });
+  choose(panel, { tag: "input", "data-asset-caretaker": "person.sam" }, { checked: true });
+  assert.equal(await panel._assetSource.save(), true);
+  assert.deepEqual(calls.at(-1).changes, { details: { year: "1920" }, matters: { level: "critical", reason: "safety" }, caretakers: ["person.alex", "person.sam"] });
+});
+
+test("labels are chosen, taken off and made here, and only Save puts them on", async () => {
+  let made = false;
+  const withArt = () => piano({ edit: { ...piano().edit, labels: [...piano().edit.labels, ...(made ? [{ label_id: "painting", name: "Painting" }] : [])] } });
+  const { panel, calls, page } = await open(`/assets/${PIANO}/setup`, {
+    "htbw/assets/get": withArt,
+    "config/label_registry/create": ({ name }) => ((made = true), { label_id: "painting", name }),
+    "htbw/assets/save": piano(),
+  });
+  choose(panel, { tag: "select", "data-label-add": "asset" }, { value: "art" });
+  click(panel, { "data-action": "label-remove", "data-target": "asset", "data-label": "asset" });
+  assert.deepEqual(panel._asset.draft.labels, ["art"]);
+  click(panel, { "data-action": "label-make", "data-target": "asset" });
+  assert.ok(page().includes("Give the label a name.") && !calls.length);
+  const name = new Element({ tag: "input", "data-label-new": "asset" });
+  name.value = " Painting ";
+  panel._onInput({ target: name });
+  click(panel, { "data-action": "label-make", "data-target": "asset" });
+  await settle();
+  assert.deepEqual(calls[0], { type: "config/label_registry/create", name: "Painting" });
+  assert.deepEqual(panel._asset.draft.labels, ["art", "painting"]);
+  assert.ok(!calls.some((c) => c.type === "htbw/assets/save"));
+  click(panel, { "data-action": "asset-save", "data-card": "about" });
+  await settle();
+  assert.deepEqual(calls.at(-1).changes, { labels: ["art", "painting"] });
+});
+
+test("removing asks first, and goes back to the list", async () => {
+  const { panel, calls } = await open(`/assets/${PIANO}/setup`, { "htbw/assets/remove": list() });
+  panel._confirm = { ask: async () => false };
+  click(panel, { "data-action": "asset-remove" });
+  await settle();
+  assert.equal(calls.length, 0);
+  panel._confirm = { ask: async ({ title }) => title === "Remove Piano?" };
+  click(panel, { "data-action": "asset-remove" });
+  await settle();
+  assert.deepEqual(calls.at(-1), { type: "htbw/assets/remove", asset_id: PIANO });
+  assert.equal(lastPath, "/htbw/assets");
+});
+
+test("the device is chosen from the home's, or taken off", async () => {
+  const { panel } = await open(`/assets/${PIANO}/setup`);
+  click(panel, { "data-combo-option": "asset:device", "data-value": "d1" });
+  assert.equal(panel._asset.draft.device_id, "d1");
+  click(panel, { "data-action": "asset-fill" });
+  assert.equal(panel._asset.draft["detail:model"], "P1");
+  click(panel, { "data-action": "asset-clear-device" });
+  assert.equal(panel._asset.draft.device_id, "");
+});
+
+test("the lists share one answer, and each Asset has its own", () => {
+  assert.deepEqual([null, "new", "home", "room~den"].map(assetsKey), ["assets", "assets", "assets", "assets"]);
+  assert.equal(assetsKey(PIANO), "asset:asset~1");
+});
+
+test("a Person's page names the Assets they look after, each a link", () => {
+  const care = { available: true, setup: { household_role: "guest" }, roles: [], caretakers: [], caretaker_of: [{ person_id: PIANO, kind: "asset", name: "Piano", status: "active" }] };
+  const page = renderPersonOverview(ready({ person_id: "person.alex", name: "Alex", care })).value;
+  assert.equal(count(page, 'href="/htbw/assets/asset~1"'), 1);
+});

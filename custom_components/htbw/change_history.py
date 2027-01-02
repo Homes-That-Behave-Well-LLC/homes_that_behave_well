@@ -9,7 +9,8 @@ the latest ``HISTORY_LIMIT`` Saves are kept for each subject:
 
 .. code-block:: text
 
-    {"change_history": {"home" | "place:<area or merged id>" | "person:<person id>": [
+    {"change_history": {"home" | "place:<area or merged id>" | "person:<person id>"
+                        | "asset:<asset id>": [
         {"at", "actor", "basis": null | "<why>", "via": null | "place:<merged id>",
          "changes": [{"field": "<code>", "name": null | "<what it is called>",
                       "item": null | "<capability, function or purpose>",
@@ -34,7 +35,10 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import label_registry as lr
 
+from .assets import asset_caretakers, assets
+from .authorization import linked_name
 from .concierge_profiles import KEY_GUEST, NO_PROFILE, person_key, person_of, profiles
 from .const import (
     CONF_AREA_IDS,
@@ -58,6 +62,7 @@ HISTORY_LIMIT = 200
 HISTORY_HOME = "home"
 HISTORY_PLACE = "place:"
 HISTORY_PERSON = "person:"
+HISTORY_ASSET = "asset:"
 
 # Put back, moved or removed in Home Assistant's Repairs, which doesn't say who by.
 ACTOR_REPAIRS = "home_assistant_repairs"
@@ -152,6 +157,10 @@ def native_label(hass: HomeAssistant) -> Label:
             return area.name
         if (provider := hass.config_entries.async_get_entry(reference)) is not None:
             return provider.title
+        if (person := linked_name(hass, reference)) is not None:
+            return person
+        if (tag := lr.async_get(hass).async_get_label(reference)) is not None:
+            return tag.name
         return next((p.name for p in assistants(hass) if p.id == reference), reference)
 
     return _label
@@ -320,6 +329,14 @@ def _home(
                 [label(s) for s in new.speech_to_text] or None,
             )
         )
+    if old.asset_labels != new.asset_labels:
+        result.append(
+            change(
+                "asset_labels",
+                [label(s) for s in old.asset_labels] or None,
+                [label(s) for s in new.asset_labels] or None,
+            )
+        )
     if old.web_search != new.web_search:
         result.append(change("web_search", old.web_search, new.web_search))
     learning = [learned_behavior(c) for c in (before, after)]
@@ -455,6 +472,52 @@ def _person(
     return result + _concierge(before, after, person_key(person_id))
 
 
+def _asset(
+    before: Mapping[str, Any], after: Mapping[str, Any], asset_id: str, label: Label
+) -> list[dict[str, Any]]:
+    """What is different in one Asset; its removal is in the home's history."""
+    old, new = assets(before).get(asset_id), assets(after).get(asset_id)
+    if new is None:
+        return []
+    result: list[dict[str, Any]] = []
+    for field in ("name", "type", "icon"):
+        values = [getattr(a, field) if a else None for a in (old, new)]
+        if values[0] != values[1]:
+            result.append(change(f"asset_{field}", *values))
+    if old is None or old.area_id != new.area_id:
+        result.append(
+            change(
+                "asset_area",
+                label(old.area_id) if old and old.area_id else None,
+                label(new.area_id) if new.area_id else None,
+            )
+        )
+    result += _mapped("asset_matters", *((a.matters or {}) if a else {} for a in (old, new)))
+    result += _mapped("asset_detail", old.details if old else {}, new.details)
+    roles = {r.role_id: r.name or ROLE_NAMES[r.role_id] for r in role_registry(after).values()}
+    result += _mapped(
+        "asset_description",
+        *(
+            {roles.get(r, r): text for r, text in (a.descriptions if a else {}).items()}
+            for a in (old, new)
+        ),
+    )
+    if (old.device_id if old else None) != new.device_id:
+        result.append(
+            change(
+                "asset_device",
+                label(old.device_id) if old and old.device_id else None,
+                label(new.device_id) if new.device_id else None,
+            )
+        )
+    caretakers = [
+        sorted(label(p) for p in asset_caretakers(c, asset_id)) or None for c in (before, after)
+    ]
+    if caretakers[0] != caretakers[1]:
+        result.append(change("asset_caretakers", *caretakers))
+    return result
+
+
 def compare(before: Mapping[str, Any], after: Mapping[str, Any], label: Label) -> Changes:
     """What is different, by whose it is; a subject with nothing different is absent."""
     result: Changes = {HISTORY_HOME: _home(before, after, label)}
@@ -475,6 +538,18 @@ def compare(before: Mapping[str, Any], after: Mapping[str, Any], label: Label) -
     }
     for person_id in sorted(people):
         result[f"{HISTORY_PERSON}{person_id}"] = _person(before, after, person_id)
+    held = [assets(c) for c in (before, after)]
+    for asset_id in sorted({*held[0], *held[1]}):
+        result[f"{HISTORY_ASSET}{asset_id}"] = _asset(before, after, asset_id, label)
+        if (asset_id in held[0]) != (asset_id in held[1]):
+            result[HISTORY_HOME].append(
+                change(
+                    "asset_kept",
+                    asset_id in held[0],
+                    asset_id in held[1],
+                    name=(held[1].get(asset_id) or held[0][asset_id]).name,
+                )
+            )
     return {subject: changes for subject, changes in result.items() if changes}
 
 

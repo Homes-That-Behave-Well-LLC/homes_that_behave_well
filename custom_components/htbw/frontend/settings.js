@@ -15,6 +15,7 @@
 
 import { frameworkSections } from "./framework-section.js";
 import { html } from "./html.js";
+import { labelPicker } from "./labels.js";
 import { securityLevelsCard } from "./security-levels.js";
 import { loading, overviewCard, retryBlock } from "./places.js";
 import { STRINGS } from "./strings.js";
@@ -25,10 +26,11 @@ const OPERATIONS = Object.freeze(["view", "control"]);
 const NEW_KEY = "new:";
 // Material Design Icons "information-outline": an i in a circle.
 const INFO_PATH = "M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z";
-export const SETTINGS_CARDS = Object.freeze(["ai_source", "assist", "speech", "roles", "permissions", "postures"]);
+export const SETTINGS_CARDS = Object.freeze(["ai_source", "assist", "speech", "asset_labels", "roles", "permissions", "postures"]);
 // Cards with one choice from a list: how it is held in the settings, and sent.
 const CHOICES = Object.freeze({ ai_source: "ai_source", assist: "assist_fallback", speech: "speech_to_text" });
-export const isChoice = (card) => card in CHOICES;
+// Saved as one of the home's own choices, in one change.
+export const isChoice = (card) => card in CHOICES || card === "asset_labels";
 
 function emptyVocabularyDraft() {
   return { adds: [], renames: {}, retires: {}, eligibility: {}, next: 1 };
@@ -266,7 +268,18 @@ function shownWeb(view, draft) {
   return draft?.web ?? view.ai_source?.web_search ?? false;
 }
 
+// The labels new Assets start with (DL-322): the unsaved ones, else what is saved.
+export function shownLabels(view, draft) {
+  return draft?.labels ?? view?.asset_labels?.chosen ?? [];
+}
+
 function choicePayload(view, draft, card) {
+  if (card === "asset_labels") {
+    const held = shownLabels(view, null);
+    const labels = shownLabels(view, draft);
+    const same = labels.length === held.length && labels.every((id) => held.includes(id));
+    return { changes: view?.asset_labels && !same ? { asset_labels: labels } : {} };
+  }
   const key = CHOICES[card];
   if (!view || !view[key]) {
     return { changes: {} };
@@ -309,7 +322,7 @@ export function settingsDirty(view, drafts) {
   return SETTINGS_CARDS.some((card) => cardDirty(view, drafts, card));
 }
 
-const CARD_TITLES = Object.freeze({ ai_source: S.aiSource.title, assist: S.fallback.title, speech: S.speech.title, roles: S.rolesTitle, permissions: S.functionsTitle, postures: S.posturesTitle });
+const CARD_TITLES = Object.freeze({ ai_source: S.aiSource.title, assist: S.fallback.title, speech: S.speech.title, asset_labels: S.assetLabels.title, roles: S.rolesTitle, permissions: S.functionsTitle, postures: S.posturesTitle });
 
 // The card's own Save and Cancel, its error and its saved confirmation.
 function cardFooter(view, drafts, card, settings, label) {
@@ -412,6 +425,20 @@ function speechCard(view, drafts, settings) {
     T.title,
     T.intro,
     html`<div class="field-row"><label for="settings-speech">${T.label}</label><select id="settings-speech" class="care-select" data-settings-choice="speech" aria-describedby="settings-speech-note"${settings && settings.pending ? html` disabled` : ""}><option value=""${chosen ? "" : html` selected`}>${T.nobody}</option>${options}</select></div><p class="subject-meta" id="settings-speech-note">${T.note}</p>${cardFooter(view, drafts, "speech", settings, T.save)}`,
+  );
+}
+
+function assetLabelsCard(view, drafts, settings, making) {
+  const held = view.asset_labels;
+  if (!held) {
+    return "";
+  }
+  const T = S.assetLabels;
+  return overviewCard(
+    "settings-asset-labels-title",
+    T.title,
+    T.intro,
+    html`${labelPicker({ target: "home", label: T.label, chosen: shownLabels(view, drafts.asset_labels), choices: held.choices, disabled: Boolean(settings && settings.pending), canMake: true, making })}${cardFooter(view, drafts, "asset_labels", settings, T.save)}`,
   );
 }
 
@@ -756,7 +783,7 @@ function posturesCard(view, drafts, settings) {
 // The Settings page. `state` is the page's data state; `settings` the drafts and save state:
 // { draft: { ai_source, roles, permissions, postures }, pending: card | null, error: { card, code } | null,
 //   saved: card | null }; `form` the Home vocabulary's workspace, as a Place's Setup has.
-export function renderSettings(state, { isAdmin, settings, form = null, trust = null, levels = null, collapsed = new Set() }) {
+export function renderSettings(state, { isAdmin, settings, form = null, trust = null, levels = null, making = null, collapsed = new Set() }) {
   if (!isAdmin) {
     return html`<p class="notice" data-settings-admin-only>${S.adminOnly}</p>`;
   }
@@ -777,7 +804,7 @@ export function renderSettings(state, { isAdmin, settings, form = null, trust = 
     {
       "operational-trust": html`${securityLevelsCard(trust, levels, { editable: true })}${rolesCard(view, drafts, settings)}${functionsCard(view, drafts, settings)}`,
       truth: energyCard(view),
-      foundation: html`${sourceCard(view, drafts, settings)}${fallbackCard(view, drafts, settings)}${speechCard(view, drafts, settings)}${posturesCard(view, drafts, settings)}${homeCard(view, form)}`,
+      foundation: html`${sourceCard(view, drafts, settings)}${fallbackCard(view, drafts, settings)}${speechCard(view, drafts, settings)}${assetLabelsCard(view, drafts, settings, making)}${posturesCard(view, drafts, settings)}${homeCard(view, form)}`,
     },
     collapsed,
   );

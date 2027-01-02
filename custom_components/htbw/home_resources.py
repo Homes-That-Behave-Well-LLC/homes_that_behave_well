@@ -12,6 +12,7 @@ Both are household configuration in ``htbw.household``:
                         "also_called": ["..."]}],   (left out when there are none)
         "ai_source": ["<config entry id>"],
         "web_search": true | false,             (left out until chosen: off)
+        "asset_labels": ["<label id>"],         (left out until chosen: none)
         "changed": {"at", "actor"}}}
 
 - Each resource is Home Assistant's own stable identifier: an entity's registry id, which a
@@ -39,7 +40,9 @@ from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import label_registry as lr
 
+from .assets import CAPABILITY_ASSETS
 from .models import HTBWConfigEntry
 from .person_setup import PersonSetupError, household_content
 from .placement import entity_place, in_area, placements
@@ -67,6 +70,7 @@ KIND_AI_SOURCE = "ai_source"
 KEY_FALLBACK = "assist_fallback"
 KEY_WEB_SEARCH = "web_search"
 KEY_SPEECH = "speech_to_text"
+KEY_ASSET_LABELS = "asset_labels"
 # The AI services whose own web search BehavesWell can turn on for a conversation agent, together
 # with its tools (DL-291). Google's can't be used with any tools.
 WEB_SEARCH_PROVIDERS = frozenset({"anthropic", "openai_conversation"})
@@ -124,6 +128,8 @@ class HomeResources:
     web_search: bool = False
     # The service that turns speech into text for BehavesWell (DL-293); none until chosen.
     speech_to_text: tuple[str, ...] = ()
+    # Home Assistant's labels that each new Asset's device starts with (DL-322).
+    asset_labels: tuple[str, ...] = ()
 
     @property
     def resources(self) -> frozenset[str]:
@@ -150,6 +156,7 @@ def home_resources(content: Mapping[str, Any]) -> HomeResources:
         KEY_FALLBACK,
         KEY_WEB_SEARCH,
         KEY_SPEECH,
+        KEY_ASSET_LABELS,
         "changed",
     }:
         raise ValueError("Malformed Home resources")
@@ -168,6 +175,9 @@ def home_resources(content: Mapping[str, Any]) -> HomeResources:
         _identifiers(one) and len(one) <= 1 for one in (source, fallback, speech)
     ) or not isinstance(groups, list):
         raise ValueError("Malformed Home resource")
+    labels = raw.get(KEY_ASSET_LABELS, [])
+    if not _identifiers(labels):
+        raise ValueError("Malformed Asset labels")
     web = raw.get(KEY_WEB_SEARCH, False)
     if not isinstance(web, bool):
         raise ValueError("Malformed Home web search")
@@ -191,7 +201,9 @@ def home_resources(content: Mapping[str, Any]) -> HomeResources:
         held.append(
             NamedResources(group["name"], group["capability"], tuple(group["resources"]), others)
         )
-    return HomeResources(tuple(held), tuple(source), tuple(fallback), web, tuple(speech))
+    return HomeResources(
+        tuple(held), tuple(source), tuple(fallback), web, tuple(speech), tuple(labels)
+    )
 
 
 def ai_providers(hass: HomeAssistant) -> list[ConfigEntry[Any]]:
@@ -258,6 +270,15 @@ def owner_offers(
                 for device in dr.async_get(hass).devices
                 if device_capable(hass, device.id, capability)
             }
+    # An Asset in no Area is the home's (DL-322), unless the household ignores them all.
+    if scope == SCOPE_HOME and CAPABILITY_ASSETS not in placed:
+        homes = {
+            device.id
+            for device in dr.async_get(hass).devices
+            if device.area_id is None and device_capable(hass, device.id, CAPABILITY_ASSETS)
+        }
+        if homes:
+            result[CAPABILITY_ASSETS] = homes
     return result
 
 
@@ -295,6 +316,26 @@ def ai_source_view(hass: HomeAssistant, content: Mapping[str, Any]) -> dict[str,
             ({"id": identifier, **choice} for identifier, choice in choices.items()),
             key=lambda c: (str(c["name"] or "").casefold(), str(c["id"])),
         ),
+    }
+
+
+def asset_labels_view(hass: HomeAssistant, content: Mapping[str, Any]) -> dict[str, Any]:
+    """The labels for new Assets: Home Assistant's own, and the chosen ones it no longer has."""
+    held = home_resources(content).asset_labels
+    found = {label.label_id: label for label in lr.async_get(hass).async_list_labels()}
+    return {
+        "chosen": list(held),
+        "choices": [
+            *(
+                {"id": label.label_id, "name": label.name, "icon": label.icon, "available": True}
+                for label in sorted(found.values(), key=lambda label: label.name.casefold())
+            ),
+            *(
+                {"id": one, "name": None, "icon": None, "available": False}
+                for one in held
+                if one not in found
+            ),
+        ],
     }
 
 
@@ -352,6 +393,7 @@ def apply_home_resources(
     providers: Set[str],
     assistants: Set[str] = frozenset(),
     speech: Set[str] = frozenset(),
+    labels: Set[str] = frozenset(),
     actor: str,
     at: str,
 ) -> None:
@@ -367,6 +409,7 @@ def apply_home_resources(
         KEY_FALLBACK,
         KEY_WEB_SEARCH,
         KEY_SPEECH,
+        KEY_ASSET_LABELS,
     }:
         raise HomeResourceError(ERR_INVALID)
     section = dict(content.get(SECTION_HOME_RESOURCES) or {})
@@ -397,6 +440,13 @@ def apply_home_resources(
         if not isinstance(changes[KEY_WEB_SEARCH], bool):
             raise HomeResourceError(ERR_INVALID)
         section[KEY_WEB_SEARCH] = changes[KEY_WEB_SEARCH]
+    if KEY_ASSET_LABELS in changes:
+        chosen = changes[KEY_ASSET_LABELS]
+        if not _identifiers(chosen):
+            raise HomeResourceError(ERR_INVALID)
+        if not set(chosen) <= labels | set(held.asset_labels):
+            raise HomeResourceError(ERR_NOT_OFFERED)
+        section[KEY_ASSET_LABELS] = list(chosen)
     content[SECTION_HOME_RESOURCES] = {**section, "changed": {"at": at, "actor": actor}}
 
 
@@ -456,6 +506,7 @@ async def async_save_home_resources(
             allowed=allowed,
             providers=providers,
             assistants=others,
+            labels={label.label_id for label in lr.async_get(hass).async_list_labels()},
             speech=speech,
             actor=user.id,
             at=at,

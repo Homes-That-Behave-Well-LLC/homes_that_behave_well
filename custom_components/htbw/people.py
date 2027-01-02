@@ -31,6 +31,7 @@ from typing import Any
 from homeassistant.auth.models import User
 from homeassistant.core import HomeAssistant, State
 
+from .assets import assets
 from .assist_pin import pin_view
 from .authorization import (
     ATTR_PERSON_ID,
@@ -398,9 +399,10 @@ def _care(
         setups = people_setup(content) if content is not None else {}
         records = relationships(content) if content is not None else []
         eligible = caretaker_eligible_roles(content if content is not None else {})
+        held_assets = assets(content if content is not None else {})
     except ValueError:
         return {"available": False}
-    names = person_names(hass)
+    names = person_names(hass) | {a.asset_id: a.name for a in held_assets.values()}
     held = read_grants(entry)
     in_force = {g.relationship_id: g for g in held or [] if g.active}
 

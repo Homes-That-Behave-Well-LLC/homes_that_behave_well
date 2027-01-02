@@ -1,0 +1,477 @@
+"""Assets on their page: who may see and change them, and their Home Assistant device (DL-322).
+
+**Who.** The **Assets** capability decides, as every capability does (Entire Home > Setup): a
+role that can view sees an Asset with the description for that role; one that can control adds and
+changes them. Administrators always do both. Somebody who isn't known, such as at a wall tablet,
+is Guest, and only where viewing doesn't confirm who asks. What only whoever changes an Asset may
+see, such as its serial number and the other roles' descriptions, is in no other answer.
+
+**Its device** (DL-158). Each Asset has one native device of BehavesWell Core's own, made from its
+permanent identifier, in the Area it belongs to. That device is what Vocabulary offers, so an Asset
+is chosen in a Room as any other integration's device is. The record is the authority: the device
+is brought in line with it on every save and at every start, and only a device made here is ever
+changed or removed. The serial number is not given to it, because anybody may read a device.
+
+**Its labels** are the ones the household chose for new Assets (Entire Home > Setup), put on once,
+when the device is made. Home Assistant has no kind of device for an Asset, so a label is how they
+are found in its lists and used in automations. A new installation starts with one called
+**Asset**, the home's own if it has one by that name. After that an Asset's labels change only when
+somebody changes them, here or in Home Assistant, which keeps them: they are on the device and
+never in the record, and a label never says what is an Asset.
+"""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Mapping
+from datetime import UTC, datetime
+from typing import Any
+
+from homeassistant.auth.models import User
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import area_registry as ar
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import floor_registry as fr
+from homeassistant.helpers import label_registry as lr
+
+from .activity import async_activity_view
+from .assets import (
+    ASSET_ID_PREFIX,
+    CAPABILITY_ASSETS,
+    DETAILS,
+    ERR_INVALID,
+    ERR_NO_ASSET,
+    LEVELS,
+    PRIVATE_DETAILS,
+    REASONS,
+    TYPES,
+    Asset,
+    AssetError,
+    apply_asset,
+    apply_removal,
+    asset_caretakers,
+    assets,
+)
+from .authorization import is_household_user, linked_person_id
+from .change_history import HISTORY_ASSET, SavedBy
+from .const import DOMAIN
+from .function_permissions import (
+    OPERATION_CONTROL,
+    OPERATION_VIEW,
+    OPERATIONS,
+    FunctionOutcome,
+    evaluate_function,
+)
+from .home_resources import KEY_ASSET_LABELS, SECTION_HOME_RESOURCES, home_resources
+from .household_roles import GUEST_ROLE, active_roles
+from .models import HTBWConfigEntry
+from .people import person_names
+from .person_access import is_administrator
+from .person_lifecycle import ACTOR_BEHAVESWELL, async_commit_household, trust_content
+from .person_setup import PersonSetupError, household_content, people_setup
+from .security_levels import BAND_NONE, OWNER_HOME, required_level, split_level
+from .subjects import places_calling
+
+ERR_NOT_ALLOWED = "asset_not_allowed"
+ERR_NOT_SAVED = "not_saved"
+# What an Asset is tagged with until the household chooses otherwise.
+SEED_LABEL, SEED_LABEL_ICON = "Asset", "mdi:archive"
+_LOGGER = logging.getLogger(__name__)
+
+
+def _permits(
+    hass: HomeAssistant,
+    user: User,
+    household: Mapping[str, Any],
+    trust: Mapping[str, Any] | None,
+    operation: str,
+) -> bool:
+    """Whether the user's role may do this with Assets; ``ValueError`` if that can't be read."""
+    if not is_household_user(user):
+        return False
+    if is_administrator(user):
+        return True
+    viewer = linked_person_id(hass, user)
+    decision = evaluate_function(
+        household,
+        trust,
+        {CAPABILITY_ASSETS: OPERATIONS},
+        resolved_person_id=viewer,
+        function=CAPABILITY_ASSETS,
+        operation=operation,
+    )
+    if decision.outcome is not FunctionOutcome.ROLE_PERMITS:
+        return False
+    if viewer is not None:
+        return True
+    # Nobody known: never a change, and only what asks nobody to be known.
+    return operation == OPERATION_VIEW and (
+        split_level(
+            required_level(
+                trust or {},
+                owner=OWNER_HOME,
+                capability=CAPABILITY_ASSETS,
+                resource=CAPABILITY_ASSETS,
+                operation=operation,
+            )
+        )[0]
+        == BAND_NONE
+    )
+
+
+def _role(hass: HomeAssistant, household: Mapping[str, Any], user: User) -> str:
+    person_id = linked_person_id(hass, user)
+    setup = people_setup(household).get(person_id) if person_id is not None else None
+    return setup.effective_role if setup is not None else GUEST_ROLE
+
+
+def _summary(hass: HomeAssistant, asset: Asset) -> dict[str, Any]:
+    area = ar.async_get(hass).async_get_area(asset.area_id) if asset.area_id else None
+    return {
+        "asset_id": asset.asset_id,
+        "name": asset.name,
+        "type": asset.type,
+        "icon": asset.icon,
+        "area_id": asset.area_id,
+        "area": area.name if area else None,
+        "area_missing": asset.area_id is not None and area is None,
+    }
+
+
+def assets_view(hass: HomeAssistant, entry: HTBWConfigEntry, user: User) -> dict[str, Any]:
+    """Every Asset this user may see, by name, and the Areas and Floors they are shown under."""
+    household, trust = household_content(entry), trust_content(entry.runtime_data.stores)
+    try:
+        if household is None:
+            raise ValueError("Not loaded")
+        held = assets(household)
+        can_view = _permits(hass, user, household, trust, OPERATION_VIEW)
+        can_change = _permits(hass, user, household, trust, OPERATION_CONTROL)
+    except ValueError:
+        return {"available": False, "can_view": False, "can_change": False, "assets": []}
+    return {
+        "available": True,
+        "can_view": can_view or can_change,
+        "can_change": can_change,
+        "types": list(TYPES),
+        "areas": _areas(hass),
+        "floors": [
+            {"floor_id": floor.floor_id, "name": floor.name}
+            for floor in fr.async_get(hass).async_list_floors()
+        ],
+        "assets": sorted(
+            (_summary(hass, a) for a in held.values()),
+            key=lambda a: (a["name"].casefold(), a["asset_id"]),
+        )
+        if can_view or can_change
+        else [],
+    }
+
+
+def _areas(hass: HomeAssistant) -> list[dict[str, Any]]:
+    return sorted(
+        (
+            {"area_id": a.id, "name": a.name, "floor_id": a.floor_id}
+            for a in ar.async_get(hass).async_list_areas()
+        ),
+        key=lambda a: str(a["name"]).casefold(),
+    )
+
+
+def _device_name(device: dr.DeviceEntry | dr.ChildDeviceEntry) -> str:
+    return device.name_by_user or device.name or device.id
+
+
+def _attachable(hass: HomeAssistant) -> dict[str, dr.DeviceEntry]:
+    """The devices an Asset may be: another integration's, enabled, and no service."""
+    return {
+        d.id: d
+        for d in dr.async_get(hass).devices
+        if d.disabled_by is None
+        and d.entry_type is not dr.DeviceEntryType.SERVICE
+        and asset_of(d) is None
+    }
+
+
+async def async_asset_view(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, asset_id: str
+) -> dict[str, Any] | None:
+    """One Asset as this user may see it; None if there is none, or not for them."""
+    household, trust = household_content(entry), trust_content(entry.runtime_data.stores)
+    try:
+        if household is None or (asset := assets(household).get(asset_id)) is None:
+            return None
+        can_change = _permits(hass, user, household, trust, OPERATION_CONTROL)
+        if not can_change and not _permits(hass, user, household, trust, OPERATION_VIEW):
+            return None
+        caretakers = asset_caretakers(household, asset_id)
+        role = _role(hass, household, user)
+        called = _called(hass, entry, household, asset_id)
+    except ValueError:
+        return None
+    names = person_names(hass)
+    device = dr.async_get(hass).async_get(asset.device_id) if asset.device_id else None
+    view = _summary(hass, asset) | {
+        "description": asset.description_for(role),
+        "details": {
+            k: asset.details[k]
+            for k in DETAILS
+            if k in asset.details and (can_change or k not in PRIVATE_DETAILS)
+        },
+        "device": None
+        if asset.device_id is None
+        else {
+            "device_id": asset.device_id,
+            "name": _device_name(device) if device else None,
+            "missing": device is None,
+        },
+        # It can tell what is worth most, so a Guest isn't told.
+        "matters": dict(asset.matters)
+        if asset.matters and (can_change or role != GUEST_ROLE)
+        else None,
+        "caretakers": [{"person_id": p, "name": names.get(p)} for p in caretakers],
+        "called": called,
+        "labels": _labels(hass, entry, asset_id),
+        "can_change": can_change,
+    }
+    if can_change:
+        view["edit"] = {
+            "types": list(TYPES),
+            "areas": _areas(hass),
+            "labels": [
+                {"label_id": one.label_id, "name": one.name, "icon": one.icon, "color": one.color}
+                for one in sorted(
+                    lr.async_get(hass).async_list_labels(), key=lambda one: one.name.casefold()
+                )
+            ],
+            "levels": list(LEVELS),
+            "reasons": list(REASONS),
+            "roles": [{"role_id": r.role_id, "name": r.name} for r in active_roles(household)],
+            "descriptions": dict(asset.descriptions),
+            "people": sorted(
+                ({"person_id": p, "name": n} for p, n in names.items()),
+                key=lambda p: p["name"].casefold(),
+            ),
+            "devices": sorted(
+                (
+                    {
+                        "device_id": d.id,
+                        "name": _device_name(d),
+                        "area_id": d.area_id,
+                        # Offered for the details that are still empty; never filled in alone.
+                        "maker": d.manufacturer,
+                        "model": d.model,
+                        "serial_number": d.serial_number,
+                    }
+                    for d in _attachable(hass).values()
+                ),
+                key=lambda d: str(d["name"]).casefold(),
+            ),
+        }
+        view["activity"] = await async_activity_view(
+            hass, entry, user, f"{HISTORY_ASSET}{asset_id}", changes_assets=True
+        )
+    return view
+
+
+def _labels(hass: HomeAssistant, entry: HTBWConfigEntry, asset_id: str) -> list[dict[str, Any]]:
+    """The labels on its device now, by name."""
+    device = _own_device(hass, entry, asset_id)
+    known = lr.async_get(hass)
+    found = [known.async_get_label(one) for one in (device.labels if device else ())]
+    return sorted(
+        (
+            {"label_id": one.label_id, "name": one.name, "icon": one.icon, "color": one.color}
+            for one in found
+            if one is not None
+        ),
+        key=lambda one: str(one["name"]).casefold(),
+    )
+
+
+def _own_device(
+    hass: HomeAssistant, entry: HTBWConfigEntry, asset_id: str
+) -> dr.DeviceEntry | None:
+    return dr.async_get(hass).async_get_device_by_identifier((DOMAIN, asset_id), entry.entry_id)
+
+
+def _called(
+    hass: HomeAssistant, entry: HTBWConfigEntry, household: Mapping[str, Any], asset_id: str
+) -> list[dict[str, Any]]:
+    """What it is called, and where: each Place's words for it, then the home's (place None)."""
+    device = _own_device(hass, entry, asset_id)
+    if device is None:
+        return []
+    return [
+        *({"place": place, "name": name} for place, name in places_calling(hass, entry, device.id)),
+        *(
+            {"place": None, "name": g.name}
+            for g in home_resources(household).vocabulary
+            if device.id in g.resources
+        ),
+    ]
+
+
+async def async_save_asset(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    user: User,
+    asset_id: str | None,
+    changes: Mapping[str, Any],
+) -> str:
+    """Add or change an Asset in one verified write, then bring its device in line.
+
+    ``labels`` in ``changes`` are Home Assistant's, put on its device and not recorded.
+    """
+    at = datetime.now(UTC).isoformat()
+    changes = dict(changes)
+    labels = changes.pop("labels", None)
+    if labels is not None:
+        known = lr.async_get(hass)
+        if not isinstance(labels, list) or not all(
+            isinstance(one, str) and known.async_get_label(one) for one in labels
+        ):
+            raise AssetError(ERR_INVALID)
+        if not changes and asset_id is not None:
+            content = household_content(entry)
+            if content is None:
+                raise AssetError(ERR_NOT_SAVED)
+            _require(hass, entry, user, content)
+            _tag(hass, entry, asset_id, labels)
+            return asset_id
+
+    def _change(content: dict[str, Any]) -> str:
+        _require(hass, entry, user, content)
+        return apply_asset(
+            content,
+            asset_id=asset_id,
+            changes=changes,
+            areas={a.id for a in ar.async_get(hass).async_list_areas()},
+            devices=_attachable(hass),
+            people=person_names(hass),
+            actor=user.id,
+            at=at,
+        )
+
+    saved: str = await _async_commit(hass, entry, _change, SavedBy(user.id, at))
+    if labels is not None:
+        _tag(hass, entry, saved, labels)
+    return saved
+
+
+def _tag(hass: HomeAssistant, entry: HTBWConfigEntry, asset_id: str, labels: list[str]) -> None:
+    if (device := _own_device(hass, entry, asset_id)) is None:
+        raise AssetError(ERR_NO_ASSET)
+    dr.async_get(hass).async_update_device(device.id, labels=set(labels))
+
+
+async def async_remove_asset(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, asset_id: str
+) -> None:
+    """Remove an Asset and its own device. The thing's attached device is never touched."""
+    at = datetime.now(UTC).isoformat()
+
+    def _change(content: dict[str, Any]) -> None:
+        _require(hass, entry, user, content)
+        apply_removal(content, asset_id=asset_id, actor=user.id, at=at)
+
+    await _async_commit(hass, entry, _change, SavedBy(user.id, at))
+
+
+def _require(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, content: Mapping[str, Any]
+) -> None:
+    """Asked inside the write, so access lost while it waited is never used."""
+    if not _permits(
+        hass, user, content, trust_content(entry.runtime_data.stores), OPERATION_CONTROL
+    ):
+        raise AssetError(ERR_NOT_ALLOWED)
+
+
+async def _async_commit(
+    hass: HomeAssistant, entry: HTBWConfigEntry, change: Any, by: SavedBy
+) -> Any:
+    try:
+        outcome = await async_commit_household(hass, entry, change, by=by)
+    except (PersonSetupError, ValueError) as err:
+        raise AssetError(ERR_NOT_SAVED) from err
+    async_sync_asset_devices(hass, entry)
+    return outcome
+
+
+# Its own device -------------------------------------------------------------------------------
+
+
+def asset_of(device: dr.DeviceEntry | dr.ChildDeviceEntry) -> str | None:
+    """The Asset this device stands for, if BehavesWell made it for one."""
+    return next(
+        (
+            identifier[1]
+            for identifier in device.identifiers
+            if identifier[0] == DOMAIN and identifier[1].startswith(ASSET_ID_PREFIX)
+        ),
+        None,
+    )
+
+
+@callback
+def async_sync_asset_devices(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:
+    """Give every Asset its device, in its Area, and remove those of Assets no longer kept.
+
+    Nothing changes while the Assets can't be read.
+    """
+    content = household_content(entry)
+    if content is None:
+        return
+    try:
+        held = assets(content)
+        labels = home_resources(content).asset_labels
+    except ValueError:
+        return
+    registry = dr.async_get(hass)
+    areas = ar.async_get(hass)
+    known = lr.async_get(hass)
+    for asset in held.values():
+        identifier = (DOMAIN, asset.asset_id)
+        made = registry.async_get_device_by_identifier(identifier, entry.entry_id) is None
+        device = registry.async_get_or_create(
+            config_entry_id=entry.entry_id,
+            identifiers={identifier},
+            name=asset.name,
+            manufacturer=asset.details.get("maker"),
+            model=asset.details.get("model"),
+        )
+        area_id = asset.area_id if areas.async_get_area(asset.area_id or "") else None
+        if device.area_id != area_id:
+            registry.async_update_device(device.id, area_id=area_id)
+        if made and (tags := {one for one in labels if known.async_get_label(one)}):
+            registry.async_update_device(device.id, labels=device.labels | tags)
+    for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
+        if (asset_id := asset_of(device)) is not None and asset_id not in held:
+            registry.async_remove_device(device.id)
+
+
+async def async_seed_asset_label(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:
+    """Start the labels for new Assets with one called Asset, once; a later choice is kept.
+
+    The home's own label by that name is used as it is. Without one, it is made. Nothing else
+    that has the label is looked at or changed.
+    """
+    content = household_content(entry)
+    if content is None or KEY_ASSET_LABELS in (content.get(SECTION_HOME_RESOURCES) or {}):
+        return
+    known = lr.async_get(hass)
+    label = known.async_get_label_by_name(SEED_LABEL) or known.async_create(
+        SEED_LABEL, icon=SEED_LABEL_ICON
+    )
+    evidence = {"at": datetime.now(UTC).isoformat(), "actor": ACTOR_BEHAVESWELL}
+
+    def _change(held: dict[str, Any]) -> None:
+        section = held.get(SECTION_HOME_RESOURCES) or {"changed": evidence}
+        held[SECTION_HOME_RESOURCES] = {KEY_ASSET_LABELS: [label.label_id], **section}
+
+    try:
+        await async_commit_household(hass, entry, _change)
+    except PersonSetupError, ValueError:
+        # Tried again at the next start; until then new Assets have no label.
+        _LOGGER.debug("The label for new Assets could not be saved")

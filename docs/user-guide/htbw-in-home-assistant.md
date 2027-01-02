@@ -263,12 +263,12 @@ the integration's page.
 | **Framework** | Opens first. Explains the layers that BehavesWell is organized by. |
 | **People** | Everyone Home Assistant knows as a Person, and Guest. |
 | **Places** | Your Home Assistant Areas. |
-| **Assets** | Arrives in a later update. |
+| **Assets** | What matters in your home: what each thing is, where it belongs and who looks after it. |
 | **Entire Home** | What belongs to the home rather than to one Person or Place. |
 | **Review & Readiness** | Arrives in a later update. |
 | **Help/About** | Version and help. |
 
-People, Places and Entire Home each have two tabs. **Overview** shows what is set up and its current
+People, Places, Assets and Entire Home each have two tabs. **Overview** shows what is set up and its current
 details: its category, what you call it, the device or entity, and its current value. **Setup** is where you
 change it. Both are arranged by the layers of the Framework, in the same order, and each layer opens and closes
 with its **+** or **−**.
@@ -388,6 +388,7 @@ page has both, **Requests** and **Setup and settings** show one kind at a time.
 | Entire Home | Permissions, Confirm who is asking, where a capability belongs, roles, Room Postures, the home's vocabulary and AI source | Administrators |
 | A Place | Room Posture changes; for administrators also its vocabulary, interaction devices, environment readings, merging, and how sure to be who is asking | Anyone who may view its Room Posture |
 | A Place's music | What was started, stopped or moved there by asking BehavesWell, and when music was asked to follow or stay, and followed | Anyone who may see its music. Guests and shared screens don't see who asked |
+| An asset | What was changed about it. Changes of its labels aren't listed | Anyone who can change assets |
 | Guest | Requests from a guest or anybody the home didn't identify, with why it didn't know, and how many there were; what was chosen for Guest | Administrators |
 
 In a Place, only you see your own name on a Room Posture change. Others see that somebody else made it, because a
@@ -609,6 +610,31 @@ Once the home uses **Music & Audio**, an administrator also finds **Music** unde
 - The same choices as on a person's **My Music** card about what is said. They count for guests and whenever the home isn't
   sure who is asking, which can happen to anyone with a short word such as "Resume".
 
+### Assets
+
+An asset is something in your home that matters, such as a piano, a painting or the furnace.
+
+1. An administrator decides who may use them in **Entire Home** > **Setup** > **Capability settings and permissions** >
+   **Assets**. **Can view** sees assets; **Can control** also adds, changes and removes them. Administrators always can on
+   this page, but Assist and voice go by the role alone.
+2. In **Assets**, select **Add Asset**, give it a name and choose the room it belongs to, or **Entire Home** for something
+   that serves the whole home. Then fill in the rest on its **Setup** tab. Everything except the name can stay empty.
+3. In **Places**, add it to the room's vocabulary under the category **Assets** and say what you call it. A word such as "Art"
+   can stand for several. Only the assets that belong to that room are offered there; those of the whole home are offered in
+   **Entire Home**.
+
+- **What people are told** is what the home says to somebody who asks about it. Write one text for each role. A role left
+  empty hears what Guest hears.
+- **Serial number:** shown only to people who can change assets.
+- **Looked after by** records who is responsible. It gives no permissions.
+- **Home Assistant device:** choose one only when the asset is also a device there, such as a washing machine. That device
+  isn't changed.
+- **Labels** are Home Assistant's own. New assets get the ones chosen in **Entire Home** > **Setup** > **Labels for new
+  assets**, which starts with **Asset**. Add others, such as Art, to find assets when you set up a vocabulary.
+- **In Home Assistant**, each asset is a device of BehavesWell Core in its room. Change its name and room in BehavesWell. Use
+  its labels to leave assets out of a device list. It has no entities yet.
+- **Removing** an asset removes everything BehavesWell keeps about it, and its own device.
+
 ### Ask BehavesWell in Assist
 
 BehavesWell Core can be the assistant that answers in Home Assistant's Assist and on your voice devices. It then checks who
@@ -637,6 +663,7 @@ preferred.
 | Ask | For example |
 |---|---|
 | Where something with a tracker is | "Where is my watch?" "Where is the camera bag?" |
+| Your [assets](#assets) | "Tell me about the piano" "Where is the piano?" "What art is in the den?" |
 | What a Place's devices say now | "What's the temperature in the den?" "How is the den?" "How many shades are in the den?" |
 | Its lights, shades and other devices | "Turn on the lights" "Dim the lamps in the den to 30%" "Close the shades" "Set the thermostat to 70" |
 | A Place's Room Posture | "What posture is the den in?" "Set the den to Night" |
@@ -653,7 +680,8 @@ preferred.
 - **Finding things.** It answers with the room now. If it can't tell, it says so, and then where and when it was last seen.
   "My watch" finds *Tom's Watch BLE* as long as only one of your devices fits; otherwise it asks which one.
   Your own devices are found only for you and your caretaker. Something that is on no person, such as a bag or a pet's
-  collar, uses the capability **Things with a tracker** in Entire Home. It never says where a person is.
+  collar, uses the capability **Things with a tracker** in Entire Home. For an asset it says where it belongs, not where it is
+  now. It never says where a person is.
 - **Calendars, mail, news, weather and lists** are the ones set up in **Entire Home** and in your own **Devices and
   services**. "My" means yours if you have one, otherwise the home's. Yours are answered only for you, once you are signed
   in or have typed your PIN, and for your caretaker.
@@ -901,6 +929,7 @@ To use your Voiceprint in everyday requests, see [Recognize voices](#recognize-v
   questions, and one for Guest. BehavesWell Core creates, updates and removes only its own.
 - **One assistant**, `conversation.behaveswell_core`, that you can choose in Assist.
 - **One speech-to-text choice**, `stt.behaveswell_core`, for [recognizing voices](#recognize-voices).
+- **One device for each [asset](#assets)**, without entities.
 - **Repairs** for problems you can fix (see [Troubleshooting](#troubleshooting)).
 - **Diagnostics** you can download from the BehavesWell Core entry. Room, entry, reference, and person
   identifiers are redacted; secrets and biometric material are never included.
@@ -909,8 +938,7 @@ To use your Voiceprint in everyday requests, see [Recognize voices](#recognize-v
   reached it.
 - **External Storage health**, when a location is chosen: whether it is reachable and writable.
 
-Apart from those two, BehavesWell Core creates **no entities of its own, and no devices, actions, triggers or
-conditions**, so there is nothing of its own to put on a dashboard or into an automation yet.
+Apart from these, BehavesWell Core creates **no entities, devices, actions, triggers or conditions of its own**, so there is nothing of its own to put on a dashboard or into an automation yet.
 
 ## How data is updated
 
@@ -969,7 +997,9 @@ The App supports **amd64** and **aarch64** systems only.
   Core 0.26.0 to a Room's vocabulary, a Personal Concierge, or where a capability belongs were not recorded, and some
   other older entries can't say what the value was before. Changes made in Home Assistant itself, including the voice
   settings on the integration's page, are not listed.
-- **Assets** and **Review & Readiness** arrive in later updates.
+- **Assets** has no limits or warnings, care reminders, documents, photos, checking out or pets yet, and can't take over what you
+  keep in Asset Intelligence. Keep using Asset Intelligence for those.
+- **Review & Readiness** arrives in a later update.
 - The App is built on your device; prebuilt images are not published yet.
 - **Create area** and **Update area** are BehavesWell's own dialog, because Home Assistant offers no
   supported way for an integration's panel to open its own. It offers about 150 common icons rather
