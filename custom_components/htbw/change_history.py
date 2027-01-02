@@ -37,6 +37,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import label_registry as lr
 
+from .asset_advice import advice_texts
 from .asset_care import MINUTES, care_view
 from .asset_custody import custody_texts
 from .asset_documents import document_texts
@@ -534,6 +535,8 @@ def _asset(
         (a.profile or {"says": {}})["says"] if a else {} for a in (old, new)
     ]
     result += _mapped("asset_why", *({k: v["text"] for k, v in one.items()} for one in says))
+    advice: list[Mapping[str, Any]] = [a.advice if a else {} for a in (old, new)]
+    result += _mapped("asset_advice", *map(advice_texts, advice))
     worth: list[Mapping[str, Any] | None] = [a.worth if a else None for a in (old, new)]
     result += _mapped("asset_worth", *map(about_texts, worth))
     result += _mapped("asset_value", *map(value_texts, worth))

@@ -39,11 +39,39 @@ export async function smallCopy(file) {
 
 export const photosOf = (draft) => draft?.[PHOTOS] || [];
 
+// The chosen photos as they are shown in the list. A file keeps its address while it is chosen.
+const previews = new Map();
+
+function previewOf(file) {
+  if (!previews.has(file)) {
+    let url = null;
+    try {
+      url = /\.(jpe?g|png|webp|gif)$/i.test(file.name) ? URL.createObjectURL(file) : null;
+    } catch {
+      // It is listed by its name.
+    }
+    previews.set(file, url);
+  }
+  return previews.get(file);
+}
+
+export function releasePreviews(draft) {
+  const chosen = new Set(photosOf(draft).map(({ file }) => file));
+  for (const [file, url] of previews) {
+    if (!chosen.has(file)) {
+      if (url) URL.revokeObjectURL(url);
+      previews.delete(file);
+    }
+  }
+}
+
+const previewShown = (file) => (previewOf(file) ? html`<img class="photo-preview" src="${previewOf(file)}" alt="">` : "");
+
 function photoFields(draft, storage, off) {
   const photos = photosOf(draft);
   const id = domId(PHOTOS);
   const choose = photos.length < PHOTOS_MAX ? html`<div class="field-row asset-field"><label for="${id}">${R.photos.add}</label><input type="file" multiple id="${id}" accept="image/*" data-asset-papers="photos" aria-describedby="${id}-help"${off}></div>` : "";
-  const rows = photos.map(({ file }, index) => html`<li class="document-head"><span>${R.photos.chosen(file.name)}</span> <button type="button" class="button plain" data-action="asset-paper-drop" data-form="photos" data-index="${index}" aria-label="${R.photos.dropLabel(file.name)}"${off}>${T.drop}</button></li>`);
+  const rows = photos.map(({ file }, index) => html`<li class="document-head photo-row"><span class="photo-chosen">${previewShown(file)}<span>${R.photos.chosen(file.name)}</span></span> <button type="button" class="button plain" data-action="asset-paper-drop" data-form="photos" data-index="${index}" aria-label="${R.photos.dropLabel(file.name)}"${off}>${T.drop}</button></li>`);
   return html`${choose}<p class="subject-meta" id="${id}-help">${R.photos.help} ${storage ? R.photos.kept : R.photos.notKept}</p>${rows.length ? html`<ul class="references plain">${rows}</ul>` : ""}`;
 }
 

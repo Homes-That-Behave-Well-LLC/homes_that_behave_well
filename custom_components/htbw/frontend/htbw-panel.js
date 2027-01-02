@@ -23,6 +23,7 @@ import {
   researchAsset,
   saveAsset,
   uploadFile,
+  declineAdvice,
   documentAddress,
   documentPicture,
   savePin,
@@ -83,7 +84,8 @@ import { proposalDraft, proposalMarks, proposalText } from "./asset-profile.js";
 import { custodyDraft } from "./asset-custody.js";
 import { FILE_MAX, PAPER_FORMS, documentDraft, fileTitle, papersWith } from "./asset-docs.js";
 import { dutyDraft, visitSent } from "./asset-duty.js";
-import { answersOf, hasReplies, photosOf, researchSaid, researchable, smallCopy, suggestionsWith } from "./asset-photo.js";
+import { adviceOf } from "./asset-advice.js";
+import { answersOf, hasReplies, photosOf, releasePreviews, researchSaid, researchable, smallCopy, suggestionsWith } from "./asset-photo.js";
 import { insuranceCsv } from "./asset-worth.js";
 import {
   assetRows,
@@ -93,6 +95,7 @@ import {
   assetPath,
   assetReady,
   assetsKey,
+  domId,
   draftWithout,
   ASSET_COLUMNS,
   ASSET_LIST,
@@ -407,6 +410,10 @@ section.floor h2 { margin-top: 16px; }
 }
 .place-card:hover { background: var(--secondary-background-color); }
 .guest-card { border-style: dashed; background: transparent; }
+.photo-chosen { display: flex; align-items: center; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
+.photo-preview { width: 72px; height: 72px; flex: none; border-radius: 8px; object-fit: cover; }
+.home-advice { margin: 0 0 16px; padding: 12px 16px; border: 1px solid var(--divider-color); border-radius: 12px; background: var(--card-background-color); }
+.home-advice > summary { cursor: pointer; font-weight: 500; }
 .asset-picture { margin: 0 0 12px; }
 .asset-picture img { display: block; max-width: 100%; max-height: 360px; border-radius: 8px; object-fit: contain; }
 .title-row .person-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex: none; }
@@ -862,6 +869,7 @@ const DROPPED = {
   visit: STRINGS.assets.duties.confirmDropVisit,
   document: STRINGS.assets.documents.confirmDrop,
   custody: STRINGS.assets.custody.confirmDrop,
+  advice: STRINGS.assets.advice.confirmDrop,
 };
 
 class HtbwPanel extends HTMLElement {
@@ -1881,6 +1889,7 @@ class HtbwPanel extends HTMLElement {
       picture: this._picture ?? null,
       making: this._making,
       assetList: this._assetList,
+      homeAdvice: this._homeAdvice ?? null,
       research: this._research?.key === this._data.key ? this._research : null,
       proposal: this._proposal?.key === this._data.key ? this._proposal : null,
       ideas: this._ideas?.key === this._data.key ? this._ideas : null,
@@ -1916,6 +1925,7 @@ class HtbwPanel extends HTMLElement {
     this._syncEntityIcons();
     this._syncLive();
     this._syncPicture();
+    releasePreviews(this._assetState()?.draft);
     if (focusMain) {
       const mainHeading = this.shadowRoot.getElementById("main-heading");
       if (mainHeading) {
@@ -3116,6 +3126,27 @@ class HtbwPanel extends HTMLElement {
         }
         break;
       }
+      case "asset-advice-keep": {
+        const { purpose, name } = action.dataset;
+        const line = purpose ? this._proposal?.lines?.find((one) => one.purpose === purpose) : this._proposal?.others?.find((one) => one.name === name);
+        if (line) {
+          this._changeAsset({ advice: adviceOf(line) }, "advice");
+        }
+        break;
+      }
+      case "asset-advice-use": {
+        const one = this._currentAsset()?.advice.find((held) => held.key === action.dataset.key);
+        if (one?.limit && !this._assetState()?.pending) {
+          this._draftAsset(proposalDraft({ purpose: one.key, why: one.text, source: one.source, limit: one.limit }));
+          this._render();
+          this._focusQuietly(`#${domId(`low:${one.key}`)}`, "#main-heading");
+        }
+        break;
+      }
+      case "asset-advice-decline":
+      case "asset-advice-want":
+        this._declineAdvice(action.dataset.key, action.dataset.action === "asset-advice-decline");
+        break;
       case "asset-challenge": {
         const { purpose } = action.dataset;
         const open = this._proposal?.open !== purpose;
@@ -3351,7 +3382,7 @@ class HtbwPanel extends HTMLElement {
     this._render();
     try {
       const challenge = doubted ? { purpose, objection: held.objection.trim(), said: proposalText(doubted) } : null;
-      const { lines, rest = [], unsure = [] } = await proposeProfile(this._hass, asset.asset_id, challenge);
+      const { lines, others = [], rest = [], unsure = [] } = await proposeProfile(this._hass, asset.asset_id, challenge);
       if (!doubted) {
         let marked = [];
         if (this._data.key === key) {
@@ -3361,7 +3392,7 @@ class HtbwPanel extends HTMLElement {
             this._draftAsset(marks.draft);
           }
         }
-        done({ lines, rest, unsure, marked }, "[data-asset-proposal]");
+        done({ lines, others, rest, unsure, marked }, "[data-asset-proposal]");
       } else if (lines.length) {
         done({ ...held, open: null, objection: "", looked: purpose, lines: held.lines.map((one) => (one.purpose === purpose ? lines[0] : one)) }, `[data-asset-proposed="${purpose}"]`);
       } else {
@@ -3458,6 +3489,30 @@ class HtbwPanel extends HTMLElement {
   }
 
   // After water: only somebody saying so ends it (DL-331).
+  async _declineAdvice(measure, declined) {
+    const { key } = this._data;
+    if (this._homeAdvice?.pending) {
+      return;
+    }
+    this._homeAdvice = { pending: true };
+    this._render();
+    let focus = `[data-home-advice="${measure}"]`;
+    try {
+      const data = await declineAdvice(this._hass, measure, declined);
+      this._homeAdvice = null;
+      if (this._data.key === key) {
+        this._data = { key, state: { ...this._data.state, status: "ready", data } };
+      }
+    } catch (err) {
+      this._homeAdvice = { error: err?.code ?? "unknown" };
+      focus = "[data-home-advice-error]";
+    }
+    if (this._data.key === key) {
+      this._render();
+      this._focusQuietly(focus, "#main-heading");
+    }
+  }
+
   async _checkedAsset() {
     const { key } = this._data;
     const asset = this._currentAsset();

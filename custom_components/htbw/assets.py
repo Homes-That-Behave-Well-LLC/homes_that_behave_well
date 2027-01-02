@@ -12,6 +12,7 @@ painting. Home Assistant may have no device for it, one, or several. It is kept 
         "details": {"<one of DETAILS>": "<text>"},
         "limits": {"<reading>": {"low", "high", "unit", ...} or {"applies": False}},
         "profile": <its care profile, asset_profile.py> | null,
+        "advice": {<what nothing measures yet, asset_advice.py>},
         "duties": <the care it needs regularly and each time it was given, asset_duty.py>,
         "worth": <what was paid and what it was worth, asset_worth.py> | null,
         "icon": "mdi:<name>" | null,
@@ -43,6 +44,7 @@ from datetime import datetime
 from types import MappingProxyType
 from typing import Any
 
+from .asset_advice import advice_kept, advice_settled, advice_valid
 from .asset_custody import checked_in, checked_out, custody_dropped, custody_valid
 from .asset_documents import (
     CUSTODY,
@@ -144,6 +146,7 @@ _FIELDS = {
     "placement",
     "limits",
     "profile",
+    "advice",
     "worth",
     "duties",
     "documents",
@@ -156,7 +159,17 @@ _FIELDS = {
     "changed",
 }
 # Added since the first Assets: an older record has none.
-_LATER = {"limits", "placement", "tracker_id", "profile", "worth", "duties", "documents", "custody"}
+_LATER = {
+    "limits",
+    "placement",
+    "tracker_id",
+    "profile",
+    "advice",
+    "worth",
+    "duties",
+    "documents",
+    "custody",
+}
 _DUTY_CHANGES = {"duty", "drop_duty", "visit", "drop_visit"}
 _DOCUMENT_CHANGES = {"document", "drop_document", "papers"}
 PHOTOS = "photos"  # the papers that are photos of the Asset itself (DL-339)
@@ -165,6 +178,7 @@ _CHANGES = (_FIELDS - {"created", "changed", "duties", "documents"}) | {
     "caretakers",
     "value",
     "drop_value",
+    "drop_advice",
     *_DUTY_CHANGES,
     *_DOCUMENT_CHANGES,
     *_CUSTODY_CHANGES,
@@ -212,6 +226,7 @@ class Asset:
     placement: Mapping[str, str]
     limits: Mapping[str, Mapping[str, Any]]
     profile: Mapping[str, Any] | None
+    advice: Mapping[str, Any]
     worth: Mapping[str, Any] | None
     duties: Mapping[str, Any]
     documents: Mapping[str, Any]
@@ -288,6 +303,7 @@ def assets(content: Mapping[str, Any]) -> dict[str, Asset]:
             or set(raw) | _LATER != _FIELDS
             or not limits_valid(raw.get("limits", {}))
             or not profile_valid(raw.get("profile"))
+            or not advice_valid(raw.get("advice", {}))
             or not worth_valid(raw.get("worth"))
             or not duties_valid(raw.get("duties", {}))
             or not documents_valid(raw.get("documents", {}))
@@ -317,6 +333,7 @@ def assets(content: Mapping[str, Any]) -> dict[str, Asset]:
             dict(raw.get("placement", {})),
             dict(raw.get("limits", {})),
             raw.get("profile"),
+            raw.get("advice", {}),
             raw.get("worth"),
             raw.get("duties", {}),
             raw.get("documents", {}),
@@ -385,6 +402,19 @@ def _profile(record: Mapping[str, Any], changes: Any, actor: str, at: str) -> di
     if not says:
         return None
     return {"says": says, "reviewed": {"at": at, "actor": actor}, "basis": basis_of(record)}
+
+
+def _advice(held: Mapping[str, Any], changes: Mapping[str, Any], at: str) -> dict[str, Any]:
+    """One recommendation kept, or one taken away."""
+    try:
+        if "advice" in changes:
+            held = advice_kept(held, changes["advice"], at)
+    except ValueError as err:
+        raise AssetError(ERR_INVALID) from err
+    gone = changes.get("drop_advice")
+    if gone is not None and gone not in held:
+        raise AssetError(ERR_INVALID)
+    return {key: one for key, one in held.items() if key != gone}
 
 
 def _worth(held: Mapping[str, Any] | None, changes: Mapping[str, Any], currency: str) -> Any:
@@ -606,6 +636,7 @@ def apply_asset(
             "placement": {},
             "limits": {},
             "profile": None,
+            "advice": {},
             "worth": None,
             "duties": {},
             "documents": {},
@@ -650,6 +681,9 @@ def apply_asset(
         record["placement"] = placed
     if "limits" in changes:
         record["limits"] = _limits(record.get("limits", {}), changes["limits"])
+        record["advice"] = advice_settled(record.get("advice", {}), record["limits"])
+    if not {"advice", "drop_advice"}.isdisjoint(changes):
+        record["advice"] = _advice(record.get("advice", {}), changes, at)
     if not {"worth", "value", "drop_value"}.isdisjoint(changes):
         record["worth"] = _worth(record.get("worth"), changes, currency)
     before = dict(record)
@@ -675,6 +709,21 @@ def apply_asset(
     if "caretakers" in changes:
         _apply_caretakers(content, asset_id, changes["caretakers"], people, actor, at)
     return asset_id
+
+
+def apply_declined(content: dict[str, Any], *, key: str, declined: bool) -> None:
+    """Say for every Asset that a recommended measure isn't for this household, or is after all."""
+    section = dict(content.get(SECTION_ASSETS, {}))
+    found = [asset_id for asset_id, asset in assets(content).items() if key in asset.advice]
+    if not found:
+        raise AssetError(ERR_INVALID)
+    for asset_id in found:
+        advice = section[asset_id]["advice"]
+        section[asset_id] = {
+            **section[asset_id],
+            "advice": {**advice, key: {**advice[key], "declined": declined}},
+        }
+    content[SECTION_ASSETS] = section
 
 
 def apply_removal(content: dict[str, Any], *, asset_id: str, actor: str, at: str) -> None:

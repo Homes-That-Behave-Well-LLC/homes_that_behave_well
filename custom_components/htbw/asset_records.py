@@ -37,6 +37,7 @@ from homeassistant.helpers import label_registry as lr
 from homeassistant.util import dt as dt_util
 
 from .activity import async_activity_view
+from .asset_advice import advice_view
 from .asset_care import care_view
 from .asset_custody import custody_view
 from .asset_documents import PAPERS_MAX, belongings, documents_seen, documents_view
@@ -53,6 +54,7 @@ from .asset_limits import (
     number,
     standing,
 )
+from .asset_measures import home_advice, measured
 from .asset_profile import basis_of, since_review
 from .asset_status import AssetWatch, status_view
 from .asset_trackers import free_trackers, tracker_choices, tracker_view
@@ -74,6 +76,7 @@ from .assets import (
     Asset,
     AssetError,
     apply_asset,
+    apply_declined,
     apply_removal,
     asset_caretakers,
     assets,
@@ -214,6 +217,7 @@ def assets_view(hass: HomeAssistant, entry: HTBWConfigEntry, user: User) -> dict
         )
         if can_view or can_change
         else [],
+        "advice": home_advice(hass, entry, held) if can_change else [],
     }
 
 
@@ -316,6 +320,7 @@ async def async_asset_view(
         role = _role(hass, household, user)
         called = _called(hass, entry, household, asset_id)
         readings = _readings(hass, entry, user, household, trust, asset.area_id)
+        here = measured(hass, entry, asset.area_id)
     except ValueError:
         return None
     names = person_names(hass)
@@ -339,6 +344,7 @@ async def async_asset_view(
         "limits": _limits(asset, readings),
         "status": status_view(entry, asset_id),
         "profile": _profile(hass, household, asset_id, can_change=can_change),
+        "advice": advice_view(asset.advice, here),
         "duties": duties_view(asset.duties, dt_util.now().date(), full=can_change),
         "custody": custody_view(asset.custody, dt_util.now().date(), full=can_change),
         "documents": documents_view(
@@ -378,6 +384,8 @@ async def async_asset_view(
             # What a reading counts for where its limit doesn't say (DL-331).
             "care": care_view(home_resources(household).asset_care),
             "trackers": tracker_choices(hass, household, asset_id),
+            # What its place has a source for: the rest can only be taken under advisement.
+            "here": sorted(here),
             # Every reading there can be a limit for, in the unit to write it in.
             "readings": [
                 {
@@ -739,6 +747,19 @@ def _tag(hass: HomeAssistant, entry: HTBWConfigEntry, asset_id: str, labels: lis
     if (device := _own_device(hass, entry, asset_id)) is None:
         raise AssetError(ERR_NO_ASSET)
     dr.async_get(hass).async_update_device(device.id, labels=set(labels))
+
+
+async def async_decline_advice(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, key: str, *, declined: bool
+) -> None:
+    """Whether the household wants a recommended measure, for every Asset it was kept for."""
+
+    def _change(content: dict[str, Any]) -> None:
+        _require(hass, entry, user, content)
+        apply_declined(content, key=key, declined=declined)
+
+    at = datetime.now(UTC).isoformat()
+    await _async_commit(hass, entry, _change, SavedBy(user.id, at))
 
 
 async def async_remove_asset(

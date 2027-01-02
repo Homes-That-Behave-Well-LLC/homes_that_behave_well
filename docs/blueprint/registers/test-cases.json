@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 2084,
-  "cited": 370,
-  "file_level_only": 1714
+  "cases": 2091,
+  "cited": 373,
+  "file_level_only": 1718
  },
  "entries": [
   {
@@ -175,6 +175,89 @@
    "owner_acceptance": "not recorded",
    "requirements": [
     "BW-REQ-2528"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_asset_advice.py::test_only_well_formed_advice_is_kept",
+   "file": "tests/components/htbw/test_asset_advice.py",
+   "runner": "pytest",
+   "behaviour": "test_only_well_formed_advice_is_kept",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_asset_advice.py::test_advice_is_kept_by_a_person_and_changes_no_status",
+   "file": "tests/components/htbw/test_asset_advice.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2740: kept with its source and reason, and never a limit that nothing measures.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2740"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_asset_advice.py::test_the_home_sees_what_would_help_most",
+   "file": "tests/components/htbw/test_asset_advice.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2741 and BW-REQ-2742: one list for the home, and what a place measures isn't in it.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2741",
+    "BW-REQ-2742"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_asset_advice.py::test_research_may_name_something_that_was_not_asked_about",
+   "file": "tests/components/htbw/test_asset_advice.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2740: another measure is only named, and only with a reason.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2740"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -33964,6 +34047,69 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/assets.test.mjs::what nothing in its place measures is kept as advice, and used once it is measured (DL-342)",
+   "file": "tests/frontend/assets.test.mjs",
+   "runner": "node:test",
+   "behaviour": "what nothing in its place measures is kept as advice, and used once it is measured (DL-342)",
+   "cites": [
+    "DL-342"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/assets.test.mjs::the list tells which sensors would help the most assets, and one can be declined (DL-342)",
+   "file": "tests/frontend/assets.test.mjs",
+   "runner": "node:test",
+   "behaviour": "the list tells which sensors would help the most assets, and one can be declined (DL-342)",
+   "cites": [
+    "DL-342"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/assets.test.mjs::a chosen photo is shown in the list, and one a browser can't show by its name (DL-342)",
+   "file": "tests/frontend/assets.test.mjs",
+   "runner": "node:test",
+   "behaviour": "a chosen photo is shown in the list, and one a browser can't show by its name (DL-342)",
+   "cites": [
+    "DL-342"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/assist.test.mjs::both top bars offer Assist once, named for everyone",
    "file": "tests/frontend/assist.test.mjs",
    "runner": "node:test",
@@ -45212,8 +45358,8 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 516,
-  "UNRESOLVED": 921,
+  "REQUIREMENT": 519,
+  "UNRESOLVED": 925,
   "FEATURE-LEVEL ONLY": 647
  }
 }

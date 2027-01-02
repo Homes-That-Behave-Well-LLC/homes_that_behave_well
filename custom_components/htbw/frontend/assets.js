@@ -3,6 +3,7 @@
 // input to escaped markup. What a viewer may not have is never in the view, so nothing here hides
 // anything; whoever can't change an Asset gets no Setup to fill in.
 
+import { adviceOverviewCard, adviceSetupCard, homeAdvice, notMeasured } from "./asset-advice.js";
 import { activityColumn } from "./activity.js";
 import { lineShown, profileOverviewCard, profileSetupCard, whyField, whyShown } from "./asset-profile.js";
 import { custodyDiffers, custodyOverviewCard, custodySetupCard } from "./asset-custody.js";
@@ -330,7 +331,7 @@ function notReady(state) {
   return state.data.can_view ? null : html`<p class="notice" data-assets-not-permitted>${T.notPermitted}</p>`;
 }
 
-export function renderAssetsList(state, shown = ASSET_LIST) {
+export function renderAssetsList(state, shown = ASSET_LIST, advice = null) {
   const waiting = notReady(state);
   const view = state.data;
   const title = html`<div class="title-row">${subjectIcon("assets", 32)}<h1 id="main-heading" tabindex="-1">${STRINGS.destinations.assets}</h1>${waiting ? "" : addButton(view, view.assets.find((a) => a.area_id === shown.place && !a.area_missing)?.area_id ?? "")}</div>
@@ -342,7 +343,7 @@ export function renderAssetsList(state, shown = ASSET_LIST) {
     return html`${title}<p class="notice">${T.empty}${view.can_change ? ` ${T.emptyAdd}` : ""}</p>`;
   }
   const rows = listed(view);
-  return html`${title}<div class="list-page"><div class="list-filters" role="group" aria-label="${T.filters}"><label class="list-filter" for="asset-search"><span>${T.search}</span><input type="search" id="asset-search" autocomplete="off" data-assets-query aria-controls="asset-results" value="${shown.query}"></label>${FILTERS.map((key) => filterField(rows, shown, key))}<label class="list-filter sort-by" for="asset-sort-by"><span>${T.sortBy}</span><select id="asset-sort-by" data-assets-sort>${ASSET_COLUMNS.map((column) => option(column, T.columns[column], shown.sort))}</select></label></div>
+  return html`${title}${homeAdvice(view, advice)}<div class="list-page"><div class="list-filters" role="group" aria-label="${T.filters}"><label class="list-filter" for="asset-search"><span>${T.search}</span><input type="search" id="asset-search" autocomplete="off" data-assets-query aria-controls="asset-results" value="${shown.query}"></label>${FILTERS.map((key) => filterField(rows, shown, key))}<label class="list-filter sort-by" for="asset-sort-by"><span>${T.sortBy}</span><select id="asset-sort-by" data-assets-sort>${ASSET_COLUMNS.map((column) => option(column, T.columns[column], shown.sort))}</select></label></div>
 <div id="asset-results">${renderAssetResults(view, shown)}</div></div>`;
 }
 
@@ -487,7 +488,7 @@ function statusCard(asset, edit) {
   const water = asset.water ? html`<dl class="setup-rows">${statusRow(L.water, text(new Date(asset.water.at).toLocaleString()))}${statusRow("", text(waiting ? L.waterWaiting : L.waterChecked(new Date(asset.water.checked.at).toLocaleString(), asset.water.checked.name)))}</dl>` : "";
   const button = waiting && asset.can_change ? html`<p class="subject-meta">${L.checkHelp}</p><p class="care-actions"><button type="button" class="button accent" data-action="asset-checked"${edit?.pending ? html` disabled` : ""}>${L.checked}</button></p>` : "";
   const strained = found?.reasons.some((r) => r.strain && r.why !== "water");
-  return overviewCard("asset-status-title", T.cards.status, L.intro, html`<p data-asset-status-now>${statusPill(statusOf(asset))}</p>${asset.custody.away ? html`<p class="subject-meta">${T.custody.statusNote}</p>` : ""}${body}${strained ? html`<p class="subject-meta">${L.strainHelp}</p>` : ""}${water}${outcome(edit, "checked")}${button}`);
+  return overviewCard("asset-status-title", T.cards.status, L.intro, html`<p data-asset-status-now>${statusPill(statusOf(asset))}</p>${asset.custody.away ? html`<p class="subject-meta">${T.custody.statusNote}</p>` : ""}${body}${notMeasured(asset)}${strained ? html`<p class="subject-meta">${L.strainHelp}</p>` : ""}${water}${outcome(edit, "checked")}${button}`);
 }
 
 export function renderAssetOverview(state, { live = null, overview = null, edit = null, picture = null, collapsed = new Set() } = {}) {
@@ -506,7 +507,7 @@ export function renderAssetOverview(state, { live = null, overview = null, edit 
   const area = asset.area_id && !asset.area_missing ? html`<a href="${placePath(asset.area_id)}" data-nav>${asset.area}</a>` : text(belongsTo(asset));
   const parts = {
     concierge: overviewCard("asset-told-title", C.told, "", html`${pictureShown(asset, picture)}${descriptionsShown(asset)}`, link(C.told)),
-    stewardship: html`${statusCard(asset, edit)}${profileOverviewCard(asset, link(C.profile))}${dutyOverviewCard(asset, link(C.duty))}${documentOverviewCard(asset, link(C.document), edit)}${custodyOverviewCard(asset, link(C.custody))}${rowsCard("asset-matters-title", C.matters, [...matters, ...caretakers], link(C.matters))}${rowsCard("asset-limits-title", C.limits, limitsShown(asset), link(C.limits), asset.placement.sealed === "yes" ? T.sealedNote : "")}`,
+    stewardship: html`${statusCard(asset, edit)}${profileOverviewCard(asset, link(C.profile))}${adviceOverviewCard(asset, link(C.advice))}${dutyOverviewCard(asset, link(C.duty))}${documentOverviewCard(asset, link(C.document), edit)}${custodyOverviewCard(asset, link(C.custody))}${rowsCard("asset-matters-title", C.matters, [...matters, ...caretakers], link(C.matters))}${rowsCard("asset-limits-title", C.limits, limitsShown(asset), link(C.limits), asset.placement.sealed === "yes" ? T.sealedNote : "")}`,
     truth: html`${rowsCard("asset-where-title", T.whereNow, whereShown(asset), link(C.about))}${rowsCard("asset-details-title", C.details, Object.entries(asset.details).filter(([key]) => key !== "placement").map(([key, value]) => statusRow(T.details[key] ?? key, text(value))), link(C.details))}${worthOverviewCard(asset, link(C.worth))}`,
     foundation: html`${rowsCard("asset-place-title", C.place, placeRows(asset, area), link(C.place))}${rowsCard(
       "asset-about-title",
@@ -796,7 +797,7 @@ export function renderAssetSetup(state, { isAdmin = false, edit = null, making =
   const remove = overviewCard("asset-remove-title", T.cards.remove, T.removeIntro, html`${outcome(edit, "remove")}<p class="care-actions"><button type="button" class="button plain danger" data-action="asset-remove"${off}>${T.remove}</button></p>`);
   const parts = {
     concierge: descriptionsCard(asset, edit, off),
-    stewardship: html`${mattersCard(asset, edit, off)}${profileSetupCard(asset, edit, proposal)}${limitsCard(asset, edit, off)}${dutySetupCard(asset, edit, off, ideas)}${documentSetupCard(asset, edit, off)}${custodySetupCard(asset, edit, off)}`,
+    stewardship: html`${mattersCard(asset, edit, off)}${profileSetupCard(asset, edit, proposal)}${adviceSetupCard(asset, edit, off)}${limitsCard(asset, edit, off)}${dutySetupCard(asset, edit, off, ideas)}${documentSetupCard(asset, edit, off)}${custodySetupCard(asset, edit, off)}`,
     truth: html`${detailsCard(asset, edit, off)}${worthSetupCard(asset, edit, off)}${researchCard(asset, edit, research, off)}`,
     foundation: html`${placeCard(asset, edit, off)}${aboutCard(asset, edit, off, isAdmin, making)}${remove}`,
   };

@@ -2152,6 +2152,8 @@ bringing the total to 186: `../models/communication.md` and
 
 **Revised 2027-01-01 (an Asset's status and At Risk, DL-331; Issues #222 and #220).** No new Markdown file. `decision-ledger.md` records DL-331 and the decided parts of OD-98; `../contracts/stewardship-contract.md`, `../contracts/foundation-contract.md` (AC-04, AC-11), `../user-guide/htbw-in-home-assistant.md`, `../blueprint/asset-intelligence-migration.md` and `README.md` follow. `../blueprint/release-1-implementation-baseline.md` is version 1.31.0.
 
+**Revised 2027-01-02 (recommended sensors for Assets, DL-342; Issue #222).** No new Markdown file. `decision-ledger.md` records DL-342; `../contracts/stewardship-contract.md`, `../blueprint/asset-intelligence-migration.md` and `../user-guide/htbw-in-home-assistant.md` follow. `../blueprint/release-1-implementation-baseline.md` is version 1.42.0.
+
 **Revised 2027-01-02 (an Asset's picture with its descriptions, DL-341; Issue #222).** No new Markdown file. `decision-ledger.md` records DL-341; `../contracts/stewardship-contract.md` and `../user-guide/htbw-in-home-assistant.md` follow. `../blueprint/release-1-implementation-baseline.md` is version 1.41.0.
 
 **Revised 2027-01-02 (questions about an Asset and a care profile for every measure, DL-340; Issue #222).** No new Markdown file. `decision-ledger.md` records DL-340; `../contracts/stewardship-contract.md` and `../user-guide/htbw-in-home-assistant.md` follow. `../blueprint/release-1-implementation-baseline.md` is version 1.40.0.

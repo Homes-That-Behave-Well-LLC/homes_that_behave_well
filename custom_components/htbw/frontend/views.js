@@ -240,7 +240,7 @@ function renderAssets(route, appState, context) {
     return renderAssetNew(data, edit, context.research ?? null);
   }
   if (!isAssetSubject(route.subjectId)) {
-    return renderAssetsList(data, context.assetList ?? undefined);
+    return renderAssetsList(data, context.assetList ?? undefined, context.homeAdvice ?? null);
   }
   const collapsed = context.collapsed ?? new Set();
   const content =

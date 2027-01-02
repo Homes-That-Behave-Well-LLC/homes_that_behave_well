@@ -98,6 +98,12 @@ Asset label (DL-150) → Asset-derived Entities; Attached Device and Attached Tr
 | `rooms[].human_health_profile`, `human_health` | **Not adopted as authority** | Conflicts with DL-61 (no clinical thresholds); may seed Person Environmental Requirement proposals only with explicit acceptance (GAP-11) |
 | `system_defaults`, `label_profiles` | Proposals | Never silent |
 
+**Research after adoption (DL-342):** an adopted Asset is a normal Asset Record, so **Research this** and
+**Suggest a care profile** work on it at once. They start from the details that were taken over and add to
+them: nothing taken over is replaced unless a person chooses it. An Asset without a maker, model or
+materials needs a photo or something typed about it first. Limits taken over for something its place
+doesn't measure are proposed as advice, not as limits.
+
 **Native entity and device mapping:** new Core Device per Asset with identifiers `(htbw, asset_id)`;
 new entity `unique_id`s under the `htbw` domain. **Entity IDs change** (#222 item 2); the adoption
 report lists every old → new entity ID so the household can update automations (DL-52). **Icon

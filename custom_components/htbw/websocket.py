@@ -39,6 +39,7 @@ from .asset_records import (
     assets_view,
     async_asset_checked,
     async_asset_view,
+    async_decline_advice,
     async_remove_asset,
     async_save_asset,
     insurance_rows,
@@ -239,6 +240,7 @@ COMMAND_ASSETS_REMOVE = "htbw/assets/remove"
 COMMAND_ASSETS_RESEARCH = "htbw/assets/research"
 COMMAND_ASSETS_CHECKED = "htbw/assets/checked"
 COMMAND_ASSETS_PROFILE = "htbw/assets/profile"
+COMMAND_ASSETS_ADVICE = "htbw/assets/advice"
 COMMAND_ASSETS_INSURANCE = "htbw/assets/insurance"
 COMMAND_ASSETS_DUTIES = "htbw/assets/duties"
 COMMAND_PLACE_POSTURES_SETUP = "htbw/places/postures/setup"
@@ -325,6 +327,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_assets_insurance,
         ws_assets_duties,
         ws_assets_checked,
+        ws_assets_advice,
         ws_room_presence_subscribe,
         ws_follow_stop,
         ws_place_presence_subscribe,
@@ -2067,6 +2070,32 @@ async def ws_assets_removal(
         return
     try:
         await async_remove_asset(hass, entry, connection.user, msg["asset_id"])
+    except AssetError as err:
+        connection.send_error(msg["id"], err.code, "This change is not available")
+        return
+    connection.send_result(msg["id"], _assets_page(hass, entry, connection.user))
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_ASSETS_ADVICE,
+        probatio.Required("key"): str,
+        probatio.Required("declined"): bool,
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.async_response
+async def ws_assets_advice(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Whether a recommended measure is for this household; returns the list again (DL-342)."""
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    try:
+        await async_decline_advice(
+            hass, entry, connection.user, msg["key"], declined=msg["declined"]
+        )
     except AssetError as err:
         connection.send_error(msg["id"], err.code, "This change is not available")
         return

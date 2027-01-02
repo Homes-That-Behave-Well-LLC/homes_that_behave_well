@@ -267,6 +267,9 @@ They are not collapsed.
 - A measure may be marked as not applicable without a person's choice only in the unsaved input after a proposal, never over what a
   person said, and never for water (DL-340).
 - A picture of an Asset may be shown with its descriptions only to somebody who may open that document (DL-341).
+- What research recommends measuring for an Asset, and nothing in its place measures, may be kept on that Asset by a person with its reason and source; it must never become a limit while nothing measures it (DL-342).
+- Recommended measures must be shown together for the whole home with the Assets each would help, only to people who may change Assets (DL-342).
+- A measure that an Asset's place has a source for must not be listed as a recommended sensor for that Asset (DL-342).
 - What an AI suggests about an Asset must never be saved unless a person who may change Assets uses and saves it, and must be
   shown with the source the AI gave or the statement that it gave none (DL-324).
 - Only an Asset's kind, maker, model, serial number, year and materials, photos as above, and what a person writes or answers

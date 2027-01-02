@@ -2,6 +2,7 @@
 // home's AI proposes lines; a person uses, changes or challenges each. Pure functions, as in assets.js.
 
 import { assetChanges, domId, footer, rangeText, shownValue, webHost } from "./assets.js";
+import { keepButton, onlyAdvice, otherLines } from "./asset-advice.js";
 import { html } from "./html.js";
 import { overviewCard, statusRow } from "./places.js";
 import { STRINGS } from "./strings.js";
@@ -66,18 +67,19 @@ export function proposalText({ purpose, why, limit }) {
 // The lines to decide on first, then those that only say that a measure doesn't matter, and the
 // measures without a line.
 function proposedLines(asset, edit, proposal, off) {
-  const { lines, marked = [], rest = [], unsure = [] } = proposal;
+  const { lines, others = [], marked = [], rest = [], unsure = [] } = proposal;
   const folded = lines.filter((line) => saysNo(line) && marked.includes(line.purpose));
   const list = (some) => html`<ul class="references plain asset-proposal">${some.map((line) => proposedLine(asset, edit, proposal, line, off))}</ul>`;
   const active = [proposal.open, proposal.pending, proposal.none, proposal.looked];
   const names = (some) => some.map(nameOf).join(", ");
   const na = (purpose) => Boolean(shownValue(asset, edit?.draft, `na:${purpose}`));
   const note = (words, some) => (some.length ? html`<p class="subject-meta">${words(names(some))}</p>` : "");
-  return html`${list(lines.filter((line) => !folded.includes(line)))}${folded.length ? html`<details class="limit-more" data-asset-no-matter${folded.some((line) => active.includes(line.purpose)) ? html` open` : ""}><summary>${P.noneMatter(folded.length)}</summary>${list(folded)}</details>` : ""}${note(P.rest, rest.filter(na))}${note(P.keeps, rest.filter((purpose) => !na(purpose)))}${note(P.unsure, unsure)}`;
+  return html`${list(lines.filter((line) => !folded.includes(line)))}${folded.length ? html`<details class="limit-more" data-asset-no-matter${folded.some((line) => active.includes(line.purpose)) ? html` open` : ""}><summary>${P.noneMatter(folded.length)}</summary>${list(folded)}</details>` : ""}${otherLines(asset, others, off)}${note(P.rest, rest.filter(na))}${note(P.keeps, rest.filter((purpose) => !na(purpose)))}${note(P.unsure, unsure)}`;
 }
 
 // ``proposal``: { pending: true | <condition>, error, lines, open: <condition>, objection, none,
-// rest and unsure: [<condition>] without a line, marked: [<condition>] that it marked N/A itself,
+// others: [{ name, range, why, source }] that BehavesWell has no measure for, rest and unsure:
+// [<condition>] without a line, marked: [<condition>] that it marked N/A itself,
 // looked: <condition> asked about again last }.
 function proposedLine(asset, edit, proposal, line, off) {
   const { purpose } = line;
@@ -92,7 +94,9 @@ function proposedLine(asset, edit, proposal, line, off) {
     : "";
   const notes = [asking ? html`<p role="status">${P.thinking}</p>` : "", proposal.none === purpose ? html`<p class="notice" role="status">${P.nothingNew}</p>` : ""];
   const use = used ? html`<span role="status" data-asset-proposed-used="${purpose}" tabindex="-1">${P.used(STRINGS.assets.cards[purpose === WELL ? "profile" : "limits"])}</span>` : html`<button type="button" class="button outlined" data-action="asset-profile-use" data-purpose="${purpose}" aria-label="${P.useLabel(name)}"${off}>${P.use}</button>`;
-  return html`<li data-asset-proposed="${purpose}" tabindex="-1"><p><strong>${name}:</strong> ${proposalText(line)}</p><p class="subject-meta">${sourceLink(line.source) || STRINGS.assets.research.noSource}</p>${notes}<p>${use} <button type="button" class="button plain" data-action="asset-challenge" data-purpose="${purpose}" aria-expanded="${open}" aria-label="${P.challengeLabel(name)}"${off}>${P.challenge}</button></p>${challenge}</li>`;
+  // Nothing in its place measures it, so a limit would only leave its status unknown (DL-342).
+  const advice = onlyAdvice(asset, line);
+  return html`<li data-asset-proposed="${purpose}" tabindex="-1"><p><strong>${name}:</strong> ${proposalText(line)}</p>${advice ? html`<p>${STRINGS.assets.advice.missing(asset.area ?? STRINGS.assets.entireHome, name)}</p>` : ""}<p class="subject-meta">${sourceLink(line.source) || STRINGS.assets.research.noSource}</p>${notes}<p>${advice ? keepButton(asset, line, off) : use} <button type="button" class="button plain" data-action="asset-challenge" data-purpose="${purpose}" aria-expanded="${open}" aria-label="${P.challengeLabel(name)}"${off}>${P.challenge}</button></p>${challenge}</li>`;
 }
 
 export function profileSetupCard(asset, edit, proposal) {

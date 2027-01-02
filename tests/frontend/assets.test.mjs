@@ -1367,3 +1367,80 @@ test("an asset that is there says what is sent, and what would be replaced (DL-3
   click(panel, { "data-action": "asset-use", "data-index": "0" });
   assert.ok(page().includes("Filled in under About it"));
 });
+
+test("what nothing in its place measures is kept as advice, and used once it is measured (DL-342)", async () => {
+  const { advice: A } = STRINGS.assets;
+  const base = able();
+  const range = { low: null, high: 20, unit: "ppb" };
+  const line = { purpose: "ozone", why: "Rubber <b> cracks.", source: null, limit: range };
+  const other = { name: "Soil moisture", range: "20 to 40%", why: "Roots rot.", source: "https://synthetic.example/soil" };
+  const readings = [...base.edit.readings.filter((one) => one.purpose !== "ozone"), { purpose: "ozone", now: null, now_unit: null, unit: "ppb", sensor_unit: null }];
+  const held = { ...base, advice: [], edit: { ...base.edit, readings, here: ["humidity"] } };
+  const kept = { ...held, advice: [{ key: "ozone", name: null, limit: range, range: null, text: line.why, source: null, at: "2027-01-02T12:00:00+00:00", declined: false, here: false }] };
+  const answers = { "htbw/assets/get": held, "htbw/assets/save": kept, "htbw/assets/profile": { lines: [DRY_LINE, line], others: [other] } };
+  const { panel, calls, page } = await open(`/assets/${PIANO}/setup`, answers);
+  click(panel, { "data-action": "asset-propose" });
+  await settle();
+  assert.match(page(), /data-action="asset-profile-use" data-purpose="humidity"/);
+  assert.ok(!/data-action="asset-profile-use" data-purpose="ozone"/.test(page()), "no limit that would leave its status unknown");
+  assert.ok(page().includes("Soil moisture") && page().includes("20 to 40%. Roots rot.") && clear(page()).includes(A.unknown));
+  click(panel, { "data-action": "asset-advice-keep", "data-purpose": "ozone" });
+  await settle();
+  assert.deepEqual(calls.at(-1).changes.advice, { purpose: "ozone", limit: range, text: line.why, source: null });
+  assert.ok(page().includes(A.kept) && page().includes("Rubber &lt;b&gt; cracks.") && page().includes('data-asset-advice="ozone"'));
+  click(panel, { "data-action": "asset-advice-keep", "data-name": "Soil moisture" });
+  await settle();
+  assert.deepEqual(calls.at(-1).changes.advice, { name: "Soil moisture", range: "20 to 40%", text: "Roots rot.", source: other.source });
+
+  // The place has a sensor now: the range is filled in for a person to save.
+  const now = { ...kept, advice: [{ ...kept.advice[0], here: true }], edit: { ...held.edit, here: ["humidity", "ozone"] } };
+  const later = await open(`/assets/${PIANO}/setup`, { "htbw/assets/get": now, "htbw/assets/save": held });
+  click(later.panel, { "data-action": "asset-advice-use", "data-key": "ozone" });
+  assert.equal(later.panel._asset.draft["high:ozone"], "20");
+  assert.ok(!later.calls.some((call) => call.type === "htbw/assets/save"));
+  later.panel._confirm = { ask: async () => true };
+  click(later.panel, { "data-action": "asset-drop", "data-kind": "advice", "data-id": "ozone" });
+  await settle();
+  assert.equal(later.calls.at(-1).changes.drop_advice, "ozone");
+
+  const overview = clear(renderAssetOverview(ready(kept)).value);
+  assert.match(overview, /data-asset-not-measured>Recommended, but not measured here: Ozone\./i);
+  assert.ok(overview.includes('data-asset-advice="ozone"') && !overview.includes('data-kind="advice"'));
+});
+
+test("the list tells which sensors would help the most assets, and one can be declined (DL-342)", async () => {
+  const asset = (asset_id, name, area) => ({ asset_id, name, area, text: `For ${name}.` });
+  const advice = [
+    { key: "ozone", name: null, declined: false, elsewhere: false, assets: [asset("asset~1", "Piano <b>", "Den"), asset("asset~2", "Books", "Den"), asset("asset~3", "Vase", "Office")] },
+    { key: "other:vibration", name: "Vibration", declined: false, elsewhere: true, assets: [asset("asset~3", "Vase", "Office")] },
+  ];
+  assert.ok(!renderAssetsList({ status: "ready", data: list() }).value.includes("data-home-advice-card"));
+  const answers = { "htbw/assets/list": list({ advice }), "htbw/assets/advice": list({ advice: [advice[1], { ...advice[0], declined: true }] }) };
+  const { panel, calls, page } = await open("/assets", answers);
+  assert.match(page(), /Recommended sensors \(2\)/);
+  assert.match(page(), /helps 3 assets · Den \(2\), Office \(1\)/);
+  assert.ok(page().includes("Piano &lt;b&gt;") && page().includes("Another place in your home measures this."));
+  click(panel, { "data-action": "asset-advice-decline", "data-key": "ozone" });
+  await settle();
+  assert.deepEqual(calls.at(-1), { type: "htbw/assets/advice", key: "ozone", declined: true });
+  assert.match(page(), /Recommended sensors \(1\)/);
+  assert.match(page(), /data-action="asset-advice-want" data-key="ozone"/);
+  answers["htbw/assets/advice"] = () => Promise.reject(Object.assign(new Error("no"), { code: "unauthorized" }));
+  click(panel, { "data-action": "asset-advice-want", "data-key": "ozone" });
+  await settle();
+  assert.match(page(), /data-home-advice-error/);
+  assert.match(page(), /data-action="asset-advice-want"/, "nothing changed");
+});
+
+test("a chosen photo is shown in the list, and one a browser can't show by its name (DL-342)", async () => {
+  const { panel, page } = await open("/assets/new", { "htbw/assets/list": list(ABLE) });
+  choose(panel, { tag: "input", "data-asset-papers": "photos" }, { files: [new File(["one"], "a.jpg"), new File(["two"], "b.heic")] });
+  assert.equal(count(page(), 'class="photo-preview"'), 1);
+  const address = page().match(/class="photo-preview" src="(blob:[^"]+)"/)[1];
+  panel._render();
+  assert.ok(page().includes(address), "the same address while it is chosen");
+  assert.ok(page().includes("b.heic"));
+  click(panel, { "data-action": "asset-paper-drop", "data-form": "photos", "data-index": "0" });
+  assert.equal(count(page(), 'class="photo-preview"'), 0);
+  await assert.rejects(fetch(address), "its address is given up");
+});

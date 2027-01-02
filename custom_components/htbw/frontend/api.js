@@ -482,6 +482,11 @@ export function saveAsset(hass, assetId, changes) {
   return hass.callWS({ type: "htbw/assets/save", asset_id: assetId, changes });
 }
 
+// Whether a measure that research recommends is for this household (DL-342).
+export function declineAdvice(hass, key, declined) {
+  return hass.callWS({ type: "htbw/assets/advice", key, declined });
+}
+
 // What the home's AI suggests about an Asset, or one that is being added (assetId null); nothing
 // is saved (DL-324, DL-339). ``more``: what was ``said`` about it, and the ``photos`` to show.
 export function researchAsset(hass, assetId, more = {}) {

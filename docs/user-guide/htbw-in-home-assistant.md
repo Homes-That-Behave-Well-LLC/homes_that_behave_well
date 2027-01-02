@@ -682,6 +682,8 @@ turn the order around. On a phone, use **Sort by**. An asset's name opens its **
     marked **N/A** for you.
   - Select **Use** for a line you agree with. It fills in the card it belongs to, where you can change it. Then select **Save**
     there. Nothing else is kept.
+  - If nothing in the asset's place measures something it recommends, you get **Keep under advisement** instead of **Use**. See
+    **Under advisement** below.
   - Select **Challenge** for a line you doubt, and write why, such as what a conservator or tuner told you. The AI then
     proposes that line again.
   - You can also write all of it yourself: what doing well means on this card, and **Why it matters** under each limit.
@@ -689,6 +691,15 @@ turn the order around. On a phone, use **Sort by**. An asset's name opens its **
   - Once the asset moves or its details change, the page asks you to look again. Select **It still fits** if it does. What you
     approved stays in force until you change it.
   - It needs the same as **Research this** below.
+- **Under advisement** keeps what research recommends measuring where nothing measures it yet, with the range, the reason and
+  the source.
+  - It isn't a limit, so it doesn't change the asset's status. The status card names what is recommended but not measured.
+  - To act on it, add a sensor and its integration in Home Assistant, then add the sensor to that place's Vocabulary. The card
+    then offers **Use these limits**. Check them and select **Save**.
+  - Some things, such as vibration or soil moisture, can only be kept as advice for now.
+  - **Recommended sensors** at the top of the **Assets** list shows this for the whole home: each measure, how many assets it would
+    help and where, with the one that helps the most first. Select **Not for us** for a sensor you don't want. The advice stays with
+    each asset. Only people who can change assets see this.
 - **Care and maintenance** lists the care the asset needs regularly, such as an annual tuning, and each time it was done.
   - Write what is done, how often, when it's first due and who does it. Leave **Repeat every** empty for something done once.
   - The next date counts from the day it was last done, so late care moves it. If it was done before, record that time and leave
@@ -711,7 +722,8 @@ turn the order around. On a phone, use **Sort by**. An asset's name opens its **
   - For a maker or artist it looks for who they were, when and where they worked and what they're known for.
   - When you tell it something new, it may suggest a change to what's already filled in. That shows **Use instead**, and nothing
     changes until you select it and save.
-  - **Photos:** add up to four. A label or signature helps most. This is offered when your AI source can see pictures. Save the
+  - **Photos:** add up to four. A label or signature helps most. This is offered when your AI source can see pictures. The ones you
+    choose are shown in the list, except HEIC pictures, which are listed by name. Save the
     photos to keep the originals under **Documents**, where only people who can change assets see them.
   - **Estimated value** is a guess from what similar things sell for, not an appraisal. If you use it, it's recorded as an
     **AI estimate**.
@@ -1131,8 +1143,8 @@ The App supports **amd64** and **aarch64** systems only.
   Core 0.26.0 to a Room's vocabulary, a Personal Concierge, or where a capability belongs were not recorded, and some
   other older entries can't say what the value was before. Changes made in Home Assistant itself, including the voice
   settings on the integration's page, are not listed.
-- **Assets** has no warnings when a reading leaves its range, no care reminders, documents, photos, checking out or pets yet,
-  and can't take over what you keep in Asset Intelligence. Keep using Asset Intelligence for those.
+- **Assets** shows when a reading leaves its range and when care is due, but doesn't send a message about it yet. It has no
+  pets yet, and can't take over what you keep in Asset Intelligence. Keep Asset Intelligence until it can.
 - **Review & Readiness** arrives in a later update.
 - The App is built on your device; prebuilt images are not published yet.
 - **Create area** and **Update area** are BehavesWell's own dialog, because Home Assistant offers no
