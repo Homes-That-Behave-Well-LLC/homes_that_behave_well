@@ -225,6 +225,15 @@
     },
     "household_store_residual": {
       "message": "BehavesWell Core could not start because it found configuration from an earlier installation, which is never taken over. Nothing was written. Open Settings > System > Repairs to choose what to do."
+    },
+    "care_only_done": {
+      "message": "An item on this list can only be marked as done. Change it on the asset's page in BehavesWell."
+    },
+    "care_who": {
+      "message": "BehavesWell records who says that care was done, so only a person who is signed in can mark it."
+    },
+    "care_not_saved": {
+      "message": "BehavesWell couldn't record this. Only people who can change assets can mark care as done."
     }
   },
   "issues": {
@@ -800,6 +809,14 @@
             "name": "Strain"
           }
         }
+      },
+      "asset_next_care": {
+        "name": "Next care date",
+        "state_attributes": {
+          "care": {
+            "name": "Care"
+          }
+        }
       }
     },
     "binary_sensor": {
@@ -810,6 +827,22 @@
             "name": "Because of"
           }
         }
+      },
+      "asset_care_due": {
+        "name": "Care due",
+        "state_attributes": {
+          "due": {
+            "name": "Due"
+          },
+          "overdue": {
+            "name": "Overdue"
+          }
+        }
+      }
+    },
+    "todo": {
+      "asset_care": {
+        "name": "Asset care"
       }
     }
   }

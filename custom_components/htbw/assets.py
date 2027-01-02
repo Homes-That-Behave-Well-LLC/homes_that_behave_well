@@ -12,6 +12,7 @@ painting. Home Assistant may have no device for it, one, or several. It is kept 
         "details": {"<one of DETAILS>": "<text>"},
         "limits": {"<reading>": {"low", "high", "unit", ...} or {"applies": False}},
         "profile": <its care profile, asset_profile.py> | null,
+        "duties": <the care it needs regularly and each time it was given, asset_duty.py>,
         "worth": <what was paid and what it was worth, asset_worth.py> | null,
         "icon": "mdi:<name>" | null,
         "matters": {"level": "<level>", "reason": "<reason>"} | null,
@@ -38,8 +39,10 @@ import re
 import uuid
 from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 
+from .asset_duty import duties_valid, duty_dropped, duty_saved, visit_added, visit_dropped
 from .asset_limits import danger_outside, limits_valid, ordered
 from .asset_profile import basis_of, profile_valid, says_valid
 from .asset_types import OTHER, asset_types
@@ -132,6 +135,7 @@ _FIELDS = {
     "limits",
     "profile",
     "worth",
+    "duties",
     "device_id",
     "tracker_id",
     "icon",
@@ -140,8 +144,14 @@ _FIELDS = {
     "changed",
 }
 # Added since the first Assets: an older record has none.
-_LATER = {"limits", "placement", "tracker_id", "profile", "worth"}
-_CHANGES = (_FIELDS - {"created", "changed"}) | {"caretakers", "value", "drop_value"}
+_LATER = {"limits", "placement", "tracker_id", "profile", "worth", "duties"}
+_DUTY_CHANGES = {"duty", "drop_duty", "visit", "drop_visit"}
+_CHANGES = (_FIELDS - {"created", "changed", "duties"}) | {
+    "caretakers",
+    "value",
+    "drop_value",
+    *_DUTY_CHANGES,
+}
 
 ERR_INVALID = "invalid_asset"
 ERR_NAME = "asset_name_required"
@@ -153,6 +163,7 @@ ERR_LIMIT_ORDER = "asset_limit_order"
 ERR_DANGER_ORDER = "asset_danger_order"
 _WORTH_ERRORS = {
     "date": "asset_date_invalid",
+    "future": "asset_date_future",
     "amount": "asset_amount_invalid",
     "long": ERR_TOO_LONG,
 }
@@ -181,6 +192,7 @@ class Asset:
     limits: Mapping[str, Mapping[str, Any]]
     profile: Mapping[str, Any] | None
     worth: Mapping[str, Any] | None
+    duties: Mapping[str, Any]
     device_id: str | None
     tracker_id: str | None
     icon: str | None
@@ -254,6 +266,7 @@ def assets(content: Mapping[str, Any]) -> dict[str, Asset]:
             or not limits_valid(raw.get("limits", {}))
             or not profile_valid(raw.get("profile"))
             or not worth_valid(raw.get("worth"))
+            or not duties_valid(raw.get("duties", {}))
             or not isinstance(raw["name"], str)
             or not raw["name"]
             or raw["type"] not in known_types
@@ -280,6 +293,7 @@ def assets(content: Mapping[str, Any]) -> dict[str, Asset]:
             dict(raw.get("limits", {})),
             raw.get("profile"),
             raw.get("worth"),
+            raw.get("duties", {}),
             raw["device_id"],
             raw.get("tracker_id"),
             raw["icon"],
@@ -355,6 +369,27 @@ def _worth(held: Mapping[str, Any] | None, changes: Mapping[str, Any], currency:
             held = value_added(held, changes["value"], currency)
         if "drop_value" in changes:
             held = value_dropped(held, changes["drop_value"])
+    except WorthError as err:
+        raise AssetError(_WORTH_ERRORS.get(err.reason, ERR_INVALID)) from err
+    return held
+
+
+def _duties(
+    held: Mapping[str, Any], changes: Mapping[str, Any], currency: str, actor: str, at: str
+) -> Mapping[str, Any]:
+    """One duty or one time it was done, added, changed or taken away."""
+    try:
+        if "duty" in changes:
+            held = duty_saved(held, changes["duty"])
+        if "visit" in changes:
+            today = datetime.fromisoformat(at).date()
+            held = visit_added(
+                held, changes["visit"], currency=currency, today=today, actor=actor, at=at
+            )
+        if "drop_visit" in changes:
+            held = visit_dropped(held, changes["drop_visit"])
+        if "drop_duty" in changes:
+            held = duty_dropped(held, changes["drop_duty"])
     except WorthError as err:
         raise AssetError(_WORTH_ERRORS.get(err.reason, ERR_INVALID)) from err
     return held
@@ -457,6 +492,7 @@ def apply_asset(
             "limits": {},
             "profile": None,
             "worth": None,
+            "duties": {},
             "device_id": None,
             "tracker_id": None,
             "icon": None,
@@ -499,6 +535,8 @@ def apply_asset(
         record["limits"] = _limits(record.get("limits", {}), changes["limits"])
     if not {"worth", "value", "drop_value"}.isdisjoint(changes):
         record["worth"] = _worth(record.get("worth"), changes, currency)
+    if not _DUTY_CHANGES.isdisjoint(changes):
+        record["duties"] = _duties(record.get("duties", {}), changes, currency, actor, at)
     # After the rest: it depends on where the Asset stands and what is known about it.
     if "profile" in changes:
         record["profile"] = _profile(record, changes["profile"], actor, at)

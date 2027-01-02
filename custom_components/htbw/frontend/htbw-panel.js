@@ -18,6 +18,7 @@ import {
   removeAsset,
   checkedAsset,
   insuranceRows,
+  suggestDuties,
   proposeProfile,
   researchAsset,
   saveAsset,
@@ -76,6 +77,7 @@ import { nextActive, normalize } from "./combobox.js";
 import { changedDraft, levelsDirty, levelsPayload } from "./security-levels.js";
 import { pinReady } from "./assist-pin.js";
 import { proposalDraft, proposalText } from "./asset-profile.js";
+import { dutyDraft } from "./asset-duty.js";
 import { insuranceCsv } from "./asset-worth.js";
 import {
   assetRows,
@@ -332,11 +334,12 @@ dl.functions dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 .care-minutes { display: grid; grid-template-columns: minmax(0, max-content) 88px; gap: 8px 16px; align-items: center; margin: 0 0 12px; }
 .care-number { width: 88px; box-sizing: border-box; }
 .asset-status { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; }
-.asset-status::before { content: ""; width: 14px; height: 14px; border-radius: 50%; box-sizing: border-box; background: var(--disabled-color, #bdbdbd); }
-.asset-status[data-asset-status="green"]::before { background: var(--success-color, #43a047); }
-.asset-status[data-asset-status="yellow"]::before { background: var(--warning-color, #ffa600); }
-.asset-status[data-asset-status="red"]::before { background: var(--error-color, #db4437); }
-.asset-status[data-asset-status="unknown"]::before { background: none; border: 2px solid var(--secondary-text-color); }
+.asset-status::before { flex-shrink: 0; content: ""; width: 14px; height: 14px; border-radius: 50%; box-sizing: border-box; background: var(--disabled-color, #bdbdbd); }
+.asset-status[data-asset-status="green"]::before, .asset-status[data-duty="met"]::before, .asset-status[data-duty="finished"]::before { background: var(--success-color, #43a047); }
+.asset-status[data-asset-status="yellow"]::before, .asset-status[data-duty="due"]::before { background: var(--warning-color, #ffa600); }
+.asset-status[data-asset-status="red"]::before, .asset-status[data-duty="overdue"]::before { background: var(--error-color, #db4437); }
+.asset-status[data-duty="none"]::before { display: none; }
+.asset-status[data-asset-status="unknown"]::before, .asset-status[data-duty="unknown"]::before { background: none; border: 2px solid var(--secondary-text-color); }
 /* Capability settings and permissions (DL-249, DL-250): a card for each capability, as many across as fit, with Can
    view beside Can control; never wider than the page. */
 .settings-capabilities { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 16px; align-items: start; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
@@ -831,8 +834,15 @@ function navigate(path) {
   window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
 }
 
+// Today where the browser is, as a day without a time.
+const isoDay = (now) => [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
+
 // Where the words are for taking away one record of an Asset.
-const DROPPED = { value: "worth" };
+const DROPPED = {
+  value: STRINGS.assets.worth.confirmDrop,
+  duty: STRINGS.assets.duties.confirmDrop,
+  visit: STRINGS.assets.duties.confirmDropVisit,
+};
 
 class HtbwPanel extends HTMLElement {
   constructor() {
@@ -881,6 +891,7 @@ class HtbwPanel extends HTMLElement {
     this._research = null;
     // The care profile it proposes (DL-332): { key, pending, error, lines, open, objection, none }.
     this._proposal = null;
+    this._ideas = null;
     // A new Home Assistant label being made: { target, name, pending, error }.
     this._making = null;
     // A Care and responsibility change in progress, or its error (WP-21, DL-231).
@@ -1227,6 +1238,7 @@ class HtbwPanel extends HTMLElement {
       this._asset = null;
       this._research = null;
       this._proposal = null;
+    this._ideas = null;
       this._making = null;
       this._reset = null;
       this._form = keepForm ? this._form : null;
@@ -1849,6 +1861,7 @@ class HtbwPanel extends HTMLElement {
       assetList: this._assetList,
       research: this._research?.key === this._data.key ? this._research : null,
       proposal: this._proposal?.key === this._data.key ? this._proposal : null,
+      ideas: this._ideas?.key === this._data.key ? this._ideas : null,
       care: this._care,
       reset: this._reset,
       concierge: this._concierge && this._concierge.key === this._data.key ? this._concierge : null,
@@ -2985,6 +2998,28 @@ class HtbwPanel extends HTMLElement {
       case "asset-drop":
         this._dropRecord(action.dataset.kind, action.dataset.id);
         break;
+      case "asset-duty-done": {
+        const now = new Date();
+        this._changeAsset({ visit: { duty: action.dataset.id, date: isoDay(now) } }, "duty");
+        break;
+      }
+      case "asset-duty-skip":
+        this._changeAsset({ visit: { duty: action.dataset.id, skip: true } }, "duty");
+        break;
+      case "asset-duty-edit":
+      case "asset-duty-use": {
+        const { id, index } = action.dataset;
+        const duty = id ? this._currentAsset()?.duties.find((one) => one.id === id) : this._ideas?.lines?.[Number(index)];
+        if (duty && !this._assetState()?.pending) {
+          this._draftAsset(dutyDraft(id ? duty : { ...duty, id: "" }));
+          this._render();
+          this._focusQuietly("#asset-duty-form", "#main-heading");
+        }
+        break;
+      }
+      case "asset-duty-ideas":
+        this._suggestDuties();
+        break;
       case "asset-insurance":
         this._insuranceList();
         break;
@@ -3128,7 +3163,7 @@ class HtbwPanel extends HTMLElement {
   }
 
   async _dropRecord(kind, id) {
-    const asked = STRINGS.assets[DROPPED[kind]]?.confirmDrop;
+    const asked = DROPPED[kind];
     if (asked && !this._assetState()?.pending && (await this._confirm.ask(asked))) {
       await this._changeAsset({ [`drop_${kind}`]: id }, kind);
     }
@@ -3161,14 +3196,35 @@ class HtbwPanel extends HTMLElement {
     }
   }
 
+  // Only suggestions: using one puts it in the form, unsaved (DL-334).
+  async _suggestDuties() {
+    const { key } = this._data;
+    const asset = this._currentAsset();
+    if (!asset || (this._ideas?.key === key && this._ideas.pending)) {
+      return;
+    }
+    const done = (result, focus) => {
+      if (this._data.key === key) {
+        this._ideas = { key, ...result };
+        this._render();
+        this._focusQuietly(focus, "#main-heading");
+      }
+    };
+    this._ideas = { key, pending: true };
+    this._render();
+    try {
+      done({ lines: (await suggestDuties(this._hass, asset.asset_id)).lines }, "[data-asset-ideas]");
+    } catch (err) {
+      done({ error: err?.code ?? "unknown" }, "[data-asset-ideas-error]");
+    }
+  }
+
   // The file is made in the browser, from what the list shows now; Home Assistant keeps no copy.
   async _insuranceList() {
     const view = this._data.state.data;
     try {
       const { rows } = await insuranceRows(this._hass, assetRows(view, this._assetList).map((row) => row.id));
-      const now = new Date();
-      const day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
-      this._download(STRINGS.assets.worth.fileName(day), insuranceCsv(rows));
+      this._download(STRINGS.assets.worth.fileName(isoDay(new Date())), insuranceCsv(rows));
     } catch {
       const help = this.shadowRoot.querySelector("#asset-insurance-help");
       if (help) {

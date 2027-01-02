@@ -226,6 +226,12 @@ They are not collapsed.
 - What an Asset cost or is worth must never be said in Assist or by voice or be sent to an AI (DL-333).
 - A list for an insurer must be made only for whoever may change Assets, hold only the Assets their list shows, and leave no copy
   in Home Assistant (DL-333).
+- An Asset's regular care must count from the day it was last given. A skipped time must never be recorded or told as care that
+  was given, and care with no known date must be shown as not known (DL-334).
+- Only a person who may change Assets must be able to record that care was given, also through Home Assistant's to-do list, and
+  the record must say who did (DL-334).
+- Home Assistant's entities and to-do list must name only the Asset, the care and its dates, never who did it, its cost or its
+  notes (DL-334).
 - What an AI suggests about an Asset must never be saved unless a person who may change Assets uses and saves it, and must be
   shown with the source the AI gave or the statement that it gave none (DL-324).
 - Only an Asset's kind, maker, model, serial number, year and materials may be sent for research, and only when somebody asks

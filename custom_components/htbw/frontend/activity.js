@@ -46,6 +46,13 @@ function itemLabel(change, view) {
     if (change.field === "asset_value") {
       return T.worth.on(dayText(change.item));
     }
+    if (change.field === "asset_duty") {
+      return change.item;
+    }
+    if (change.field === "asset_visit") {
+      const at = change.item.lastIndexOf("|");
+      return T.duties.on(change.item.slice(0, at), dayText(change.item.slice(at + 1)));
+    }
     return change.field === "asset_description"
       ? T.research.description(T.descriptions[change.item] ?? plain(change.item))
       : change.field === "asset_placement"

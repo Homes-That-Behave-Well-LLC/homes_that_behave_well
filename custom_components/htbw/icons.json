@@ -8,6 +8,22 @@
           "yellow": "mdi:shield-half-full",
           "red": "mdi:shield-alert"
         }
+      },
+      "asset_next_care": {
+        "default": "mdi:calendar-clock"
+      }
+    },
+    "binary_sensor": {
+      "asset_care_due": {
+        "default": "mdi:check-circle-outline",
+        "state": {
+          "on": "mdi:wrench-clock"
+        }
+      }
+    },
+    "todo": {
+      "asset_care": {
+        "default": "mdi:clipboard-check-outline"
       }
     }
   }

@@ -99,6 +99,8 @@ NOT_HOUSEHOLD = frozenset({"automation", "script", "person", "zone", "update", "
 EXCLUDED_PLATFORMS = frozenset({"backup", "hassio", "htbw"})
 # Entities that adjust a device rather than being a capability of their own (DL-242).
 AUXILIARY_DOMAINS = frozenset({"button", "number", "select", "text"})
+# What BehavesWell itself offers the home to use, rather than tells it.
+_OWN_SERVICES = frozenset({"conversation", "stt"})
 # Domains a derived capability splits by device class.
 _CLASSED_DOMAINS = frozenset({"sensor", "binary_sensor"})
 
@@ -610,8 +612,13 @@ def entity_capable(hass: HomeAssistant, entity_id: str, capability: str) -> bool
 
     The one eligibility rule: discovery, the capability list, supported operations and
     save validation all call it, so the panel never offers what a save would refuse,
-    and a save never accepts what the panel would not offer.
+    and a save never accepts what the panel would not offer. What BehavesWell tells
+    with entities of its own, such as its to-do list of care for Assets, is never something the
+    home has; its agent and its speech recognition are.
     """
+    own = er.async_get(hass).async_get(entity_id)
+    if own is not None and own.platform == DOMAIN and own.domain not in _OWN_SERVICES:
+        return False
     if capability not in CATALOG:
         if not is_derived_id(capability):
             return False

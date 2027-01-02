@@ -38,6 +38,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import label_registry as lr
 
 from .asset_care import MINUTES, care_view
+from .asset_duty import duty_texts, visit_texts
 from .asset_limits import danger_text, limit_text
 from .asset_types import asset_types
 from .asset_worth import about_texts, value_texts
@@ -534,6 +535,9 @@ def _asset(
     worth: list[Mapping[str, Any] | None] = [a.worth if a else None for a in (old, new)]
     result += _mapped("asset_worth", *map(about_texts, worth))
     result += _mapped("asset_value", *map(value_texts, worth))
+    duties: list[Mapping[str, Any]] = [a.duties if a else {} for a in (old, new)]
+    result += _mapped("asset_duty", *map(duty_texts, duties))
+    result += _mapped("asset_visit", *map(visit_texts, duties))
     result += _mapped("asset_description", old.descriptions if old else {}, new.descriptions)
     if (old.device_id if old else None) != new.device_id:
         result.append(

@@ -460,6 +460,11 @@ export function researchAsset(hass, assetId) {
   return hass.callWS({ type: "htbw/assets/research", asset_id: assetId });
 }
 
+// Care duties the home's AI suggests (DL-334).
+export function suggestDuties(hass, assetId) {
+  return hass.callWS({ type: "htbw/assets/duties", asset_id: assetId });
+}
+
 // The rows of a list for an insurer, of the chosen Assets (DL-333).
 export function insuranceRows(hass, assetIds) {
   return hass.callWS({ type: "htbw/assets/insurance", asset_ids: assetIds });

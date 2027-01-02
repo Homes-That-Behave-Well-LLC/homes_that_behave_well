@@ -32,6 +32,7 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
+from .asset_duty_ideas import async_suggest_duties
 from .asset_proposal import async_propose_profile
 from .asset_records import (
     assets_view,
@@ -238,6 +239,7 @@ COMMAND_ASSETS_RESEARCH = "htbw/assets/research"
 COMMAND_ASSETS_CHECKED = "htbw/assets/checked"
 COMMAND_ASSETS_PROFILE = "htbw/assets/profile"
 COMMAND_ASSETS_INSURANCE = "htbw/assets/insurance"
+COMMAND_ASSETS_DUTIES = "htbw/assets/duties"
 COMMAND_PLACE_POSTURES_SETUP = "htbw/places/postures/setup"
 COMMAND_PLACE_POSTURE_SET = "htbw/places/postures/set"
 COMMAND_PLACE_VOLUME_SET = "htbw/places/volumes/set"
@@ -320,6 +322,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_assets_research,
         ws_assets_profile,
         ws_assets_insurance,
+        ws_assets_duties,
         ws_assets_checked,
         ws_room_presence_subscribe,
         ws_follow_stop,
@@ -1932,6 +1935,26 @@ def ws_assets_list(
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
         return
     connection.send_result(msg["id"], assets_view(hass, entry, connection.user))
+
+
+@websocket_api.websocket_command(
+    {probatio.Required("type"): COMMAND_ASSETS_DUTIES, probatio.Required("asset_id"): str}
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.async_response
+async def ws_assets_duties(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Care duties the home's AI suggests for an Asset; nothing is saved (DL-334)."""
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    try:
+        found = await async_suggest_duties(hass, entry, connection.user, msg["asset_id"])
+    except AssetError as err:
+        connection.send_error(msg["id"], err.code, "This is not available")
+        return
+    connection.send_result(msg["id"], found)
 
 
 @websocket_api.websocket_command(

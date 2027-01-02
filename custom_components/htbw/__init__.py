@@ -342,6 +342,7 @@ def _platforms(runtime_data: HTBWRuntimeData) -> list[Platform]:
     return [
         Platform.BINARY_SENSOR,
         Platform.SENSOR,
+        Platform.TODO,
         *([Platform.CONVERSATION] if runtime_data.assist else []),
         *([Platform.STT] if runtime_data.speech else []),
     ]

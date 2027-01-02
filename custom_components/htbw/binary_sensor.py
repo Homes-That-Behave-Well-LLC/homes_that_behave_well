@@ -8,6 +8,7 @@ from homeassistant.components.binary_sensor import BinarySensorDeviceClass, Bina
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from .asset_duty import Condition
 from .asset_entity import AssetEntity, async_follow_assets
 from .asset_status import AssetWatch
 from .asset_strain import Status
@@ -21,9 +22,11 @@ async def async_setup_entry(
     entry: HTBWConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Add At risk for every Asset."""
+    """Add At risk and Care due for every Asset."""
     watch: AssetWatch = entry.runtime_data.asset_watch
-    async_follow_assets(entry, async_add_entities, lambda one: [AssetAtRisk(watch, one)])
+    async_follow_assets(
+        entry, async_add_entities, lambda one: [AssetAtRisk(watch, one), AssetCareDue(watch, one)]
+    )
 
 
 class AssetAtRisk(AssetEntity, BinarySensorEntity):
@@ -53,3 +56,31 @@ class AssetAtRisk(AssetEntity, BinarySensorEntity):
         """Which readings put it at risk."""
         found = self.found
         return {"because": found.because if found is not None and self._red else []}
+
+
+class AssetCareDue(AssetEntity, BinarySensorEntity):
+    """On while any care duty is due or overdue; unknown when nobody said when (DL-334)."""
+
+    def __init__(self, watch: AssetWatch, asset_id: str) -> None:
+        """One for each Asset."""
+        super().__init__(watch, asset_id, "asset_care_due")
+
+    def _names(self, *conditions: Condition) -> list[str]:
+        return [one.name for one in self.duties if one.condition in conditions]
+
+    @property
+    @override
+    def is_on(self) -> bool | None:
+        """Whether something is due; its absence is only known for duties that have a day."""
+        if self._names(Condition.DUE, Condition.OVERDUE):
+            return True
+        return False if self._names(Condition.MET) else None
+
+    @property
+    @override
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Which duties."""
+        return {
+            "due": self._names(Condition.DUE),
+            "overdue": self._names(Condition.OVERDUE),
+        }

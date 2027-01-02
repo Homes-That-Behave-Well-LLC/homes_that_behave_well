@@ -1,6 +1,6 @@
 """What was paid for an Asset, what it was worth, and an insurer's list (DL-333; WP-50).
 
-Verifies BW-REQ-2696 and the purchase and value requirements. Synthetic data only.
+Verifies BW-REQ-2696, BW-REQ-2715, BW-REQ-2716 and BW-REQ-2717. Synthetic data only.
 """
 
 from __future__ import annotations

@@ -34,9 +34,12 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import floor_registry as fr
 from homeassistant.helpers import label_registry as lr
+from homeassistant.util import dt as dt_util
 
 from .activity import async_activity_view
 from .asset_care import care_view
+from .asset_duty import Condition, duties_view
+from .asset_duty import standing as standing_duties
 from .asset_limits import (
     NOT_APPLICABLE,
     OTHER_UNIT,
@@ -193,7 +196,11 @@ def assets_view(hass: HomeAssistant, entry: HTBWConfigEntry, user: User) -> dict
         ],
         "assets": sorted(
             (
-                {**_summary(hass, household, a), "status": status_view(entry, a.asset_id)}
+                {
+                    **_summary(hass, household, a),
+                    "status": status_view(entry, a.asset_id),
+                    "care": _next(a),
+                }
                 for a in held.values()
             ),
             key=lambda a: (a["name"].casefold(), a["asset_id"]),
@@ -245,6 +252,21 @@ def insurance_rows(
             }
         )
     return rows
+
+
+def _next(asset: Asset) -> dict[str, Any] | None:
+    """Its most pressing care duty; None without any that is still to be done."""
+    duties = [
+        one
+        for one in standing_duties(asset.duties, dt_util.now().date())
+        if one.condition is not Condition.FINISHED
+    ]
+    if not duties:
+        return None
+    return {
+        "condition": duties[0].condition.value,
+        "due": duties[0].due.isoformat() if duties[0].due else None,
+    }
 
 
 def _areas(hass: HomeAssistant) -> list[dict[str, Any]]:
@@ -310,6 +332,7 @@ async def async_asset_view(
         "limits": _limits(asset, readings),
         "status": status_view(entry, asset_id),
         "profile": _profile(hass, household, asset_id, can_change=can_change),
+        "duties": duties_view(asset.duties, dt_util.now().date(), full=can_change),
         "water": _water(hass, entry, asset_id),
         # It can tell what is worth most, so a Guest isn't told.
         "matters": dict(asset.matters)
@@ -324,6 +347,7 @@ async def async_asset_view(
         view["worth"] = worth_view(asset.worth) | {"currency": hass.config.currency}
         view["edit"] = {
             "types": types_view(household),
+            "currency": hass.config.currency,
             "areas": _areas(hass),
             "labels": [
                 {"label_id": one.label_id, "name": one.name, "icon": one.icon, "color": one.color}

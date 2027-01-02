@@ -17,12 +17,15 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable
+from datetime import date
 from functools import partial
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
+from homeassistant.util import dt as dt_util
 
+from .asset_duty import Condition, Duty, standing
 from .asset_limits import NOT_APPLICABLE, PURPOSES, WATER, limit_words
 from .asset_profile import WELL
 from .asset_strain import Status
@@ -72,6 +75,21 @@ _CARE = re.compile(
     r"(?:care for|take care of|look after|protect|preserve) (?P<what>.+?)"
     r"|what (?:does|do) (?P<needs>.+?) need(?: to (?:stay|be) (?:well|healthy|safe))?)$"
 )
+_LAST = re.compile(
+    r"^when (?:(?:was|were) (?P<what>.+?) last (?P<duty>.+)"
+    r"|did (?:i|we|somebody|someone|anybody|anyone) last (?P<did>[a-z]+) (?P<thing>.+))$"
+)
+_NEXT = re.compile(
+    r"^when (?:(?:is|are) (?P<what>.+?) (?:next )?due(?: (?:for|to be) (?P<duty>.+?))?(?: next)?"
+    r"|(?:does|do|should) (?P<thing>.+?) (?:next )?(?:need|be) (?P<need>.+?)(?: next| again)?)$"
+)
+_DUE = re.compile(
+    r"^what (?:(?:care|maintenance|upkeep|asset care) (?:is|needs to be) (?:due|overdue|done)"
+    r"|needs (?:care|maintenance|servicing|looking after|taking care of))"
+    r"(?: now| today| soon)?$"
+)
+# "Tuned", "tuning" and "tune" are about the same duty.
+_ENDING = re.compile(r"(?:ement|ation|tion|ion|ing|ed|es|e|s)$")
 # How a reading is said aloud, where its own name isn't a word.
 _SPOKEN = {
     "illuminance": "light",
@@ -306,6 +324,70 @@ def asset_care_text(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, a
     return " ".join([*([well] if well else []), *lines[:_MOST], *rest])
 
 
+def _day(day: date) -> str:
+    return f"{day:%B} {day.day}, {day.year}"
+
+
+def _roots(text: str) -> set[str]:
+    words = (word for word in plain(text).split() if len(word) > 2)
+    return {root for word in words if len(root := _ENDING.sub("", word)) > 2}
+
+
+def _stands(duty: Duty) -> str:
+    """When one duty is due, as a sentence part."""
+    if duty.condition is Condition.UNKNOWN or duty.due is None:
+        return "nobody has said when it's due"
+    if duty.condition is Condition.OVERDUE:
+        return f"it's been overdue since {_day(duty.due)}"
+    return f"it's due on {_day(duty.due)}"
+
+
+def asset_duties_text(asset: Asset, asked: str = "", *, last: bool = False) -> str:
+    """When care was last given and is due, for the duties asked about or for all.
+
+    Who did it, what it cost and notes stay on its page.
+    """
+    duties = standing(asset.duties, dt_util.now().date())
+    name = the(asset.name)
+    if not duties:
+        return f"No regular care is set up for {name}."
+    wanted = _roots(asked)
+    found = [one for one in duties if _roots(one.name) & wanted] if wanted else duties
+    missing = f"I have no record of that for {name}. " if not found else ""
+    said = []
+    for one in (found or duties)[:_MOST]:
+        given = f"last done on {_day(one.last)}" if one.last else "never recorded as done"
+        due = "" if one.condition is Condition.FINISHED else _stands(one)
+        parts = [given, due] if last else [due or "done", given]
+        said.append(f"{sentence(one.name)}: {', and '.join(filter(None, parts))}.")
+    rest = " Its page has the rest." if len(found or duties) > _MOST else ""
+    return f"{missing}{' '.join(said)}{rest}"
+
+
+def _all_due(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker) -> Reply:
+    """Every Asset's care that is due, of those the asker may hear about."""
+    try:
+        known = _known(hass, entry)
+    except ValueError:
+        return _UNREADABLE
+    permitted = _permitted(hass, entry, asker, known)
+    if isinstance(permitted, Reply):
+        return permitted
+    today = dt_util.now().date()
+    due = [
+        (one.due or today, k.asset.name, one)
+        for k in permitted
+        for one in standing(k.asset.duties, today)
+        if one.condition in (Condition.DUE, Condition.OVERDUE)
+    ]
+    if not due:
+        return Reply(Result.ANSWERED, "No care is due for the home's assets.")
+    due.sort(key=lambda row: row[:2])
+    said = [f"{one.name} for {the(name)}: {_stands(one)}." for _, name, one in due[:MAX_VALUES]]
+    rest = f" And {len(due) - MAX_VALUES} more." if len(due) > MAX_VALUES else ""
+    return Reply(Result.ANSWERED, " ".join(sentence(one) for one in said) + rest)
+
+
 def asset_facts(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, what: str) -> Reply:
     """All that this asker may hear about an Asset, for the AI to answer from."""
     reply = about_asset(hass, entry, asker, what, part=True)
@@ -316,9 +398,11 @@ def asset_facts(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, what:
         care = asset_care_text(hass, entry, asker, asset)
     except ValueError:
         return _UNREADABLE
+    duties = f"\nIts care duties: {asset_duties_text(asset)}" if asset.duties else ""
     return Reply(
         Result.ANSWERED,
-        f"{reply.text}\nIts condition now: {asset_condition(entry, asset)}\nIts care: {care}",
+        f"{reply.text}\nIts condition now: {asset_condition(entry, asset)}\nIts care: {care}"
+        f"{duties}",
     )
 
 
@@ -358,6 +442,16 @@ async def async_asset_by_words(
     said = plain(text)
     if found := _ABOUT.match(said):
         return about_asset(hass, entry, asker, found["what"])
+    if _DUE.match(said):
+        return _all_due(hass, entry, asker)
+    last = _LAST.match(said)
+    if match := last or _NEXT.match(said):
+        groups = match.groupdict()
+        asset = _one(hass, entry, asker, groups["what"] or groups["thing"], part=False)
+        if isinstance(asset, Reply):
+            return asset
+        duty = next((groups[k] for k in ("duty", "did", "need") if groups.get(k)), "")
+        return Reply(Result.ANSWERED, asset_duties_text(asset, duty, last=last is not None))
     how, care = _HOW.match(said), _CARE.match(said)
     if (match := how or care) is None:
         return UNKNOWN

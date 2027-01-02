@@ -7,6 +7,7 @@ import { test } from "node:test";
 
 import { rangePlace, ASSET_LIST, assetChanges, assetListWith, assetReady, assetRows, assetsKey, renderAssetNew, renderAssetOverview, renderAssetSetup, renderAssetsList, suggestionDraft } from "../../custom_components/htbw/frontend/assets.js";
 import { proposalDraft, proposalText } from "../../custom_components/htbw/frontend/asset-profile.js";
+import { dutyDraft } from "../../custom_components/htbw/frontend/asset-duty.js";
 import { insuranceCsv } from "../../custom_components/htbw/frontend/asset-worth.js";
 import { activityDetails } from "../../custom_components/htbw/frontend/activity.js";
 import { renderPersonOverview } from "../../custom_components/htbw/frontend/people.js";
@@ -130,12 +131,14 @@ const piano = (more = {}) => ({
   placement: {},
   limits: [],
   worth: { about: {}, values: [], currency: "USD" },
+  duties: [],
   matters: { level: "critical", reason: "household" },
   caretakers: [{ person_id: "person.alex", name: "Alex" }],
   called: [{ place: "Den", name: "Piano" }, { place: null, name: "Instruments" }],
   labels: [{ label_id: "asset", name: "Asset" }],
   can_change: true,
   edit: {
+    currency: "USD",
     trackers: [{ tracker_id: "t1", name: "Piano tag", area: "Hall" }],
     placement: { near_window: ["yes", "no"], faces: ["north", "south"], light: ["direct", "shaded"], sealed: ["yes", "no"] },
     types: [{ type: "instrument", name: null }, { type: "other", name: null }],
@@ -820,4 +823,87 @@ test("the insurance list holds what the list shows, and a value is taken away on
   click(one.panel, drop);
   await settle();
   assert.deepEqual(saves()[0].changes, { drop_value: "v1" });
+});
+
+const TUNING = { id: "t1", name: "Tuning <b>", every: { count: 1, unit: "years" }, condition: "overdue", due: "2026-12-01", last: "2025-12-01", first: null, who: "A Tuner", notes: "", done: [{ id: "d1", date: "2025-12-01", kind: "attested", by: "A Tuner", cost: "150", currency: "USD" }, { id: "d0", date: "2024-12-01", kind: "waived" }] };
+const WAX = { id: "w1", name: "Waxing", every: null, condition: "unknown", due: null, last: null, first: null, who: "", notes: "", done: [] };
+
+test("regular care says when it is due, and a changed duty is a change only when it differs (DL-334)", () => {
+  const asset = piano({ duties: [TUNING, WAX] });
+  const page = renderAssetOverview(ready(asset)).value;
+  for (const part of ["Tuning &lt;b&gt;", "Overdue since", "Every year", "Last done on", "No date yet", "Never recorded as done"]) {
+    assert.ok(page.includes(part), part);
+  }
+  assert.ok(!renderAssetOverview(ready(piano())).value.includes("asset-duty-title"), "nothing planned, no card");
+  const setup = renderAssetSetup(ready(asset)).value;
+  for (const part of ["Recorded 2 times", "$150.00", "Cost (USD)", "Skipped", 'data-action="asset-duty-skip" data-id="t1"']) {
+    assert.ok(setup.includes(part), part);
+  }
+  assert.ok(!setup.includes('data-action="asset-duty-skip" data-id="w1"'), "without a date there is no time to skip");
+  const held = dutyDraft(TUNING);
+  assert.deepEqual(assetChanges(asset, held, "duty"), {}, "opened, and nothing changed yet");
+  const changed = assetChanges(asset, { ...held, "f:duty:count": "6", "f:duty:unit": "months" }, "duty");
+  assert.equal(changed.duty.id, "t1");
+  assert.ok(assetReady(changed));
+  assert.ok(!assetReady(assetChanges(asset, { "f:duty:name": "Dusting", "f:duty:count": "2" }, "duty")), "how often needs both");
+  assert.ok(assetReady(assetChanges(asset, { "f:duty:name": "Dusting" }, "duty")));
+  assert.ok(!assetReady(assetChanges(asset, { "f:visit:duty": "t1" }, "visit")));
+  const change = { before: null, after: "Done" };
+  const named = activityDetails({ kind: "saved", at: "2027-01-01T12:00:00+00:00", capabilities: [], actor: { who: "you" }, changes: [{ ...change, field: "asset_visit", item: "A|B|2026-12-01" }, { ...change, field: "asset_duty", item: "toString" }] }, asset, {}).changes;
+  assert.ok(named[0].label.startsWith("A|B, ") && named[0].label.includes("2026"));
+  assert.equal(named[1].label, "toString");
+});
+
+test("the list shows, sorts and filters by the next care (DL-334)", () => {
+  const view = list();
+  view.assets[0] = { ...view.assets[0], care: { condition: "met", due: "2027-06-01" } };
+  view.assets[1] = { ...view.assets[1], care: { condition: "overdue", due: "2026-01-01" } };
+  const rows = assetRows(view, { ...ASSET_LIST, sort: "care" });
+  assert.deepEqual(rows.map((row) => row.care), ["2026-01-01", "2027-06-01", ""]);
+  assert.equal(assetRows(view, { ...ASSET_LIST, care: "overdue" }).length, 1);
+  const page = renderAssetsList(ready(view)).value;
+  assert.ok(page.includes("Overdue since") && page.includes("Nothing planned") && page.includes("Next care"));
+});
+
+test("care is marked as done, skipped, changed and suggested on the page (DL-334)", async () => {
+  const asset = piano({ duties: [TUNING], edit: { ...piano().edit, can_research: true } });
+  const idea = { name: "Dusting", every: { count: 2, unit: "weeks" }, who: "You", notes: "Soft cloth", source: "https://synthetic.example/care" };
+  const { panel, calls, page } = await open(`/assets/${PIANO}/setup`, { "htbw/assets/get": asset, "htbw/assets/save": asset, "htbw/assets/duties": { lines: [idea] } });
+  const saves = () => calls.filter((call) => call.type === "htbw/assets/save").map((call) => call.changes);
+  click(panel, { "data-action": "asset-duty-done", "data-id": "t1" });
+  await settle();
+  assert.match(saves()[0].visit.date, /^\d{4}-\d\d-\d\d$/);
+  click(panel, { "data-action": "asset-duty-skip", "data-id": "t1" });
+  await settle();
+  assert.deepEqual(saves()[1], { visit: { duty: "t1", skip: true } });
+  click(panel, { "data-action": "asset-duty-edit", "data-id": "t1" });
+  await settle();
+  assert.match(page(), /Stop changing it/);
+  click(panel, { "data-action": "asset-cancel", "data-card": "duty" });
+  await settle();
+  assert.doesNotMatch(page(), /Stop changing it/);
+  click(panel, { "data-action": "asset-duty-ideas" });
+  await settle();
+  assert.match(page(), /Every 2 weeks/);
+  click(panel, { "data-action": "asset-duty-use", "data-index": "0" });
+  await settle();
+  click(panel, { "data-action": "asset-save", "data-card": "duty" });
+  await settle();
+  assert.deepEqual(saves()[2], { duty: { name: "Dusting", count: "2", unit: "weeks", who: "You", notes: "Soft cloth" } });
+  let asked = 0;
+  panel._confirm = { ask: async () => Boolean(++asked) };
+  click(panel, { "data-action": "asset-drop", "data-kind": "visit", "data-id": "t1/d1" });
+  await settle();
+  assert.deepEqual([asked, saves()[3]], [1, { drop_visit: "t1/d1" }]);
+});
+
+test("suggestions that fail say so (DL-334)", async () => {
+  const asset = piano({ edit: { ...piano().edit, can_research: true } });
+  const failed = () => {
+    throw Object.assign(new Error("no"), { code: "research_failed" });
+  };
+  const { panel, page } = await open(`/assets/${PIANO}/setup`, { "htbw/assets/get": asset, "htbw/assets/duties": failed });
+  click(panel, { "data-action": "asset-duty-ideas" });
+  await settle();
+  assert.match(page(), /data-asset-ideas-error/);
 });

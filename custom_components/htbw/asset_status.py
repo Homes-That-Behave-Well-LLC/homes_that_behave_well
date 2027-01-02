@@ -33,6 +33,7 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 
 from .asset_care import Care, care_for
+from .asset_duty import Duty, standing
 from .asset_limits import NOT_APPLICABLE, PURPOSES, WATER, compared, number
 from .asset_strain import Status, Wear, advance, status, without_red, worst
 from .assets import ERR_NO_ASSET, Asset, AssetError, assets
@@ -144,6 +145,8 @@ class AssetWatch:
         self._sources: frozenset[str] = frozenset()
         self._wet: set[str] = set()
         self._listeners: list[Callable[[], None]] = []
+        # Each Asset's name and its care duties as they stand today (DL-334).
+        self.care: dict[str, tuple[str, list[Duty]]] = {}
         self.found: dict[str, AssetStatus] = {}
 
     @callback
@@ -211,6 +214,8 @@ class AssetWatch:
             # What can't be read has no status; the strain is kept for when it can.
             held, home = None, {}
         self.found = {} if held is None else self._read(held, home, seconds)
+        today = dt_util.now().date()
+        self.care = {a.asset_id: (a.name, standing(a.duties, today)) for a in (held or {}).values()}
         for listener in list(self._listeners):
             listener()
 

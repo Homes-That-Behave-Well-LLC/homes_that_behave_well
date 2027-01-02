@@ -10,6 +10,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from .asset_duty import Duty
 from .asset_status import AssetStatus, AssetWatch
 from .const import DOMAIN
 from .models import HTBWConfigEntry
@@ -33,6 +34,11 @@ class AssetEntity(Entity):
     def found(self) -> AssetStatus | None:
         """Its status now; None while it can't be read."""
         return self._watch.found.get(self._asset_id)
+
+    @property
+    def duties(self) -> list[Duty]:
+        """Its care duties as they stand today, the soonest first."""
+        return self._watch.care.get(self._asset_id, ("", []))[1]
 
     @property
     @override

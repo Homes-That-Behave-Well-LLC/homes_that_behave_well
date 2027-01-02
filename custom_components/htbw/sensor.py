@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Any, override
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
@@ -22,9 +23,13 @@ async def async_setup_entry(
     entry: HTBWConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Add a status for every Asset."""
+    """Add a status and the next care date for every Asset."""
     watch: AssetWatch = entry.runtime_data.asset_watch
-    async_follow_assets(entry, async_add_entities, lambda one: [AssetStatusSensor(watch, one)])
+    async_follow_assets(
+        entry,
+        async_add_entities,
+        lambda one: [AssetStatusSensor(watch, one), AssetNextCare(watch, one)],
+    )
 
 
 class AssetStatusSensor(AssetEntity, RestoreEntity, SensorEntity):
@@ -63,3 +68,25 @@ class AssetStatusSensor(AssetEntity, RestoreEntity, SensorEntity):
         """Which readings it comes from, and the most strained one in percent."""
         found = self.found
         return None if found is None else {"because": found.because, "strain": found.strain}
+
+
+class AssetNextCare(AssetEntity, SensorEntity):
+    """The day its next care is due; unknown while nobody said when (DL-334)."""
+
+    _attr_device_class = SensorDeviceClass.DATE
+
+    def __init__(self, watch: AssetWatch, asset_id: str) -> None:
+        """One for each Asset."""
+        super().__init__(watch, asset_id, "asset_next_care")
+
+    @property
+    @override
+    def native_value(self) -> date | None:
+        """The earliest day, also when it has passed."""
+        return next((one.due for one in self.duties if one.due is not None), None)
+
+    @property
+    @override
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """What is due then."""
+        return {"care": next((one.name for one in self.duties if one.due is not None), None)}

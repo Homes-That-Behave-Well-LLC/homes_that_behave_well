@@ -678,6 +678,15 @@ turn the order around. On a phone, use **Sort by**. An asset's name opens its **
   - Once the asset moves or its details change, the page asks you to look again. Select **It still fits** if it does. What you
     approved stays in force until you change it.
   - It needs the same as **Research this** below.
+- **Care and maintenance** lists the care the asset needs regularly, such as an annual tuning, and each time it was done.
+  - Write what is done, how often, when it's first due and who does it. Leave **Repeat every** empty for something done once.
+  - The next date counts from the day it was last done, so late care moves it. If it was done before, record that time and leave
+    the first date empty. Without either, the page says **No date yet**.
+  - Select **Done today**, or **Record care** for another day or to keep who did it, the condition found, the cost and notes.
+  - **Skip this time** moves to the next date and records that it was skipped, not that it was done.
+  - It shows as due from two weeks before, or less when it repeats often. The Assets list shows and filters the next care.
+  - **Suggest care duties** asks your home's AI source. Select **Use** to put one in the form, check it, then **Add care**.
+  - Only people who can change assets can record care, and only they see who did it, the cost and notes.
 - **Research this** asks your home's AI source for what is still empty: maker,
   something about the maker, model, year, materials, expected life and the Guest description. Save its maker, model or materials
   first. A serial number often helps to find the year.
@@ -702,9 +711,12 @@ turn the order around. On a phone, use **Sort by**. An asset's name opens its **
 - **Labels** are Home Assistant's own. New assets get the ones chosen in **Entire Home** > **Setup** > **Labels for new
   assets**, which starts with **Asset**. Add others, such as Art, to find assets when you set up a vocabulary.
 - **In Home Assistant**, each asset is a device of BehavesWell Core in its room. Change its name and room in BehavesWell. Use
-  its labels to leave assets out of a device list. It has two entities for your dashboards and automations: **Status** (green,
-  yellow or red) and **At risk**, which is on while the status is red. Both say which readings are the cause. Everyone who uses
-  your Home Assistant can see them.
+  its labels to leave assets out of a device list. It has four entities for your dashboards and automations:
+  - **Status** (green, yellow or red) and **At risk**, which is on while the status is red. Both say which readings are the cause.
+  - **Care due**, which is on while any care is due or overdue, and **Next care date**.
+  - For the whole home, the to-do list **Asset care** holds what is due. Tick an item to record that it was done today. That works
+    for people who can change assets. Nothing can be added there.
+  - Everyone who uses your Home Assistant can see these, so they hold only the asset, the care and its date.
 - **Removing** an asset removes everything BehavesWell keeps about it, and its own device.
 
 ### Ask BehavesWell in Assist
@@ -735,7 +747,7 @@ preferred.
 | Ask | For example |
 |---|---|
 | Where something with a tracker is | "Where is my watch?" "Where is the camera bag?" |
-| Your [assets](#assets) | "Tell me about the piano" "Where is the piano?" "What art is in the den?" "How is the piano?" "Why is the piano red?" "How do I look after the piano?" |
+| Your [assets](#assets) | "Tell me about the piano" "Where is the piano?" "What art is in the den?" "How is the piano?" "Why is the piano red?" "How do I look after the piano?" "When was the piano last tuned?" "When is the piano due for tuning?" "What care is due?" |
 | What a Place's devices say now | "What's the temperature in the den?" "How is the den?" "How many shades are in the den?" |
 | Its lights, shades and other devices | "Turn on the lights" "Dim the lamps in the den to 30%" "Close the shades" "Set the thermostat to 70" |
 | A Place's Room Posture | "What posture is the den in?" "Set the den to Night" |
@@ -1001,7 +1013,9 @@ To use your Voiceprint in everyday requests, see [Recognize voices](#recognize-v
   questions, and one for Guest. BehavesWell Core creates, updates and removes only its own.
 - **One assistant**, `conversation.behaveswell_core`, that you can choose in Assist.
 - **One speech-to-text choice**, `stt.behaveswell_core`, for [recognizing voices](#recognize-voices).
-- **One device for each [asset](#assets)**, with a **Status** sensor and an **At risk** binary sensor.
+- **One device for each [asset](#assets)**, with a **Status** and a **Next care date** sensor, and **At risk** and **Care due** binary
+  sensors.
+- **One to-do list**, **Asset care**, with the care that is due.
 - **Repairs** for problems you can fix (see [Troubleshooting](#troubleshooting)).
 - **Diagnostics** you can download from the BehavesWell Core entry. Room, entry, reference, and person
   identifiers are redacted; secrets and biometric material are never included.
@@ -1155,7 +1169,8 @@ secrets, or unredacted household identifiers.
 
 - **Research this** on an asset sends its asset type, maker, model, serial number, year and materials to the AI source, and only when
   someone selects it. The asset's name, room and descriptions are not sent.
-- **Suggest a care profile** sends the same without the serial number, and what you write when you challenge a line.
+- **Suggest a care profile** sends the same without the serial number, and what you write when you challenge a line. **Suggest care
+  duties** also leaves out the serial number.
 - Anyone who may see an asset can ask how it is and what doing well means for it. Its ranges and the reasons are told only to the
   people who look after it, the Household role and people who can change assets.
 - The Integration sends nothing to a cloud service itself. If you choose a cloud AI service as the AI source,
