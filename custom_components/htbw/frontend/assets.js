@@ -5,6 +5,7 @@
 
 import { activityColumn } from "./activity.js";
 import { lineShown, profileOverviewCard, profileSetupCard, whyField, whyShown } from "./asset-profile.js";
+import { worthOverviewCard, worthSetupCard } from "./asset-worth.js";
 import { combobox, mdiIcon, normalize } from "./combobox.js";
 import { frameworkSections } from "./framework-section.js";
 import { subjectIcon } from "./glyphs.js";
@@ -35,18 +36,21 @@ export function assetsKey(subjectId) {
 
 // --- Unsaved input ---------------------------------------------------------------------------
 
-export const ASSET_CARDS = Object.freeze(["about", "place", "details", "profile", "limits", "matters", "descriptions"]);
+export const ASSET_CARDS = Object.freeze(["about", "place", "details", "worth", "value", "profile", "limits", "matters", "descriptions"]);
 const CARD_OF = { area_id: "place", "detail:placement": "place", level: "matters", reason: "matters", caretakers: "matters", "why:well": "profile", "ai:well": "profile" };
 const OWN = ["danger_low", "danger_high", "weight", "hours"]; // what a limit may say beyond its low and high (DL-331)
 const LIMIT = ["low", "high", "na", "unit", ...OWN];
-const WHY = ["why", "ai"]; // its care profile's lines: the text, and what the AI proposed (DL-332) // each followed by ":<reading>"
+const WHY = ["why", "ai"]; // its care profile's lines: the text, and what the AI proposed (DL-332)
 const WATER = "leak";
-const MAPS = { detail: "details", placement: "placement", description: "descriptions" };
-const MAP_CARDS = { detail: "details", placement: "place", description: "descriptions" };
+const MAPS = { detail: "details", placement: "placement", description: "descriptions", worth: "worth" };
+const MAP_CARDS = { detail: "details", placement: "place", description: "descriptions", worth: "worth" };
+// What is added as one more record, as "f:<form>:<field>", and what each can't do without. Its
+// form is a card of its own, with its own Save.
+const FORMS = { value: ["date", "amount", "method"] };
 
 function cardOf(field) {
-  const [kind] = field.split(":");
-  return CARD_OF[field] ?? MAP_CARDS[kind] ?? (LIMIT.includes(kind) || WHY.includes(kind) ? "limits" : "about");
+  const [kind, form] = field.split(":");
+  return (kind === "f" ? form : null) ?? CARD_OF[field] ?? MAP_CARDS[kind] ?? (LIMIT.includes(kind) || WHY.includes(kind) ? "limits" : "about");
 }
 
 const limitOf = (asset, purpose) => asset.limits.find((l) => l.purpose === purpose);
@@ -72,6 +76,10 @@ function savedValue(asset, field) {
       return asset.details[key] ?? "";
     case "placement":
       return asset.placement[key] ?? "";
+    case "worth":
+      return asset.worth.about[key] ?? "";
+    case "f":
+      return "";
     case "description":
       return asset.edit.descriptions[key] ?? "";
     case "low":
@@ -127,6 +135,9 @@ export function assetChanges(asset, draft, card = null) {
     const [kind, key] = field.split(/:(.*)/s);
     if (MAPS[kind]) {
       (changes[MAPS[kind]] ??= {})[key] = tidy(value);
+    } else if (kind === "f") {
+      const [form, name] = key.split(":");
+      (changes[form] ??= {})[name] = tidy(value);
     } else if (kind === "why") {
       (changes.profile ??= {})[key] = lineShown(asset, draft, key);
     } else if (LIMIT.includes(kind)) {
@@ -143,9 +154,11 @@ export function assetChanges(asset, draft, card = null) {
   return changes;
 }
 
+const formsReady = (changes) => Object.entries(FORMS).every(([form, needs]) => !changes[form] || needs.every((name) => changes[form][name]));
+
 // A reason is part of saying how much it matters, and every Asset has a name.
 export function assetReady(changes) {
-  return Object.keys(changes).length > 0 && changes.name !== "" && !(changes.matters && !changes.matters.reason);
+  return Object.keys(changes).length > 0 && changes.name !== "" && !(changes.matters && !changes.matters.reason) && formsReady(changes);
 }
 
 export function assetDirty(asset, draft) {
@@ -164,7 +177,7 @@ export function newAssetChanges(draft) {
 // --- The list --------------------------------------------------------------------------------
 
 // A type's shown name: the household's own, else the one it started with (DL-329).
-function typeName(type, name) {
+export function typeName(type, name) {
   return name || T.types[type] || type;
 }
 
@@ -248,11 +261,12 @@ export function renderAssetResults(view, shown = ASSET_LIST) {
   const rows = assetRows(view, shown);
   const chosen = Boolean(shown.query.trim()) || FILTERS.some((key) => shown[key]);
   const clear = chosen ? html` <button type="button" class="button outlined" data-action="asset-list-clear">${T.clearFilters}</button>` : "";
+  const list = view.can_change && rows.length ? html` <button type="button" class="button outlined" data-action="asset-insurance" aria-describedby="asset-insurance-help">${T.worth.list}</button><p class="subject-meta" id="asset-insurance-help">${T.worth.listHelp}</p>` : "";
   const line = (row) => html`<tr role="row"><th scope="row" role="rowheader"><a href="${assetPath(row.id)}" data-nav>${row.name}</a></th><td role="cell" data-label="${T.columns.floor}">${row.floor || T.noFloor}</td><td role="cell" data-label="${T.columns.place}">${row.place}</td><td role="cell" data-label="${T.columns.type}">${row.type}</td><td role="cell" data-label="${T.columns.status}">${statusPill(row.keys.status)}</td><td role="cell" data-label="${T.columns.limits}">${row.limits}</td></tr>`;
   const table = rows.length
     ? html`<table class="vocabulary-table asset-table" role="table" aria-label="${STRINGS.destinations.assets}"><thead role="rowgroup"><tr role="row">${ASSET_COLUMNS.map((column) => columnHead(shown, column))}</tr></thead>${rows.map((row) => html`<tbody role="rowgroup">${line(row)}</tbody>`)}</table>`
     : "";
-  return html`<div class="list-count"><p role="status" class="subject-meta">${rows.length ? T.shown(rows.length, view.assets.length) : T.noMatch}</p>${clear}</div>${table}`;
+  return html`<div class="list-count"><p role="status" class="subject-meta">${rows.length ? T.shown(rows.length, view.assets.length) : T.noMatch}</p>${clear}${list}</div>${table}`;
 }
 
 function addButton(view, areaId = "") {
@@ -296,13 +310,13 @@ const crumbs = (name) => html`<nav class="breadcrumbs" aria-label="${STRINGS.bre
 // --- Fields ---------------------------------------------------------------------------------
 
 export const domId = (field) => `asset-${field.replace(/[^A-Za-z0-9_-]/g, "-")}`;
-const option = (value, name, chosen) => html`<option value="${value}"${value === chosen ? html` selected` : ""}>${name}</option>`;
+export const option = (value, name, chosen) => html`<option value="${value}"${value === chosen ? html` selected` : ""}>${name}</option>`;
 
-function textField(field, label, value, off, { max = 200 } = {}) {
+export function textField(field, label, value, off, { max = 200 } = {}) {
   return html`<div class="field-row asset-field"><label for="${domId(field)}">${label}</label><input type="text" id="${domId(field)}" maxlength="${max}" autocomplete="off" data-asset-field="${field}" value="${value}"${off}></div>`;
 }
 
-function selectField(field, label, options, off, help = "") {
+export function selectField(field, label, options, off, help = "") {
   return html`<div class="field-row asset-field"><label for="${domId(field)}">${label}</label><select id="${domId(field)}" data-asset-field="${field}"${help ? html` aria-describedby="${domId(field)}-help"` : ""}${off}>${options}</select></div>${help ? html`<p class="subject-meta" id="${domId(field)}-help">${help}</p>` : ""}`;
 }
 
@@ -320,12 +334,17 @@ function outcome(state, card) {
   return state?.saved === card ? html`<p class="success" role="status" tabindex="-1" data-asset-saved="${card}">${T.saved}</p>` : "";
 }
 
-export function footer(asset, state, card, title) {
+// Takes one record away, after asking.
+export function dropButton(kind, id, label, off) {
+  return html`<button type="button" class="button plain" data-action="asset-drop" data-kind="${kind}" data-id="${id}" aria-label="${label}"${off}>${T.drop}</button>`;
+}
+
+export function footer(asset, state, card, title, save = T.save) {
   const changes = assetChanges(asset, state?.draft, card);
   const busy = Boolean(state?.pending);
   const ready = assetReady(changes) && !busy;
   const dirty = Object.keys(changes).length > 0 && !busy;
-  return html`${outcome(state, card)}<p class="care-actions"><button type="button" class="${ready ? "button accent" : "button outlined"}" data-action="asset-save" data-card="${card}" aria-label="${T.saveLabel(title)}"${ready ? "" : html` disabled`}>${T.save}</button> <button type="button" class="button outlined" data-action="asset-cancel" data-card="${card}" aria-label="${T.cancelLabel(title)}"${dirty ? "" : html` disabled`}>${T.cancel}</button></p>`;
+  return html`${outcome(state, card)}<p class="care-actions"><button type="button" class="${ready ? "button accent" : "button outlined"}" data-action="asset-save" data-card="${card}" aria-label="${save === T.save ? T.saveLabel(title) : save}"${ready ? "" : html` disabled`}>${save}</button> <button type="button" class="button outlined" data-action="asset-cancel" data-card="${card}" aria-label="${T.cancelLabel(title)}"${dirty ? "" : html` disabled`}>${T.cancel}</button></p>`;
 }
 
 // --- Add an Asset ---------------------------------------------------------------------------
@@ -418,7 +437,7 @@ export function renderAssetOverview(state, { live = null, overview = null, edit 
   const parts = {
     concierge: overviewCard("asset-told-title", C.told, "", descriptionsShown(asset), link(C.told)),
     stewardship: html`${statusCard(asset, edit)}${profileOverviewCard(asset, link(C.profile))}${rowsCard("asset-matters-title", C.matters, [...matters, ...caretakers], link(C.matters))}${rowsCard("asset-limits-title", C.limits, limitsShown(asset), link(C.limits), asset.placement.sealed === "yes" ? T.sealedNote : "")}`,
-    truth: html`${rowsCard("asset-where-title", T.whereNow, whereShown(asset), link(C.about))}${rowsCard("asset-details-title", C.details, Object.entries(asset.details).filter(([key]) => key !== "placement").map(([key, value]) => statusRow(T.details[key] ?? key, text(value))), link(C.details))}`,
+    truth: html`${rowsCard("asset-where-title", T.whereNow, whereShown(asset), link(C.about))}${rowsCard("asset-details-title", C.details, Object.entries(asset.details).filter(([key]) => key !== "placement").map(([key, value]) => statusRow(T.details[key] ?? key, text(value))), link(C.details))}${worthOverviewCard(asset, link(C.worth))}`,
     foundation: html`${rowsCard("asset-place-title", C.place, placeRows(asset, area), link(C.place))}${rowsCard(
       "asset-about-title",
       C.about,
@@ -714,7 +733,7 @@ export function renderAssetSetup(state, { isAdmin = false, edit = null, making =
   const parts = {
     concierge: descriptionsCard(asset, edit, off),
     stewardship: html`${mattersCard(asset, edit, off)}${profileSetupCard(asset, edit, proposal)}${limitsCard(asset, edit, off)}`,
-    truth: html`${detailsCard(asset, edit, off)}${researchCard(asset, edit, research, off)}`,
+    truth: html`${detailsCard(asset, edit, off)}${worthSetupCard(asset, edit, off)}${researchCard(asset, edit, research, off)}`,
     foundation: html`${placeCard(asset, edit, off)}${aboutCard(asset, edit, off, isAdmin, making)}${remove}`,
   };
   return html`<section class="room setup" aria-label="${STRINGS.tabs.setup}">${frameworkSections("asset-setup", parts, collapsed)}</section>`;

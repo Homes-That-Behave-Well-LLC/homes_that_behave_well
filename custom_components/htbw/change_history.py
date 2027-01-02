@@ -40,6 +40,7 @@ from homeassistant.helpers import label_registry as lr
 from .asset_care import MINUTES, care_view
 from .asset_limits import danger_text, limit_text
 from .asset_types import asset_types
+from .asset_worth import about_texts, value_texts
 from .assets import asset_caretakers, assets
 from .authorization import linked_name
 from .concierge_profiles import KEY_GUEST, NO_PROFILE, person_key, person_of, profiles
@@ -530,6 +531,9 @@ def _asset(
         (a.profile or {"says": {}})["says"] if a else {} for a in (old, new)
     ]
     result += _mapped("asset_why", *({k: v["text"] for k, v in one.items()} for one in says))
+    worth: list[Mapping[str, Any] | None] = [a.worth if a else None for a in (old, new)]
+    result += _mapped("asset_worth", *map(about_texts, worth))
+    result += _mapped("asset_value", *map(value_texts, worth))
     result += _mapped("asset_description", old.descriptions if old else {}, new.descriptions)
     if (old.device_id if old else None) != new.device_id:
         result.append(

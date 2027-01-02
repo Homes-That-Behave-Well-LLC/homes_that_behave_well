@@ -6,6 +6,7 @@
 // answers what started it, who, why it was allowed and what changed, from the record alone:
 // a part the record doesn't have is said to be missing or left out, never supplied here.
 
+import { dayText } from "./days.js";
 import { html } from "./html.js";
 import { eventTime } from "./overview.js";
 import { splitLevel } from "./security-levels.js";
@@ -38,6 +39,12 @@ function itemLabel(change, view) {
     }
     if (change.field === "asset_limit") {
       return capabilityLabel(change.item, view);
+    }
+    if (change.field === "asset_worth") {
+      return T.worth.about[change.item] ?? plain(change.item);
+    }
+    if (change.field === "asset_value") {
+      return T.worth.on(dayText(change.item));
     }
     return change.field === "asset_description"
       ? T.research.description(T.descriptions[change.item] ?? plain(change.item))

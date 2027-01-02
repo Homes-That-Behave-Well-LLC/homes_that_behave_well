@@ -17,6 +17,7 @@ import {
   listAssets,
   removeAsset,
   checkedAsset,
+  insuranceRows,
   proposeProfile,
   researchAsset,
   saveAsset,
@@ -75,7 +76,9 @@ import { nextActive, normalize } from "./combobox.js";
 import { changedDraft, levelsDirty, levelsPayload } from "./security-levels.js";
 import { pinReady } from "./assist-pin.js";
 import { proposalDraft, proposalText } from "./asset-profile.js";
+import { insuranceCsv } from "./asset-worth.js";
 import {
+  assetRows,
   ASSET_CARDS,
   assetChanges,
   assetDirty,
@@ -827,6 +830,9 @@ function navigate(path) {
   history.pushState(null, "", path);
   window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
 }
+
+// Where the words are for taking away one record of an Asset.
+const DROPPED = { value: "worth" };
 
 class HtbwPanel extends HTMLElement {
   constructor() {
@@ -2976,6 +2982,12 @@ class HtbwPanel extends HTMLElement {
       case "asset-profile-keep":
         this._keepProfile();
         break;
+      case "asset-drop":
+        this._dropRecord(action.dataset.kind, action.dataset.id);
+        break;
+      case "asset-insurance":
+        this._insuranceList();
+        break;
       case "asset-checked":
         this._checkedAsset();
         break;
@@ -3111,29 +3123,67 @@ class HtbwPanel extends HTMLElement {
   }
 
   // Somebody looked at the profile again and it still fits: saved as their review.
-  async _keepProfile() {
+  _keepProfile() {
+    return this._changeAsset({ profile: {} }, "profile");
+  }
+
+  async _dropRecord(kind, id) {
+    const asked = STRINGS.assets[DROPPED[kind]]?.confirmDrop;
+    if (asked && !this._assetState()?.pending && (await this._confirm.ask(asked))) {
+      await this._changeAsset({ [`drop_${kind}`]: id }, kind);
+    }
+  }
+
+  // One change that a button makes at once; what was typed elsewhere on the page stays.
+  async _changeAsset(changes, card) {
     const { key } = this._data;
     const asset = this._currentAsset();
     if (!asset || this._assetState()?.pending) {
       return;
     }
     const draft = this._assetState()?.draft ?? {};
-    this._asset = { key, draft, pending: "profile" };
+    this._asset = { key, draft, pending: card };
     this._render();
-    let outcome = { saved: "profile" };
+    let outcome = { saved: card };
     try {
-      const data = await saveAsset(this._hass, asset.asset_id, { profile: {} });
+      const data = await saveAsset(this._hass, asset.asset_id, changes);
       if (this._data.key === key) {
         this._data = { key, state: { ...this._data.state, status: "ready", data } };
       }
     } catch (err) {
-      outcome = { error: { card: "profile", code: err?.code ?? "unknown" } };
+      outcome = { error: { card, code: err?.code ?? "unknown" } };
     }
     if (this._data.key === key) {
       this._asset = { key, draft, ...outcome };
+      this._assetOverview();
       this._render();
-      this._focusQuietly(outcome.saved ? '[data-asset-saved="profile"]' : '[data-asset-error="profile"]', "#main-heading");
+      this._focusQuietly(outcome.saved ? `[data-asset-saved="${card}"]` : `[data-asset-error="${card}"]`, "#main-heading");
     }
+  }
+
+  // The file is made in the browser, from what the list shows now; Home Assistant keeps no copy.
+  async _insuranceList() {
+    const view = this._data.state.data;
+    try {
+      const { rows } = await insuranceRows(this._hass, assetRows(view, this._assetList).map((row) => row.id));
+      const now = new Date();
+      const day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
+      this._download(STRINGS.assets.worth.fileName(day), insuranceCsv(rows));
+    } catch {
+      const help = this.shadowRoot.querySelector("#asset-insurance-help");
+      if (help) {
+        help.textContent = STRINGS.assets.worth.listFailed;
+        help.setAttribute("role", "alert");
+      }
+    }
+  }
+
+  _download(name, text) {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
   }
 
   // After water: only somebody saying so ends it (DL-331).

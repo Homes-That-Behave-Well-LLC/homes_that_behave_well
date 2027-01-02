@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 2030,
-  "cited": 348,
-  "file_level_only": 1682
+  "cases": 2036,
+  "cited": 351,
+  "file_level_only": 1685
  },
  "entries": [
   {
@@ -1007,6 +1007,63 @@
    "file": "tests/components/htbw/test_asset_types.py",
    "runner": "pytest",
    "behaviour": "test_an_administrator_keeps_the_list_and_a_rename_reaches_every_asset",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_asset_worth.py::test_what_may_be_kept",
+   "file": "tests/components/htbw/test_asset_worth.py",
+   "runner": "pytest",
+   "behaviour": "A stored record that isn't well formed is never used.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_asset_worth.py::test_purchase_and_values_are_kept_for_those_who_may_change_it",
+   "file": "tests/components/htbw/test_asset_worth.py",
+   "runner": "pytest",
+   "behaviour": "test_purchase_and_values_are_kept_for_those_who_may_change_it",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_asset_worth.py::test_an_insurers_list_is_only_for_those_who_may_change_assets",
+   "file": "tests/components/htbw/test_asset_worth.py",
+   "runner": "pytest",
+   "behaviour": "test_an_insurers_list_is_only_for_those_who_may_change_assets",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -32858,6 +32915,69 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/assets.test.mjs::what was paid and what it is worth, for those who may change it only (DL-333)",
+   "file": "tests/frontend/assets.test.mjs",
+   "runner": "node:test",
+   "behaviour": "what was paid and what it is worth, for those who may change it only (DL-333)",
+   "cites": [
+    "DL-333"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/assets.test.mjs::an insurer's list keeps every cell whole, and no cell can be a formula (DL-333)",
+   "file": "tests/frontend/assets.test.mjs",
+   "runner": "node:test",
+   "behaviour": "an insurer's list keeps every cell whole, and no cell can be a formula (DL-333)",
+   "cites": [
+    "DL-333"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/assets.test.mjs::the insurance list holds what the list shows, and a value is taken away only after asking (DL-333)",
+   "file": "tests/frontend/assets.test.mjs",
+   "runner": "node:test",
+   "behaviour": "the insurance list holds what the list shows, and a value is taken away only after asking (DL-333)",
+   "cites": [
+    "DL-333"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/assist.test.mjs::both top bars offer Assist once, named for everyone",
    "file": "tests/frontend/assist.test.mjs",
    "runner": "node:test",
@@ -44107,7 +44227,7 @@
  ],
  "requirement_counts": {
   "REQUIREMENT": 501,
-  "UNRESOLVED": 882,
+  "UNRESOLVED": 888,
   "FEATURE-LEVEL ONLY": 647
  }
 }

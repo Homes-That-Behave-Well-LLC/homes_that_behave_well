@@ -51,12 +51,14 @@ from .asset_profile import basis_of, since_review
 from .asset_status import AssetWatch, status_view
 from .asset_trackers import free_trackers, tracker_choices, tracker_view
 from .asset_types import asset_types, types_view
+from .asset_worth import worth_view
 from .assets import (
     ASSET_ID_PREFIX,
     CAPABILITY_ASSETS,
     DETAILS,
     ERR_INVALID,
     ERR_NO_ASSET,
+    INSURANCE,
     LEVELS,
     PLACEMENT,
     PRIVATE_DETAILS,
@@ -201,6 +203,50 @@ def assets_view(hass: HomeAssistant, entry: HTBWConfigEntry, user: User) -> dict
     }
 
 
+def insurance_rows(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, asset_ids: list[str]
+) -> list[dict[str, Any]]:
+    """What an insurer needs to know of the chosen Assets, for whoever may change them (DL-333).
+
+    Nothing is written in Home Assistant: the page makes the file where it was asked for.
+    """
+    household = household_content(entry)
+    if household is None:
+        raise AssetError(ERR_NOT_SAVED)
+    _require(hass, entry, user, household)
+    held = assets(household)
+    floors = {floor.floor_id: floor.name for floor in fr.async_get(hass).async_list_floors()}
+    rows = []
+    for asset in (held[one] for one in asset_ids if one in held):
+        area = ar.async_get(hass).async_get_area(asset.area_id) if asset.area_id else None
+        worth = worth_view(asset.worth)
+        about = worth["about"]
+        value: dict[str, Any] = next(iter(worth["values"]), {})
+        details = ("maker", "model", "serial_number", "year", "materials")
+        rows.append(
+            {
+                "name": asset.name,
+                "type": asset.type,
+                "type_name": asset_types(household)[asset.type].name,
+                "floor": floors.get(area.floor_id or "") if area else None,
+                "place": area.name if area else None,
+                **{key: asset.details.get(key) for key in details},
+                "insurance": asset.descriptions.get(INSURANCE),
+                "purchased": about.get("date"),
+                "from": about.get("from"),
+                "price": about.get("price"),
+                "price_currency": about.get("currency"),
+                "valued": value.get("date"),
+                "value": value.get("amount"),
+                "value_currency": value.get("currency"),
+                "method": value.get("method"),
+                "by": value.get("by"),
+                "policy": about.get("policy"),
+            }
+        )
+    return rows
+
+
 def _areas(hass: HomeAssistant) -> list[dict[str, Any]]:
     return sorted(
         (
@@ -275,6 +321,7 @@ async def async_asset_view(
         "can_change": can_change,
     }
     if can_change:
+        view["worth"] = worth_view(asset.worth) | {"currency": hass.config.currency}
         view["edit"] = {
             "types": types_view(household),
             "areas": _areas(hass),
@@ -526,6 +573,7 @@ async def async_save_asset(
             trackers=free_trackers(hass, content, asset_id) if changes.get("tracker_id") else (),
             actor=user.id,
             at=at,
+            currency=hass.config.currency,
         )
 
     saved: str = await _async_commit(hass, entry, _change, SavedBy(user.id, at))

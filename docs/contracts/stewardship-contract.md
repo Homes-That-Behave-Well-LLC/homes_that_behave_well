@@ -221,6 +221,11 @@ They are not collapsed.
 - A proposal for a care profile must never send the Asset's serial number, name, Place or descriptions (DL-332).
 - The ranges of a care profile and their reasons must be told only to the Asset's caretakers, the Household role and whoever may
   change Assets (DL-332).
+- What an Asset cost and was worth must be kept as dated records with their currency. A later value must not replace an earlier
+  one, and amounts must not be converted or added up (DL-333).
+- What an Asset cost or is worth must never be said in Assist or by voice or be sent to an AI (DL-333).
+- A list for an insurer must be made only for whoever may change Assets, hold only the Assets their list shows, and leave no copy
+  in Home Assistant (DL-333).
 - What an AI suggests about an Asset must never be saved unless a person who may change Assets uses and saves it, and must be
   shown with the source the AI gave or the statement that it gave none (DL-324).
 - Only an Asset's kind, maker, model, serial number, year and materials may be sent for research, and only when somebody asks

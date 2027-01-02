@@ -7,6 +7,7 @@ import { test } from "node:test";
 
 import { rangePlace, ASSET_LIST, assetChanges, assetListWith, assetReady, assetRows, assetsKey, renderAssetNew, renderAssetOverview, renderAssetSetup, renderAssetsList, suggestionDraft } from "../../custom_components/htbw/frontend/assets.js";
 import { proposalDraft, proposalText } from "../../custom_components/htbw/frontend/asset-profile.js";
+import { insuranceCsv } from "../../custom_components/htbw/frontend/asset-worth.js";
 import { activityDetails } from "../../custom_components/htbw/frontend/activity.js";
 import { renderPersonOverview } from "../../custom_components/htbw/frontend/people.js";
 import { STRINGS } from "../../custom_components/htbw/frontend/strings.js";
@@ -128,6 +129,7 @@ const piano = (more = {}) => ({
   tracker: null,
   placement: {},
   limits: [],
+  worth: { about: {}, values: [], currency: "USD" },
   matters: { level: "critical", reason: "household" },
   caretakers: [{ person_id: "person.alex", name: "Alex" }],
   called: [{ place: "Den", name: "Piano" }, { place: null, name: "Instruments" }],
@@ -749,4 +751,73 @@ test("on the page a line is used, challenged and asked again, and a review can b
   await settle();
   assert.deepEqual(calls.filter((call) => call.type === "htbw/assets/save").at(-1).changes, { profile: {} });
   assert.equal(panel._asset.draft["low:humidity"], "42", "what wasn't saved yet stays");
+});
+
+const WORTH = {
+  currency: "USD",
+  about: { price: "1200", currency: "USD", date: "2001-05-06", from: "A <b> Dealer" },
+  values: [
+    { id: "v2", date: "2026-03-01", amount: "18000.5", currency: "EUR", method: "appraisal", by: "An Appraiser", notes: "With <i>" },
+    { id: "v1", date: "2020-01-01", amount: "15000", currency: "USD", method: "own" },
+  ],
+};
+
+test("what was paid and what it is worth, for those who may change it only (DL-333)", () => {
+  const page = renderAssetOverview(ready(piano({ worth: WORTH }))).value;
+  for (const part of ["18,000.50", "1,200.00", "15,000.00", "Appraisal, An Appraiser", "A &lt;b&gt; Dealer", "With &lt;i&gt;"]) {
+    assert.ok(page.includes(part), part);
+  }
+  assert.ok(page.indexOf("18,000.50") < page.indexOf("15,000.00"), "the newest first");
+  assert.ok(!renderAssetOverview(ready(piano())).value.includes("asset-worth-title"), "nothing known, no card");
+  const seen = renderAssetOverview(ready(piano({ worth: undefined, edit: undefined, can_change: false }))).value;
+  assert.ok(!seen.includes("asset-worth-title"));
+  const draft = { "worth:price": "1300", "f:value:date": "2027-01-01", "f:value:amount": "20000" };
+  const asset = piano({ worth: WORTH });
+  assert.deepEqual(assetChanges(asset, draft, "worth"), { worth: { price: "1300" } });
+  const value = assetChanges(asset, draft, "value");
+  assert.deepEqual(value, { value: { date: "2027-01-01", amount: "20000" } });
+  assert.ok(!assetReady(value), "it also says how it was decided");
+  assert.ok(assetReady(assetChanges(asset, { ...draft, "f:value:method": "own" }, "value")));
+  const setup = renderAssetSetup(ready(asset), { edit: { draft } }).value;
+  assert.match(setup, /data-action="asset-save" data-card="value" aria-label="Add value" disabled/);
+  assert.equal(count(setup, 'data-action="asset-drop" data-kind="value"'), 2);
+  const change = { before: "15000 USD", after: null };
+  const named = activityDetails({ kind: "saved", at: "2027-01-01T12:00:00+00:00", capabilities: [], actor: { who: "you" }, changes: [{ ...change, field: "asset_value", item: "2020-01-01" }, { ...change, field: "asset_worth", item: "price" }] }, asset, {}).changes;
+  assert.ok(named[0].label.startsWith("Value on ") && named[0].label.includes("2020"));
+  assert.equal(named[1].label, "Price");
+});
+
+test("an insurer's list keeps every cell whole, and no cell can be a formula (DL-333)", () => {
+  const row = { name: 'Piano, "grand"', type: "instrument", type_name: null, place: "=HYPERLINK(1)", value: "18000.50", method: "appraisal", insurance: "Line one\nline two", by: "-x", serial_number: "@1" };
+  const [head, ...rest] = insuranceCsv([row]).split("\r\n");
+  assert.ok(head.startsWith("\ufeffName,Asset type,Floor,Place"));
+  const line = rest.join("\r\n");
+  assert.ok(line.startsWith(`"Piano, ""grand""",${STRINGS.assets.types.instrument},,'=HYPERLINK(1)`), line);
+  assert.ok(line.includes('"Line one\nline two"') && line.includes("'@1") && line.includes("'-x") && line.includes("Appraisal"));
+});
+
+test("the insurance list holds what the list shows, and a value is taken away only after asking (DL-333)", async () => {
+  const { panel, calls, page } = await open("/assets", { "htbw/assets/insurance": { rows: [] } });
+  assert.match(page(), /data-action="asset-insurance"/);
+  assert.ok(!renderAssetsList(ready(list({ can_change: false }))).value.includes("asset-insurance"));
+  const files = [];
+  panel._download = (...file) => files.push(file);
+  panel._assetList = { ...ASSET_LIST, query: "piano" };
+  click(panel, { "data-action": "asset-insurance" });
+  await settle();
+  assert.deepEqual(calls.filter((call) => call.type === "htbw/assets/insurance").map((call) => call.asset_ids), [[PIANO]]);
+  assert.match(files[0][0], /^insurance-list-\d{4}-\d\d-\d\d\.csv$/);
+
+  const one = await open(`/assets/${PIANO}/setup`, { "htbw/assets/get": piano({ worth: WORTH }), "htbw/assets/save": piano() });
+  let yes = false;
+  one.panel._confirm = { ask: async () => yes };
+  const drop = { "data-action": "asset-drop", "data-kind": "value", "data-id": "v1" };
+  click(one.panel, drop);
+  await settle();
+  const saves = () => one.calls.filter((call) => call.type === "htbw/assets/save");
+  assert.equal(saves().length, 0);
+  yes = true;
+  click(one.panel, drop);
+  await settle();
+  assert.deepEqual(saves()[0].changes, { drop_value: "v1" });
 });

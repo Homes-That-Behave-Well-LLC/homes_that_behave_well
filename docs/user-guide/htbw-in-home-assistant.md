@@ -685,6 +685,13 @@ turn the order around. On a phone, use **Sort by**. An asset's name opens its **
   - Select **Use** for the ones you want, then **Save** on the card they filled in. Nothing else is kept.
   - It is offered to people who can change assets and whose role uses AI Conversation, when the AI source has an **AI task**
     in Home Assistant. Your AI service looks things up on the web only if that AI task is set to do so there.
+- **Purchase and value** holds what you paid, when and from whom, the insurance policy, and its values over time. Each value has a
+  date, an amount, how it was decided and by whom. Add a new one after each appraisal; the earlier ones stay. Amounts are in Home
+  Assistant's currency at the time you write them. Only people who can change assets see this card. It's never said aloud or in
+  Assist.
+- **Insurance list**, above the table in **Assets**, downloads a file for Excel with the assets shown, so narrow the list first if
+  you need only some. It holds serial numbers, prices and values, so keep the file somewhere safe. BehavesWell keeps no copy.
+  Use a web browser if nothing is downloaded in the Home Assistant app.
 - **Looked after by** records who is responsible. It gives no permissions.
 - **Attached device:** choose one only when the asset is also a device in Home Assistant, such as a washing machine. That device
   isn't changed.

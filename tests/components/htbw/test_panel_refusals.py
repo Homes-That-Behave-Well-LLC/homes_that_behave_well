@@ -65,6 +65,7 @@ COMMANDS: list[dict[str, Any]] = [
     {"type": websocket.COMMAND_ASSETS_REMOVE, "asset_id": NAME},
     {"type": websocket.COMMAND_ASSETS_CHECKED, "asset_id": NAME},
     {"type": websocket.COMMAND_ASSETS_PROFILE, "asset_id": NAME},
+    {"type": websocket.COMMAND_ASSETS_INSURANCE, "asset_ids": [NAME]},
     {"type": websocket.COMMAND_PLACE_POSTURES_SETUP, "area_id": NAME, "enabled": True},
     {"type": websocket.COMMAND_PLACE_POSTURE_SET, "area_id": NAME, "posture_id": NAME},
 ]

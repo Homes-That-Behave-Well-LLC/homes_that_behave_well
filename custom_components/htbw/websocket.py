@@ -39,6 +39,7 @@ from .asset_records import (
     async_asset_view,
     async_remove_asset,
     async_save_asset,
+    insurance_rows,
 )
 from .asset_research import async_research_asset, may_research
 from .assets import ERR_NO_ASSET, AssetError
@@ -236,6 +237,7 @@ COMMAND_ASSETS_REMOVE = "htbw/assets/remove"
 COMMAND_ASSETS_RESEARCH = "htbw/assets/research"
 COMMAND_ASSETS_CHECKED = "htbw/assets/checked"
 COMMAND_ASSETS_PROFILE = "htbw/assets/profile"
+COMMAND_ASSETS_INSURANCE = "htbw/assets/insurance"
 COMMAND_PLACE_POSTURES_SETUP = "htbw/places/postures/setup"
 COMMAND_PLACE_POSTURE_SET = "htbw/places/postures/set"
 COMMAND_PLACE_VOLUME_SET = "htbw/places/volumes/set"
@@ -317,6 +319,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_assets_removal,
         ws_assets_research,
         ws_assets_profile,
+        ws_assets_insurance,
         ws_assets_checked,
         ws_room_presence_subscribe,
         ws_follow_stop,
@@ -1929,6 +1932,26 @@ def ws_assets_list(
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
         return
     connection.send_result(msg["id"], assets_view(hass, entry, connection.user))
+
+
+@websocket_api.websocket_command(
+    {probatio.Required("type"): COMMAND_ASSETS_INSURANCE, probatio.Required("asset_ids"): [str]}
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@callback
+def ws_assets_insurance(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """The rows of a list for an insurer; only for whoever may change Assets (DL-333)."""
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    try:
+        rows = insurance_rows(hass, entry, connection.user, msg["asset_ids"])
+    except AssetError as err:
+        connection.send_error(msg["id"], err.code, "This is not available")
+        return
+    connection.send_result(msg["id"], {"rows": rows})
 
 
 async def _async_send_asset(
