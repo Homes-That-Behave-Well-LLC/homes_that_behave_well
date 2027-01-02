@@ -623,8 +623,10 @@ An asset is something in your home that matters, such as a piano, a painting or 
    can stand for several. Only the assets that belong to that room are offered there; those of the whole home are offered in
    **Entire Home**.
 
-- **What people are told** is what the home says to somebody who asks about it. Write one text for each role. A role left
-  empty hears what Guest hears.
+- **Descriptions:** there are three. They are the same for every asset and don't follow your roles.
+  - *Guest* is what the home tells anybody who may see assets.
+  - *Owner* is for the Household role and anyone who can change assets. Left empty, they hear Guest's.
+  - *Insurance* is shown only on the asset's page, to people who can change assets. It is never said aloud or in Assist.
 - **Serial number:** shown only to people who can change assets.
 - **Looked after by** records who is responsible. It gives no permissions.
 - **Home Assistant device:** choose one only when the asset is also a device there, such as a washing machine. That device

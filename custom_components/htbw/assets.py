@@ -8,7 +8,7 @@ painting. Home Assistant may have no device for it, one, or several. It is kept 
 
     {"assets": {"asset~<hex>": {
         "name": "<formal name>", "type": "<type>", "area_id": "<area>" | null,
-        "descriptions": {"<role id>": "<text>"},
+        "descriptions": {"guest" | "owner" | "insurance": "<text>"},
         "details": {"<one of DETAILS>": "<text>"},
         "icon": "mdi:<name>" | null,
         "matters": {"level": "<level>", "reason": "<reason>"} | null,
@@ -21,7 +21,8 @@ painting. Home Assistant may have no device for it, one, or several. It is kept 
 - **How much it matters is the household's to say**, with why (DL-75). Nothing suggests it from
   what the thing cost, and it never means a risk or how sure the home is.
 - **It belongs to one Area, or to the home** (``area_id`` null).
-- **Each household role has its own description.** A role without one hears Guest's.
+- **It has three descriptions** (DL-323): Guest, Owner and Insurance. They are not Household Roles.
+  Without an Owner's, Guest's is used. Insurance is only read on its page, by whoever may change it.
 - **Caretakers are Stewardship's records** (``person_setup.relationships``), never copied here.
 - **An attached device is only referred to.** Nothing it reports is copied (DL-158).
 
@@ -36,7 +37,7 @@ from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from .household_roles import GUEST_ROLE, active_roles
+from .household_roles import HOUSEHOLD_ROLE
 from .person_setup import (
     BASIS_REVOKED,
     RELATIONSHIP_ID_PREFIX,
@@ -88,6 +89,7 @@ REASONS = (
     "security",
     "cost_of_deferral",
 )
+GUEST, OWNER, INSURANCE = DESCRIPTIONS = ("guest", "owner", "insurance")
 # Only for whoever may change the Asset.
 PRIVATE_DETAILS = frozenset({"serial_number"})
 
@@ -142,9 +144,17 @@ class Asset:
     icon: str | None
     matters: Mapping[str, str] | None
 
-    def description_for(self, role_id: str) -> str | None:
-        """What somebody with this role is told about it."""
-        return self.descriptions.get(role_id) or self.descriptions.get(GUEST_ROLE)
+    def description_for(self, *, owner: bool) -> str | None:
+        """What somebody is told about it, as one of its owners or as anybody else."""
+        return (self.descriptions.get(OWNER) if owner else None) or self.descriptions.get(GUEST)
+
+
+def _descriptions(raw: Mapping[str, str]) -> dict[str, str]:
+    """The three. Core 0.59.0 kept one for each role: Household's is the Owner's."""
+    held = {key: raw[key] for key in DESCRIPTIONS if key in raw}
+    if OWNER not in held and HOUSEHOLD_ROLE in raw:
+        held[OWNER] = raw[HOUSEHOLD_ROLE]
+    return held
 
 
 def _evidence(raw: Any) -> bool:
@@ -210,7 +220,7 @@ def assets(content: Mapping[str, Any]) -> dict[str, Asset]:
             raw["name"],
             raw["type"],
             raw["area_id"],
-            dict(raw["descriptions"]),
+            _descriptions(raw["descriptions"]),
             dict(raw["details"]),
             raw["device_id"],
             raw["icon"],
@@ -367,9 +377,11 @@ def apply_asset(
     if "details" in changes:
         record["details"] = _merged(record["details"], changes["details"], DETAILS, DETAIL_MAX)
     if "descriptions" in changes:
-        roles = {r.role_id for r in active_roles(content)} | set(record["descriptions"])
         record["descriptions"] = _merged(
-            record["descriptions"], changes["descriptions"], roles, DESCRIPTION_MAX
+            _descriptions(record["descriptions"]),
+            changes["descriptions"],
+            DESCRIPTIONS,
+            DESCRIPTION_MAX,
         )
     record["changed"] = {"at": at, "actor": actor}
     content[SECTION_ASSETS] = {**section, asset_id: record}

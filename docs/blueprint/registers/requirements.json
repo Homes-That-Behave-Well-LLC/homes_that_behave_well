@@ -30903,7 +30903,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -30969,7 +30970,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -31035,7 +31037,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -31101,7 +31104,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -31167,7 +31171,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -31233,7 +31238,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -31299,7 +31305,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -31365,7 +31372,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -90869,7 +90877,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -90937,7 +90946,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -91080,7 +91090,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -91149,7 +91160,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -91292,7 +91304,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -91360,7 +91373,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -91579,7 +91593,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -91718,7 +91733,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -91786,7 +91802,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -91854,7 +91871,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -92238,7 +92256,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -92305,7 +92324,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -92372,7 +92392,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -92439,7 +92460,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -92506,7 +92528,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -92573,7 +92596,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -92640,7 +92664,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -92707,7 +92732,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -92776,7 +92802,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -96868,7 +96895,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -96938,7 +96966,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -97213,7 +97242,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -101342,7 +101372,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -101412,7 +101443,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -101482,7 +101514,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -101552,7 +101585,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -101627,7 +101661,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -101697,7 +101732,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -101767,7 +101803,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -101837,7 +101874,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -101908,7 +101946,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -101980,7 +102019,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -102052,7 +102092,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -102122,7 +102163,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -102193,7 +102235,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -102265,7 +102308,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -102335,7 +102379,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -103945,7 +103990,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -137110,7 +137156,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -137179,7 +137226,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -137248,7 +137296,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -137317,7 +137366,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -137386,7 +137436,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -137455,7 +137506,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -137524,7 +137576,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -137593,7 +137646,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -137663,7 +137717,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -137734,7 +137789,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -138324,7 +138380,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -139709,7 +139766,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -139779,7 +139837,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -139849,7 +139908,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -139918,7 +139978,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -139987,7 +140048,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -140058,7 +140120,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -212056,7 +212119,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -212130,7 +212194,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -212204,7 +212269,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -212224,7 +212290,7 @@
    }
   },
   {
-   "statement": "A serial number, the other roles' descriptions and what an Asset is worth must be given only to those who may change Assets, and never be put on a Home Assistant device or entity.",
+   "statement": "A serial number, the Insurance description and what an Asset is worth must be given only to those who may change Assets, and never be put on a Home Assistant device or entity.",
    "feature": "CAP-060",
    "type": "PRODUCT",
    "source": {
@@ -212239,16 +212305,20 @@
    },
    "contract": "docs/contracts/stewardship-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "0073f8cd60c85ca4",
+   "key": "d7ade1c116db636c",
    "id": "BW-REQ-2688",
    "amendments": [
     {
      "previous_statement": "A serial number, the other roles' descriptions and what an Asset is worth must be given only to those who may change Assets, and never be put on a Home Assistant device or entity.",
      "similarity": 1.0
+    },
+    {
+     "previous_statement": "A serial number, the other roles' descriptions and what an Asset is worth must be given only to those who may change Assets, and never be put on a Home Assistant device or entity.",
+     "similarity": 0.95
     }
    ],
    "status": "ACTIVE",
-   "title": "A serial number, the other roles' descriptions and what an Asset is worth must be given only to those who m...",
+   "title": "A serial number, the Insurance description and what an Asset is worth must be given only to those who may c...",
    "function": "BW-FN-17",
    "product": "BehavesWell Core",
    "release_class": "R1-COMMITTED",
@@ -212278,7 +212348,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -212352,7 +212423,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -212372,7 +212444,7 @@
    }
   },
   {
-   "statement": "Somebody who asks about an Asset must hear the description for their Household Role, or Guest's without one, and no other detail of its record. Where it belongs must not be said as where it is now.",
+   "statement": "Somebody who asks about an Asset must hear the Owner's description if they have the Household role or may change Assets, or Guest's otherwise and while the Owner's is empty, and no other detail of its record (DL-323). Where it belongs must not be said as where it is now.",
    "feature": "CAP-060",
    "type": "PRODUCT",
    "source": {
@@ -212387,23 +212459,28 @@
    },
    "contract": "docs/contracts/stewardship-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "e4bf5183786b5893",
+   "key": "01a9ba53d9146ed1",
    "id": "BW-REQ-2690",
    "amendments": [
     {
      "previous_statement": "Somebody who asks about an Asset must hear the description for their Household Role, or Guest's without one, and no other detail of its record. Where it belongs must not be said as where it is now.",
      "similarity": 1.0
+    },
+    {
+     "previous_statement": "Somebody who asks about an Asset must hear the description for their Household Role, or Guest's without one, and no other detail of its record. Where it belongs must not be said as where it is now.",
+     "similarity": 0.65
     }
    ],
    "status": "ACTIVE",
-   "title": "Somebody who asks about an Asset must hear the description for their Household Role, or Guest's without one...",
+   "title": "Somebody who asks about an Asset must hear the Owner's description if they have the Household role or may c...",
    "function": "BW-FN-17",
    "product": "BehavesWell Core",
    "release_class": "R1-COMMITTED",
    "release": "1.0",
    "component": "CMP-STW",
    "decisions": [
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "definition_gap": null,
    "granularity": "SINGLE",
@@ -212426,7 +212503,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -212500,7 +212578,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-311",
-    "DL-322"
+    "DL-322",
+    "DL-323"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {

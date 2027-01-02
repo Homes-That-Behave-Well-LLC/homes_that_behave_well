@@ -90,7 +90,7 @@ def test_an_asset_keeps_its_identifier_and_what_was_not_changed() -> None:
         icon="mdi:piano",
         matters={"level": "critical", "reason": "household"},
         details={"maker": " A Maker ", "year": "1918", "installer": ""},
-        descriptions={"guest": "A piano.", "household": "A gift."},
+        descriptions={"guest": "A piano.", "owner": "A gift.", "insurance": "Synthetic."},
         device_id="player",
         caretakers=["person.a"],
     )
@@ -107,9 +107,25 @@ def test_an_asset_keeps_its_identifier_and_what_was_not_changed() -> None:
     assert held.matters == {"level": "critical", "reason": "household"}
     assert content["assets"][asset_id]["created"]["at"] == AT
     assert content["assets"][asset_id]["changed"]["at"] == LATER
-    # Each role hears its own, and one without its own hears Guest's.
-    assert held.description_for("household") == "A gift."
-    assert held.description_for("role~1") == "A piano."
+    assert held.description_for(owner=True) == "A gift."
+    assert held.description_for(owner=False) == "A piano."
+    _apply(content, asset_id, descriptions={"owner": ""})
+    assert assets(content)[asset_id].description_for(owner=True) == "A piano."
+
+
+def test_the_description_kept_for_the_household_role_is_the_owners() -> None:
+    """DL-323: what Core 0.59.0 saved for a role is read as one of the three, and stays so."""
+    content: dict[str, Any] = {}
+    asset_id = _apply(content, None, name=NAME)
+    stored = content["assets"][asset_id]
+    stored["descriptions"] = {"guest": "A piano.", "household": "A gift.", "role~1": "Sitter."}
+    assert assets(content)[asset_id].descriptions == {"guest": "A piano.", "owner": "A gift."}
+    _apply(content, asset_id, descriptions={"insurance": "Synthetic."})
+    assert content["assets"][asset_id]["descriptions"] == {
+        "guest": "A piano.",
+        "owner": "A gift.",
+        "insurance": "Synthetic.",
+    }
 
 
 def test_caretakers_end_with_the_asset_and_stay_on_record() -> None:
@@ -144,7 +160,7 @@ def test_caretakers_end_with_the_asset_and_stay_on_record() -> None:
         ({"details": {"price": "1"}}, "invalid_asset"),
         ({"details": {"maker": 1}}, "invalid_asset"),
         ({"details": {"maker": "x" * (DETAIL_MAX + 1)}}, "asset_text_too_long"),
-        ({"descriptions": {"no_such_role": "x"}}, "invalid_asset"),
+        ({"descriptions": {"household": "x"}}, "invalid_asset"),
         ({"descriptions": {"guest": "x" * (DESCRIPTION_MAX + 1)}}, "asset_text_too_long"),
         ({"caretakers": ["person.a", "person.a"]}, "invalid_asset"),
     ],
@@ -218,7 +234,7 @@ def test_a_save_says_what_was_different() -> None:
         ("asset_matters", "level", None, "important"),
         ("asset_matters", "reason", None, "value"),
         ("asset_detail", "maker", None, "A Maker"),
-        ("asset_description", "Guest", None, "A piano."),
+        ("asset_description", "guest", None, "A piano."),
         ("asset_device", None, None, "the player"),
     }
     apply_removal(after, asset_id=asset_id, actor="synthetic-user", at=LATER)
@@ -259,12 +275,12 @@ async def test_each_role_sees_and_changes_what_it_may(
         home.admin,
         details={"maker": "A Maker", "serial_number": "SYNTHETIC-1"},
         matters={"level": "critical", "reason": "value"},
-        descriptions={"guest": "A piano.", "household": "A gift."},
+        descriptions={"guest": "A piano.", "owner": "A gift.", "insurance": "Synthetic cover."},
     )
     asset_id = added["asset_id"]
     get = {"type": COMMAND_ASSETS_GET, "asset_id": asset_id}
     save = {"type": COMMAND_ASSETS_SAVE, "asset_id": asset_id, "changes": {"name": "Other"}}
-    assert added["edit"]["descriptions"]["household"] == "A gift."
+    assert added["edit"]["descriptions"]["insurance"] == "Synthetic cover."
     assert added["activity"]["items"], "adding it is in its activity"
     tablet = await _client(hass, hass_ws_client, None)
 
@@ -276,6 +292,7 @@ async def test_each_role_sees_and_changes_what_it_may(
     seen = await _ok(home.alex, get)
     assert seen["description"] == "A gift." and seen["matters"]["level"] == "critical"
     assert seen["details"] == {"maker": "A Maker"}, "no serial number"
+    assert "Synthetic cover." not in str(seen)
     assert not seen["can_change"] and not {"edit", "activity"} & set(seen)
     assert (await _call(home.alex, save))["error"]["code"] == "asset_not_allowed"
     remove = {"type": COMMAND_ASSETS_REMOVE, "asset_id": asset_id}

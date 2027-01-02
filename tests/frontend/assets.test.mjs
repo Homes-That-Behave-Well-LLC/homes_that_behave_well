@@ -132,7 +132,6 @@ const piano = (more = {}) => ({
     labels: [{ label_id: "art", name: "Art" }, { label_id: "asset", name: "Asset" }],
     levels: ["routine", "critical"],
     reasons: ["household", "safety"],
-    roles: [{ role_id: "guest", name: null }, { role_id: "owner", name: "Owner" }],
     descriptions: { guest: "Play it gently." },
     people: [{ person_id: "person.alex", name: "Alex" }, { person_id: "person.sam", name: "Sam" }],
     devices: [{ device_id: "d1", name: "Player", area_id: "den", maker: "Else", model: "P1", serial_number: null }],
@@ -189,7 +188,7 @@ test("an Overview says what is known, by Framework layer, and links to who and w
   const order = ["concierge", "stewardship", "truth", "foundation"].map((l) => page.indexOf(`data-framework-section="${l}"`));
   assert.deepEqual([...order].sort((a, b) => a - b), order);
   assert.ok(page.includes("How much it matters") && page.includes('data-action="activity-details"'));
-  const bare = renderAssetOverview(ready(piano({ description: null, details: {}, matters: null, caretakers: [], called: [], labels: [] }))).value;
+  const bare = renderAssetOverview(ready(piano({ description: null, details: {}, matters: null, caretakers: [], called: [], labels: [], edit: { ...piano().edit, descriptions: {} } }))).value;
   assert.ok(!bare.includes('data-framework-section="stewardship"') && bare.includes("Nothing has been written"));
   assert.match(renderAssetOverview({ status: "error", data: null, error: { kind: "not_found" } }).value, /isn&#39;t available|isn't available/);
 });
@@ -373,4 +372,16 @@ test("a Person's page names the Assets they look after, each a link", () => {
   const care = { available: true, setup: { household_role: "guest" }, roles: [], caretakers: [], caretaker_of: [{ person_id: PIANO, kind: "asset", name: "Piano", status: "active" }] };
   const page = renderPersonOverview(ready({ person_id: "person.alex", name: "Alex", care })).value;
   assert.equal(count(page, 'href="/htbw/assets/asset~1"'), 1);
+});
+
+test("the three descriptions are Guest, Owner and Insurance, whatever the roles are", () => {
+  const written = { guest: "For <b>.", insurance: "Synthetic cover." };
+  const held = ready(piano({ edit: { ...piano().edit, descriptions: written } }));
+  const setup = renderAssetSetup(held).value;
+  const fields = [...setup.matchAll(/data-asset-field="description:(\w+)"/g)].map((m) => m[1]);
+  assert.deepEqual(fields, ["guest", "owner", "insurance"]);
+  const mine = renderAssetOverview(held).value;
+  assert.ok(mine.includes("Insurance") && mine.includes("Synthetic cover.") && mine.includes("For &lt;b&gt;."));
+  const seen = renderAssetOverview(ready(piano({ edit: undefined, can_change: false }))).value;
+  assert.ok(seen.includes("Play it gently.") && !seen.includes("Insurance"));
 });

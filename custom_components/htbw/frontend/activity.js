@@ -32,7 +32,7 @@ function itemLabel(change, view) {
     return null;
   }
   if (change.field.startsWith("asset_")) {
-    return STRINGS.assets.details[change.item] ?? STRINGS.assets[change.item] ?? change.item;
+    return STRINGS.assets.details[change.item] ?? STRINGS.assets.descriptions[change.item] ?? STRINGS.assets[change.item] ?? change.item;
   }
   // "music" is both what a speaker is used for and a capability: the change says which.
   const role = ROLE_CHANGES.includes(change.field) ? STRINGS.functions[change.item] : null;

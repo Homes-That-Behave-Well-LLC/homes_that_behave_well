@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1966,
-  "cited": 339,
-  "file_level_only": 1627
+  "cases": 1968,
+  "cited": 340,
+  "file_level_only": 1628
  },
  "entries": [
   {
@@ -185,7 +185,7 @@
    "id": "tests/components/htbw/test_asset_requests.py::test_it_is_described_for_whoever_asks",
    "file": "tests/components/htbw/test_asset_requests.py",
    "runner": "pytest",
-   "behaviour": "A role's own description, Guest's for the others, and nothing else of the record.",
+   "behaviour": "The Owner's for the household, Guest's for anybody else, and nothing else of the record.",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -263,6 +263,27 @@
    "runner": "pytest",
    "behaviour": "test_an_asset_keeps_its_identifier_and_what_was_not_changed",
    "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_assets.py::test_the_description_kept_for_the_household_role_is_the_owners",
+   "file": "tests/components/htbw/test_assets.py",
+   "runner": "pytest",
+   "behaviour": "DL-323: what Core 0.59.0 saved for a role is read as one of the three, and stays so.",
+   "cites": [
+    "DL-323"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -31641,6 +31662,25 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/assets.test.mjs::the three descriptions are Guest, Owner and Insurance, whatever the roles are",
+   "file": "tests/frontend/assets.test.mjs",
+   "runner": "node:test",
+   "behaviour": "the three descriptions are Guest, Owner and Insurance, whatever the roles are",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/assist.test.mjs::both top bars offer Assist once, named for everyone",
    "file": "tests/frontend/assist.test.mjs",
    "runner": "node:test",
@@ -42871,7 +42911,7 @@
  ],
  "requirement_counts": {
   "REQUIREMENT": 500,
-  "UNRESOLVED": 819,
+  "UNRESOLVED": 821,
   "FEATURE-LEVEL ONLY": 647
  }
 }

@@ -1,10 +1,10 @@
 """Assets on their page: who may see and change them, and their Home Assistant device (DL-322).
 
 **Who.** The **Assets** capability decides, as every capability does (Entire Home > Setup): a
-role that can view sees an Asset with the description for that role; one that can control adds and
-changes them. Administrators always do both. Somebody who isn't known, such as at a wall tablet,
-is Guest, and only where viewing doesn't confirm who asks. What only whoever changes an Asset may
-see, such as its serial number and the other roles' descriptions, is in no other answer.
+role that can view sees an Asset with the Owner's or Guest's description; one that can control
+adds and changes them. Administrators always do both. Somebody who isn't known, such as at a wall
+tablet, is Guest, and only where viewing doesn't confirm who asks. What only whoever changes an
+Asset may see, such as its serial number and its insurance description, is in no other answer.
 
 **Its device** (DL-158). Each Asset has one native device of BehavesWell Core's own, made from its
 permanent identifier, in the Area it belongs to. That device is what Vocabulary offers, so an Asset
@@ -63,7 +63,7 @@ from .function_permissions import (
     evaluate_function,
 )
 from .home_resources import KEY_ASSET_LABELS, SECTION_HOME_RESOURCES, home_resources
-from .household_roles import GUEST_ROLE, active_roles
+from .household_roles import GUEST_ROLE, HOUSEHOLD_ROLE
 from .models import HTBWConfigEntry
 from .people import person_names
 from .person_access import is_administrator
@@ -212,7 +212,7 @@ async def async_asset_view(
     names = person_names(hass)
     device = dr.async_get(hass).async_get(asset.device_id) if asset.device_id else None
     view = _summary(hass, asset) | {
-        "description": asset.description_for(role),
+        "description": asset.description_for(owner=can_change or role == HOUSEHOLD_ROLE),
         "details": {
             k: asset.details[k]
             for k in DETAILS
@@ -246,7 +246,6 @@ async def async_asset_view(
             ],
             "levels": list(LEVELS),
             "reasons": list(REASONS),
-            "roles": [{"role_id": r.role_id, "name": r.name} for r in active_roles(household)],
             "descriptions": dict(asset.descriptions),
             "people": sorted(
                 ({"person_id": p, "name": n} for p, n in names.items()),

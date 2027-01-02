@@ -494,14 +494,7 @@ def _asset(
         )
     result += _mapped("asset_matters", *((a.matters or {}) if a else {} for a in (old, new)))
     result += _mapped("asset_detail", old.details if old else {}, new.details)
-    roles = {r.role_id: r.name or ROLE_NAMES[r.role_id] for r in role_registry(after).values()}
-    result += _mapped(
-        "asset_description",
-        *(
-            {roles.get(r, r): text for r, text in (a.descriptions if a else {}).items()}
-            for a in (old, new)
-        ),
-    )
+    result += _mapped("asset_description", old.descriptions if old else {}, new.descriptions)
     if (old.device_id if old else None) != new.device_id:
         result.append(
             change(

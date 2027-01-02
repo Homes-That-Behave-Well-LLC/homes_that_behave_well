@@ -14,13 +14,18 @@ from homeassistant.helpers import device_registry as dr
 from custom_components.htbw.asset_requests import about_asset, where_asset
 from custom_components.htbw.assist_requests import Asker, Result
 from custom_components.htbw.const import DOMAIN
+from custom_components.htbw.household_roles import active_roles
+from custom_components.htbw.person_setup import household_content
 from custom_components.htbw.websocket import (
     COMMAND_ASSETS_SAVE,
     COMMAND_OVERVIEW_GET,
     COMMAND_ROOMS_UPDATE,
+    COMMAND_SETTINGS_ROLES_SAVE,
+    COMMAND_SETUP_UPDATE,
 )
 
-from .test_assist import House, _ok, _permit, _tool, ai, house  # noqa: F401
+from .access_review import confirming
+from .test_assist import House, _call, _ok, _permit, _tool, ai, house  # noqa: F401
 from .test_security_levels import _confirm
 
 NAME = "Synthetic Grand Piano"
@@ -54,13 +59,13 @@ async def _call_them(home: House, name: str, *devices: str, **more: Any) -> None
 
 
 async def test_it_is_described_for_whoever_asks(house: House) -> None:  # noqa: F811
-    """A role's own description, Guest's for the others, and nothing else of the record."""
+    """The Owner's for the household, Guest's for anybody else, and nothing else of the record."""
     await _permit(house.sam, "assets", ["household"], [])
     await _asset(
         house,
         area_id=house.den,
         details={"serial_number": "SYN-123", "maker": "A Maker"},
-        descriptions={"guest": FOR_GUEST, "household": FOR_US},
+        descriptions={"guest": FOR_GUEST, "owner": FOR_US, "insurance": "Synthetic cover."},
     )
     for said in (
         "Tell me about the synthetic grand piano",
@@ -71,6 +76,17 @@ async def test_it_is_described_for_whoever_asks(house: House) -> None:  # noqa: 
     assert (await house.say("Where is the synthetic grand piano?", "alex")).text == (
         f"{NAME} belongs in the Den."
     )
+    # A role of the household's own, such as a sitter's, hears Guest's unless it may change them.
+    await _ok(house.sam, {"type": COMMAND_SETTINGS_ROLES_SAVE, "adds": {"new:1": "Sitter"}})
+    content = household_content(house.entry)
+    sitter = next(r.role_id for r in active_roles(content or {}) if r.name == "Sitter")
+    setup = {"type": COMMAND_SETUP_UPDATE, "person_id": "synthetic_alex"}
+    assert (await confirming(_call, house.sam, {**setup, "household_role": sitter}))["success"]
+    for control, heard in (([], FOR_GUEST), ([sitter], FOR_US)):
+        await _permit(house.sam, "assets", ["household", sitter], control)
+        assert (await house.say("Describe the synthetic grand piano", "alex")).text == heard
+    back = await confirming(_call, house.sam, {**setup, "household_role": "household"})
+    assert back["success"]
     for said in ("Tell me about", "Where is"):
         answer = (await house.say(f"{said} the synthetic grand piano", "tablet")).text
         assert answer == "I can't tell you about that."

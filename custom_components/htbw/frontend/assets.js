@@ -312,6 +312,14 @@ function rowsCard(id, title, rows, link = "") {
   return rows.length ? overviewCard(id, title, "", html`<dl class="setup-rows">${rows}</dl>`, link) : "";
 }
 
+// Whoever can change it sees all that are written; anybody else the one that is for them.
+function descriptionsShown(asset) {
+  const none = html`<p class="subject-meta">${T.noDescription}</p>`;
+  if (!asset.edit) return asset.description ? html`<p>${asset.description}</p>` : none;
+  const written = Object.entries(T.descriptions).filter(([key]) => asset.edit.descriptions[key]);
+  return written.length ? html`<dl class="setup-rows">${written.map(([key, name]) => statusRow(name, text(asset.edit.descriptions[key])))}</dl>` : none;
+}
+
 export function renderAssetOverview(state, { live = null, overview = null, edit = null, collapsed = new Set() } = {}) {
   const waiting = assetWaiting(state);
   if (waiting) {
@@ -327,7 +335,7 @@ export function renderAssetOverview(state, { live = null, overview = null, edit 
   const called = asset.called.map((c) => T.calledIn(c.name, c.place ?? T.entireHome));
   const area = asset.area_id && !asset.area_missing ? html`<a href="${placePath(asset.area_id)}" data-nav>${asset.area}</a>` : text(belongsTo(asset));
   const parts = {
-    concierge: overviewCard("asset-told-title", C.told, "", html`<p>${asset.description ?? html`<span class="subject-meta">${T.noDescription}</span>`}</p>`, link(C.told)),
+    concierge: overviewCard("asset-told-title", C.told, "", descriptionsShown(asset), link(C.told)),
     stewardship: rowsCard("asset-matters-title", C.matters, [...matters, ...caretakers], link(C.matters)),
     truth: rowsCard("asset-details-title", C.details, Object.entries(asset.details).map(([key, value]) => statusRow(T.details[key] ?? key, text(value))), link(C.details)),
     foundation: rowsCard(
@@ -412,16 +420,13 @@ function mattersCard(asset, edit, off) {
 }
 
 function descriptionsCard(asset, edit, off) {
-  const E = asset.edit;
-  const roles = [...E.roles, ...Object.keys(E.descriptions).filter((id) => !E.roles.some((r) => r.role_id === id)).map((id) => ({ role_id: id, name: T.roleGone }))];
   return overviewCard(
     "asset-told-title",
     T.cards.told,
     T.toldIntro,
-    html`${roles.map((role) => {
-      const field = `description:${role.role_id}`;
-      const name = role.name || STRINGS.people.care.roles[role.role_id] || role.role_id;
-      return html`<div class="concierge-field"><label class="setup-label" for="${domId(field)}">${T.toldTo(name)}</label><textarea id="${domId(field)}" class="concierge-text" rows="3" maxlength="2000" data-asset-field="${field}"${off}>${shownValue(asset, edit?.draft, field)}</textarea></div>`;
+    html`${Object.entries(T.descriptions).map(([key, name]) => {
+      const field = `description:${key}`;
+      return html`<div class="concierge-field"><label class="setup-label" for="${domId(field)}">${name}</label><textarea id="${domId(field)}" class="concierge-text" rows="3" maxlength="2000" aria-describedby="${domId(field)}-help" data-asset-field="${field}"${off}>${shownValue(asset, edit?.draft, field)}</textarea><p id="${domId(field)}-help" class="subject-meta">${T.descriptionsHelp[key]}</p></div>`;
     })}${footer(asset, edit, "descriptions", T.cards.told)}`,
   );
 }

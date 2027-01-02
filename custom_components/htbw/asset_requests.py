@@ -1,8 +1,9 @@
 """What the home says about an Asset when it is asked, in Assist or by voice (DL-322; WP-50).
 
-"Tell me about the piano" is answered with what the household wrote for whoever asks: the
-description for their role, or Guest's. Nothing else of its record is ever said, such as a serial
-number, what it is worth or why it matters. "Where is the piano?" is answered with where it
+"Tell me about the piano" is answered with what the household wrote about it: the Owner's
+description for the Household role and for whoever may change Assets, Guest's for anybody else.
+Nothing else of its record is ever said, such as its insurance description, a serial number or why
+it matters. "Where is the piano?" is answered with where it
 belongs, unless something with a tracker is called that.
 
 It is known by its own name and by what the Rooms and the home call it. Who may hear about it is
@@ -36,9 +37,9 @@ from .assist_requests import (
 from .assist_words import plain, sentence, stems, the, words_of
 from .commissioning import household_records, load_holder
 from .const import DOMAIN
-from .function_permissions import OPERATION_VIEW
+from .function_permissions import OPERATION_CONTROL, OPERATION_VIEW
 from .home_resources import home_resources
-from .household_roles import GUEST_ROLE
+from .household_roles import HOUSEHOLD_ROLE
 from .models import HTBWConfigEntry
 from .person_setup import household_content, people_setup
 from .security_levels import OWNER_HOME, OWNER_PLACE, own_resource
@@ -174,7 +175,16 @@ def about_asset(
             Result.ANSWERED, f"There's {_listed(found)}. Ask about one of them by its name."
         )
     asset = found[0].asset
-    if text := asset.description_for(setup.effective_role if setup is not None else GUEST_ROLE):
+    owner = (setup is not None and setup.effective_role == HOUSEHOLD_ROLE) or allowed(
+        hass,
+        entry,
+        asker,
+        owner=OWNER_HOME,
+        capability=CAPABILITY_ASSETS,
+        resource=own_resource(CAPABILITY_ASSETS, OWNER_HOME),
+        operation=OPERATION_CONTROL,
+    )
+    if text := asset.description_for(owner=owner):
         return Reply(Result.ANSWERED, text)
     where = f", but it {belongs}" if (belongs := _belongs(hass, asset)) else ""
     return Reply(Result.ANSWERED, f"Nothing is written about {asset.name} yet{where}.")
