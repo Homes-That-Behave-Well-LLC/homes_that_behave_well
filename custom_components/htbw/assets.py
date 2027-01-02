@@ -42,6 +42,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
+from .asset_documents import document_dropped, document_saved, documents_valid
 from .asset_duty import duties_valid, duty_dropped, duty_saved, visit_added, visit_dropped
 from .asset_limits import danger_outside, limits_valid, ordered
 from .asset_profile import basis_of, profile_valid, says_valid
@@ -136,6 +137,7 @@ _FIELDS = {
     "profile",
     "worth",
     "duties",
+    "documents",
     "device_id",
     "tracker_id",
     "icon",
@@ -144,13 +146,15 @@ _FIELDS = {
     "changed",
 }
 # Added since the first Assets: an older record has none.
-_LATER = {"limits", "placement", "tracker_id", "profile", "worth", "duties"}
+_LATER = {"limits", "placement", "tracker_id", "profile", "worth", "duties", "documents"}
 _DUTY_CHANGES = {"duty", "drop_duty", "visit", "drop_visit"}
-_CHANGES = (_FIELDS - {"created", "changed", "duties"}) | {
+_DOCUMENT_CHANGES = {"document", "drop_document"}
+_CHANGES = (_FIELDS - {"created", "changed", "duties", "documents"}) | {
     "caretakers",
     "value",
     "drop_value",
     *_DUTY_CHANGES,
+    *_DOCUMENT_CHANGES,
 }
 
 ERR_INVALID = "invalid_asset"
@@ -160,12 +164,14 @@ ERR_NAME_TAKEN = "asset_name_taken"
 ERR_TOO_LONG = "asset_text_too_long"
 ERR_NO_ASSET = "no_such_asset"
 ERR_LIMIT_ORDER = "asset_limit_order"
+ERR_LINK = "asset_link_invalid"
 ERR_DANGER_ORDER = "asset_danger_order"
 _WORTH_ERRORS = {
     "date": "asset_date_invalid",
     "future": "asset_date_future",
     "amount": "asset_amount_invalid",
     "long": ERR_TOO_LONG,
+    "link": ERR_LINK,
 }
 
 
@@ -193,6 +199,7 @@ class Asset:
     profile: Mapping[str, Any] | None
     worth: Mapping[str, Any] | None
     duties: Mapping[str, Any]
+    documents: Mapping[str, Any]
     device_id: str | None
     tracker_id: str | None
     icon: str | None
@@ -267,6 +274,7 @@ def assets(content: Mapping[str, Any]) -> dict[str, Asset]:
             or not profile_valid(raw.get("profile"))
             or not worth_valid(raw.get("worth"))
             or not duties_valid(raw.get("duties", {}))
+            or not documents_valid(raw.get("documents", {}))
             or not isinstance(raw["name"], str)
             or not raw["name"]
             or raw["type"] not in known_types
@@ -294,6 +302,7 @@ def assets(content: Mapping[str, Any]) -> dict[str, Asset]:
             raw.get("profile"),
             raw.get("worth"),
             raw.get("duties", {}),
+            raw.get("documents", {}),
             raw["device_id"],
             raw.get("tracker_id"),
             raw["icon"],
@@ -395,6 +404,32 @@ def _duties(
     return held
 
 
+def _documents(
+    record: Mapping[str, Any],
+    changes: Mapping[str, Any],
+    stored: Mapping[str, Any] | None,
+    actor: str,
+    at: str,
+) -> Mapping[str, Any]:
+    """One document added, changed or taken away."""
+    held: Mapping[str, Any] = record.get("documents", {})
+    try:
+        if "document" in changes:
+            held = document_saved(
+                held,
+                changes["document"],
+                duties=record.get("duties", {}),
+                stored=stored,
+                actor=actor,
+                at=at,
+            )
+        if "drop_document" in changes:
+            held = document_dropped(held, changes["drop_document"])
+    except WorthError as err:
+        raise AssetError(_WORTH_ERRORS.get(err.reason, ERR_INVALID)) from err
+    return held
+
+
 def _named(content: Mapping[str, Any], raw: Any, asset_id: str) -> str:
     name = " ".join(raw.split()) if isinstance(raw, str) else ""
     if not name:
@@ -469,11 +504,13 @@ def apply_asset(
     at: str,
     trackers: Collection[str] = (),
     currency: str = "",
+    stored: Mapping[str, Any] | None = None,
 ) -> str:
     """Add an Asset (``asset_id`` None) or change what ``changes`` names; returns its identifier.
 
     ``areas``, ``devices``, ``people`` and ``trackers`` are the ones it may have now, and
-    ``currency`` is what amounts are written in. Raises ``AssetError``; the caller discards the
+    ``currency`` is what amounts are written in. ``stored`` is a document's file that was just
+    put on Connected Storage (``asset_files.py``). Raises ``AssetError``; the caller discards the
     content then.
     """
     if not changes or not set(changes) <= _CHANGES:
@@ -493,6 +530,7 @@ def apply_asset(
             "profile": None,
             "worth": None,
             "duties": {},
+            "documents": {},
             "device_id": None,
             "tracker_id": None,
             "icon": None,
@@ -537,6 +575,8 @@ def apply_asset(
         record["worth"] = _worth(record.get("worth"), changes, currency)
     if not _DUTY_CHANGES.isdisjoint(changes):
         record["duties"] = _duties(record.get("duties", {}), changes, currency, actor, at)
+    if not _DOCUMENT_CHANGES.isdisjoint(changes):
+        record["documents"] = _documents(record, changes, stored, actor, at)
     # After the rest: it depends on where the Asset stands and what is known about it.
     if "profile" in changes:
         record["profile"] = _profile(record, changes["profile"], actor, at)

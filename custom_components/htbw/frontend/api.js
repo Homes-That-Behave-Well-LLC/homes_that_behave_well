@@ -451,6 +451,24 @@ export function getAsset(hass, assetId) {
 }
 
 // Adds an Asset (assetId null) or changes what ``changes`` names; resolves with its page again.
+// Home Assistant's own file upload: the file waits there until saving the Asset keeps it (DL-335).
+export async function uploadFile(hass, file) {
+  const body = new FormData();
+  body.append("file", file);
+  const response = await hass.fetchWithAuth("/api/file_upload", { method: "POST", body }).catch(() => null);
+  if (!response?.ok) {
+    throw { code: response?.status === 413 ? "asset_file_large" : "asset_file_failed" };
+  }
+  return (await response.json()).file_id;
+}
+
+// An address that opens one document for a minute, signed by Home Assistant.
+export async function documentAddress(hass, assetId, documentId) {
+  const path = `/api/htbw/assets/document/${encodeURIComponent(assetId)}/${documentId}`;
+  const signed = await hass.callWS({ type: "auth/sign_path", path, expires: 60 });
+  return hass.hassUrl ? hass.hassUrl(signed.path) : signed.path;
+}
+
 export function saveAsset(hass, assetId, changes) {
   return hass.callWS({ type: "htbw/assets/save", asset_id: assetId, changes });
 }

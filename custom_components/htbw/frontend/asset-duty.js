@@ -1,6 +1,7 @@
 // The care an Asset needs again and again, and each time it was given (DL-334). Pure functions, as
 // in assets.js.
 
+import { papersOf } from "./asset-docs.js";
 import { moneyText, typedField } from "./asset-worth.js";
 import { domId, dropButton, footer, option, selectField, shownValue, textField, webHost } from "./assets.js";
 import { dayText } from "./days.js";
@@ -41,10 +42,10 @@ export function dutyDiffers(asset, form) {
   return !held || Object.entries(dutyDraft(held)).some(([field, value]) => String(form[field.slice(7)] ?? "") !== value);
 }
 
-function dutyItem(duty, off) {
+function dutyItem(asset, duty, off) {
   const action = (name, label, text) => html`<button type="button" class="button plain" data-action="${name}" data-id="${duty.id}" aria-label="${label(duty.name)}"${off}>${text}</button>`;
   const done = duty.done.length
-    ? html`<details class="limit-more"><summary>${D.times(duty.done.length)}</summary><ul class="references plain">${duty.done.map((one) => html`<li>${visitLine(one)} ${dropButton("visit", `${duty.id}/${one.id}`, D.dropVisitLabel(duty.name, dayText(one.date)), off)}</li>`)}</ul></details>`
+    ? html`<details class="limit-more"><summary>${D.times(duty.done.length)}</summary><ul class="references plain">${duty.done.map((one) => html`<li>${visitLine(one)}${papersOf(asset, `${duty.id}/${one.id}`)} ${dropButton("visit", `${duty.id}/${one.id}`, D.dropVisitLabel(duty.name, dayText(one.date)), off)}</li>`)}</ul></details>`
     : "";
   const waiting = duty.condition !== "finished";
   return html`<li data-asset-duty="${duty.id}"><p><strong>${duty.name}</strong> · ${everyText(duty.every)}${duty.who ? ` · ${duty.who}` : ""}</p><p>${pill(duty)}</p>${duty.notes ? html`<p class="subject-meta">${duty.notes}</p>` : ""}${done}<p>${waiting ? action("asset-duty-done", D.doneLabel, D.doneToday) : ""} ${waiting && duty.due && duty.every ? action("asset-duty-skip", D.skipLabel, D.skip) : ""} ${action("asset-duty-edit", D.editLabel, D.edit)} ${dropButton("duty", duty.id, D.dropLabel(duty.name), off)}</p></li>`;
@@ -73,7 +74,7 @@ export function dutySetupCard(asset, edit, off, state = null) {
   const unit = [["", D.noRepeat], ...UNITS.map((one) => [one, D.units[one]])].map(([id, name]) => option(id, name, at("f:duty:unit")));
   const chosen = [["", STRINGS.assets.notSaid], ...asset.duties.filter((one) => one.condition !== "finished").map((one) => [one.id, one.name])].map(([id, name]) => option(id, name, at("f:visit:duty")));
   const text = (field, label, max = 500) => textField(field, label, at(field), off, { max });
-  const list = asset.duties.length ? html`<ul class="references plain">${asset.duties.map((one) => dutyItem(one, off))}</ul>` : html`<p class="subject-meta">${D.none}</p>`;
+  const list = asset.duties.length ? html`<ul class="references plain">${asset.duties.map((one) => dutyItem(asset, one, off))}</ul>` : html`<p class="subject-meta">${D.none}</p>`;
   const stop = editing ? html` <p><button type="button" class="button plain" data-action="asset-cancel" data-card="duty"${off}>${D.stopEdit}</button></p>` : "";
   const visit = asset.duties.length
     ? html`<h3>${D.record}</h3><p class="subject-meta">${D.recordHelp}</p>${selectField("f:visit:duty", D.visit.duty, chosen, off)}${typedField("date", "f:visit:date", D.visit.date, at("f:visit:date"), off)}${text("f:visit:by", D.visit.by)}${text("f:visit:condition", D.visit.condition)}${typedField("number", "f:visit:cost", STRINGS.assets.worth.inCurrency(D.visit.cost, asset.edit.currency), at("f:visit:cost"), off, html` min="0" step="any" inputmode="decimal"`)}${text("f:visit:notes", D.visit.notes)}${footer(asset, edit, "visit", D.record, D.recordSave)}`

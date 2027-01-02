@@ -132,6 +132,7 @@ const piano = (more = {}) => ({
   limits: [],
   worth: { about: {}, values: [], currency: "USD" },
   duties: [],
+  documents: [],
   matters: { level: "critical", reason: "household" },
   caretakers: [{ person_id: "person.alex", name: "Alex" }],
   called: [{ place: "Den", name: "Piano" }, { place: null, name: "Instruments" }],
@@ -139,6 +140,7 @@ const piano = (more = {}) => ({
   can_change: true,
   edit: {
     currency: "USD",
+    storage: true,
     trackers: [{ tracker_id: "t1", name: "Piano tag", area: "Hall" }],
     placement: { near_window: ["yes", "no"], faces: ["north", "south"], light: ["direct", "shaded"], sealed: ["yes", "no"] },
     types: [{ type: "instrument", name: null }, { type: "other", name: null }],
@@ -906,4 +908,83 @@ test("suggestions that fail say so (DL-334)", async () => {
   click(panel, { "data-action": "asset-duty-ideas" });
   await settle();
   assert.match(page(), /data-asset-ideas-error/);
+});
+
+const clear = (text) => text.replaceAll("&#39;", "'");
+const MANUAL = { id: "m1", title: "Manual <b>", type: "manual", date: "2020-05-01", link: null, file: { name: "manual.pdf", size: 2048 }, available: true, notes: "Two parts", shared: true, visit: null };
+const SITE = { id: "s1", title: "Maker's page", type: "other", date: null, link: "https://example.com/a", file: null, available: true, notes: "", shared: false, visit: "t1/v1" };
+const TUNED = { id: "t1", name: "Tuning", every: { count: 1, unit: "years" }, condition: "met", due: "2027-12-01", last: "2026-12-01", first: null, who: "", notes: "", done: [{ id: "v1", date: "2026-12-01", kind: "attested" }] };
+
+test("documents are listed with what they are, and only what is there can be opened (DL-335)", () => {
+  const asset = piano({ documents: [MANUAL, SITE, { ...MANUAL, id: "m2", title: "Away", available: false }], duties: [TUNED] });
+  const page = clear(renderAssetOverview(ready(asset)).value);
+  assert.ok(page.includes("Manual &lt;b&gt;") && page.includes("2 KB"));
+  assert.equal(count(page, 'data-action="asset-document-open"'), 1);
+  assert.match(page, /href="https:\/\/example.com\/a" target="_blank" rel="noopener noreferrer">Maker's page/);
+  assert.match(page, /Its storage isn't connected right now/);
+  const setup = clear(renderAssetSetup(ready(asset)).value);
+  assert.match(setup, /Papers: <a href="https:\/\/example.com\/a"/);
+  assert.ok(setup.includes("Only for people who can change assets") && setup.includes("Shown to everyone who can see this asset"));
+  const none = clear(renderAssetSetup(ready(piano({ edit: { ...piano().edit, storage: false } }))).value);
+  assert.ok(!none.includes("data-asset-file") && none.includes("Files need your home's Connected Storage"));
+});
+
+test("a chosen file is sent to Home Assistant first, and then saved as a document", async () => {
+  const { panel, calls, page } = await open(`/assets/${PIANO}/setup`, { "htbw/assets/save": (message) => piano({ documents: message.changes.document ? [MANUAL] : [] }) });
+  const sent = [];
+  let status = 200;
+  panel._hass.fetchWithAuth = async (path, options) => {
+    sent.push([path, options.body.get("file").name]);
+    return { ok: status === 200, status, json: async () => ({ file_id: "f1" }) };
+  };
+  const pick = (file) => choose(panel, { tag: "input", "data-asset-file": "" }, { files: [file] });
+  pick(new File(["%PDF-"], "Owner manual.pdf"));
+  assert.match(clear(page()), /Chosen: Owner manual.pdf/);
+  assert.match(page(), /value="Owner manual"/);
+  status = 413;
+  await panel._saveAssetCards("document");
+  assert.match(clear(page()), /That file is too large/);
+  status = 200;
+  assert.equal(await panel._saveAssetCards("document"), true);
+  assert.deepEqual(sent.at(-1), ["/api/file_upload", "Owner manual.pdf"]);
+  assert.deepEqual(calls.at(-1).changes, { document: { upload: "f1", title: "Owner manual" } });
+  // One that is too large isn't sent at all.
+  pick({ name: "big.pdf", size: 26 * 1024 * 1024 });
+  await panel._saveAssetCards("document");
+  assert.equal(sent.length, 2);
+  assert.match(clear(page()), /That file is too large/);
+});
+
+test("a document is changed, opened and removed; a link needs no file", async () => {
+  const answers = { "htbw/assets/get": piano({ documents: [MANUAL] }), "htbw/assets/save": piano({ documents: [MANUAL] }), "auth/sign_path": { path: "/signed" } };
+  const { panel, calls, page } = await open(`/assets/${PIANO}/setup`, answers);
+  click(panel, { "data-action": "asset-document-edit", "data-id": "m1" });
+  assert.match(clear(page()), /Its file is manual.pdf/);
+  assert.match(page(), /data-action="asset-save" data-card="document"[^>]*disabled/, "nothing differs yet");
+  choose(panel, { tag: "input", "data-asset-check": "f:document:shared" }, { checked: false });
+  await panel._saveAssetCards("document");
+  assert.deepEqual(calls.at(-1).changes, { document: { id: "m1", title: "Manual <b>", type: "manual", date: "2020-05-01", notes: "Two parts", shared: false } });
+  type(panel, "f:document:title", "Site");
+  assert.match(page(), /data-card="document"/);
+  await panel._saveAssetCards("document");
+  assert.match(clear(page()), /Something here isn't filled in yet/);
+  type(panel, "f:document:link", "https://example.com");
+  await panel._saveAssetCards("document");
+  assert.deepEqual(calls.at(-1).changes, { document: { title: "Site", link: "https://example.com" } });
+  const held = globalThis.document;
+  const opened = [];
+  globalThis.document = { createElement: () => ({ click() { opened.push([this.href, this.target, this.rel]); } }) };
+  try {
+    await panel._openDocument("m1");
+    assert.equal(calls.at(-1).path, "/api/htbw/assets/document/asset~1/m1");
+    assert.deepEqual(opened, [["/signed", "_blank", "noopener"]]);
+    panel._hass.callWS = ((ask) => async (message) => (message.type === "auth/sign_path" ? Promise.reject({ code: "unknown" }) : ask(message)))(panel._hass.callWS);
+    await panel._openDocument("m1");
+  } finally {
+    globalThis.document = held;
+  }
+  assert.match(clear(page()), /This document couldn't be opened/);
+  panel._confirm = { ask: async () => true };
+  await panel._dropRecord("document", "m1");
+  assert.deepEqual(calls.at(-1).changes, { drop_document: "m1" });
 });

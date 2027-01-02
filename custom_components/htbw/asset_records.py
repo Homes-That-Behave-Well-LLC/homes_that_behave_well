@@ -38,8 +38,10 @@ from homeassistant.util import dt as dt_util
 
 from .activity import async_activity_view
 from .asset_care import care_view
+from .asset_documents import documents_seen, documents_view
 from .asset_duty import Condition, duties_view
 from .asset_duty import standing as standing_duties
+from .asset_files import async_delete_files, async_keep_file, storage_root
 from .asset_limits import (
     NOT_APPLICABLE,
     OTHER_UNIT,
@@ -200,6 +202,7 @@ def assets_view(hass: HomeAssistant, entry: HTBWConfigEntry, user: User) -> dict
                     **_summary(hass, household, a),
                     "status": status_view(entry, a.asset_id),
                     "care": _next(a),
+                    "documents": len(documents_seen(a.documents, full=can_change)),
                 }
                 for a in held.values()
             ),
@@ -333,6 +336,9 @@ async def async_asset_view(
         "status": status_view(entry, asset_id),
         "profile": _profile(hass, household, asset_id, can_change=can_change),
         "duties": duties_view(asset.duties, dt_util.now().date(), full=can_change),
+        "documents": documents_view(
+            asset.documents, asset.duties, root=storage_root(entry), full=can_change
+        ),
         "water": _water(hass, entry, asset_id),
         # It can tell what is worth most, so a Guest isn't told.
         "matters": dict(asset.matters)
@@ -347,6 +353,7 @@ async def async_asset_view(
         view["worth"] = worth_view(asset.worth) | {"currency": hass.config.currency}
         view["edit"] = {
             "types": types_view(household),
+            "storage": storage_root(entry) is not None,
             "currency": hass.config.currency,
             "areas": _areas(hass),
             "labels": [
@@ -570,6 +577,7 @@ async def async_save_asset(
     """
     at = datetime.now(UTC).isoformat()
     changes = dict(changes)
+    stored = await _async_files(hass, entry, user, asset_id, changes)
     labels = changes.pop("labels", None)
     if labels is not None:
         known = lr.async_get(hass)
@@ -598,12 +606,66 @@ async def async_save_asset(
             actor=user.id,
             at=at,
             currency=hass.config.currency,
+            stored=stored,
         )
 
-    saved: str = await _async_commit(hass, entry, _change, SavedBy(user.id, at))
+    try:
+        saved: str = await _async_commit(hass, entry, _change, SavedBy(user.id, at))
+    except AssetError:
+        if stored is not None and asset_id is not None:
+            await async_delete_files(hass, entry, asset_id, {stored["id"]: stored})
+        raise
     if labels is not None:
         _tag(hass, entry, saved, labels)
     return saved
+
+
+async def _async_files(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    user: User,
+    asset_id: str | None,
+    changes: dict[str, Any],
+) -> dict[str, Any] | None:
+    """Put a sent file in place, or delete the one of a document that is taken away (DL-335).
+
+    A file is deleted before its record: one that can't be deleted keeps its record, and if
+    only saving fails the page says that the file is gone and it can be taken away again.
+    """
+    document, dropped = changes.get("document"), changes.get("drop_document")
+    upload = document.get("upload") if isinstance(document, Mapping) else None
+    if upload is None and dropped is None:
+        return None
+    content = household_content(entry)
+    if content is None:
+        raise AssetError(ERR_NOT_SAVED)
+    _require(hass, entry, user, content)
+    asset = assets(content).get(asset_id or "")
+    if asset is None:
+        raise AssetError(ERR_NO_ASSET)
+    if dropped is not None:
+        if set(changes) != {"drop_document"} or dropped not in list(asset.documents):
+            raise AssetError(ERR_INVALID)
+        await async_delete_files(hass, entry, asset.asset_id, {dropped: asset.documents[dropped]})
+        return None
+    changes["document"] = {key: one for key, one in dict(document or {}).items() if key != "upload"}
+    return await async_keep_file(hass, entry, asset.asset_id, upload)
+
+
+def document_for(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, asset_id: str, document_id: str
+) -> Mapping[str, Any] | None:
+    """One document if this user may see it now; None for none and for one that isn't theirs."""
+    household, trust = household_content(entry), trust_content(entry.runtime_data.stores)
+    try:
+        if household is None or (asset := assets(household).get(asset_id)) is None:
+            return None
+        full = _permits(hass, user, household, trust, OPERATION_CONTROL)
+        if not full and not _permits(hass, user, household, trust, OPERATION_VIEW):
+            return None
+    except ValueError:
+        return None
+    return documents_seen(asset.documents, full=full).get(document_id)
 
 
 def _tag(hass: HomeAssistant, entry: HTBWConfigEntry, asset_id: str, labels: list[str]) -> None:
@@ -615,8 +677,13 @@ def _tag(hass: HomeAssistant, entry: HTBWConfigEntry, asset_id: str, labels: lis
 async def async_remove_asset(
     hass: HomeAssistant, entry: HTBWConfigEntry, user: User, asset_id: str
 ) -> None:
-    """Remove an Asset and its own device. The thing's attached device is never touched."""
+    """Remove an Asset, its documents and its own device; its attached device is never touched."""
     at = datetime.now(UTC).isoformat()
+    content = household_content(entry)
+    if content is not None:
+        _require(hass, entry, user, content)
+        if asset := assets(content).get(asset_id):
+            await async_delete_files(hass, entry, asset_id, asset.documents)
 
     def _change(content: dict[str, Any]) -> None:
         _require(hass, entry, user, content)

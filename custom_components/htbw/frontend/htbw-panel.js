@@ -22,6 +22,8 @@ import {
   proposeProfile,
   researchAsset,
   saveAsset,
+  uploadFile,
+  documentAddress,
   savePin,
   decideVoiceConsent,
   getConcierge,
@@ -77,6 +79,7 @@ import { nextActive, normalize } from "./combobox.js";
 import { changedDraft, levelsDirty, levelsPayload } from "./security-levels.js";
 import { pinReady } from "./assist-pin.js";
 import { proposalDraft, proposalText } from "./asset-profile.js";
+import { FILE_MAX, documentDraft } from "./asset-docs.js";
 import { dutyDraft } from "./asset-duty.js";
 import { insuranceCsv } from "./asset-worth.js";
 import {
@@ -552,6 +555,9 @@ ${ENTITY_ICON_STYLE}
 }
 .sort-button:hover, [aria-sort] .sort-button { color: var(--primary-text-color); }
 .sort-mark { min-width: 12px; font-size: 10px; }
+.button.document-open { padding-inline: 0; text-align: start; font-size: inherit; text-decoration: underline; overflow-wrap: anywhere; }
+.document-head { display: flex; flex-wrap: wrap; align-items: center; margin: 0; min-height: 40px; }
+.document-head > :first-child { flex: 1 1 200px; }
 .asset-table thead th { padding-top: 0; padding-bottom: 0; }
 .group-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 section.vocabulary { max-width: 720px; }
@@ -842,6 +848,7 @@ const DROPPED = {
   value: STRINGS.assets.worth.confirmDrop,
   duty: STRINGS.assets.duties.confirmDrop,
   visit: STRINGS.assets.duties.confirmDropVisit,
+  document: STRINGS.assets.documents.confirmDrop,
 };
 
 class HtbwPanel extends HTMLElement {
@@ -2910,6 +2917,45 @@ class HtbwPanel extends HTMLElement {
     this._renderKeepingFocus();
   }
 
+  // The name of a chosen file is a start for its title, unless one was written.
+  _onAssetFile(file) {
+    if (!file || this._assetState()?.pending) {
+      return;
+    }
+    const title = this._assetState()?.draft?.["f:document:title"]?.trim() || file.name.replace(/\.[^.]*$/, "").slice(0, 120);
+    this._draftAsset({ "f:document:upload": file, "f:document:title": title, "f:document:link": "" });
+    this._renderKeepingFocus();
+  }
+
+  // A file goes to Home Assistant first; saving the document then keeps it.
+  async _withFile(changes) {
+    const file = changes.document?.upload;
+    if (!file) {
+      return changes;
+    }
+    if (file.size > FILE_MAX) {
+      throw { code: "asset_file_large" };
+    }
+    return { ...changes, document: { ...changes.document, upload: await uploadFile(this._hass, file) } };
+  }
+
+  async _openDocument(id) {
+    const { key } = this._data;
+    try {
+      const link = document.createElement("a");
+      link.href = await documentAddress(this._hass, this._currentAsset().asset_id, id);
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.click();
+    } catch {
+      if (this._data.key === key) {
+        this._asset = { ...this._assetState(), key, error: { card: "document", code: "asset_open_failed" } };
+        this._render();
+        this._focusQuietly('[data-asset-error="document"]', "#main-heading");
+      }
+    }
+  }
+
   _assetAction(action) {
     const { card } = action.dataset;
     switch (action.dataset.action) {
@@ -3017,6 +3063,19 @@ class HtbwPanel extends HTMLElement {
         }
         break;
       }
+      case "asset-document-open":
+        this._openDocument(action.dataset.id);
+        break;
+      case "asset-document-edit": {
+        const held = this._currentAsset()?.documents.find((one) => one.id === action.dataset.id);
+        if (held && !this._assetState()?.pending) {
+          this._asset = { ...this._assetState(), key: this._data.key, draft: draftWithout(this._assetState()?.draft, "document") };
+          this._draftAsset(documentDraft(held));
+          this._render();
+          this._focusQuietly("#asset-document-form", "#main-heading");
+        }
+        break;
+      }
       case "asset-duty-ideas":
         this._suggestDuties();
         break;
@@ -3055,12 +3114,12 @@ class HtbwPanel extends HTMLElement {
       return false;
     };
     if (!assetReady(changes)) {
-      return fail(changes.name === "" ? "asset_name_required" : "reason");
+      return fail(changes.name === "" ? "asset_name_required" : changes.matters && !changes.matters.reason ? "reason" : "incomplete");
     }
     this._asset = { key, draft, pending: shown };
     this._render();
     try {
-      const view = await saveAsset(this._hass, asset.asset_id, changes);
+      const view = await saveAsset(this._hass, asset.asset_id, await this._withFile(changes));
       if (this._data.key === key) {
         this._data = { key, state: { ...this._data.state, status: "ready", data: view } };
         this._asset = { key, draft: card ? draftWithout(draft, card) : {}, saved: shown };
@@ -4147,6 +4206,10 @@ class HtbwPanel extends HTMLElement {
       return;
     }
     if (this._merge && !this._merge.pending && this._onMergeChange(target)) {
+      return;
+    }
+    if (target.matches("[data-asset-file]")) {
+      this._onAssetFile(target.files?.[0]);
       return;
     }
     if (target.matches("[data-asset-caretaker], [data-asset-check], select[data-asset-field]")) {

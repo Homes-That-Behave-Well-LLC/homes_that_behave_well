@@ -36,8 +36,8 @@ one never installs the other.
   Supervised), on an **amd64** or **aarch64** system, and internet access once to download the pinned
   speaker model (about 25 MB).
 - At least one Home Assistant **Area** for each Place you want to set up.
-- **For Voice Enrollment only:** network storage connected to Home Assistant, because Voiceprints are kept
-  there. BehavesWell Core calls it **Connected Storage** (some messages say External Storage). Nothing else
+- **For Voice Enrollment and the files of [asset](#assets) documents only:** network storage connected to Home
+  Assistant, because Voiceprints and those files are kept there. BehavesWell Core calls it **Connected Storage** (some messages say External Storage). Nothing else
   in BehavesWell Core requires it. Compatible storage already attached to Home Assistant
   will be selectable from a dropdown during setup. The first time you select it, Home Assistant may
   require a one-time security permission before BehavesWell Core can use it — this can mean editing
@@ -694,6 +694,16 @@ turn the order around. On a phone, use **Sort by**. An asset's name opens its **
   - Select **Use** for the ones you want, then **Save** on the card they filled in. Nothing else is kept.
   - It is offered to people who can change assets and whose role uses AI Conversation, when the AI source has an **AI task**
     in Home Assistant. Your AI service looks things up on the web only if that AI task is set to do so there.
+- **Documents** keeps papers that belong to the asset, such as its manual, receipt, warranty, appraisal or certificate.
+  - Choose a **File** of up to 25 MB, or write a **link**, and say what it is. A PDF, picture, text or office file works.
+  - Files are kept on your home's [Connected Storage](#external-storage-optional). Without it, you can only add links.
+  - **Belongs to the care on** puts a paper, such as a tuner's receipt, with one time the care was done.
+  - Only people who can change assets see a document, unless you select **Show it to everyone who can see this asset**.
+  - Select a title to open it. Pictures and PDFs open in the browser; other files are downloaded.
+  - Removing a document, or the asset, deletes the files. That needs their storage to be connected, so nothing is left behind.
+  - Home Assistant's backup doesn't include these files. Back up your storage yourself. If you connect another storage, the files
+    stay on the earlier one and can't be opened until it's connected again.
+  - Assist, voice and your home's AI don't read documents.
 - **Purchase and value** holds what you paid, when and from whom, the insurance policy, and its values over time. Each value has a
   date, an amount, how it was decided and by whom. Add a new one after each appraisal; the earlier ones stay. Amounts are in Home
   Assistant's currency at the time you write them. Only people who can change assets see this card. It's never said aloud or in

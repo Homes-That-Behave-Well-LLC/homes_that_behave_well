@@ -49,6 +49,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.typing import ConfigType
 
+from .asset_files import AssetDocumentView
 from .asset_records import async_seed_asset_label, async_sync_asset_devices
 from .asset_status import AssetWatch
 from .assist_pin import PinDesk
@@ -104,6 +105,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     await async_register_static_frontend(hass)
     async_register_websocket_commands(hass)
     hass.http.register_view(VoiceEnrollmentView())
+    hass.http.register_view(AssetDocumentView())
     return True
 
 

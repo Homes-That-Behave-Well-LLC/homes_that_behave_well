@@ -232,6 +232,13 @@ They are not collapsed.
   the record must say who did (DL-334).
 - Home Assistant's entities and to-do list must name only the Asset, the care and its dates, never who did it, its cost or its
   notes (DL-334).
+- A document's file must be kept only on the household's Connected Storage, under identifiers that tell nothing, after checking
+  what kind of file it is; without that storage no file can be added (DL-335).
+- A document must be either a file or a link, and what is said about it can change while the file it holds can't (DL-335).
+- A document must be shown only to those who may change Assets until somebody shares it, and who may open one must be asked each
+  time it is opened (DL-335).
+- BehavesWell must delete a document's file before its record, and must refuse to remove a document or an Asset while the storage
+  that holds its files isn't connected (DL-335).
 - What an AI suggests about an Asset must never be saved unless a person who may change Assets uses and saves it, and must be
   shown with the source the AI gave or the statement that it gave none (DL-324).
 - Only an Asset's kind, maker, model, serial number, year and materials may be sent for research, and only when somebody asks
