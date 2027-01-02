@@ -39,7 +39,7 @@ from homeassistant.util import dt as dt_util
 from .activity import async_activity_view
 from .asset_care import care_view
 from .asset_custody import custody_view
-from .asset_documents import documents_seen, documents_view
+from .asset_documents import PAPERS_MAX, documents_seen, documents_view
 from .asset_duty import Condition, duties_view
 from .asset_duty import standing as standing_duties
 from .asset_files import async_delete_files, async_keep_file, storage_root
@@ -615,8 +615,9 @@ async def async_save_asset(
     try:
         saved: str = await _async_commit(hass, entry, _change, SavedBy(user.id, at))
     except AssetError:
-        if stored is not None and asset_id is not None:
-            await async_delete_files(hass, entry, asset_id, {stored["id"]: stored})
+        if stored and asset_id is not None:
+            kept = {one["id"]: one for files in stored.values() for one in files}
+            await async_delete_files(hass, entry, asset_id, kept)
         raise
     if labels is not None:
         _tag(hass, entry, saved, labels)
@@ -629,16 +630,25 @@ async def _async_files(
     user: User,
     asset_id: str | None,
     changes: dict[str, Any],
-) -> dict[str, Any] | None:
-    """Put a sent file in place, or delete the one of a document that is taken away (DL-335).
+) -> dict[str, list[dict[str, Any]]]:
+    """Put sent files in place, or delete the one of a document that is taken away (DL-335).
 
     A file is deleted before its record: one that can't be deleted keeps its record, and if
     only saving fails the page says that the file is gone and it can be taken away again.
     """
     document, dropped = changes.get("document"), changes.get("drop_document")
     upload = document.get("upload") if isinstance(document, Mapping) else None
-    if upload is None and dropped is None:
-        return None
+    papers = changes.get("papers")
+    if upload is None and dropped is None and papers is None:
+        return {}
+    # Papers only come with the visit they belong to (DL-337).
+    if papers is not None and (
+        "visit" not in changes
+        or not isinstance(papers, list)
+        or not 0 < len(papers) <= PAPERS_MAX
+        or not all(isinstance(one, Mapping) and one.get("upload") for one in papers)
+    ):
+        raise AssetError(ERR_INVALID)
     content = household_content(entry)
     if content is None:
         raise AssetError(ERR_NOT_SAVED)
@@ -650,9 +660,35 @@ async def _async_files(
         if set(changes) != {"drop_document"} or dropped not in list(asset.documents):
             raise AssetError(ERR_INVALID)
         await async_delete_files(hass, entry, asset.asset_id, {dropped: asset.documents[dropped]})
-        return None
-    changes["document"] = {key: one for key, one in dict(document or {}).items() if key != "upload"}
-    return await async_keep_file(hass, entry, asset.asset_id, upload)
+        return {}
+    sent: dict[str, list[Any]] = {}
+    if upload is not None:
+        sent["document"] = [upload]
+        changes["document"] = _without_upload(document)
+    if papers is not None:
+        sent["papers"] = [one["upload"] for one in papers]
+        changes["papers"] = [_without_upload(one) for one in papers]
+    return await _async_keep(hass, entry, asset.asset_id, sent)
+
+
+def _without_upload(said: Any) -> dict[str, Any]:
+    return {key: value for key, value in dict(said or {}).items() if key != "upload"}
+
+
+async def _async_keep(
+    hass: HomeAssistant, entry: HTBWConfigEntry, asset_id: str, sent: Mapping[str, list[Any]]
+) -> dict[str, list[dict[str, Any]]]:
+    """Put every file that was sent in place, or none of them."""
+    kept: dict[str, list[dict[str, Any]]] = {key: [] for key in sent}
+    try:
+        for key, uploads in sent.items():
+            for upload in uploads:
+                kept[key].append(await async_keep_file(hass, entry, asset_id, upload))
+    except AssetError:
+        files = {one["id"]: one for done in kept.values() for one in done}
+        await async_delete_files(hass, entry, asset_id, files)
+        raise
+    return kept
 
 
 def document_for(

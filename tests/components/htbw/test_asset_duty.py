@@ -192,6 +192,33 @@ async def test_a_duty_from_its_first_day_to_the_next(
     assert {"asset_duty", "asset_visit"} <= fields
 
 
+async def test_a_visit_can_plan_the_care_it_was(
+    home: Home,  # noqa: F811
+) -> None:
+    """Verifies BW-REQ-2729."""
+    asset_id = (await _add(home.admin, name="Piano"))["asset_id"]
+    visit = {"name": " Annual  tuning ", "count": "1", "unit": "years", "date": _ago(3)}
+    (held,) = (await _save(home.admin, asset_id, visit={**visit, "by": "A Tuner"}))["result"][
+        "duties"
+    ]
+    assert (held["name"], held["who"], held["last"]) == ("Annual tuning", "A Tuner", _ago(3))
+    assert held["every"] == {"count": 1, "unit": "years"} and held["condition"] == "met"
+    assert held["due"] == later(date.fromisoformat(_ago(3)), held["every"]).isoformat()
+    # Without how often, it was done once and nothing is planned.
+    once = (await _save(home.admin, asset_id, visit={"name": "Moved", "date": _ago(1)}))["result"]
+    assert next(d for d in once["duties"] if d["name"] == "Moved")["condition"] == "finished"
+    for wrong in (
+        {"name": "", "date": _ago(1)},
+        {"name": "A", "count": "2", "date": _ago(1)},
+        {"name": "A", "date": "2199-01-01"},
+        {"name": "A", "skip": True},
+        {"duty": held["id"], "name": "Another", "date": _ago(1)},
+    ):
+        assert not (await _save(home.admin, asset_id, visit=wrong))["success"], wrong
+    ask = {"type": COMMAND_ASSETS_GET, "asset_id": asset_id}
+    assert len((await _ok(home.admin, ask))["duties"]) == 2, "what is refused plans nothing"
+
+
 async def test_what_is_not_care_is_refused(
     home: Home,  # noqa: F811
 ) -> None:

@@ -7,7 +7,7 @@ import { activityColumn } from "./activity.js";
 import { lineShown, profileOverviewCard, profileSetupCard, whyField, whyShown } from "./asset-profile.js";
 import { custodyDiffers, custodyOverviewCard, custodySetupCard } from "./asset-custody.js";
 import { documentDiffers, documentOverviewCard, documentReady, documentSetupCard } from "./asset-docs.js";
-import { dutyDiffers, dutyOverviewCard, dutySetupCard, dutyStands } from "./asset-duty.js";
+import { dutyDiffers, dutyOverviewCard, dutySetupCard, dutyStands, visitReady } from "./asset-duty.js";
 import { worthOverviewCard, worthSetupCard } from "./asset-worth.js";
 import { combobox, mdiIcon, normalize } from "./combobox.js";
 import { frameworkSections } from "./framework-section.js";
@@ -168,7 +168,7 @@ export function assetChanges(asset, draft, card = null) {
 }
 
 const halfRepeat = (duty) => Boolean(duty && !duty.count !== !duty.unit);
-const formsReady = (changes) => !halfRepeat(changes.duty) && documentReady(changes.document) && Object.entries(FORMS).every(([form, needs]) => !changes[form] || needs.every((name) => changes[form][name]));
+const formsReady = (changes) => !halfRepeat(changes.duty) && visitReady(changes.visit) && documentReady(changes.document) && Object.entries(FORMS).every(([form, needs]) => !changes[form] || needs.every((name) => changes[form][name]));
 
 // A reason is part of saying how much it matters, and every Asset has a name.
 export function assetReady(changes) {

@@ -54,6 +54,28 @@ function visits(asset) {
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
+const PAPERS_MAX = 10; // as in asset_documents.py
+
+export const fileTitle = (name) => name.replace(/\.[^.]*$/, "").slice(0, 120) || name.slice(0, 120);
+
+// The files chosen so far with these added, each as a receipt until another kind is chosen.
+export function papersWith(papers, files) {
+  return [...papers, ...[...files].map((file) => ({ file, type: "receipt" }))].slice(0, PAPERS_MAX);
+}
+
+// The files that come with a visit that is being recorded (DL-337).
+export function paperFields(asset, papers, off) {
+  const id = domId("f:visit:papers");
+  if (!asset.edit.storage) {
+    return html`<p class="subject-meta">${P.papersNoStorage}</p>`;
+  }
+  const rows = papers.map(
+    ({ file, type }, index) => html`<li class="document-head"><span>${P.chosen(file.name, sizeText(file.size))}</span> <select class="care-select" data-asset-paper="${index}" id="${id}-${index}" aria-label="${P.paperType(file.name)}"${off}>${Object.entries(P.types).map(([key, name]) => option(key, name, type))}</select> <button type="button" class="button plain" data-action="asset-paper-drop" data-index="${index}" aria-label="${P.dropLabel(file.name)}"${off}>${STRINGS.assets.drop}</button></li>`,
+  );
+  const choose = papers.length < PAPERS_MAX ? html`<div class="field-row asset-field"><label for="${id}">${P.papersAdd}</label><input type="file" multiple id="${id}" accept="${ACCEPT}" data-asset-papers aria-describedby="${id}-help"${off}></div>` : "";
+  return html`${choose}<p class="subject-meta" id="${id}-help">${P.papersHelp}</p>${papers.length ? html`<ul class="references plain">${rows}</ul>` : ""}`;
+}
+
 // The papers of one care visit, by title.
 export function papersOf(asset, visit) {
   const papers = asset.documents.filter((one) => one.visit === visit);

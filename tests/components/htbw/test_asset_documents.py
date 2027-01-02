@@ -259,6 +259,54 @@ async def test_a_file_from_sending_it_to_deleting_it(
     assert content is not None and assets(content) == {}
 
 
+async def test_papers_are_saved_with_their_visit_or_not_at_all(
+    home: Home,  # noqa: F811
+    hass_client: ClientSessionGenerator,
+    storage: Path,
+) -> None:
+    """Verifies BW-REQ-2730."""
+    http = await hass_client()
+    piano = await _piano(home.admin)
+    visit = {"name": "Tuning", "count": "1", "unit": "years", "date": "2026-12-01"}
+
+    async def _paper(title: str, kind: str = "receipt", content: bytes = PDF) -> dict[str, Any]:
+        return {"upload": await _send(http, f"{title}.pdf", content), "title": title, "type": kind}
+
+    # Another document that is saved at the same time keeps its own file.
+    page = (
+        await _save(
+            home.admin,
+            piano,
+            visit=visit,
+            papers=[await _paper("Invoice"), await _paper("Report", "service")],
+            document={"upload": await _send(http, "c.pdf", b"%PDF-other"), "title": "Manual"},
+        )
+    )["result"]
+    (duty,) = page["duties"]
+    belongs = f"{duty['id']}/{duty['done'][0]['id']}"
+    assert {(d["title"], d["type"], d["visit"], d["shared"]) for d in page["documents"]} == {
+        ("Invoice", "receipt", belongs, False),
+        ("Report", "service", belongs, False),
+        ("Manual", "other", None, False),
+    }
+    assert len(_files(storage)) == 3
+
+    fine, bad = await _paper("Fine"), await _paper("Bad", content=b"not a PDF")
+    again = {"duty": duty["id"], "date": "2026-12-02"}
+    for changes, code in (
+        ({"visit": again, "papers": [fine, bad]}, ERR_FILE_TYPE),
+        ({"visit": {**again, "duty": "gone"}, "papers": [await _paper("A")]}, ERR_INVALID),
+        ({"visit": again, "papers": [{**await _paper("B"), "shared": True}]}, ERR_INVALID),
+        ({"visit": again, "papers": [{"title": "No file"}]}, ERR_INVALID),
+        ({"visit": again, "papers": []}, ERR_INVALID),
+        ({"papers": [await _paper("C")]}, ERR_INVALID),
+    ):
+        assert (await _save(home.admin, piano, **changes))["error"]["code"] == code, changes
+    now = await _ok(home.admin, {"type": COMMAND_ASSETS_GET, "asset_id": piano})
+    assert len(now["duties"][0]["done"]) == 1 and len(now["documents"]) == 3
+    assert len(_files(storage)) == 3, "a visit that isn't saved leaves no file"
+
+
 async def test_a_file_that_is_not_kept(
     hass: HomeAssistant,
     home: Home,  # noqa: F811

@@ -956,6 +956,50 @@ test("a chosen file is sent to Home Assistant first, and then saved as a documen
   assert.match(clear(page()), /That file is too large/);
 });
 
+test("a visit plans care that wasn't planned yet, and brings its papers (DL-337)", async () => {
+  const { panel, calls, page } = await open(`/assets/${PIANO}/setup`, { "htbw/assets/get": piano({ duties: [TUNED] }), "htbw/assets/save": piano({ duties: [TUNED] }) });
+  const sent = [];
+  panel._hass.fetchWithAuth = async (path, options) => {
+    sent.push(options.body.get("file").name);
+    return { ok: true, status: 200, json: async () => ({ file_id: `f${sent.length}` }) };
+  };
+  const field = (name, value) => choose(panel, { tag: "select", "data-asset-field": `f:visit:${name}` }, { value });
+  const saves = () => calls.filter((call) => call.type === "htbw/assets/save").map((call) => call.changes);
+  field("duty", "t1");
+  assert.match(clear(page()), /Every year. Its next date counts from the last time it was done/);
+  assert.ok(!page().includes('data-asset-field="f:visit:name"'));
+  field("duty", "~new");
+  field("date", "2026-12-20");
+  assert.match(page(), /data-action="asset-save" data-card="visit"[^>]*disabled/, "it needs a name");
+  field("name", "Cleaning");
+  field("count", "6");
+  assert.match(page(), /data-action="asset-save" data-card="visit"[^>]*disabled/, "how often needs both");
+  field("unit", "months");
+  choose(panel, { tag: "input", "data-asset-papers": "" }, { files: [new File(["%PDF-"], "Invoice.pdf"), new File(["%PDF-"], "Extra.pdf")] });
+  choose(panel, { tag: "input", "data-asset-papers": "" }, { files: [new File(["%PDF-"], "Report.pdf")] });
+  click(panel, { "data-action": "asset-paper-drop", "data-index": "1" });
+  choose(panel, { tag: "select", "data-asset-paper": "1" }, { value: "service" });
+  assert.ok(page().includes("Invoice.pdf") && page().includes("Report.pdf") && !page().includes("Extra.pdf"));
+  assert.equal(await panel._saveAssetCards("visit"), true);
+  assert.deepEqual(sent, ["Invoice.pdf", "Report.pdf"]);
+  assert.deepEqual(saves()[0], {
+    visit: { name: "Cleaning", count: "6", unit: "months", date: "2026-12-20" },
+    papers: [{ upload: "f1", title: "Invoice", type: "receipt" }, { upload: "f2", title: "Report", type: "service" }],
+  });
+  // A choice that was changed back sends only what belongs to it.
+  field("duty", "~new");
+  field("name", "Cleaning");
+  field("duty", "t1");
+  field("date", "2026-12-21");
+  assert.equal(await panel._saveAssetCards("visit"), true);
+  assert.deepEqual(saves()[1], { visit: { duty: "t1", date: "2026-12-21" } });
+  choose(panel, { tag: "input", "data-asset-papers": "" }, { files: [{ name: "big.pdf", size: 26 * 1024 * 1024 }] });
+  field("duty", "t1");
+  field("date", "2026-12-21");
+  assert.equal(await panel._saveAssetCards("visit"), false);
+  assert.equal(sent.length, 2, "one that is too large isn't sent");
+});
+
 test("a document is changed, opened and removed; a link needs no file", async () => {
   const answers = { "htbw/assets/get": piano({ documents: [MANUAL] }), "htbw/assets/save": piano({ documents: [MANUAL] }), "auth/sign_path": { path: "/signed" } };
   const { panel, calls, page } = await open(`/assets/${PIANO}/setup`, answers);

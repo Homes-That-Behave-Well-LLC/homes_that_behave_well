@@ -1,7 +1,7 @@
 // The care an Asset needs again and again, and each time it was given (DL-334). Pure functions, as
 // in assets.js.
 
-import { papersOf } from "./asset-docs.js";
+import { paperFields, papersOf } from "./asset-docs.js";
 import { moneyText, typedField } from "./asset-worth.js";
 import { domId, dropButton, footer, option, selectField, shownValue, textField, webHost } from "./assets.js";
 import { dayText } from "./days.js";
@@ -12,6 +12,17 @@ import { STRINGS } from "./strings.js";
 const D = STRINGS.assets.duties;
 const C = STRINGS.assets.cards;
 const UNITS = ["days", "weeks", "months", "years"];
+
+// Care that isn't planned yet, as the form's choice: no identifier has a "~".
+const NEW_CARE = "~new";
+
+// Care that wasn't planned yet needs a name, and both or neither of how often (DL-337).
+export const visitReady = (form) => !form || form.duty !== NEW_CARE || Boolean(form.name && !form.count === !form.unit);
+
+// What is sent of the form: one that is planned already has its own name and repeat.
+export function visitSent({ papers, duty, name, count, unit, ...visit }) {
+  return duty === NEW_CARE ? { ...visit, name, ...(count ? { count, unit } : {}) } : { ...visit, duty };
+}
 
 export function everyText(every) {
   return every ? D.every(every.count, every.unit) : D.once;
@@ -71,19 +82,24 @@ export function dutySetupCard(asset, edit, off, state = null) {
   const at = (field) => shownValue(asset, edit?.draft, field);
   const editing = at("f:duty:id");
   const number = html` min="1" max="999" step="1" inputmode="numeric"`;
-  const unit = [["", D.noRepeat], ...UNITS.map((one) => [one, D.units[one]])].map(([id, name]) => option(id, name, at("f:duty:unit")));
-  const chosen = [["", STRINGS.assets.notSaid], ...asset.duties.filter((one) => one.condition !== "finished").map((one) => [one.id, one.name])].map(([id, name]) => option(id, name, at("f:visit:duty")));
+  const units = (field) => [["", D.noRepeat], ...UNITS.map((one) => [one, D.units[one]])].map(([id, name]) => option(id, name, at(field)));
+  const waiting = asset.duties.filter((one) => one.condition !== "finished");
+  const which = at("f:visit:duty");
+  const chosen = [["", STRINGS.assets.notSaid], ...waiting.map((one) => [one.id, one.name]), [NEW_CARE, D.another]].map(([id, name]) => option(id, name, which));
   const text = (field, label, max = 500) => textField(field, label, at(field), off, { max });
   const list = asset.duties.length ? html`<ul class="references plain">${asset.duties.map((one) => dutyItem(asset, one, off))}</ul>` : html`<p class="subject-meta">${D.none}</p>`;
   const stop = editing ? html` <p><button type="button" class="button plain" data-action="asset-cancel" data-card="duty"${off}>${D.stopEdit}</button></p>` : "";
-  const visit = asset.duties.length
-    ? html`<h3>${D.record}</h3><p class="subject-meta">${D.recordHelp}</p>${selectField("f:visit:duty", D.visit.duty, chosen, off)}${typedField("date", "f:visit:date", D.visit.date, at("f:visit:date"), off)}${text("f:visit:by", D.visit.by)}${text("f:visit:condition", D.visit.condition)}${typedField("number", "f:visit:cost", STRINGS.assets.worth.inCurrency(D.visit.cost, asset.edit.currency), at("f:visit:cost"), off, html` min="0" step="any" inputmode="decimal"`)}${text("f:visit:notes", D.visit.notes)}${footer(asset, edit, "visit", D.record, D.recordSave)}`
-    : "";
+  const repeat = (form, labels) => html`${typedField("number", `f:${form}:count`, labels.count, at(`f:${form}:count`), off, number)}${selectField(`f:${form}:unit`, labels.unit, units(`f:${form}:unit`), off, D.repeatHelp)}`;
+  const planned = waiting.find((one) => one.id === which);
+  const about = which === NEW_CARE
+    ? html`${text("f:visit:name", D.visit.name, 120)}${repeat("visit", D.fields)}<p class="subject-meta">${D.anotherHelp}</p>`
+    : planned?.every ? html`<p class="subject-meta">${D.counts(everyText(planned.every))}</p>` : "";
+  const visit = html`<h3>${D.record}</h3><p class="subject-meta">${D.recordHelp}</p>${selectField("f:visit:duty", D.visit.duty, chosen, off)}${about}${typedField("date", "f:visit:date", D.visit.date, at("f:visit:date"), off)}${text("f:visit:by", D.visit.by)}${text("f:visit:condition", D.visit.condition)}${typedField("number", "f:visit:cost", STRINGS.assets.worth.inCurrency(D.visit.cost, asset.edit.currency), at("f:visit:cost"), off, html` min="0" step="any" inputmode="decimal"`)}${text("f:visit:notes", D.visit.notes)}${paperFields(asset, at("f:visit:papers") || [], off)}${footer(asset, edit, "visit", D.record, D.recordSave)}`;
   return overviewCard(
     "asset-duty-title",
     C.duty,
     D.intro,
-    html`${list}<h3 id="asset-duty-form" tabindex="-1">${editing ? D.editing : D.add}</h3>${text("f:duty:name", D.fields.name, 120)}${typedField("number", "f:duty:count", D.fields.count, at("f:duty:count"), off, number)}${selectField("f:duty:unit", D.fields.unit, unit, off, D.repeatHelp)}${typedField("date", "f:duty:first", D.fields.first, at("f:duty:first"), off)}<p class="subject-meta">${D.firstHelp}</p>${text("f:duty:who", D.fields.who)}${text("f:duty:notes", D.fields.notes)}${footer(asset, edit, "duty", C.duty, editing ? STRINGS.assets.save : D.addSave)}${stop}${visit}${ideas(asset, edit, state, off)}`,
+    html`${list}<h3 id="asset-duty-form" tabindex="-1">${editing ? D.editing : D.add}</h3>${text("f:duty:name", D.fields.name, 120)}${repeat("duty", D.fields)}${typedField("date", "f:duty:first", D.fields.first, at("f:duty:first"), off)}<p class="subject-meta">${D.firstHelp}</p>${text("f:duty:who", D.fields.who)}${text("f:duty:notes", D.fields.notes)}${footer(asset, edit, "duty", C.duty, editing ? STRINGS.assets.save : D.addSave)}${stop}${visit}${ideas(asset, edit, state, off)}`,
   );
 }
 

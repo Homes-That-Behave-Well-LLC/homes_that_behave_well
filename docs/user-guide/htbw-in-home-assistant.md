@@ -682,7 +682,12 @@ turn the order around. On a phone, use **Sort by**. An asset's name opens its **
   - Write what is done, how often, when it's first due and who does it. Leave **Repeat every** empty for something done once.
   - The next date counts from the day it was last done, so late care moves it. If it was done before, record that time and leave
     the first date empty. Without either, the page says **No date yet**.
-  - Select **Done today**, or **Record care** for another day or to keep who did it, the condition found, the cost and notes.
+  - Select **Done today** when that's all there is to say. The next date follows by itself.
+  - Use **Record care that was done** for another day, or to keep who did it, the condition found, the cost and notes.
+    - For care that isn't in the list yet, choose **Something else** and write what was done. Fill in **Repeat every** and it's added
+      as regular care too, so you don't set it up again. Leave that empty if it was done once.
+    - Under **Papers from this visit**, choose its invoice, service report or other files and say what each one is. They're kept with
+      the visit and listed under **Documents**. This needs your home's Connected Storage.
   - **Skip this time** moves to the next date and records that it was skipped, not that it was done.
   - It shows as due from two weeks before, or less when it repeats often. The Assets list shows and filters the next care.
   - **Suggest care duties** asks your home's AI source. Select **Use** to put one in the form, check it, then **Add care**.
@@ -706,7 +711,8 @@ turn the order around. On a phone, use **Sort by**. An asset's name opens its **
 - **Documents** keeps papers that belong to the asset, such as its manual, receipt, warranty, appraisal or certificate.
   - Choose a **File** of up to 25 MB, or write a **link**, and say what it is. A PDF, picture, text or office file works.
   - Files are kept on your home's [Connected Storage](#external-storage-optional). Without it, you can only add links.
-  - **Belongs to the care on** puts a paper, such as a tuner's receipt, with one time the care was done.
+  - **Belongs to the care on** puts a paper, such as a tuner's receipt, with one time the care was done. Use it for a paper that
+    comes later; you can also add papers while you record the care.
   - Only people who can change assets see a document, unless you select **Show it to everyone who can see this asset**.
   - Select a title to open it. Pictures and PDFs open in the browser; other files are downloaded.
   - Removing a document, or the asset, deletes the files. That needs their storage to be connected, so nothing is left behind.

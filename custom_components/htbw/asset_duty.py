@@ -200,14 +200,27 @@ def duty_dropped(duties: Mapping[str, Any], duty_id: Any) -> dict[str, Any]:
 def visit_added(
     duties: Mapping[str, Any], raw: Any, *, currency: str, today: date, actor: str, at: str
 ) -> dict[str, Any]:
-    """One time it was done, or skipped; a skipped time has the day it was due."""
+    """One time it was done, or skipped; a skipped time has the day it was due.
+
+    Without a ``duty``, the ``name``, ``count`` and ``unit`` of care that wasn't planned yet are
+    given: it is planned with its first visit, and whoever did it is who does it (DL-337).
+    """
     allowed = {"duty", "date", "skip", *_VISIT_TEXTS}
-    if not isinstance(raw, Mapping) or not set(raw) <= allowed:
+    new = {"name", "count", "unit"}
+    if not isinstance(raw, Mapping) or not set(raw) <= allowed | new:
         raise WorthError(INVALID)
-    duty = _held(duties, raw.get("duty"))
+    duty_id = raw.get("duty")
+    if duty_id is None:
+        planned = {key: raw[key] for key in new & set(raw)}
+        held = set(duties)
+        duties = duty_saved(duties, {**planned, "who": raw.get("by")})
+        (duty_id,) = set(duties) - held
+    elif not new.isdisjoint(raw):
+        raise WorthError(INVALID)
+    duty = _held(duties, duty_id)
     recorded = {"at": at, "actor": actor}
     if raw.get("skip") is True:
-        due = stands(raw["duty"], duty, today).due
+        due = stands(duty_id, duty, today).due
         if due is None:
             raise WorthError(INVALID)
         visit: dict[str, Any] = {"date": due.isoformat(), "kind": SKIPPED, "recorded": recorded}
@@ -220,7 +233,7 @@ def visit_added(
         visit |= {key: value for key in _VISIT_TEXTS if (value := text(raw.get(key)))}
         if "cost" in visit:
             visit |= {"cost": amount(visit["cost"]), CURRENCY: currency}
-    return {**duties, raw["duty"]: {**duty, "done": {**duty["done"], uuid.uuid4().hex: visit}}}
+    return {**duties, duty_id: {**duty, "done": {**duty["done"], uuid.uuid4().hex: visit}}}
 
 
 def visit_dropped(duties: Mapping[str, Any], raw: Any) -> dict[str, Any]:

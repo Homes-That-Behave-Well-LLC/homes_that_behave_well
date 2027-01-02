@@ -23,7 +23,7 @@ This module is pure.
 from __future__ import annotations
 
 import uuid
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import PurePath
 from typing import Any
@@ -45,6 +45,8 @@ TYPES = (
 )
 TITLE_MAX = 120
 DOCUMENTS_MAX = 200
+# How many files can come with one visit at once.
+PAPERS_MAX = 10
 SIZE_MAX = 25 * 1024 * 1024
 _OFFICE = "application/vnd.openxmlformats-officedocument."
 _OPEN = "application/vnd.oasis.opendocument."
@@ -200,6 +202,33 @@ def document_saved(
             "added": held["added"] if held else {"at": at, "actor": actor},
         },
     }
+
+
+def papers_saved(
+    documents: Mapping[str, Any],
+    papers: Sequence[Mapping[str, Any]],
+    *,
+    before: Mapping[str, Any],
+    duties: Mapping[str, Any],
+    stored: Sequence[Mapping[str, Any]],
+    actor: str,
+    at: str,
+) -> Mapping[str, Any]:
+    """The files that came with the visit that was just recorded, each as its document (DL-337).
+
+    ``before`` are the duties without that visit, which is how it is found.
+    """
+    visits = _visits(duties) - _visits(before)
+    if len(visits) != 1 or len(papers) != len(stored):
+        raise WorthError(INVALID)
+    (visit,) = visits
+    for paper, file in zip(papers, stored, strict=True):
+        if not set(paper) <= {"title", "type"}:
+            raise WorthError(INVALID)
+        documents = document_saved(
+            documents, {**paper, "visit": visit}, duties=duties, stored=file, actor=actor, at=at
+        )
+    return documents
 
 
 def document_dropped(documents: Mapping[str, Any], document_id: Any) -> dict[str, Any]:

@@ -80,8 +80,8 @@ import { changedDraft, levelsDirty, levelsPayload } from "./security-levels.js";
 import { pinReady } from "./assist-pin.js";
 import { proposalDraft, proposalText } from "./asset-profile.js";
 import { custodyDraft } from "./asset-custody.js";
-import { FILE_MAX, documentDraft } from "./asset-docs.js";
-import { dutyDraft } from "./asset-duty.js";
+import { FILE_MAX, documentDraft, fileTitle, papersWith } from "./asset-docs.js";
+import { dutyDraft, visitSent } from "./asset-duty.js";
 import { insuranceCsv } from "./asset-worth.js";
 import {
   assetRows,
@@ -558,7 +558,8 @@ ${ENTITY_ICON_STYLE}
 .sort-mark { min-width: 12px; font-size: 10px; }
 .button.document-open { padding-inline: 0; text-align: start; font-size: inherit; text-decoration: underline; overflow-wrap: anywhere; }
 .document-head { display: flex; flex-wrap: wrap; align-items: center; margin: 0; min-height: 40px; }
-.document-head > :first-child { flex: 1 1 200px; }
+.document-head > :first-child { flex: 1 1 200px; overflow-wrap: anywhere; }
+.document-head .care-select { min-height: 40px; }
 .asset-table thead th { padding-top: 0; padding-bottom: 0; }
 .group-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 section.vocabulary { max-width: 720px; }
@@ -2920,25 +2921,42 @@ class HtbwPanel extends HTMLElement {
   }
 
   // The name of a chosen file is a start for its title, unless one was written.
+  _paperDraft(papers) {
+    this._draftAsset({ "f:visit:papers": papers.length ? papers : "" });
+    this._renderKeepingFocus();
+  }
+
+  _papers() {
+    return this._assetState()?.draft?.["f:visit:papers"] || [];
+  }
+
   _onAssetFile(file) {
     if (!file || this._assetState()?.pending) {
       return;
     }
-    const title = this._assetState()?.draft?.["f:document:title"]?.trim() || file.name.replace(/\.[^.]*$/, "").slice(0, 120);
+    const title = this._assetState()?.draft?.["f:document:title"]?.trim() || fileTitle(file.name);
     this._draftAsset({ "f:document:upload": file, "f:document:title": title, "f:document:link": "" });
     this._renderKeepingFocus();
   }
 
-  // A file goes to Home Assistant first; saving the document then keeps it.
+  // Files go to Home Assistant first; saving the document, or the visit they came with, keeps them.
   async _withFile(changes) {
     const file = changes.document?.upload;
-    if (!file) {
-      return changes;
-    }
-    if (file.size > FILE_MAX) {
+    const papers = changes.visit?.papers || [];
+    if ([file, ...papers.map((one) => one.file)].some((one) => one?.size > FILE_MAX)) {
       throw { code: "asset_file_large" };
     }
-    return { ...changes, document: { ...changes.document, upload: await uploadFile(this._hass, file) } };
+    const result = { ...changes };
+    if (file) {
+      result.document = { ...changes.document, upload: await uploadFile(this._hass, file) };
+    }
+    if (changes.visit) {
+      result.visit = visitSent(changes.visit);
+    }
+    for (const { file: paper, type } of papers) {
+      (result.papers ??= []).push({ upload: await uploadFile(this._hass, paper), title: fileTitle(paper.name), type });
+    }
+    return result;
   }
 
   async _openDocument(id) {
@@ -3088,6 +3106,11 @@ class HtbwPanel extends HTMLElement {
         }
         break;
       }
+      case "asset-paper-drop":
+        if (!this._assetState()?.pending) {
+          this._paperDraft(this._papers().filter((_, index) => index !== Number(action.dataset.index)));
+        }
+        break;
       case "asset-duty-ideas":
         this._suggestDuties();
         break;
@@ -4222,6 +4245,13 @@ class HtbwPanel extends HTMLElement {
     }
     if (target.matches("[data-asset-file]")) {
       this._onAssetFile(target.files?.[0]);
+      return;
+    }
+    if (target.matches("[data-asset-papers], [data-asset-paper]")) {
+      if (!this._assetState()?.pending) {
+        const at = target.dataset.assetPaper;
+        this._paperDraft(at === undefined ? papersWith(this._papers(), target.files ?? []) : this._papers().map((one, index) => (index === Number(at) ? { ...one, type: target.value } : one)));
+      }
       return;
     }
     if (target.matches("[data-asset-caretaker], [data-asset-check], select[data-asset-field]")) {

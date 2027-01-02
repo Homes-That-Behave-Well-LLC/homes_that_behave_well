@@ -3080,7 +3080,8 @@
     "DL-333",
     "DL-334",
     "DL-335",
-    "DL-336"
+    "DL-336",
+    "DL-337"
    ],
    "scope": "#222 items 1-22; OD-98, OD-99 dependent items blocked",
    "tests": "#222 acceptance criteria",
@@ -3203,7 +3204,8 @@
     "WP-50"
    ],
    "decisions": [
-    "DL-334"
+    "DL-334",
+    "DL-337"
    ],
    "scope": "DL-116, DL-117",
    "tests": "Obligation tests",
