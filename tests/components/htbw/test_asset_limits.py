@@ -18,6 +18,7 @@ from custom_components.htbw.assets import AssetError, apply_asset, assets
 from custom_components.htbw.change_history import compare
 from custom_components.htbw.websocket import (
     COMMAND_ASSETS_GET,
+    COMMAND_ASSETS_LIST,
     COMMAND_ASSETS_SAVE,
     COMMAND_ROOMS_CREATE,
     COMMAND_SETTINGS_ROLES_SAVE,
@@ -132,6 +133,8 @@ async def test_each_is_shown_with_the_reading_of_the_assets_own_room(
     }
     asset = await _add(home.admin, area_id=den.id, limits=limits)
     get = {"type": COMMAND_ASSETS_GET, "asset_id": asset["asset_id"]}
+    (row,) = (await _ok(home.admin, {"type": COMMAND_ASSETS_LIST}))["assets"]
+    assert row["limits"] == 3, "one that doesn't apply is no limit"
 
     async def _shown(client: Any) -> dict[str, tuple[Any, Any]]:
         view = await _ok(client, get)

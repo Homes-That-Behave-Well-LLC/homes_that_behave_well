@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1988,
+  "cases": 1989,
   "cited": 340,
-  "file_level_only": 1648
+  "file_level_only": 1649
  },
  "entries": [
   {
@@ -31567,10 +31567,48 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/assets.test.mjs::rooms that hold Assets are shown by floor, the entire home's first, and nothing empty",
+   "id": "tests/frontend/assets.test.mjs::every Asset is one row with its floor, place, type and limits, and its name opens Setup",
    "file": "tests/frontend/assets.test.mjs",
    "runner": "node:test",
-   "behaviour": "rooms that hold Assets are shown by floor, the entire home's first, and nothing empty",
+   "behaviour": "every Asset is one row with its floor, place, type and limits, and its name opens Setup",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/assets.test.mjs::filters and words narrow the list, and each column sorts both ways",
+   "file": "tests/frontend/assets.test.mjs",
+   "runner": "node:test",
+   "behaviour": "filters and words narrow the list, and each column sorts both ways",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/assets.test.mjs::the list keeps what was chosen, and typing changes only the results",
+   "file": "tests/frontend/assets.test.mjs",
+   "runner": "node:test",
+   "behaviour": "the list keeps what was chosen, and typing changes only the results",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -31590,25 +31628,6 @@
    "file": "tests/frontend/assets.test.mjs",
    "runner": "node:test",
    "behaviour": "without the right there is nothing to start: no list, no Add, no Setup",
-   "cites": [],
-   "components": [],
-   "capabilities": [],
-   "mapping_level": "file",
-   "requirement_link": "UNRESOLVED",
-   "verification": "automated",
-   "ha_dev_runtime": "not recorded",
-   "owner_acceptance": "not recorded",
-   "requirements": [],
-   "purpose_flag": null,
-   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
-   "evidence_source": "GitHub Actions CI and App workflows",
-   "test_level": "frontend unit (Node)"
-  },
-  {
-   "id": "tests/frontend/assets.test.mjs::searching shows what matches in place of the rooms, every word, without case",
-   "file": "tests/frontend/assets.test.mjs",
-   "runner": "node:test",
-   "behaviour": "searching shows what matches in place of the rooms, every word, without case",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -31719,10 +31738,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/assets.test.mjs::Add starts in the room it was pressed in, and opens the new Asset's Setup once saved",
+   "id": "tests/frontend/assets.test.mjs::Add starts in the place the list is narrowed to, and opens the new Asset's Setup once saved",
    "file": "tests/frontend/assets.test.mjs",
    "runner": "node:test",
-   "behaviour": "Add starts in the room it was pressed in, and opens the new Asset's Setup once saved",
+   "behaviour": "Add starts in the place the list is narrowed to, and opens the new Asset's Setup once saved",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -43291,7 +43310,7 @@
  ],
  "requirement_counts": {
   "REQUIREMENT": 500,
-  "UNRESOLVED": 841,
+  "UNRESOLVED": 842,
   "FEATURE-LEVEL ONLY": 647
  }
 }

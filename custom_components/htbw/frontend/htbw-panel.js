@@ -79,7 +79,10 @@ import {
   assetReady,
   assetsKey,
   draftWithout,
-  filterAssets,
+  ASSET_COLUMNS,
+  ASSET_LIST,
+  assetListWith,
+  renderAssetResults,
   NEW_ASSET,
   newAssetChanges,
   offeredDetails,
@@ -495,7 +498,24 @@ ${ENTITY_ICON_STYLE}
 @media (min-width: 601px) { .limit-now, .limit-now:empty { display: block; flex: 0 0 112px; } }
 .limit-unit { min-width: 52px; color: var(--secondary-text-color); }
 .limit-na { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
-.asset-find { margin: 0 0 16px; }
+.list-page { container-type: inline-size; }
+.list-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 16px; margin: 0 0 8px; }
+.list-filter { display: grid; gap: 4px; flex: 1 1 180px; max-width: 320px; font-size: 14px; }
+.list-filter input, .list-filter select {
+  width: 100%; min-height: 40px; box-sizing: border-box; padding: 0 8px; border: 1px solid var(--divider-color); border-radius: 4px;
+  background: var(--card-background-color); color: var(--primary-text-color); font: inherit;
+}
+.list-filter.sort-by { display: none; }
+@container (max-width: 600px) { .list-filter.sort-by { display: grid; } }
+.list-count { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; min-height: 48px; }
+.list-count p { margin: 0; }
+.sort-button {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none;
+  color: inherit; font: inherit; cursor: pointer;
+}
+.sort-button:hover, [aria-sort] .sort-button { color: var(--primary-text-color); }
+.sort-mark { min-width: 12px; font-size: 10px; }
+.asset-table thead th { padding-top: 0; padding-bottom: 0; }
 .group-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 section.vocabulary { max-width: 720px; }
 .room-form fieldset.group {
@@ -818,6 +838,7 @@ class HtbwPanel extends HTMLElement {
     // Adding BehavesWell Core to Assist, or how it ended (DL-286).
     this._assist = null;
     // An Asset being added or changed, until saved (DL-322): { key, draft, pending, error, saved }.
+    this._assetList = ASSET_LIST;
     this._asset = null;
     // What the home's AI suggests about an Asset (DL-324): { key, pending, error, found }.
     this._research = null;
@@ -1785,6 +1806,7 @@ class HtbwPanel extends HTMLElement {
       assist: this._assist,
       asset: this._assetState(),
       making: this._making,
+      assetList: this._assetList,
       research: this._research?.key === this._data.key ? this._research : null,
       care: this._care,
       reset: this._reset,
@@ -2837,6 +2859,20 @@ class HtbwPanel extends HTMLElement {
   _assetAction(action) {
     const { card } = action.dataset;
     switch (action.dataset.action) {
+      case "asset-sort": {
+        const { column } = action.dataset;
+        if (ASSET_COLUMNS.includes(column)) {
+          this._assetList = { ...this._assetList, sort: column, down: this._assetList.sort === column && !this._assetList.down };
+          this._render();
+          this._focus(`#asset-sort-${column}`);
+        }
+        break;
+      }
+      case "asset-list-clear":
+        this._assetList = { ...ASSET_LIST, sort: this._assetList.sort, down: this._assetList.down };
+        this._render();
+        this._focus("#asset-search");
+        break;
       case "asset-add":
         this._asset = { key: this._data.key, draft: action.dataset.area ? { area_id: action.dataset.area } : {} };
         navigate(assetPath(NEW_ASSET));
@@ -3841,6 +3877,14 @@ class HtbwPanel extends HTMLElement {
       this._onAssetChange(target);
       return;
     }
+    if (target.matches("select[data-assets-filter], select[data-assets-sort]")) {
+      const { assetsFilter } = target.dataset;
+      this._assetList = assetsFilter
+        ? assetListWith(this._data.state.data, this._assetList, { [assetsFilter]: target.value })
+        : { ...this._assetList, sort: target.value, down: false };
+      this._renderKeepingFocus();
+      return;
+    }
     if (target.matches("select[data-label-add]")) {
       this._setLabel(target.dataset.labelAdd, target.value, true);
       return;
@@ -4130,7 +4174,9 @@ class HtbwPanel extends HTMLElement {
       return;
     }
     if (target instanceof Element && target.matches("input[data-assets-query]")) {
-      filterAssets(this.shadowRoot, target.value);
+      // Only the results change, so typing keeps its place.
+      this._assetList = { ...this._assetList, query: target.value };
+      this.shadowRoot.getElementById("asset-results").innerHTML = renderAssetResults(this._data.state.data, this._assetList).value;
       return;
     }
     if (target instanceof Element && target.matches("input[data-label-new]")) {

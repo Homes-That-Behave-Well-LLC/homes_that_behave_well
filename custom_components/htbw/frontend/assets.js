@@ -1,4 +1,4 @@
-// The Assets pages (WP-50, #222; DL-322): the home's Assets by room, and one Asset's Overview and
+// The Assets pages (WP-50, #222; DL-322, DL-328): the list of the home's Assets, and one Asset's Overview and
 // Setup tabs, as Places and People have. Pure functions from the backend's view and the unsaved
 // input to escaped markup. What a viewer may not have is never in the view, so nothing here hides
 // anything; whoever can't change an Asset gets no Setup to fill in.
@@ -6,10 +6,10 @@
 import { activityColumn } from "./activity.js";
 import { combobox, mdiIcon, normalize } from "./combobox.js";
 import { frameworkSections } from "./framework-section.js";
-import { icon, subjectIcon } from "./glyphs.js";
+import { subjectIcon } from "./glyphs.js";
 import { html } from "./html.js";
 import { labelPicker } from "./labels.js";
-import { groupByFloor, loading, overviewCard, placePath, retryBlock, setupLink, statusRow } from "./places.js";
+import { loading, overviewCard, placePath, retryBlock, setupLink, statusRow } from "./places.js";
 import { buildPath } from "./routes.js";
 import { STRINGS } from "./strings.js";
 import { capabilityLabel } from "./vocabulary.js";
@@ -18,14 +18,10 @@ const T = STRINGS.assets;
 const LIST = "assets";
 // Pages under /assets that are no Asset: an Asset's identifier always starts with "asset~".
 export const NEW_ASSET = "new";
-export const HOME_ASSETS = "home";
-const ROOM = "room~";
 
 export function assetPath(id, perspective = null) {
   return buildPath({ destination: "assets", subjectId: id, perspective });
 }
-
-const roomPath = (areaId) => assetPath(areaId ? `${ROOM}${areaId}` : HOME_ASSETS);
 
 export function isAssetSubject(subjectId) {
   return Boolean(subjectId) && subjectId.startsWith("asset~");
@@ -147,7 +143,7 @@ export function newAssetChanges(draft) {
   return { name: tidy(draft?.name ?? ""), type: draft?.type ?? "other", area_id: draft?.area_id || null };
 }
 
-// --- The lists -------------------------------------------------------------------------------
+// --- The list --------------------------------------------------------------------------------
 
 function typeName(type) {
   return T.types[type] ?? type;
@@ -157,20 +153,81 @@ function belongsTo(asset) {
   return asset.area_missing ? T.areaGone : asset.area ?? T.entireHome;
 }
 
-const searchable = (asset) => normalize(`${asset.name} ${typeName(asset.type)} ${belongsTo(asset)}`);
+// What the list shows: what was typed, the filters, and the column it is sorted by. Kept while
+// BehavesWell is open, so opening an Asset and going back changes nothing.
+export const ASSET_LIST = Object.freeze({ query: "", floor: "", place: "", type: "", limits: "", sort: "name", down: false });
+export const ASSET_COLUMNS = Object.freeze(["name", "floor", "place", "type", "limits"]);
+const FILTERS = ["floor", "place", "type", "limits"];
+const WORDS = ["name", "floor", "place", "type"]; // what typing looks in
+const HOME = "~home"; // no Area or Floor identifier of Home Assistant has a "~"
+const GONE = "~gone";
+const NO_FLOOR = "~none";
 
-function assetCard(asset, { where = false, hidden = false } = {}) {
-  return html`<li data-asset-search="${searchable(asset)}"${hidden ? html` hidden` : ""}><a class="place-card" href="${assetPath(asset.asset_id)}" data-nav>
-<span class="card-media">${subjectIcon("assets", 40)}</span>
-<span class="card-body"><span class="subject-name">${asset.name}</span><span class="subject-meta">${typeName(asset.type)}${where ? ` · ${belongsTo(asset)}` : ""}</span></span>
-</a></li>`;
+// Each Asset as one row: what is shown in each column, and what its filters compare.
+function listed(view) {
+  const floors = new Map((view.floors ?? []).map((floor) => [floor.floor_id, floor.name]));
+  const areas = new Map(view.areas.map((area) => [area.area_id, area]));
+  return view.assets.map((asset) => {
+    const floorId = areas.get(asset.area_id)?.floor_id;
+    const floor = floors.get(floorId) ?? "";
+    return {
+      id: asset.asset_id,
+      keys: { floor: floor ? floorId : NO_FLOOR, place: asset.area_missing ? GONE : asset.area_id ?? HOME, type: asset.type, limits: asset.limits ? "some" : "none" },
+      name: asset.name,
+      floor,
+      place: belongsTo(asset),
+      type: typeName(asset.type),
+      limits: String(asset.limits),
+    };
+  });
 }
 
-function roomCard(room) {
-  return html`<li><a class="place-card" href="${roomPath(room.area_id)}" data-nav>
-<span class="card-media">${icon(room.area_id ? "places" : "entire-home", 40)}</span>
-<span class="card-body"><span class="subject-name">${room.name}</span><span class="status configured">${T.count(room.count)}</span></span>
-</a></li>`;
+// Those that match everything chosen, in the order of one column. What has no floor comes last.
+export function assetRows(view, shown = ASSET_LIST) {
+  const words = normalize(shown.query).split(/\s+/).filter(Boolean);
+  const compare = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
+  return listed(view)
+    .filter((row) => FILTERS.every((key) => !shown[key] || row.keys[key] === shown[key]))
+    .filter((row) => {
+      const text = normalize(WORDS.map((column) => row[column]).join(" "));
+      return words.every((word) => text.includes(word));
+    })
+    .sort((a, b) => {
+      const [one, other] = [a[shown.sort], b[shown.sort]];
+      const order = !one || !other ? Number(!one) - Number(!other) : compare(one, other) * (shown.down ? -1 : 1);
+      return order || compare(a.name, b.name);
+    });
+}
+
+// Choosing a floor keeps the chosen place only if that is on it.
+export function assetListWith(view, shown, change) {
+  const next = { ...shown, ...change };
+  const fits = (row) => (!next.floor || row.keys.floor === next.floor) && row.keys.place === next.place;
+  return next.place && !listed(view).some(fits) ? { ...next, place: "" } : next;
+}
+
+// Only what an Asset in the list has is offered; a floor narrows the places.
+function filterField(rows, shown, key) {
+  const names = new Map(rows.filter((row) => key !== "place" || !shown.floor || row.keys.floor === shown.floor).map((row) => [row.keys[key], key === "limits" ? T.limitsSet[row.keys.limits] : row[key] || T.noFloor]));
+  const options = [...names].sort(([, a], [, b]) => a.localeCompare(b, undefined, { numeric: true }));
+  return html`<label class="list-filter" for="asset-filter-${key}"><span>${T.columns[key]}</span><select id="asset-filter-${key}" data-assets-filter="${key}">${option("", T.all[key], shown[key])}${options.map(([id, name]) => option(id, name, shown[key]))}</select></label>`;
+}
+
+function columnHead(shown, column) {
+  const on = shown.sort === column;
+  return html`<th scope="col" role="columnheader"${on ? html` aria-sort="${shown.down ? "descending" : "ascending"}"` : ""}><button type="button" class="sort-button" id="asset-sort-${column}" data-action="asset-sort" data-column="${column}">${T.columns[column]}<span class="sort-mark" aria-hidden="true">${on ? (shown.down ? "▼" : "▲") : ""}</span></button></th>`;
+}
+
+// The part that typing changes: how many there are, and the table.
+export function renderAssetResults(view, shown = ASSET_LIST) {
+  const rows = assetRows(view, shown);
+  const chosen = Boolean(shown.query.trim()) || FILTERS.some((key) => shown[key]);
+  const clear = chosen ? html` <button type="button" class="button outlined" data-action="asset-list-clear">${T.clearFilters}</button>` : "";
+  const line = (row) => html`<tr role="row"><th scope="row" role="rowheader"><a href="${assetPath(row.id, view.can_change ? "setup" : null)}" data-nav>${row.name}</a></th><td role="cell" data-label="${T.columns.floor}">${row.floor || T.noFloor}</td><td role="cell" data-label="${T.columns.place}">${row.place}</td><td role="cell" data-label="${T.columns.type}">${row.type}</td><td role="cell" data-label="${T.columns.limits}">${row.limits}</td></tr>`;
+  const table = rows.length
+    ? html`<table class="vocabulary-table asset-table" role="table" aria-label="${STRINGS.destinations.assets}"><thead role="rowgroup"><tr role="row">${ASSET_COLUMNS.map((column) => columnHead(shown, column))}</tr></thead>${rows.map((row) => html`<tbody role="rowgroup">${line(row)}</tbody>`)}</table>`
+    : "";
+  return html`<div class="list-count"><p role="status" class="subject-meta">${rows.length ? T.shown(rows.length, view.assets.length) : T.noMatch}</p>${clear}</div>${table}`;
 }
 
 function addButton(view, areaId = "") {
@@ -178,15 +235,6 @@ function addButton(view, areaId = "") {
     ? html`<div class="toolbar" role="toolbar" aria-label="${T.toolbar}"><button type="button" class="button accent" data-action="asset-add" data-area="${areaId}">${mdiIcon("plus", 18)}<span>${T.add}</span></button></div>`
     : "";
 }
-
-function rooms(view) {
-  return view.areas
-    .map((area) => ({ ...area, count: view.assets.filter((a) => a.area_id === area.area_id).length }))
-    .filter((area) => area.count);
-}
-
-// Without a room, or in one that Home Assistant no longer has.
-const ofTheHome = (view) => view.assets.filter((a) => !a.area_id || a.area_missing);
 
 // The answer's own states, before there is anything to list; null when there is.
 function notReady(state) {
@@ -202,10 +250,10 @@ function notReady(state) {
   return state.data.can_view ? null : html`<p class="notice" data-assets-not-permitted>${T.notPermitted}</p>`;
 }
 
-export function renderAssetsList(state) {
+export function renderAssetsList(state, shown = ASSET_LIST) {
   const waiting = notReady(state);
   const view = state.data;
-  const title = html`<div class="title-row">${subjectIcon("assets", 32)}<h1 id="main-heading" tabindex="-1">${STRINGS.destinations.assets}</h1>${waiting ? "" : addButton(view)}</div>
+  const title = html`<div class="title-row">${subjectIcon("assets", 32)}<h1 id="main-heading" tabindex="-1">${STRINGS.destinations.assets}</h1>${waiting ? "" : addButton(view, view.assets.find((a) => a.area_id === shown.place && !a.area_missing)?.area_id ?? "")}</div>
 <p>${T.intro}</p>`;
   if (waiting) {
     return html`${title}${waiting}`;
@@ -213,49 +261,12 @@ export function renderAssetsList(state) {
   if (!view.assets.length) {
     return html`${title}<p class="notice">${T.empty}${view.can_change ? ` ${T.emptyAdd}` : ""}</p>`;
   }
-  const home = ofTheHome(view);
-  const group = (id, name, cards) => html`<section class="floor" aria-labelledby="${id}"><h2 id="${id}">${name}</h2><ul class="place-grid">${cards}</ul></section>`;
-  const floors = groupByFloor(view.floors ?? [], rooms(view)).map((floor, index) => group(`asset-floor-${index}`, floor.name, floor.places.map(roomCard)));
-  return html`${title}<div class="field-row asset-find"><label for="asset-search">${T.search}</label><input type="search" id="asset-search" autocomplete="off" data-assets-query aria-controls="asset-results"></div>
-<section id="asset-results" aria-label="${T.results}" hidden><p role="status" class="subject-meta" data-assets-found></p><ul class="place-grid">${view.assets.map((a) => assetCard(a, { where: true }))}</ul></section>
-<div data-assets-rooms>${home.length ? group("asset-home", T.entireHome, [roomCard({ area_id: null, name: T.entireHome, count: home.length })]) : ""}${floors}</div>`;
-}
-
-// Typing shows what matches in place of the rooms, without drawing the page again.
-export function filterAssets(root, query) {
-  const words = normalize(query).split(/\s+/).filter(Boolean);
-  const results = root.querySelector("#asset-results");
-  let found = 0;
-  for (const card of results.querySelectorAll("[data-asset-search]")) {
-    card.hidden = !words.every((word) => card.dataset.assetSearch.includes(word));
-    found += card.hidden ? 0 : 1;
-  }
-  results.hidden = !words.length;
-  root.querySelector("[data-assets-rooms]").hidden = words.length > 0;
-  results.querySelector("[data-assets-found]").textContent = words.length ? T.found(found) : "";
+  const rows = listed(view);
+  return html`${title}<div class="list-page"><div class="list-filters" role="group" aria-label="${T.filters}"><label class="list-filter" for="asset-search"><span>${T.search}</span><input type="search" id="asset-search" autocomplete="off" data-assets-query aria-controls="asset-results" value="${shown.query}"></label>${FILTERS.map((key) => filterField(rows, shown, key))}<label class="list-filter sort-by" for="asset-sort-by"><span>${T.sortBy}</span><select id="asset-sort-by" data-assets-sort>${ASSET_COLUMNS.map((column) => option(column, T.columns[column], shown.sort))}</select></label></div>
+<div id="asset-results">${renderAssetResults(view, shown)}</div></div>`;
 }
 
 const crumbs = (name) => html`<nav class="breadcrumbs" aria-label="${STRINGS.breadcrumb}"><ol><li><a href="${buildPath({ destination: "assets" })}" data-nav>${STRINGS.destinations.assets}</a></li><li><span aria-current="page">${name}</span></li></ol></nav>`;
-
-// One room's Assets, or the entire home's.
-export function renderAssetsRoom(state, subjectId) {
-  const waiting = notReady(state);
-  const areaId = subjectId === HOME_ASSETS ? null : subjectId.slice(ROOM.length);
-  const view = state.data;
-  const area = areaId ? view?.areas?.find((a) => a.area_id === areaId) : null;
-  const known = subjectId === HOME_ASSETS || (subjectId.startsWith(ROOM) && Boolean(area));
-  const name = subjectId === HOME_ASSETS ? T.entireHome : area?.name ?? STRINGS.destinations.assets;
-  const head = html`${crumbs(name)}<div class="title-row">${icon(areaId ? "places" : "entire-home", 32)}<h1 id="main-heading" tabindex="-1">${name}</h1>${waiting || !known ? "" : addButton(view, areaId ?? "")}</div>`;
-  if (waiting) {
-    return html`${head}${waiting}`;
-  }
-  if (!known) {
-    return html`${head}<p class="notice">${T.gone}</p>`;
-  }
-  const held = areaId ? view.assets.filter((a) => a.area_id === areaId) : ofTheHome(view);
-  const place = areaId ? html`<p><a href="${placePath(areaId)}" data-nav>${T.openPlace(name)}</a></p>` : "";
-  return html`${head}${held.length ? html`<ul class="place-grid">${held.map((a) => assetCard(a, { where: a.area_missing }))}</ul>` : html`<p class="notice">${T.noneHere}</p>`}${place}`;
-}
 
 // --- Fields ---------------------------------------------------------------------------------
 
@@ -312,7 +323,7 @@ export function renderAssetNew(state, edit = null) {
     "asset-new-title",
     T.cards.about,
     T.newIntro,
-    html`${textField("name", T.name, draft.name ?? "", off, { max: 120 })}${selectField("type", T.type, view.types.map((t) => option(t, typeName(t), type)), off)}${selectField("area_id", T.belongsTo, areaOptions(view.areas, draft.area_id ?? ""), off, T.belongsHelp)}${outcome(edit, NEW_ASSET)}<p class="care-actions"><button type="button" class="${ready ? "button accent" : "button outlined"}" data-action="asset-create"${ready ? "" : html` disabled`}>${T.create}</button> <a class="button outlined" href="${draft.area_id ? roomPath(draft.area_id) : buildPath({ destination: "assets" })}" data-nav>${T.cancel}</a></p>`,
+    html`${textField("name", T.name, draft.name ?? "", off, { max: 120 })}${selectField("type", T.type, view.types.map((t) => option(t, typeName(t), type)), off)}${selectField("area_id", T.belongsTo, areaOptions(view.areas, draft.area_id ?? ""), off, T.belongsHelp)}${outcome(edit, NEW_ASSET)}<p class="care-actions"><button type="button" class="${ready ? "button accent" : "button outlined"}" data-action="asset-create"${ready ? "" : html` disabled`}>${T.create}</button> <a class="button outlined" href="${buildPath({ destination: "assets" })}" data-nav>${T.cancel}</a></p>`,
   )}</section>`;
 }
 

@@ -614,10 +614,14 @@ Once the home uses **Music & Audio**, an administrator also finds **Music** unde
 
 An asset is something in your home that matters, such as a piano, a painting or the furnace.
 
+**Assets** lists them all. Type part of a name, or choose a floor, a place, an asset type or whether environment limits are set, to
+narrow the list. Select a column's heading to sort by it, and again to turn the order around. On a phone, use **Sort by**. An
+asset's name opens its **Setup** if you can change assets, and its **Overview** if you can't.
+
 1. An administrator decides who may use them in **Entire Home** > **Setup** > **Capability settings and permissions** >
    **Assets**. **Can view** sees assets; **Can control** also adds, changes and removes them. Administrators always can on
    this page, but Assist and voice go by the role alone.
-2. In **Assets**, select **Add Asset**, give it a name and choose the room it belongs to, or **Entire Home** for something
+2. In **Assets**, select **Add Asset**, give it a name and choose its **Place**, or **Entire Home** for something
    that serves the whole home. Then fill in the rest on its **Setup** tab. Everything except the name can stay empty.
 3. In **Places**, add it to the room's vocabulary under the category **Assets** and say what you call it. A word such as "Art"
    can stand for several. Only the assets that belong to that room are offered there; those of the whole home are offered in
@@ -630,13 +634,13 @@ An asset is something in your home that matters, such as a piano, a painting or 
 - **Serial number:** shown only to people who can change assets.
 - **Placement** says where it stands: its room under **Place**, where in the room, whether it's near a window, which way it
   faces, the light it gets, and whether it's kept in a case or cabinet and if that is sealed. Nothing is decided from these yet.
-- **Operating conditions** are the temperature, humidity, light and other readings it should be kept in. Give a low value, a
+- **Environment limits** are the temperature, humidity, light and other readings it should be kept in. Give a low value, a
   high value or both. Choose **N/A** for a reading that doesn't matter for it, and leave empty what you don't know.
   - The **Overview** shows each range with the reading in its room now, and whether that is within, below or above it. The
     reading comes from the sensor its room's vocabulary uses, so an asset of the entire home has none.
   - For something in a sealed case, the page reminds you that the air inside can differ from the room's.
   - BehavesWell doesn't warn you yet when a reading leaves its range.
-- **Research this** asks your home's AI source for what is still empty: operating conditions, maker,
+- **Research this** asks your home's AI source for what is still empty: environment limits, maker,
   something about the maker, model, year, materials, expected life and the Guest description. Save its maker, model or materials
   first. A serial number often helps to find the year.
   - An AI can be wrong, so check each suggestion. Each shows the source the AI gave, if any.

@@ -2,7 +2,7 @@
 // escaped markup, so they are testable without a browser.
 
 import { assistButton, hasAssist } from "./assist.js";
-import { NEW_ASSET, assetName, isAssetSubject, renderAssetNew, renderAssetOverview, renderAssetSetup, renderAssetsList, renderAssetsRoom } from "./assets.js";
+import { NEW_ASSET, assetName, isAssetSubject, renderAssetNew, renderAssetOverview, renderAssetSetup, renderAssetsList } from "./assets.js";
 import { icon, subjectIcon } from "./glyphs.js";
 import { html, raw } from "./html.js";
 import { ICONS } from "./icons.js";
@@ -232,18 +232,15 @@ export function renderMain(route, appState, context = {}) {
   return renderDestination(route);
 }
 
-// Assets (DL-322): the home's Assets by room, the Add page, and one Asset's two tabs.
+// Assets (DL-322, DL-328): the list of the home's Assets, the Add page, and one Asset's two tabs.
 function renderAssets(route, appState, context) {
   const data = context.data ?? INITIAL;
   const edit = context.asset ?? null;
-  if (route.subjectId === null) {
-    return renderAssetsList(data);
-  }
   if (route.subjectId === NEW_ASSET) {
     return renderAssetNew(data, edit);
   }
   if (!isAssetSubject(route.subjectId)) {
-    return renderAssetsRoom(data, route.subjectId);
+    return renderAssetsList(data, context.assetList ?? undefined);
   }
   const collapsed = context.collapsed ?? new Set();
   const content =

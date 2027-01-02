@@ -331,6 +331,18 @@ name the home gave it and never assumes *Household*. The product is *BehavesWell
 HTBW. File and code names keep the earlier words. `tests/frontend/entire-home.test.mjs` fails when text people read
 uses a former name.
 
+### A list with filters and sorting (DL-328)
+
+> *Added 2027-01-01 (Issue #222). Used by the Assets page.*
+
+- A native table: each item is a row, its name is the row's heading and the link to open it.
+- Filters stand above it, each with a visible label. Only values that occur in the list are offered.
+- A column's heading is a button; the sorted one has `aria-sort` and a mark. Empty values come last in both orders.
+- How many are shown, of how many, is a status message. *Clear filters* appears while something narrows the list.
+- Typing changes only the results. What was chosen stays until the page is loaded again.
+- On a narrow page the rows stack with each value named, and *Sort by* replaces the headings.
+- **Deviations: none.**
+
 ### Unsaved Changes Protection (CAP-115, DL-223, DL-224)
 
 > *Added 2026-12-22 (Issue #226); revised 2026-12-23 (WP-19A, Issue #266). Owner-approved standard

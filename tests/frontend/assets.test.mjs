@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { assetChanges, assetReady, assetsKey, filterAssets, renderAssetNew, renderAssetOverview, renderAssetSetup, renderAssetsList, renderAssetsRoom, suggestionDraft } from "../../custom_components/htbw/frontend/assets.js";
+import { ASSET_LIST, assetChanges, assetListWith, assetReady, assetRows, assetsKey, renderAssetNew, renderAssetOverview, renderAssetSetup, renderAssetsList, suggestionDraft } from "../../custom_components/htbw/frontend/assets.js";
 import { activityDetails } from "../../custom_components/htbw/frontend/activity.js";
 import { renderPersonOverview } from "../../custom_components/htbw/frontend/people.js";
 import { STRINGS } from "../../custom_components/htbw/frontend/strings.js";
@@ -112,9 +112,9 @@ const list = (more = {}) => ({
     { area_id: "empty", name: "Empty Room", floor_id: "up" },
   ],
   assets: [
-    { asset_id: "asset~2", name: "Furnace", type: "other", icon: null, area_id: null, area: null, area_missing: false },
-    { asset_id: "asset~3", name: "Lost <b>", type: "other", icon: null, area_id: "gone", area: null, area_missing: true },
-    { asset_id: PIANO, name: "Piano", type: "instrument", icon: null, area_id: "den", area: "Den", area_missing: false },
+    { asset_id: "asset~2", name: "Furnace", type: "other", icon: null, area_id: null, area: null, area_missing: false, limits: 0 },
+    { asset_id: "asset~3", name: "Lost <b>", type: "other", icon: null, area_id: "gone", area: null, area_missing: true, limits: 0 },
+    { asset_id: PIANO, name: "Piano", type: "instrument", icon: null, area_id: "den", area: "Den", area_missing: false, limits: 2 },
   ],
   ...more,
 });
@@ -152,18 +152,62 @@ const piano = (more = {}) => ({
   ...more,
 });
 
-test("rooms that hold Assets are shown by floor, the entire home's first, and nothing empty", () => {
+test("every Asset is one row with its floor, place, type and limits, and its name opens Setup", () => {
   const page = renderAssetsList(ready(list())).value;
-  assert.match(page, /asset-home[\s\S]*Entire Home[\s\S]*2 assets[\s\S]*Upstairs[\s\S]*Den[\s\S]*1 asset</);
-  assert.ok(!page.includes("Empty Room"));
+  assert.equal(count(page, '<tr role="row">'), 4, "a heading and three Assets");
   assert.ok(page.includes("Lost &lt;b&gt;"), "names are escaped");
-  assert.ok(page.includes('data-action="asset-add"'));
-  const room = renderAssetsRoom(ready(list()), "room~den").value;
-  assert.ok(room.includes("Piano") && !room.includes("Furnace") && room.includes('data-area="den"'));
-  const home = renderAssetsRoom(ready(list()), "home").value;
-  assert.ok(home.includes("Furnace") && home.includes("Lost") && !home.includes("Piano"));
-  assert.match(renderAssetsRoom(ready(list()), "room~nowhere").value, /nothing here/);
-  assert.match(renderAssetsRoom(ready(list()), "other").value, /nothing here/);
+  assert.ok(page.includes('href="/htbw/assets/asset~1/setup"') && page.includes("3 assets") && page.includes('data-action="asset-add"'));
+  assert.match(page, /Piano<\/a>[\s\S]*Upstairs<[\s\S]*Den<[\s\S]*Musical instrument<[\s\S]*>2</);
+  assert.match(page, /aria-sort="ascending"><button[^>]*data-column="name"/);
+  assert.ok(!page.includes("Empty Room"), "only what is in the list can be chosen");
+  assert.ok(!page.includes("asset-list-clear"));
+  const viewer = renderAssetsList(ready(list({ can_change: false }))).value;
+  assert.ok(viewer.includes('href="/htbw/assets/asset~1"') && !viewer.includes("asset~1/setup"));
+  assert.match(renderAssetsList(ready(list({ assets: [] }))).value, /No assets yet/);
+});
+
+test("filters and words narrow the list, and each column sorts both ways", () => {
+  const names = (shown) => assetRows(list(), { ...ASSET_LIST, ...shown }).map((row) => row.name);
+  assert.deepEqual(names({}), ["Furnace", "Lost <b>", "Piano"]);
+  assert.deepEqual(names({ down: true }), ["Piano", "Lost <b>", "Furnace"]);
+  assert.deepEqual(names({ query: " DEN pia " }), ["Piano"]);
+  assert.deepEqual(names({ floor: "up" }), ["Piano"]);
+  assert.deepEqual(names({ floor: "~none" }), ["Furnace", "Lost <b>"]);
+  assert.deepEqual(names({ place: "~home" }), ["Furnace"]);
+  assert.deepEqual(names({ place: "~gone" }), ["Lost <b>"]);
+  assert.deepEqual(names({ type: "instrument", limits: "some" }), ["Piano"]);
+  assert.deepEqual(names({ limits: "none", query: "piano" }), []);
+  assert.deepEqual(names({ sort: "limits", down: true }), ["Piano", "Furnace", "Lost <b>"]);
+  assert.deepEqual(names({ sort: "floor" }), ["Piano", "Furnace", "Lost <b>"], "what has no floor is last");
+  assert.deepEqual(names({ sort: "floor", down: true }), ["Piano", "Furnace", "Lost <b>"]);
+  const shown = { ...ASSET_LIST, place: "den" };
+  assert.equal(assetListWith(list(), shown, { floor: "up" }).place, "den");
+  assert.equal(assetListWith(list(), shown, { floor: "~none" }).place, "", "a place that isn't on it");
+  const page = renderAssetsList(ready(list()), { ...ASSET_LIST, floor: "up", query: '"x' }).value;
+  assert.ok(page.includes("No asset matches.") && page.includes("asset-list-clear") && page.includes('value="&quot;x"'));
+  assert.ok(!/id="asset-filter-place"[\s\S]*?~home[\s\S]*?<\/select>/.test(page.split('id="asset-filter-type"')[0]), "a floor narrows the places");
+});
+
+test("the list keeps what was chosen, and typing changes only the results", async () => {
+  const { panel, page } = await open("/assets");
+  choose(panel, { tag: "select", "data-assets-filter": "floor" }, { value: "up" });
+  assert.match(page(), /1 of 3 assets/);
+  choose(panel, { tag: "select", "data-assets-sort": "" }, { value: "type" });
+  click(panel, { "data-action": "asset-sort", "data-column": "type" });
+  assert.match(page(), /aria-sort="descending"><button[^>]*data-column="type"/);
+  const before = page();
+  const results = {};
+  panel.shadowRoot.getElementById = (id) => (id === "asset-results" ? results : null);
+  panel._onInput({ target: Object.assign(new Element({ tag: "input", "data-assets-query": "" }), { value: "nothing" }) });
+  assert.ok(results.innerHTML.includes("No asset matches.") && page() === before);
+  panel.route = { prefix: "/htbw", path: "/assets/new" };
+  await settle();
+  panel.route = { prefix: "/htbw", path: "/assets" };
+  await settle();
+  assert.ok(page().includes('value="nothing"') && page().includes("No asset matches."));
+  click(panel, { "data-action": "asset-list-clear" });
+  assert.match(page(), /3 assets/);
+  assert.match(page(), /aria-sort="descending"/, "the order stays");
 });
 
 test("without the right there is nothing to start: no list, no Add, no Setup", () => {
@@ -177,18 +221,6 @@ test("without the right there is nothing to start: no list, no Add, no Setup", (
   assert.ok(setup.includes("data-asset-read-only") && !setup.includes("<input"));
   assert.ok(!renderAssetOverview(asset).value.includes("Change in Setup"));
   assert.match(renderAssetsList(ready({ available: false, assets: [] })).value, /can&#39;t be read|can't be read/);
-});
-
-test("searching shows what matches in place of the rooms, every word, without case", () => {
-  const cards = [{ dataset: { assetSearch: "piano musical instrument den" } }, { dataset: { assetSearch: "furnace something else entire home" } }];
-  const found = {};
-  const results = { hidden: true, querySelectorAll: () => cards, querySelector: () => found };
-  const byRoom = { hidden: false };
-  const root = { querySelector: (s) => (s === "#asset-results" ? results : byRoom) };
-  filterAssets(root, " DEN pia ");
-  assert.deepEqual([cards[0].hidden, cards[1].hidden, results.hidden, byRoom.hidden, found.textContent], [false, true, false, true, "1 found."]);
-  filterAssets(root, "");
-  assert.deepEqual([results.hidden, byRoom.hidden], [true, false]);
 });
 
 test("an Overview says what is known, by Framework layer, and links to who and where", () => {
@@ -273,8 +305,10 @@ const type = (panel, field, value) => {
 };
 const choose = (panel, attributes, more) => panel._onChange({ target: Object.assign(new Element(attributes), more) });
 
-test("Add starts in the room it was pressed in, and opens the new Asset's Setup once saved", async () => {
-  const { panel, calls, page } = await open("/assets/room~den", { "htbw/assets/save": piano({ asset_id: "asset~9" }) });
+test("Add starts in the place the list is narrowed to, and opens the new Asset's Setup once saved", async () => {
+  const { panel, calls, page } = await open("/assets", { "htbw/assets/save": piano({ asset_id: "asset~9" }) });
+  choose(panel, { tag: "select", "data-assets-filter": "place" }, { value: "den" });
+  assert.ok(page().includes('data-action="asset-add" data-area="den"'));
   click(panel, { "data-action": "asset-add", "data-area": "den" });
   assert.equal(lastPath, "/htbw/assets/new");
   panel.route = { prefix: "/htbw", path: "/assets/new" };
@@ -443,7 +477,7 @@ test("operating conditions: each reading's range, N/A, the room's reading, and o
   assert.ok(overview.includes("65 to 75 °F") && overview.includes("Now 78.2 °F. Above its range.") && !overview.includes(">Humidity<"));
   const unknown = piano({ limits: [{ purpose: "humidity", low: 40, high: null, unit: "%", now: null, now_unit: null, standing: "unknown" }] });
   assert.match(renderAssetOverview(ready(unknown)).value, /at least 40 %[\s\S]*No reading in its room/);
-  assert.ok(!renderAssetOverview(ready(piano())).value.includes("Operating conditions"));
+  assert.ok(!renderAssetOverview(ready(piano())).value.includes("Environment limits"));
   const setup = renderAssetSetup(ready(asset)).value;
   assert.match(setup, /data-asset-field="low:temperature" value="65"/);
   assert.match(setup, /data-asset-field="low:humidity" value="" disabled/);
@@ -465,7 +499,7 @@ test("a suggested range fills in both values and is named and shown with its uni
   const able = piano({ edit: { ...piano().edit, can_research: true } });
   const page = (draft) => renderAssetSetup(ready(able), { edit: { draft }, research: { found } }).value;
   assert.match(page({}), /Humidity:<\/strong> 40 to 55 %[\s\S]*data-action="asset-use"/);
-  assert.match(page(suggestionDraft(found[0])), /Filled in under Operating conditions/);
+  assert.match(page(suggestionDraft(found[0])), /Filled in under Environment limits/);
 });
 
 test("a changed range is named by its reading", () => {

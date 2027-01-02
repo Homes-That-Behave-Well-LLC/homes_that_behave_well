@@ -150,6 +150,7 @@ def _summary(hass: HomeAssistant, asset: Asset) -> dict[str, Any]:
         "area_id": asset.area_id,
         "area": area.name if area else None,
         "area_missing": asset.area_id is not None and area is None,
+        "limits": sum(limit != NOT_APPLICABLE for limit in asset.limits.values()),
     }
 
 
