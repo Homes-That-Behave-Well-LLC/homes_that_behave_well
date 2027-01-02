@@ -526,7 +526,9 @@ def _asset(
         ("asset_hours", lambda one: f"{one['hours']:g}" if "hours" in one else None),
     ):
         result += _mapped(field, *({k: text(v) for k, v in one.items()} for one in held))
-    says = [(a.profile or {"says": {}})["says"] if a else {} for a in (old, new)]
+    says: list[Mapping[str, Any]] = [
+        (a.profile or {"says": {}})["says"] if a else {} for a in (old, new)
+    ]
     result += _mapped("asset_why", *({k: v["text"] for k, v in one.items()} for one in says))
     result += _mapped("asset_description", old.descriptions if old else {}, new.descriptions)
     if (old.device_id if old else None) != new.device_id:
