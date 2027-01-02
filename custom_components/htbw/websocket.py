@@ -33,6 +33,7 @@ from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
 from .asset_duty_ideas import async_suggest_duties
+from .asset_files import storage_root
 from .asset_proposal import async_propose_profile
 from .asset_records import (
     assets_view,
@@ -42,7 +43,7 @@ from .asset_records import (
     async_save_asset,
     insurance_rows,
 )
-from .asset_research import async_research_asset, may_research
+from .asset_research import async_research_asset, may_research, may_show_photos
 from .assets import ERR_NO_ASSET, AssetError
 from .assist_pin import async_save_pin
 from .assist_setup import AssistSetupError, assist_view, async_add_to_assist
@@ -1934,7 +1935,7 @@ def ws_assets_list(
     if (entry := household_entry(hass)) is None:
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
         return
-    connection.send_result(msg["id"], assets_view(hass, entry, connection.user))
+    connection.send_result(msg["id"], _assets_page(hass, entry, connection.user))
 
 
 @websocket_api.websocket_command(
@@ -1977,6 +1978,23 @@ def ws_assets_insurance(
     connection.send_result(msg["id"], {"rows": rows})
 
 
+def _research_offered(hass: HomeAssistant, entry: HTBWConfigEntry, user: User) -> dict[str, bool]:
+    """Whether the page offers to ask the home's AI, and to show it photos (DL-324, DL-339)."""
+    return {
+        "can_research": may_research(hass, entry, user),
+        "can_show_photos": may_show_photos(hass, entry, user),
+    }
+
+
+def _assets_page(hass: HomeAssistant, entry: HTBWConfigEntry, user: User) -> dict[str, Any]:
+    """The list, and what the Add page needs before there is an Asset."""
+    view = assets_view(hass, entry, user)
+    if view["can_change"]:
+        view |= _research_offered(hass, entry, user)
+        view |= {"storage": storage_root(entry) is not None, "currency": hass.config.currency}
+    return view
+
+
 async def _async_send_asset(
     hass: HomeAssistant,
     entry: HTBWConfigEntry,
@@ -1990,7 +2008,7 @@ async def _async_send_asset(
         connection.send_error(msg["id"], ERR_NO_ASSET, "There is nothing to show here")
         return
     if "edit" in view:
-        view["edit"]["can_research"] = may_research(hass, entry, connection.user)
+        view["edit"] |= _research_offered(hass, entry, connection.user)
     connection.send_result(msg["id"], view)
 
 
@@ -2052,7 +2070,7 @@ async def ws_assets_removal(
     except AssetError as err:
         connection.send_error(msg["id"], err.code, "This change is not available")
         return
-    connection.send_result(msg["id"], assets_view(hass, entry, connection.user))
+    connection.send_result(msg["id"], _assets_page(hass, entry, connection.user))
 
 
 @websocket_api.websocket_command(
@@ -2076,7 +2094,13 @@ async def ws_assets_checked(
 
 
 @websocket_api.websocket_command(
-    {probatio.Required("type"): COMMAND_ASSETS_RESEARCH, probatio.Required("asset_id"): str}
+    {
+        probatio.Required("type"): COMMAND_ASSETS_RESEARCH,
+        # None for one that is being added: then ``said`` is what was typed about it.
+        probatio.Required("asset_id"): probatio.Any(str, None),
+        probatio.Optional("said", default=dict): dict,
+        probatio.Optional("photos", default=list): [str],
+    }
 )
 @websocket_api.ws_require_user(allow_system_user=False)
 @websocket_api.async_response
@@ -2088,7 +2112,14 @@ async def ws_assets_research(
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
         return
     try:
-        found = await async_research_asset(hass, entry, connection.user, msg["asset_id"])
+        found = await async_research_asset(
+            hass,
+            entry,
+            connection.user,
+            msg["asset_id"],
+            said=msg["said"],
+            photo_ids=msg["photos"],
+        )
     except AssetError as err:
         connection.send_error(msg["id"], err.code, "This is not available")
         return

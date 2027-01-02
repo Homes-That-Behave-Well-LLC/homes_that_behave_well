@@ -218,18 +218,27 @@ def papers_saved(
     papers: Sequence[Mapping[str, Any]],
     *,
     visit: str | None,
+    loose: bool,
     stored: Sequence[Mapping[str, Any]],
     actor: str,
     at: str,
 ) -> Mapping[str, Any]:
-    """The files that came with ``visit``, a care visit or a check-out, each as its document."""
-    if visit is None or len(papers) != len(stored):
+    """The files that came with ``visit``, a care visit or a check-out, each as its document.
+
+    ``loose`` ones, the photos of the Asset itself, belong to neither (DL-339).
+    """
+    if (visit is None) is not loose or len(papers) != len(stored):
         raise WorthError(INVALID)
     for paper, file in zip(papers, stored, strict=True):
         if not set(paper) <= {"title", "type"}:
             raise WorthError(INVALID)
         documents = document_saved(
-            documents, {**paper, "visit": visit}, belongs={visit}, stored=file, actor=actor, at=at
+            documents,
+            {**paper, "visit": visit} if visit else paper,
+            belongs={visit} if visit else set(),
+            stored=file,
+            actor=actor,
+            at=at,
         )
     return documents
 

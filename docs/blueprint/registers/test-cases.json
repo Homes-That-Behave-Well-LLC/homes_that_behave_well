@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 2069,
-  "cited": 363,
-  "file_level_only": 1706
+  "cases": 2078,
+  "cited": 366,
+  "file_level_only": 1712
  },
  "entries": [
   {
@@ -715,6 +715,131 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_asset_photo.py::test_a_new_asset_is_suggested_from_its_photo",
+   "file": "tests/components/htbw/test_asset_photo.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2732: the photo is shown only while the AI answers, and nothing is saved.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2732"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_asset_photo.py::test_only_a_picture_without_camera_details_is_shown",
+   "file": "tests/components/htbw/test_asset_photo.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2732: where a photo was taken never leaves the home.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2732"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_asset_photo.py::test_an_ai_that_cannot_see_is_not_offered_photos",
+   "file": "tests/components/htbw/test_asset_photo.py",
+   "runner": "pytest",
+   "behaviour": "test_an_ai_that_cannot_see_is_not_offered_photos",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_asset_photo.py::test_an_asset_that_is_there_can_be_researched_by_photo",
+   "file": "tests/components/htbw/test_asset_photo.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2732 and BW-REQ-2734: a photo is enough, and what was paid is never sent.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2732",
+    "BW-REQ-2734"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_asset_photo.py::test_only_one_plain_amount_is_an_estimate",
+   "file": "tests/components/htbw/test_asset_photo.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2734.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2734"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_asset_photo.py::test_an_asset_is_added_with_its_photos_or_not_at_all",
+   "file": "tests/components/htbw/test_asset_photo.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2733: the photo is a private document of the Asset, saved with it.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2733"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -33649,6 +33774,69 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/assets.test.mjs::Add Asset researches from a photo, and each suggestion is used or discarded (DL-339)",
+   "file": "tests/frontend/assets.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Add Asset researches from a photo, and each suggestion is used or discarded (DL-339)",
+   "cites": [
+    "DL-339"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/assets.test.mjs::Add Asset says what is missing, and a picture that can't be read isn't sent (DL-339)",
+   "file": "tests/frontend/assets.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Add Asset says what is missing, and a picture that can't be read isn't sent (DL-339)",
+   "cites": [
+    "DL-339"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/assets.test.mjs::an asset that is there can be researched by photo, and its photos kept (DL-339)",
+   "file": "tests/frontend/assets.test.mjs",
+   "runner": "node:test",
+   "behaviour": "an asset that is there can be researched by photo, and its photos kept (DL-339)",
+   "cites": [
+    "DL-339"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/assist.test.mjs::both top bars offer Assist once, named for everyone",
    "file": "tests/frontend/assist.test.mjs",
    "runner": "node:test",
@@ -44897,8 +45085,8 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 509,
-  "UNRESOLVED": 913,
+  "REQUIREMENT": 514,
+  "UNRESOLVED": 917,
   "FEATURE-LEVEL ONLY": 647
  }
 }

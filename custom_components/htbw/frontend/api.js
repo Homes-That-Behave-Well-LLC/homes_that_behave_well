@@ -473,9 +473,10 @@ export function saveAsset(hass, assetId, changes) {
   return hass.callWS({ type: "htbw/assets/save", asset_id: assetId, changes });
 }
 
-// What the home's AI suggests about an Asset; nothing is saved (DL-324).
-export function researchAsset(hass, assetId) {
-  return hass.callWS({ type: "htbw/assets/research", asset_id: assetId });
+// What the home's AI suggests about an Asset, or one that is being added (assetId null); nothing
+// is saved (DL-324, DL-339). ``more``: what was ``said`` about it, and the ``photos`` to show.
+export function researchAsset(hass, assetId, more = {}) {
+  return hass.callWS({ type: "htbw/assets/research", asset_id: assetId, ...more });
 }
 
 // Care duties the home's AI suggests (DL-334).

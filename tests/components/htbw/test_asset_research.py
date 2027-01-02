@@ -141,7 +141,12 @@ async def test_when_it_cannot_answer_it_says_so(
     full = {k: "x" for k in ("maker", "maker_about", "model", "year", "materials", "expected_life")}
     done = await _add(home.admin, name="Done", details=full, descriptions={"guest": "x"})
     assert (await _research(home.admin, done["asset_id"]))["result"] == {"suggestions": []}
-    assert not asked.tasks
+    (task,) = asked.tasks
+    assert {str(one) for one in task["structure"].schema} == {
+        "value",
+        "value_reason",
+        "value_source",
+    }, "only what it is worth now can still be asked (DL-339)"
     asset_id = await _piano(home.admin, model="M")
     for answer in (HomeAssistantError("no"), TimeoutError(), "Just words"):
         asked.answer = answer

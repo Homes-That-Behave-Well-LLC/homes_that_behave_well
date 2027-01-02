@@ -82,6 +82,7 @@ import { proposalDraft, proposalText } from "./asset-profile.js";
 import { custodyDraft } from "./asset-custody.js";
 import { FILE_MAX, PAPER_FORMS, documentDraft, fileTitle, papersWith } from "./asset-docs.js";
 import { dutyDraft, visitSent } from "./asset-duty.js";
+import { photosOf, researchSaid, researchable, smallCopy } from "./asset-photo.js";
 import { insuranceCsv } from "./asset-worth.js";
 import {
   assetRows,
@@ -100,6 +101,7 @@ import {
   newAssetChanges,
   offeredDetails,
   shownValue,
+  newAssetDirty,
   suggestionDraft,
 } from "./assets.js";
 import { playlistChanges, playlistDirty } from "./my-playlist.js";
@@ -560,6 +562,8 @@ ${ENTITY_ICON_STYLE}
 .document-head { display: flex; flex-wrap: wrap; align-items: center; margin: 0; min-height: 40px; }
 .document-head > :first-child { flex: 1 1 200px; overflow-wrap: anywhere; }
 .document-head .care-select { min-height: 40px; }
+.suggestions > li { padding: 8px 0; border-top: 1px solid var(--divider-color, #e0e0e0); }
+.suggestions .subject-meta { margin: 0; }
 .asset-table thead th { padding-top: 0; padding-bottom: 0; }
 .group-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 section.vocabulary { max-width: 720px; }
@@ -2871,7 +2875,7 @@ class HtbwPanel extends HTMLElement {
 
   _assetIsDirty() {
     const draft = this._assetState()?.draft;
-    return this._data.key === "assets" ? Boolean(newAssetChanges(draft).name) : assetDirty(this._currentAsset(), draft);
+    return this._data.key === "assets" ? newAssetDirty(draft) : assetDirty(this._currentAsset(), draft);
   }
 
   _draftAsset(change) {
@@ -2895,6 +2899,8 @@ class HtbwPanel extends HTMLElement {
     };
     if (this._data.key === "assets") {
       set(this.shadowRoot.querySelector('[data-action="asset-create"]'), Boolean(newAssetChanges(draft).name), true);
+      set(this.shadowRoot.querySelector('[data-action="asset-research"]'), researchable(draft) && !this._research?.pending, false);
+      this.shadowRoot.querySelector("[data-asset-research-needs]")?.toggleAttribute("hidden", researchable(draft));
     }
     for (const card of this._data.key === "assets" ? [] : ASSET_CARDS) {
       const changes = assetChanges(this._currentAsset(), draft, card);
@@ -2954,8 +2960,12 @@ class HtbwPanel extends HTMLElement {
     for (const form of forms) {
       const { papers: _, ...said } = changes[form];
       result[form] = form === "visit" ? visitSent(said) : said;
-      for (const { file: paper, type } of papersOf(form)) {
-        ((result.papers ??= {})[form] ??= []).push({ upload: await uploadFile(this._hass, paper), title: fileTitle(paper.name), type });
+      for (const [index, { file: paper, type }] of papersOf(form).entries()) {
+        const title = form === "photos" ? STRINGS.assets.research.photos.titled(index + 1) : fileTitle(paper.name);
+        ((result.papers ??= {})[form] ??= []).push({ upload: await uploadFile(this._hass, paper), title, type });
+      }
+      if (form === "photos") {
+        delete result.photos; // They belong to the Asset itself.
       }
     }
     return result;
@@ -3036,6 +3046,9 @@ class HtbwPanel extends HTMLElement {
         }
         break;
       }
+      case "asset-discard":
+        this._discardSuggestion(Number(action.dataset.index));
+        break;
       case "asset-propose":
         this._proposeProfile();
         break;
@@ -3170,14 +3183,19 @@ class HtbwPanel extends HTMLElement {
   async _createAsset({ open }) {
     const { key } = this._data;
     const draft = this._assetState()?.draft ?? {};
-    const changes = newAssetChanges(draft);
-    if (!changes.name || this._assetState()?.pending) {
+    const changes = newAssetChanges(draft, Boolean(this._data.state.data?.storage));
+    if (this._assetState()?.pending) {
+      return false;
+    }
+    if (!changes.name) {
+      this._asset = { key, draft, error: { card: NEW_ASSET, code: "asset_name_required" } };
+      this._render();
       return false;
     }
     this._asset = { key, draft, pending: NEW_ASSET };
     this._render();
     try {
-      const asset = await saveAsset(this._hass, null, changes);
+      const asset = await saveAsset(this._hass, null, await this._withFile(changes));
       if (this._data.key === key) {
         this._asset = null;
         if (open) {
@@ -3195,27 +3213,54 @@ class HtbwPanel extends HTMLElement {
     }
   }
 
-  // Only suggestions: what is used goes into the page's own unsaved draft.
+  // Only suggestions: what is used goes into the page's own unsaved draft. On the Add page there
+  // is no Asset yet, so what was typed is sent, and what is used already stays listed there.
   async _researchAsset() {
     const { key } = this._data;
+    const making = key === "assets";
     const asset = this._currentAsset();
-    if (!asset || (this._research?.key === key && this._research.pending)) {
+    const draft = this._assetState()?.draft;
+    const before = this._research?.key === key ? this._research : null;
+    if ((!asset && !making) || before?.pending || this._assetState()?.pending || (making && !researchable(draft))) {
       return;
     }
+    const asked = { key, pending: true };
+    const used = () => (making ? (before?.found ?? []).filter((one) => one.field.includes(":") || one.field === "value").filter((one) => Object.keys(suggestionDraft(one)).every((field) => this._assetState()?.draft?.[field] !== undefined)) : []);
     const done = (result) => {
-      if (this._data.key === key) {
+      if (this._research === asked) {
         this._research = { key, ...result };
         this._render();
         this._focusQuietly("[data-asset-research]", "#main-heading");
       }
     };
-    this._research = { key, pending: true };
+    this._research = asked;
     this._render();
     try {
-      done({ found: (await researchAsset(this._hass, asset.asset_id)).suggestions });
+      const photos = [];
+      for (const { file } of photosOf(draft)) {
+        photos.push(await uploadFile(this._hass, await smallCopy(file)));
+      }
+      const more = { ...(making ? { said: researchSaid(draft) } : {}), ...(photos.length ? { photos } : {}) };
+      const { suggestions } = await researchAsset(this._hass, asset?.asset_id ?? null, more);
+      const kept = used();
+      done({ found: [...kept, ...suggestions.filter((one) => !kept.some((held) => held.field === one.field))] });
     } catch (err) {
-      done({ error: err?.code ?? "unknown" });
+      done({ error: err?.code ?? "unknown", ...(before?.found ? { found: before.found } : {}) });
     }
+  }
+
+  // One suggestion that isn't wanted; on the Add page also what was filled in from it.
+  _discardSuggestion(index) {
+    const gone = this._research?.found?.[index];
+    if (!gone || this._research.pending || this._assetState()?.pending) {
+      return;
+    }
+    this._research = { ...this._research, found: this._research.found.filter((one) => one !== gone), discarded: true };
+    if (this._data.key === "assets" && gone.field !== "name" && gone.field !== "type") {
+      this._draftAsset(Object.fromEntries(Object.keys(suggestionDraft(gone)).map((field) => [field, undefined])));
+    }
+    this._render();
+    this._focusQuietly("[data-asset-research]", "#main-heading");
   }
 
   // Only a proposal: what is used goes into the page's own unsaved draft (DL-332).

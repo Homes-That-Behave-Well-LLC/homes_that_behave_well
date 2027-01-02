@@ -159,6 +159,7 @@ _FIELDS = {
 _LATER = {"limits", "placement", "tracker_id", "profile", "worth", "duties", "documents", "custody"}
 _DUTY_CHANGES = {"duty", "drop_duty", "visit", "drop_visit"}
 _DOCUMENT_CHANGES = {"document", "drop_document", "papers"}
+PHOTOS = "photos"  # the papers that are photos of the Asset itself (DL-339)
 _CUSTODY_CHANGES = {"checkin", "drop_custody"}
 _CHANGES = (_FIELDS - {"created", "changed", "duties", "documents"}) | {
     "caretakers",
@@ -487,7 +488,8 @@ def _documents(
             held = papers_saved(
                 held,
                 papers,
-                visit=_came_with(form, changes, before, record),
+                visit=None if form == PHOTOS else _came_with(form, changes, before, record),
+                loose=form == PHOTOS,
                 stored=stored.get(form, ()),
                 actor=actor,
                 at=at,
@@ -561,6 +563,11 @@ def _apply_caretakers(
             }
 
 
+def new_asset_id() -> str:
+    """An identifier for an Asset that is being added."""
+    return f"{ASSET_ID_PREFIX}{uuid.uuid4().hex}"
+
+
 def apply_asset(
     content: dict[str, Any],
     *,
@@ -574,12 +581,14 @@ def apply_asset(
     trackers: Collection[str] = (),
     currency: str = "",
     stored: Mapping[str, Sequence[Mapping[str, Any]]] = MappingProxyType({}),
+    new_id: str | None = None,
 ) -> str:
     """Add an Asset (``asset_id`` None) or change what ``changes`` names; returns its identifier.
 
     ``areas``, ``devices``, ``people`` and ``trackers`` are the ones it may have now, and
     ``currency`` is what amounts are written in. ``stored`` are the files that were just put
-    on Connected Storage (``asset_files.py``), of ``document`` and of each form in ``papers``.
+    on Connected Storage (``asset_files.py``), of ``document`` and of each form in ``papers``;
+    those of an Asset that is being added are already under ``new_id``.
     Raises ``AssetError``; the caller discards the content then.
     """
     if not changes or not set(changes) <= _CHANGES:
@@ -587,7 +596,7 @@ def apply_asset(
     held = assets(content)
     section = dict(content.get(SECTION_ASSETS, {}))
     if asset_id is None:
-        asset_id = f"{ASSET_ID_PREFIX}{uuid.uuid4().hex}"
+        asset_id = new_id or new_asset_id()
         record: dict[str, Any] = {
             "name": "",
             "type": OTHER,

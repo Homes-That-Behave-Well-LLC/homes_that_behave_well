@@ -251,10 +251,17 @@ They are not collapsed.
   files may be kept (DL-337).
 - Papers given with a check-out or a check-in must be saved together with it as documents that belong to that Custody Period, or
   neither it nor any of the files may be kept (DL-338).
+- A photo of an Asset may be sent to the home's AI source only when somebody asks for research with it, as a copy without what the
+  camera added, and may be held for that only while the AI answers; while an Asset is being added, only what was typed about it,
+  its photos and the names of the asset types may be sent (DL-339).
+- A photo that is kept must be a private document of its Asset, and an Asset that is added with photos must be saved together with
+  them, or neither may be kept (DL-339).
+- A value an AI suggests must be recorded only as an AI's estimate that a person used, and what was paid for an Asset or its
+  earlier values must never be sent with the request (DL-339).
 - What an AI suggests about an Asset must never be saved unless a person who may change Assets uses and saves it, and must be
   shown with the source the AI gave or the statement that it gave none (DL-324).
-- Only an Asset's kind, maker, model, serial number, year and materials may be sent for research, and only when somebody asks
-  for it. A suggestion that repeats the serial number must not be shown (DL-325).
+- Only an Asset's kind, maker, model, serial number, year and materials, and photos as above, may be sent for research, and only
+  when somebody asks for it. A suggestion that repeats the serial number must not be shown (DL-325).
 
 ## What consumers may rely upon
 

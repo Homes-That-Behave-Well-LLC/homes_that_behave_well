@@ -518,7 +518,8 @@ test("research is offered only where it can be done, and only fills in the page'
   assert.match(renderAssetSetup(able()).value, /data-action="asset-research">Research this/);
   assert.match(renderAssetSetup(able({ details: { year: "1918" } })).value, /maker, model or materials first[\s\S]*data-action="asset-research" disabled/);
   assert.match(renderAssetSetup(able(), { edit: { draft: { "detail:year": "1" } } }).value, /data-action="asset-research" disabled/);
-  assert.match(renderAssetSetup(able(), { research: { pending: true } }).value, /Researching[\s\S]*data-action="asset-research" disabled/);
+  const working = renderAssetSetup(able(), { research: { pending: true } }).value;
+  assert.ok(working.includes("Researching") && working.includes('data-action="asset-research" disabled'));
   assert.match(renderAssetSetup(able(), { research: { error: "research_failed" } }).value, /role="alert"[^>]*>The AI source gave no usable answer/);
   assert.match(renderAssetSetup(able(), { research: { found: [] } }).value, /nothing to suggest/);
   const found = [
@@ -1117,4 +1118,120 @@ test("an asset is checked out, put right, checked in and a mistake removed (DL-3
   panel._confirm = { ask: async () => true };
   await panel._dropRecord("custody", "c1");
   assert.deepEqual(calls.at(-1).changes, { drop_custody: "c1" });
+});
+
+// A picture as a browser reads and redraws it, without a browser.
+function pictures(readable = true) {
+  const held = { document: globalThis.document, createImageBitmap: globalThis.createImageBitmap };
+  const drawn = [];
+  globalThis.createImageBitmap = async () => {
+    if (!readable) throw new Error("no");
+    return { width: 4000, height: 1000, close() {} };
+  };
+  globalThis.document = {
+    createElement: () => ({
+      getContext: () => ({ fillRect() {}, drawImage: (...args) => drawn.push(args.slice(1)) }),
+      toBlob: (give, kind) => give(new Blob(["small"], { type: kind })),
+    }),
+  };
+  return { drawn, restore: () => Object.assign(globalThis, held) };
+}
+
+const ABLE = { can_research: true, can_show_photos: true, storage: true, currency: "USD" };
+const IDEAS = [
+  { field: "name", value: "Grand piano <b>", source: null },
+  { field: "type", value: "instrument", source: null },
+  { field: "detail:maker", value: "A Maker", source: "https://synthetic.example/maker" },
+  { field: "detail:maker_about", value: "Two brothers.", source: null },
+  { field: "value", value: "12000", source: "https://synthetic.example/sales", reason: "Like ones sell for that." },
+];
+
+test("Add Asset researches from a photo, and each suggestion is used or discarded (DL-339)", async () => {
+  const answer = (message) => ({ suggestions: message.photos ? IDEAS : [{ field: "detail:maker", value: "Another", source: null }, { field: "detail:year", value: "1918", source: null }] });
+  const { panel, calls, page } = await open("/assets/new", { "htbw/assets/list": list(ABLE), "htbw/assets/research": answer, "htbw/assets/save": piano({ asset_id: "asset~9" }) });
+  const sent = [];
+  panel._hass.fetchWithAuth = async (path, { body }) => {
+    sent.push(body.get("file"));
+    return { ok: true, status: 200, json: async () => ({ file_id: `f${sent.length}` }) };
+  };
+  assert.match(page(), /Add a photo, or type a name[\s\S]*data-action="asset-research" disabled/);
+  const { drawn, restore } = pictures();
+  choose(panel, { tag: "input", "data-asset-papers": "photos" }, { files: [new File(["original picture"], "IMG_1.jpg")] });
+  assert.ok(page().includes("Chosen: IMG_1.jpg"));
+  type(panel, "about", " From a sale ");
+  click(panel, { "data-action": "asset-research" });
+  await settle();
+  restore();
+  assert.deepEqual(calls.at(-1), { type: "htbw/assets/research", asset_id: null, said: { name: "", about: "From a sale" }, photos: ["f1"] });
+  assert.deepEqual(drawn, [[0, 0, 1600, 400]], "the AI gets a smaller copy that was drawn again");
+  assert.equal(await sent[0].text(), "small");
+  assert.ok(page().includes("Grand piano &lt;b&gt;") && page().includes("about $12,000.00") && page().includes("Like ones sell for that."));
+  assert.match(page(), /data-action="asset-create" disabled/, "nothing is filled in by itself");
+  for (const index of ["0", "1", "2", "4"]) click(panel, { "data-action": "asset-use", "data-index": index });
+  assert.ok(page().includes('value="Grand piano &lt;b&gt;"') && page().includes('value="instrument" selected'));
+  assert.ok(page().includes('data-asset-field="detail:maker"') && page().includes('data-asset-field="f:value:amount"'));
+  click(panel, { "data-action": "asset-discard", "data-index": "3" });
+  assert.ok(!page().includes("Two brothers."));
+  // Asking again keeps what was used, and a discarded one that was used is taken out again.
+  panel._onChange({ target: Object.assign(new Element({ tag: "select", "data-asset-field": "area_id" }), { value: "den" }) });
+  click(panel, { "data-action": "asset-paper-drop", "data-form": "photos", "data-index": "0" });
+  click(panel, { "data-action": "asset-research" });
+  await settle();
+  assert.ok(!("photos" in calls.at(-1)));
+  assert.ok(page().includes('value="A Maker"') && !page().includes("Another") && page().includes("1918"));
+  const maker = panel._research.found.findIndex((one) => one.field === "detail:maker");
+  click(panel, { "data-action": "asset-discard", "data-index": String(maker) });
+  assert.ok(!page().includes("A Maker"));
+  choose(panel, { tag: "input", "data-asset-papers": "photos" }, { files: [new File(["one"], "a.jpg"), new File(["two"], "b.jpg")] });
+  assert.equal(await panel._createAsset({ open: true }), true);
+  const { changes, asset_id } = calls.at(-1);
+  assert.equal(asset_id, null);
+  assert.deepEqual({ name: changes.name, type: changes.type, area_id: changes.area_id, details: changes.details, photos: changes.photos }, { name: "Grand piano <b>", type: "instrument", area_id: "den", details: undefined, photos: undefined });
+  assert.deepEqual(changes.papers, { photos: [{ upload: "f2", title: "Photo", type: "photo" }, { upload: "f3", title: "Photo 2", type: "photo" }] });
+  assert.equal(await sent[1].text(), "one", "the original is what is kept");
+  assert.ok(changes.value.amount === "12000" && changes.value.method === "ai" && /^\d{4}-\d\d-\d\d$/.test(changes.value.date));
+  assert.equal(changes.value.notes, "Like ones sell for that. https://synthetic.example/sales");
+  assert.equal(lastPath, "/htbw/assets/asset~9/setup");
+});
+
+test("Add Asset says what is missing, and a picture that can't be read isn't sent (DL-339)", async () => {
+  const { panel, calls, page } = await open("/assets/new", { "htbw/assets/list": list({ ...ABLE, storage: false }), "htbw/assets/save": piano({ asset_id: "asset~9" }) });
+  assert.ok(clear(page()).includes("The photos aren't kept"));
+  choose(panel, { tag: "input", "data-asset-papers": "photos" }, { files: [1, 2, 3, 4, 5].map((n) => new File(["x"], `${n}.heic`)) });
+  assert.ok(page().includes("Chosen: 4.heic") && !page().includes("5.heic"));
+  assert.ok(panel._assetIsDirty(), "a chosen photo isn't lost without asking");
+  assert.equal(await panel._createAsset({ open: false }), false);
+  assert.match(page(), /role="alert"[^>]*>Give it a name/);
+  const { restore } = pictures(false);
+  click(panel, { "data-action": "asset-research" });
+  await settle();
+  restore();
+  assert.match(clear(page()), /role="alert"[^>]*>One of the photos can't be used/);
+  assert.ok(!calls.some((one) => one.type === "htbw/assets/research"));
+  type(panel, "name", "Vase");
+  assert.equal(await panel._createAsset({ open: false }), true);
+  assert.deepEqual(calls.at(-1).changes, { name: "Vase", type: "other", area_id: null });
+  const plain = renderAssetNew(ready(list({ can_research: false }))).value;
+  assert.ok(!plain.includes("asset-research") && plain.includes("asset-create"));
+  assert.ok(!renderAssetNew(ready(list({ ...ABLE, can_show_photos: false }))).value.includes('type="file"'));
+});
+
+test("an asset that is there can be researched by photo, and its photos kept (DL-339)", async () => {
+  const held = piano({ details: {}, edit: { ...piano().edit, can_research: true, can_show_photos: true } });
+  const { panel, calls, page } = await open(`/assets/${PIANO}/setup`, { "htbw/assets/get": held, "htbw/assets/research": { suggestions: IDEAS.slice(2) }, "htbw/assets/save": held });
+  let sent = 0;
+  panel._hass.fetchWithAuth = async () => ({ ok: true, status: 200, json: async () => ({ file_id: `f${++sent}` }) });
+  const { restore } = pictures();
+  choose(panel, { tag: "input", "data-asset-papers": "photos" }, { files: [new File(["x"], "a.jpg")] });
+  click(panel, { "data-action": "asset-research" });
+  await settle();
+  restore();
+  assert.deepEqual(calls.at(-1), { type: "htbw/assets/research", asset_id: PIANO, photos: ["f1"] });
+  click(panel, { "data-action": "asset-use", "data-index": "2" });
+  assert.ok(page().includes("Filled in under Purchase and value") && panel._asset.draft["f:value:method"] === "ai");
+  click(panel, { "data-action": "asset-discard", "data-index": "0" });
+  click(panel, { "data-action": "asset-discard", "data-index": "0" });
+  assert.ok(!page().includes("Two brothers."));
+  assert.equal(await panel._saveAssetCards("photos"), true);
+  assert.deepEqual(calls.at(-1).changes, { papers: { photos: [{ upload: "f2", title: "Photo", type: "photo" }] } });
 });

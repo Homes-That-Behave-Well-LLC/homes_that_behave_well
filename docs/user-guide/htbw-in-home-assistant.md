@@ -629,6 +629,9 @@ turn the order around. On a phone, use **Sort by**. An asset's name opens its **
    this page, but Assist and voice go by the role alone.
 2. In **Assets**, select **Add Asset**, give it a name and choose its **Place**, or **Entire Home** for something
    that serves the whole home. Then fill in the rest on its **Setup** tab. Everything except the name can stay empty.
+   - **From a photo:** on the same page, add photos or write what you know, then select **Research this**. Your home's AI
+     source suggests a name, the type, the maker and more. Select **Use** or **Discard** for each one and change what isn't right.
+     Choose the **Place** yourself, then select **Add and continue**. The photos are saved with the asset.
 3. In **Places**, add it to the room's vocabulary under the category **Assets** and say what you call it. A word such as "Art"
    can stand for several. Only the assets that belong to that room are offered there; those of the whole home are offered in
    **Entire Home**.
@@ -693,8 +696,13 @@ turn the order around. On a phone, use **Sort by**. An asset's name opens its **
   - **Suggest care duties** asks your home's AI source. Select **Use** to put one in the form, check it, then **Add care**.
   - Only people who can change assets can record care, and only they see who did it, the cost and notes.
 - **Research this** asks your home's AI source for what is still empty: maker,
-  something about the maker, model, year, materials, expected life and the Guest description. Save its maker, model or materials
-  first. A serial number often helps to find the year.
+  something about the maker, model, year, materials, expected life, the Guest description and what it may be worth now. Add a
+  photo, or save its maker, model or materials first. A serial number often helps to find the year.
+  - **Photos:** add up to four. A label or signature helps most. This is offered when your AI source can see pictures. Save the
+    photos to keep the originals under **Documents**, where only people who can change assets see them.
+  - **Estimated value** is a guess from what similar things sell for, not an appraisal. If you use it, it's recorded as an
+    **AI estimate**.
+  - Select **Discard** for the ones you don't want.
   - An AI can be wrong, so check each suggestion. Each shows the source the AI gave, if any.
   - Select **Use** for the ones you want, then **Save** on the card they filled in. Nothing else is kept.
   - It is offered to people who can change assets and whose role uses AI Conversation, when the AI source has an **AI task**
@@ -1195,7 +1203,10 @@ secrets, or unredacted household identifiers.
 ## Privacy and security
 
 - **Research this** on an asset sends its asset type, maker, model, serial number, year and materials to the AI source, and only when
-  someone selects it. The asset's name, room and descriptions are not sent.
+  someone selects it. The asset's name, room and descriptions are not sent, nor what you paid for it. While you add an asset, the
+  name you typed, what you wrote about it and the names of your asset types are sent instead.
+- **Photos** you add to **Research this** are sent as a smaller copy without the details a camera adds, such as where they were taken.
+  Everything else in the picture is sent. Home Assistant's Media page shows an empty **BehavesWell Core** entry; photos never appear there.
 - **Suggest a care profile** sends the same without the serial number, and what you write when you challenge a line. **Suggest care
   duties** also leaves out the serial number.
 - Anyone who may see an asset can ask how it is and what doing well means for it. Its ranges and the reasons are told only to the

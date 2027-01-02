@@ -29,7 +29,7 @@ from typing import Any
 ABOUT = ("date", "price", "from", "policy", "notes")
 CURRENCY = "currency"
 VALUE = ("date", "amount", "method", "by", "notes")
-METHODS = ("appraisal", "insurer", "market", "own", "other")
+METHODS = ("appraisal", "insurer", "market", "own", "ai", "other")
 TEXT_MAX = 500
 _AMOUNT = re.compile(r"\d{1,12}(\.\d{1,3})?")
 

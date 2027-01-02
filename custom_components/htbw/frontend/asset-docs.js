@@ -1,6 +1,7 @@
 // The documents of an Asset: papers kept for it, and links (DL-335). Pure functions, as in
 // assets.js. Whoever can't change Assets is only ever given the shared ones.
 
+import { PHOTOS_MAX } from "./asset-photo.js";
 import { typedField } from "./asset-worth.js";
 import { domId, dropButton, footer, option, outcome, selectField, shownValue, textField } from "./assets.js";
 import { dayText } from "./days.js";
@@ -59,14 +60,14 @@ function visits(asset) {
 export const custodyPaper = (id) => `custody/${id}`;
 
 // The forms that files can come with, and what each file starts as.
-export const PAPER_FORMS = Object.freeze({ visit: "receipt", custody: "agreement", checkin: "condition" });
+export const PAPER_FORMS = Object.freeze({ visit: "receipt", custody: "agreement", checkin: "condition", photos: "photo" });
 const PAPERS_MAX = 10; // as in asset_documents.py
 
 export const fileTitle = (name) => name.replace(/\.[^.]*$/, "").slice(0, 120) || name.slice(0, 120);
 
 // The files chosen so far with these added.
 export function papersWith(form, papers, files) {
-  return [...papers, ...[...files].map((file) => ({ file, type: PAPER_FORMS[form] }))].slice(0, PAPERS_MAX);
+  return [...papers, ...[...files].map((file) => ({ file, type: PAPER_FORMS[form] }))].slice(0, form === "photos" ? PHOTOS_MAX : PAPERS_MAX);
 }
 
 // The files that come with a visit, a check-out or a check-in that is being recorded (DL-337, DL-338).

@@ -8,6 +8,7 @@ import { lineShown, profileOverviewCard, profileSetupCard, whyField, whyShown } 
 import { custodyDiffers, custodyOverviewCard, custodySetupCard } from "./asset-custody.js";
 import { documentDiffers, documentOverviewCard, documentReady, documentSetupCard } from "./asset-docs.js";
 import { dutyDiffers, dutyOverviewCard, dutySetupCard, dutyStands, visitReady } from "./asset-duty.js";
+import { PHOTOS, photosOf, researchThis, researchable } from "./asset-photo.js";
 import { worthOverviewCard, worthSetupCard } from "./asset-worth.js";
 import { combobox, mdiIcon, normalize } from "./combobox.js";
 import { frameworkSections } from "./framework-section.js";
@@ -39,7 +40,7 @@ export function assetsKey(subjectId) {
 
 // --- Unsaved input ---------------------------------------------------------------------------
 
-export const ASSET_CARDS = Object.freeze(["about", "place", "details", "worth", "value", "duty", "visit", "document", "custody", "checkin", "profile", "limits", "matters", "descriptions"]);
+export const ASSET_CARDS = Object.freeze(["about", "place", "details", "worth", "value", "duty", "visit", "document", "custody", "checkin", "photos", "profile", "limits", "matters", "descriptions"]);
 const CARD_OF = { area_id: "place", "detail:placement": "place", level: "matters", reason: "matters", caretakers: "matters", "why:well": "profile", "ai:well": "profile" };
 const OWN = ["danger_low", "danger_high", "weight", "hours"]; // what a limit may say beyond its low and high (DL-331)
 const LIMIT = ["low", "high", "na", "unit", ...OWN];
@@ -49,7 +50,7 @@ const MAPS = { detail: "details", placement: "placement", description: "descript
 const MAP_CARDS = { detail: "details", placement: "place", description: "descriptions", worth: "worth" };
 // What is added as one more record, as "f:<form>:<field>", and what each can't do without. Its
 // form is a card of its own, with its own Save.
-const FORMS = { value: ["date", "amount", "method"], duty: ["name"], visit: ["duty", "date"], document: ["title"], custody: ["holder", "begin"], checkin: ["end"] };
+const FORMS = { value: ["date", "amount", "method"], duty: ["name"], visit: ["duty", "date"], document: ["title"], custody: ["holder", "begin"], checkin: ["end"], photos: [] };
 
 function cardOf(field) {
   const [kind, form] = field.split(":");
@@ -161,6 +162,10 @@ export function assetChanges(asset, draft, card = null) {
   if (changes.document && !documentDiffers(asset, changes.document)) {
     delete changes.document;
   }
+  // Without storage a photo is only for asking about it.
+  if (changes.photos && !asset.edit.storage) {
+    delete changes.photos;
+  }
   if (changes.custody && !custodyDiffers(asset, changes.custody)) {
     delete changes.custody;
   }
@@ -184,9 +189,26 @@ export function draftWithout(draft, card) {
   return Object.fromEntries(Object.entries(draft ?? {}).filter(([field]) => cardOf(field) !== card));
 }
 
-export function newAssetChanges(draft) {
-  return { name: tidy(draft?.name ?? ""), type: draft?.type ?? "other", area_id: draft?.area_id || null };
+// What the Add page saves: its own fields, the suggestions that are used, and the photos.
+export function newAssetChanges(draft, storage = true) {
+  const changes = { name: tidy(draft?.name ?? ""), type: draft?.type ?? "other", area_id: draft?.area_id || null };
+  for (const [field, value] of Object.entries(draft ?? {})) {
+    const [kind, key] = field.split(/:(.*)/s);
+    if ((kind === "detail" || kind === "description") && tidy(value)) {
+      (changes[MAPS[kind]] ??= {})[key] = tidy(value);
+    }
+  }
+  if (draft?.["f:value:amount"]) {
+    changes.value = Object.fromEntries(["date", "amount", "method", "notes"].map((key) => [key, tidy(draft[`f:value:${key}`] ?? "")]));
+  }
+  if (storage && photosOf(draft).length) {
+    changes.photos = { papers: photosOf(draft) };
+  }
+  return changes;
 }
+
+// Anything that would be lost by leaving the Add page.
+export const newAssetDirty = (draft) => researchable(draft) || Object.entries(draft ?? {}).some(([field, value]) => field.includes(":") && value);
 
 // --- The list --------------------------------------------------------------------------------
 
@@ -368,7 +390,7 @@ export function footer(asset, state, card, title, save = T.save) {
 
 // --- Add an Asset ---------------------------------------------------------------------------
 
-export function renderAssetNew(state, edit = null) {
+export function renderAssetNew(state, edit = null, research = null) {
   const waiting = notReady(state);
   const head = html`${crumbs(T.add)}<div class="title-row">${subjectIcon("assets", 32)}<h1 id="main-heading" tabindex="-1">${T.add}</h1></div>`;
   if (waiting) {
@@ -382,12 +404,30 @@ export function renderAssetNew(state, edit = null) {
   const off = edit?.pending ? html` disabled` : "";
   const ready = Boolean(newAssetChanges(draft).name) && !edit?.pending;
   const type = draft.type ?? "other";
-  return html`${head}<section class="room setup">${overviewCard(
+  const finish = html`${outcome(edit, NEW_ASSET)}<p class="care-actions"><button type="button" class="${ready ? "button accent" : "button outlined"}" data-action="asset-create"${ready ? "" : html` disabled`}>${T.create}</button> <a class="button outlined" href="${buildPath({ destination: "assets" })}" data-nav>${T.cancel}</a></p>`;
+  const about = overviewCard(
     "asset-new-title",
     T.cards.about,
     T.newIntro,
-    html`${textField("name", T.name, draft.name ?? "", off, { max: 120 })}${selectField("type", T.type, view.types.map((t) => option(t.type, typeName(t.type, t.name), type)), off)}${selectField("area_id", T.belongsTo, areaOptions(view.areas, draft.area_id ?? ""), off, T.belongsHelp)}${outcome(edit, NEW_ASSET)}<p class="care-actions"><button type="button" class="${ready ? "button accent" : "button outlined"}" data-action="asset-create"${ready ? "" : html` disabled`}>${T.create}</button> <a class="button outlined" href="${buildPath({ destination: "assets" })}" data-nav>${T.cancel}</a></p>`,
-  )}</section>`;
+    html`${textField("name", T.name, draft.name ?? "", off, { max: 120 })}${selectField("type", T.type, view.types.map((t) => option(t.type, typeName(t.type, t.name), type)), off)}${selectField("area_id", T.belongsTo, areaOptions(view.areas, draft.area_id ?? ""), off, T.belongsHelp)}${view.can_research ? "" : finish}`,
+  );
+  const R = T.research;
+  const asked = view.can_research
+    ? researchThis({
+        research,
+        edit,
+        view,
+        storage: view.storage,
+        photos: view.can_show_photos,
+        here: true,
+        holds: (field, value) => (draft[field] ?? (field === "type" ? "other" : "")) === value,
+        needs: researchable(draft) ? "" : view.can_show_photos ? R.newNeedsPhoto : R.newNeeds,
+        intro: R.newIntro,
+        input: html`${textField("about", R.known, draft.about ?? "", off, { max: 500 })}<p class="subject-meta">${R.knownHelp}</p>`,
+        after: finish,
+      })
+    : "";
+  return html`${head}<section class="room setup">${about}${asked}</section>`;
 }
 
 // --- One Asset ------------------------------------------------------------------------------
@@ -552,7 +592,7 @@ export function offeredDetails(asset, draft) {
   return Object.fromEntries(["maker", "model", "serial_number"].filter((key) => device?.[key] && !shownValue(asset, draft, `detail:${key}`)).map((key) => [`detail:${key}`, device[key]]));
 }
 
-function longField(field, label, value, off) {
+export function longField(field, label, value, off) {
   return html`<div class="concierge-field"><label class="setup-label" for="${domId(field)}">${label}</label><textarea id="${domId(field)}" class="concierge-text" rows="3" maxlength="2000" data-asset-field="${field}"${off}>${value}</textarea></div>`;
 }
 
@@ -666,45 +706,37 @@ function limitsShown(asset) {
 }
 
 // What using one suggestion puts in the unsaved input.
-export function suggestionDraft({ field, value }) {
-  return { [field]: value };
+export function suggestionDraft({ field, value, reason, source }) {
+  if (field !== "value") {
+    return { [field]: value };
+  }
+  const now = new Date();
+  const day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+  const from = source && source.length < 200 ? source : "";
+  const notes = [reason?.slice(0, 499 - from.length), from].filter(Boolean).join(" ");
+  return { "f:value:date": day, "f:value:amount": value, "f:value:method": "ai", "f:value:notes": notes };
 }
 
-// ``research``: { pending, error: code, found: [{ field, value, source }] } (DL-324).
+// ``research``: as in asset-photo.js (DL-324, DL-339).
 function researchCard(asset, edit, research, off) {
   const R = T.research;
   if (!asset.edit.can_research) return "";
   const { details } = asset;
+  const photos = photosOf(edit?.draft);
   const unsaved = Object.keys(assetChanges(asset, edit?.draft, "details")).length > 0;
-  const needs = !details.maker && !details.model && !details.materials ? R.needs : unsaved && !research?.found ? R.unsaved : "";
-  const rows = (research?.found ?? []).map(({ field, value, source }, index) => {
-    const [kind, key] = field.split(":");
-    const [name, card] = {
-      detail: () => [T.details[key], T.cards.details],
-      description: () => [R.description(T.descriptions[key]), T.cards.told],
-    }[kind]();
-    const used = Object.entries(suggestionDraft({ field, value })).every(([one, wanted]) => shownValue(asset, edit?.draft, one) === wanted);
-    const host = source ? webHost(source) : null;
-    const from = host ? html`<a href="${source}" target="_blank" rel="noopener noreferrer">${R.source(host)}</a>` : R.noSource;
-    const use = used
-      ? html`<span role="status" data-asset-used="${index}" tabindex="-1">${R.used(card)}</span>`
-      : html`<button type="button" class="button outlined" data-action="asset-use" data-index="${index}" aria-label="${R.useLabel(name)}"${off}>${R.use}</button>`;
-    return html`<li><p><strong>${name}:</strong> ${value}</p><p class="subject-meta">${from}</p><p>${use}</p></li>`;
+  const known = details.maker || details.model || details.materials || photos.length;
+  return researchThis({
+    research,
+    edit,
+    view: { types: asset.edit.types, currency: asset.edit.currency },
+    storage: asset.edit.storage,
+    photos: asset.edit.can_show_photos,
+    here: false,
+    holds: (field, value) => shownValue(asset, edit?.draft, field) === value,
+    needs: !known ? (asset.edit.can_show_photos ? R.needsPhoto : R.needs) : unsaved && !research?.found ? R.unsaved : "",
+    intro: R.intro,
+    after: photos.length && asset.edit.storage ? html`<h3>${R.photos.keep}</h3>${footer(asset, edit, "photos", R.photos.title)}` : "",
   });
-  const result = research?.pending
-    ? html`<p role="status">${R.working}</p>`
-    : research?.error
-      ? html`<p class="notice" role="alert" data-asset-research tabindex="-1">${T.errors[research.error] ?? T.errors.research_failed}</p>`
-      : research?.found
-        ? html`<p role="status" data-asset-research tabindex="-1">${rows.length ? `${R.found(rows.length)}. ${R.check}` : R.none}</p>${rows.length ? html`<ul class="references plain">${rows}</ul>` : ""}`
-        : "";
-  const blocked = needs || research?.pending || edit?.pending;
-  return overviewCard(
-    "asset-research-title",
-    R.title,
-    R.intro,
-    html`${result}${needs ? html`<p class="subject-meta">${needs}</p>` : ""}<p><button type="button" class="button outlined" data-action="asset-research"${blocked ? html` disabled` : ""}>${research?.found ? R.again : R.start}</button></p>`,
-  );
 }
 
 function mattersCard(asset, edit, off) {

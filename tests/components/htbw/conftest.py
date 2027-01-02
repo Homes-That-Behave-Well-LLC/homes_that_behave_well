@@ -12,9 +12,11 @@ the governed commit path, as the Places workspace does.
 from __future__ import annotations
 
 import copy
+from pathlib import Path
 from typing import Any
 
 import pytest
+from homeassistant.components import file_upload
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant.common import MockConfigEntry
@@ -59,6 +61,12 @@ def _household_storage(hass_storage: dict[str, Any]) -> dict[str, Any]:
     global _STORAGE  # noqa: PLW0603
     _STORAGE = hass_storage
     return hass_storage
+
+
+@pytest.fixture(autouse=True)
+def _own_upload_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep what is uploaded apart from tests that run at the same time."""
+    monkeypatch.setattr(file_upload, "TEMP_DIR_NAME", str(tmp_path / "uploads"))
 
 
 def room_record(

@@ -66,6 +66,7 @@ from .assets import (
     ERR_NO_ASSET,
     INSURANCE,
     LEVELS,
+    PHOTOS,
     PLACEMENT,
     PRIVATE_DETAILS,
     REASONS,
@@ -76,6 +77,7 @@ from .assets import (
     apply_removal,
     asset_caretakers,
     assets,
+    new_asset_id,
 )
 from .authorization import is_household_user, linked_person_id, user_name
 from .change_history import HISTORY_ASSET, SavedBy
@@ -583,7 +585,9 @@ async def async_save_asset(
     """
     at = datetime.now(UTC).isoformat()
     changes = dict(changes)
-    stored = await _async_files(hass, entry, user, asset_id, changes)
+    # Photos of an Asset that is being added are put in place first, under its identifier.
+    target = asset_id or new_asset_id()
+    stored = await _async_files(hass, entry, user, target, changes, new=asset_id is None)
     labels = changes.pop("labels", None)
     if labels is not None:
         known = lr.async_get(hass)
@@ -613,14 +617,15 @@ async def async_save_asset(
             at=at,
             currency=hass.config.currency,
             stored=stored,
+            new_id=target,
         )
 
     try:
         saved: str = await _async_commit(hass, entry, _change, SavedBy(user.id, at))
     except AssetError:
-        if stored and asset_id is not None:
+        if stored:
             kept = {one["id"]: one for files in stored.values() for one in files}
-            await async_delete_files(hass, entry, asset_id, kept)
+            await async_delete_files(hass, entry, target, kept)
         raise
     if labels is not None:
         _tag(hass, entry, saved, labels)
@@ -631,8 +636,10 @@ async def _async_files(
     hass: HomeAssistant,
     entry: HTBWConfigEntry,
     user: User,
-    asset_id: str | None,
+    asset_id: str,
     changes: dict[str, Any],
+    *,
+    new: bool,
 ) -> dict[str, list[dict[str, Any]]]:
     """Put sent files in place, or delete the one of a document that is taken away (DL-335).
 
@@ -650,11 +657,15 @@ async def _async_files(
     if content is None:
         raise AssetError(ERR_NOT_SAVED)
     _require(hass, entry, user, content)
-    asset = assets(content).get(asset_id or "")
-    if asset is None:
+    asset = assets(content).get(asset_id)
+    if asset is None and not (new and papers is not None and set(papers) == {PHOTOS}):
         raise AssetError(ERR_NO_ASSET)
     if dropped is not None:
-        if set(changes) != {"drop_document"} or dropped not in list(asset.documents):
+        if (
+            asset is None
+            or set(changes) != {"drop_document"}
+            or dropped not in list(asset.documents)
+        ):
             raise AssetError(ERR_INVALID)
         await async_delete_files(hass, entry, asset.asset_id, {dropped: asset.documents[dropped]})
         return {}
@@ -667,18 +678,18 @@ async def _async_files(
         changes["papers"] = {
             form: [_without_upload(one) for one in files] for form, files in papers.items()
         }
-    return await _async_keep(hass, entry, asset.asset_id, sent)
+    return await _async_keep(hass, entry, asset_id, sent)
 
 
 def _papers_fit(papers: Any, changes: Mapping[str, Any]) -> bool:
     """Files by the form they came with: a care visit, a check-out or a check-in (DL-337, DL-338).
 
-    They only come with what they belong to, which is saved with them.
+    They only come with what they belong to, which is saved with them. Photos belong to the Asset.
     """
     return (
         isinstance(papers, dict)
         and bool(papers)
-        and set(papers) <= {"visit", "custody", "checkin"} & set(changes)
+        and set(papers) <= ({"visit", "custody", "checkin"} & set(changes)) | {PHOTOS}
         and all(
             isinstance(files, list)
             and 0 < len(files) <= PAPERS_MAX

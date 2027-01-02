@@ -237,7 +237,7 @@ function renderAssets(route, appState, context) {
   const data = context.data ?? INITIAL;
   const edit = context.asset ?? null;
   if (route.subjectId === NEW_ASSET) {
-    return renderAssetNew(data, edit);
+    return renderAssetNew(data, edit, context.research ?? null);
   }
   if (!isAssetSubject(route.subjectId)) {
     return renderAssetsList(data, context.assetList ?? undefined);
