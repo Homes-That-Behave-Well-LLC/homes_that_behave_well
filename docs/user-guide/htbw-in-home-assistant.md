@@ -639,9 +639,12 @@ asset's name opens its **Setup** if you can change assets, and its **Overview** 
   faces, the light it gets, and whether it's kept in a case or cabinet and if that is sealed. Nothing is decided from these yet.
 - **Environment limits** are the temperature, humidity, light and other readings it should be kept in. Give a low value, a
   high value or both. Choose **N/A** for a reading that doesn't matter for it, and leave empty what you don't know.
-  - The **Overview** shows each range with the reading in its room now, and whether that is within, below or above it. A bar
-    shows the same: a mark for the low and the high, and a dot for the reading, past a mark when it's outside. The
-    reading comes from the sensor its room's vocabulary uses, so an asset of the entire home has none.
+  - The **Overview** shows each on one line: a bar with a mark for the low and the high, a dot for the reading in its room now,
+    and what that means. The dot is green within the range, yellow within a tenth of the range from a limit, and red outside.
+    It's about this moment only. The reading comes from the sensor its room's vocabulary uses, so an asset of the entire home
+    has none.
+  - If a room's sensor uses another unit, such as ppb instead of µg/m³, the reading can't be compared. Choose the sensor's unit
+    next to the limit in **Setup** and check that the numbers are right for it.
   - For something in a sealed case, the page reminds you that the air inside can differ from the room's.
   - BehavesWell doesn't warn you yet when a reading leaves its range.
 - **Research this** asks your home's AI source for what is still empty: environment limits, maker,

@@ -25,6 +25,8 @@ from homeassistant.util.unit_conversion import PressureConverter, TemperatureCon
 BELOW = "below"
 ABOVE = "above"
 INSIDE = "inside"
+NEAR_LOW = "near_low"
+NEAR_HIGH = "near_high"
 UNKNOWN = "unknown"
 OTHER_UNIT = "other_unit"
 
@@ -56,6 +58,11 @@ _CONVERTERS = {
     "pressure": PressureConverter,
 }
 NOT_APPLICABLE: dict[str, Any] = {"applies": False}
+# How close to a limit is close: this part of the range, or of the limit where there is only one.
+_CLOSE = 0.1
+# Where a reading near its low is worth saying. Of what harms, less is never close to harm.
+_LOW_MATTERS = frozenset({"temperature", "humidity", "dew_point", "illuminance", "pressure"})
+_BELOW_ZERO = frozenset({"temperature", "dew_point"})
 
 
 def default_unit(hass: HomeAssistant, purpose: str) -> str:
@@ -146,8 +153,21 @@ def standing(purpose: str, limit: Mapping[str, Any], value: float | None, unit: 
         return UNKNOWN
     if (value := compared(purpose, limit, value, unit)) is None:
         return OTHER_UNIT
-    if limit["low"] is not None and value < limit["low"]:
+    low, high = limit["low"], limit["high"]
+    if low is not None and value < low:
         return BELOW
-    if limit["high"] is not None and value > limit["high"]:
+    if high is not None and value > high:
         return ABOVE
+    only = abs(high if low is None else low)
+    close = _CLOSE * (only if low is None or high is None else high - low)
+    if high is not None and close > 0 and high - value <= close:
+        return NEAR_HIGH
+    if (
+        low is not None
+        and close > 0
+        and purpose in _LOW_MATTERS
+        and (low > 0 or purpose in _BELOW_ZERO)
+        and value - low <= close
+    ):
+        return NEAR_LOW
     return INSIDE

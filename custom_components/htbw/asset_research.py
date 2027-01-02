@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from collections.abc import Mapping
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -178,9 +179,16 @@ def _limit(answer: dict[str, Any], purpose: str, unit: str) -> dict[str, Any] | 
 
 
 async def async_research_asset(
-    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, asset_id: str
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    user: User,
+    asset_id: str,
+    units: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
-    """Ask the home's AI about one Asset; its suggestions, none of them saved."""
+    """Ask the home's AI about one Asset; its suggestions, none of them saved.
+
+    ``units`` are those its readings come in, so a suggested limit can be compared (DL-330).
+    """
     if not may_change_assets(hass, entry, user):
         raise AssetError(ERR_NOT_ALLOWED)
     if not may_research(hass, entry, user) or (entity_id := _task_entity(hass, entry)) is None:
@@ -196,7 +204,8 @@ async def async_research_asset(
     }
     fields = [field for field in _ASKED if field not in held]
     kind = asset_types(content)[asset.type].shown_name.lower()
-    units = {p: default_unit(hass, p) for p in _LIMITS if p not in asset.limits}
+    given = units or {}
+    units = {p: given.get(p) or default_unit(hass, p) for p in _LIMITS if p not in asset.limits}
     if not (fields or units):
         return {"suggestions": []}
     from homeassistant.components.ai_task import async_generate_data  # noqa: PLC0415

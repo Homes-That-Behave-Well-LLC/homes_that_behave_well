@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1997,
-  "cited": 340,
-  "file_level_only": 1657
+  "cases": 2000,
+  "cited": 342,
+  "file_level_only": 1658
  },
  "entries": [
   {
@@ -239,6 +239,27 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
+   "id": "tests/components/htbw/test_asset_limits.py::test_close_to_a_limit_is_said_only_where_it_means_something",
+   "file": "tests/components/htbw/test_asset_limits.py",
+   "runner": "pytest",
+   "behaviour": "DL-330: a tenth of the range is close; of what harms, less is never close to harm.",
+   "cites": [
+    "DL-330"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
    "id": "tests/components/htbw/test_asset_limits.py::test_each_is_shown_with_the_reading_of_the_assets_own_room",
    "file": "tests/components/htbw/test_asset_limits.py",
    "runner": "pytest",
@@ -396,6 +417,27 @@
    "runner": "pytest",
    "behaviour": "Seeing an Asset isn't enough, nor is changing one without the right to ask the AI.",
    "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_asset_research.py::test_a_limit_is_suggested_in_the_unit_its_room_reads",
+   "file": "tests/components/htbw/test_asset_research.py",
+   "runner": "pytest",
+   "behaviour": "DL-330: a number is never saved under another unit than it was suggested in.",
+   "cites": [
+    "DL-330"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -32099,6 +32141,25 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/assets.test.mjs::a limit whose sensor uses another unit can be changed to it, and only then",
+   "file": "tests/frontend/assets.test.mjs",
+   "runner": "node:test",
+   "behaviour": "a limit whose sensor uses another unit can be changed to it, and only then",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/assets.test.mjs::a type shows the household's own name everywhere",
    "file": "tests/frontend/assets.test.mjs",
    "runner": "node:test",
@@ -43462,7 +43523,7 @@
  ],
  "requirement_counts": {
   "REQUIREMENT": 500,
-  "UNRESOLVED": 850,
+  "UNRESOLVED": 853,
   "FEATURE-LEVEL ONLY": 647
  }
 }

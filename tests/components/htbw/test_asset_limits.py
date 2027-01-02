@@ -70,10 +70,15 @@ def test_only_well_formed_limits_are_kept() -> None:
 
 def test_a_reading_is_compared_in_the_unit_of_its_limit() -> None:
     humid = _limit(40, 55)
-    assert [standing("humidity", humid, v, "%") for v in (39.9, 40, 55, 55.1, None)] == [
+    values = (39.9, 40, 41.5, 42, 53, 53.5, 55, 55.1, None)
+    assert [standing("humidity", humid, v, "%") for v in values] == [
         "below",
+        "near_low",
+        "near_low",
         "inside",
         "inside",
+        "near_high",
+        "near_high",
         "above",
         "unknown",
     ]
@@ -116,6 +121,24 @@ def test_the_record_keeps_them_and_the_history_says_what_changed() -> None:
         with pytest.raises(AssetError) as refused:
             apply_asset(after, asset_id=asset_id, changes={"limits": wrong}, **who)
         assert refused.value.code == code
+
+
+def test_close_to_a_limit_is_said_only_where_it_means_something() -> None:
+    """DL-330: a tenth of the range is close; of what harms, less is never close to harm."""
+    dust = _limit(0, 12, "µg/m³")
+    assert [standing("pm25", dust, v, "µg/m³") for v in (0.1, 11, 13)] == [
+        "inside",
+        "near_high",
+        "above",
+    ]
+    assert standing("formaldehyde", _limit(0.1, 100, "µg/m³"), 2, "µg/m³") == "inside"
+    assert standing("illuminance", _limit(0, 1000, "lx"), 0, "lx") == "inside"
+    assert standing("temperature", _limit(0, 20, "°C"), 1, "°C") == "near_low"
+    # One limit: a tenth of it.
+    assert standing("ozone", _limit(None, 70, "µg/m³"), 64, "µg/m³") == "near_high"
+    assert standing("humidity", _limit(40, None), 43, "%") == "near_low"
+    assert standing("humidity", _limit(40, None), 45, "%") == "inside"
+    assert standing("humidity", _limit(50, 50), 50, "%") == "inside"
 
 
 async def test_each_is_shown_with_the_reading_of_the_assets_own_room(

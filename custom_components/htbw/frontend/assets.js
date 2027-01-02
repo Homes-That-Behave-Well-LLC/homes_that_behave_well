@@ -36,7 +36,7 @@ export function assetsKey(subjectId) {
 
 export const ASSET_CARDS = Object.freeze(["about", "place", "details", "limits", "matters", "descriptions"]);
 const CARD_OF = { area_id: "place", "detail:placement": "place", level: "matters", reason: "matters", caretakers: "matters" };
-const LIMIT = ["low", "high", "na"]; // low:<reading>, high:<reading>, na:<reading>
+const LIMIT = ["low", "high", "na", "unit"]; // low:<reading>, high:<reading>, na:<reading>, unit:<reading>
 const MAPS = { detail: "details", placement: "placement", description: "descriptions" };
 const MAP_CARDS = { detail: "details", placement: "place", description: "descriptions" };
 
@@ -54,7 +54,7 @@ function limitShown(asset, draft, purpose) {
     return { applies: false };
   }
   const [low, high] = ["low", "high"].map((kind) => (shown(kind) === "" ? null : Number(shown(kind))));
-  return low === null && high === null ? null : { low, high, unit: asset.edit.readings.find((r) => r.purpose === purpose).unit };
+  return low === null && high === null ? null : { low, high, unit: shown("unit") };
 }
 
 function savedValue(asset, field) {
@@ -71,6 +71,8 @@ function savedValue(asset, field) {
       return String(limitOf(asset, key)?.[kind] ?? "");
     case "na":
       return limitOf(asset, key)?.applies === false;
+    case "unit":
+      return asset.edit.readings.find((r) => r.purpose === key).unit;
     case "level":
     case "reason":
       return asset.matters?.[kind] ?? "";
@@ -498,7 +500,7 @@ function webHost(address) {
 
 const rangeText = ({ low, high, unit }) => T.limits.range(low, high, unit);
 
-function limitRow(asset, draft, { purpose, now, now_unit: nowUnit, unit }, off) {
+function limitRow(asset, draft, { purpose, now, now_unit: nowUnit, unit, sensor_unit: sensorUnit }, off) {
   const L = T.limits;
   const name = capabilityLabel(purpose, null);
   const na = shownValue(asset, draft, `na:${purpose}`);
@@ -506,8 +508,14 @@ function limitRow(asset, draft, { purpose, now, now_unit: nowUnit, unit }, off) 
     const field = `${kind}:${purpose}`;
     return html`<label for="${domId(field)}">${L[kind]}<span class="visually-hidden">, ${name}</span></label><input type="number" step="any" inputmode="decimal" id="${domId(field)}" data-asset-field="${field}" value="${na ? "" : shownValue(asset, draft, field)}"${na ? html` disabled` : off}>`;
   };
+  // A choice only where the room's sensor can't be compared with what was saved (DL-330).
+  const field = `unit:${purpose}`;
+  const chosen = shownValue(asset, draft, field);
+  const units = sensorUnit
+    ? html`<label class="visually-hidden" for="${domId(field)}">${L.unit}, ${name}</label><select id="${domId(field)}" data-asset-field="${field}"${na ? html` disabled` : off}>${[...new Set([unit, sensorUnit, chosen])].map((one) => html`<option value="${one}"${one === chosen ? html` selected` : ""}>${one}</option>`)}</select>`
+    : html`<span class="limit-unit">${chosen}</span>`;
   const check = `na:${purpose}`;
-  return html`<li class="limit-row"><strong class="limit-name">${name}</strong><span class="limit-boxes">${box("low")} ${box("high")} <span class="limit-unit">${unit}</span></span><label class="limit-na"><input type="checkbox" id="${domId(check)}" data-asset-check="${check}"${na ? html` checked` : ""}${off}> ${L.na}<span class="visually-hidden">, ${name}</span></label><span class="subject-meta limit-now">${now === null ? "" : L.now(now, nowUnit)}</span></li>`;
+  return html`<li class="limit-row"><strong class="limit-name">${name}</strong><span class="limit-boxes">${box("low")} ${box("high")} ${units}</span><label class="limit-na"><input type="checkbox" id="${domId(check)}" data-asset-check="${check}"${na ? html` checked` : ""}${off}> ${L.na}<span class="visually-hidden">, ${name}</span></label><span class="subject-meta limit-now">${now === null ? "" : L.now(now, nowUnit)}</span></li>`;
 }
 
 function limitsCard(asset, edit, off) {
@@ -528,10 +536,9 @@ function whereShown({ tracker }) {
 
 // Where a reading is between its low and high, in percent of the bar (DL-329). The two limits
 // always stand at the same places; a reading outside them is drawn past its mark, never beyond
-// the bar. With one limit the bar starts at zero. Nothing is drawn that can't be compared.
-export function rangePlace({ low, high, compared }) {
-  if (compared === null || compared === undefined) return null;
-  const at = (value) => Math.min(98, Math.max(2, Math.round(value)));
+// the bar, and one that can't be compared has no place. With one limit the bar starts at zero.
+export function rangePlace({ low, high, compared = null }) {
+  const at = (value) => (compared === null ? null : Math.min(98, Math.max(2, Math.round(value))));
   if (low !== null && high !== null) {
     return high > low ? { from: 20, to: 80, at: at(20 + (60 * (compared - low)) / (high - low)) } : null;
   }
@@ -539,25 +546,35 @@ export function rangePlace({ low, high, compared }) {
   return low > 0 ? { from: 50, to: 100, at: at((50 * compared) / low) } : null;
 }
 
-// The words beside it say the same, so the picture is hidden from a screen reader.
+// The dot's color says only how this one reading stands now (DL-330), and the words beside the
+// bar say the same. It is not the Asset's status.
+const TONES = { inside: "good", near_low: "close", near_high: "close", below: "outside", above: "outside" };
+
+// The bar's own words are in the hidden text before it.
 function rangeBar(limit) {
   const place = rangePlace(limit);
-  if (!place) return "";
-  const mark = (value, at) => (value === null ? "" : html`<span class="range-mark" style="inset-inline-start:${at}%"></span><span class="range-end" style="inset-inline-start:${at}%">${value}</span>`);
-  return html`<div class="range" aria-hidden="true"><div class="range-bar"><span class="range-within" style="inset-inline-start:${place.from}%;width:${place.to - place.from}%"></span>${mark(limit.low, place.from)}${mark(limit.high, place.to)}<span class="range-dot" style="inset-inline-start:${place.at}%"></span></div></div>`;
+  if (!place) return text(rangeText(limit));
+  const label = (kind, value, at) => html`<span class="range-${kind}" style="inset-inline-start:${at}%">${value} ${limit.unit}</span>`;
+  const mark = (value, at) => (value === null ? "" : html`<span class="range-mark" style="inset-inline-start:${at}%"></span>${label("end", value, at)}`);
+  const dot = place.at === null ? "" : html`<span class="range-dot" data-tone="${TONES[limit.standing]}" style="inset-inline-start:${place.at}%"></span>${label("now", Number(limit.compared.toFixed(2)), place.at)}`;
+  return html`<div class="range" aria-hidden="true"><div class="range-bar"><span class="range-within" style="inset-inline-start:${place.from}%;width:${place.to - place.from}%"></span>${mark(limit.low, place.from)}${mark(limit.high, place.to)}${dot}</div></div>`;
 }
 
 function limitsShown(asset) {
   const L = T.limits;
   return asset.limits
     .filter((limit) => limit.applies !== false)
-    .map((limit) => statusRow(capabilityLabel(limit.purpose, null), html`${text(rangeText(limit))}${rangeBar(limit)}<p class="role-status subject-meta">${limit.now === null ? "" : `${L.now(limit.now, limit.now_unit)}. `}${L.standing[limit.standing]}</p>`));
+    .map((limit) => {
+      const said = limit.standing === "other_unit" ? L.otherUnit(limit.now, limit.now_unit) : L.standing[limit.standing];
+      const words = rangePlace(limit) ? html`<span class="visually-hidden">${rangeText(limit)}. ${limit.now === null || limit.standing === "other_unit" ? "" : `${L.now(limit.now, limit.now_unit)}.`}</span>` : "";
+      return statusRow(capabilityLabel(limit.purpose, null), html`${words}${rangeBar(limit)}<span class="range-said">${said}</span>`);
+    });
 }
 
 // What using one suggestion puts in the unsaved input.
 export function suggestionDraft({ field, value }) {
   const [kind, key] = field.split(":");
-  return kind === "limit" ? { [`low:${key}`]: String(value.low ?? ""), [`high:${key}`]: String(value.high ?? ""), [`na:${key}`]: false } : { [field]: value };
+  return kind === "limit" ? { [`low:${key}`]: String(value.low ?? ""), [`high:${key}`]: String(value.high ?? ""), [`na:${key}`]: false, [`unit:${key}`]: value.unit } : { [field]: value };
 }
 
 // ``research``: { pending, error: code, found: [{ field, value, source }] } (DL-324).

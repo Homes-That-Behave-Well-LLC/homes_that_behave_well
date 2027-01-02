@@ -17,10 +17,12 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant.common import MockConfigEntry
 
+from custom_components.htbw import asset_records
 from custom_components.htbw.asset_limits import PURPOSES
 from custom_components.htbw.websocket import (
     COMMAND_ASSETS_GET,
     COMMAND_ASSETS_RESEARCH,
+    COMMAND_ASSETS_SAVE,
     COMMAND_SETTINGS_HOME_SAVE,
 )
 
@@ -189,3 +191,37 @@ async def test_only_who_may_change_assets_is_offered_it(
     assert answer["success"] is seen["edit"]["can_research"]
     assert not seen["edit"]["can_research"], "the role may not ask the AI yet"
     assert _entry(hass)
+
+
+async def test_a_limit_is_suggested_in_the_unit_its_room_reads(
+    hass: HomeAssistant,
+    home: Home,  # noqa: F811
+    asked: SimpleNamespace,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """DL-330: a number is never saved under another unit than it was suggested in."""
+    asset_id = await _piano(home.admin, maker="A Maker")
+    monkeypatch.setattr(asset_records, "_readings", lambda *_: {"voc": (163.1, "ppb")})
+    asked.answer = {"limit_voc_high": 150}
+    found = await _research(home.admin, asset_id)
+    assert found["result"]["suggestions"] == [
+        {
+            "field": "limit:voc",
+            "value": {"low": None, "high": 150.0, "unit": "ppb"},
+            "source": None,
+        }
+    ]
+    get = {"type": COMMAND_ASSETS_GET, "asset_id": asset_id}
+    save = {**get, "type": COMMAND_ASSETS_SAVE}
+
+    async def sensor_unit() -> str | None:
+        rows = (await _ok(home.admin, get))["edit"]["readings"]
+        unit: str | None = next(r["sensor_unit"] for r in rows if r["purpose"] == "voc")
+        return unit
+
+    assert await sensor_unit() is None
+    other = {"low": None, "high": 150, "unit": "µg/m³"}
+    await _ok(home.admin, {**save, "changes": {"limits": {"voc": other}}})
+    assert await sensor_unit() == "ppb"
+    await _ok(home.admin, {**save, "changes": {"limits": {"voc": {"applies": False}}}})
+    assert await sensor_unit() is None

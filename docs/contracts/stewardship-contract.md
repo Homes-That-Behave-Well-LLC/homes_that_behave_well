@@ -201,6 +201,9 @@ They are not collapsed.
 - An Asset's type must be one of the household's own list, kept by identifier. A rename must be seen on every Asset of that type,
   and a type that an Asset has must not be removed (DL-329).
 - A picture of a reading and its declared range must not show a reading outside the range as within it (DL-329).
+- The color of one reading must say only how it stands against its limits at that moment, with the same said in words, and must
+  not be given as the Asset's status (DL-330).
+- A limit must keep the unit it was declared or suggested in, and its unit must change only when a person changes it (DL-330).
 - What an AI suggests about an Asset must never be saved unless a person who may change Assets uses and saves it, and must be
   shown with the source the AI gave or the statement that it gave none (DL-324).
 - Only an Asset's kind, maker, model, serial number, year and materials may be sent for research, and only when somebody asks

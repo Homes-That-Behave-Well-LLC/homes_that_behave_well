@@ -469,13 +469,12 @@ test("the maker's story is a longer text, escaped, after the maker", () => {
 
 test("operating conditions: each reading's range, N/A, the room's reading, and only what differs is saved", () => {
   const limits = [
-    { purpose: "temperature", low: 65, high: 75, unit: "°F", now: 78.2, now_unit: "°F", standing: "above" },
+    { purpose: "temperature", low: 65, high: 75, unit: "°F", now: 78.2, now_unit: "°F", compared: 78.2, standing: "above" },
     { purpose: "humidity", applies: false },
   ];
   const asset = piano({ limits });
   const overview = renderAssetOverview(ready(asset)).value;
-  assert.ok(overview.includes("65 to 75 °F") && overview.includes("Now 78.2 °F. Above its range.") && !overview.includes(">Humidity<"));
-  assert.ok(!overview.includes("range-bar"), "nothing is drawn without a value to compare");
+  assert.ok(overview.includes("65 to 75 °F. Now 78.2 °F.") && overview.includes(">Above its high<") && !overview.includes(">Humidity<"));
   for (const page of [overview, renderAssetSetup(ready(asset)).value]) {
     const at = page.indexOf('id="asset-limits-title"');
     assert.ok(at > page.indexOf('data-framework-section="stewardship"') && (at < page.indexOf('data-framework-section="truth"') || !page.includes('data-framework-section="truth"')));
@@ -506,10 +505,29 @@ test("the range bar keeps the limits in place and the dot on the bar, also outsi
   assert.deepEqual([at(60, 90, 900).at, at(60, 90, -900).at], [98, 2]);
   assert.deepEqual(at(null, 300, 150), { from: 0, to: 80, at: 40 });
   assert.deepEqual(at(40, null, 40), { from: 50, to: 100, at: 50 });
-  for (const none of [at(60, 90, null), at(60, 90, undefined), at(60, 60, 60), at(null, 0, 1), at(0, null, 1)]) assert.equal(none, null);
+  for (const none of [at(60, 60, 60), at(null, 0, 1), at(0, null, 1)]) assert.equal(none, null);
+  assert.equal(at(60, 90, undefined).at, null, "the limits without a dot");
   const page = renderAssetOverview(ready(piano({ limits: [{ purpose: "humidity", low: 40, high: 60, unit: "%", now: 50, now_unit: "%", compared: 50, standing: "inside" }] }))).value;
-  assert.match(page, /class="range" aria-hidden="true">[\s\S]*class="range-dot" style="inset-inline-start:50%"/);
-  assert.ok(page.includes("40 to 60 %") && page.includes("Within its range."), "the words stay");
+  assert.match(page, /class="range" aria-hidden="true">[\s\S]*class="range-dot" data-tone="good" style="inset-inline-start:50%"/);
+  assert.match(page, /range-end"[^>]*>40 %<[\s\S]*range-end"[^>]*>60 %<[\s\S]*range-now"[^>]*>50 %</);
+  assert.match(page, /class="visually-hidden">40 to 60 %\. Now 50 %\.<\/span>[\s\S]*class="range-said">Within its range</, "the words stay");
+  const one = (more) => renderAssetOverview(ready(piano({ limits: [{ purpose: "voc", low: 0, high: 150, unit: "µg/m³", now: 100, now_unit: "µg/m³", compared: 100, standing: "inside", ...more }] }))).value;
+  for (const [standing, tone, words] of [["near_high", "close", "Close to its high"], ["near_low", "close", "Close to its low"], ["below", "outside", "Below its low"]]) {
+    assert.ok(one({ standing }).includes(`data-tone="${tone}"`) && one({ standing }).includes(`>${words}<`), standing);
+  }
+  const other = one({ now: 163.1, now_unit: "ppb", compared: null, standing: "other_unit" });
+  assert.ok(other.includes("Its sensor reads 163.1 ppb, another unit") && !other.includes("range-dot") && other.includes("range-mark"));
+});
+
+test("a limit whose sensor uses another unit can be changed to it, and only then", () => {
+  const limits = [{ purpose: "voc", low: 0, high: 150, unit: "µg/m³", now: 163.1, now_unit: "ppb", compared: null, standing: "other_unit" }];
+  const readings = [{ purpose: "voc", unit: "µg/m³", now: 163.1, now_unit: "ppb", sensor_unit: "ppb" }, { purpose: "humidity", unit: "%", now: 50, now_unit: "%", sensor_unit: null }];
+  const asset = piano({ limits, edit: { ...piano().edit, readings } });
+  const page = renderAssetSetup(ready(asset)).value;
+  assert.match(page, /data-asset-field="unit:voc"[^>]*><option value="µg\/m³" selected>µg\/m³<\/option><option value="ppb">ppb</);
+  assert.ok(!page.includes('data-asset-field="unit:humidity"'));
+  assert.deepEqual(assetChanges(asset, { "unit:voc": "ppb" }, "limits"), { limits: { voc: { low: 0, high: 150, unit: "ppb" } } });
+  assert.deepEqual(assetChanges(asset, { "unit:voc": "µg/m³" }, "limits"), {});
 });
 
 test("a type shows the household's own name everywhere", () => {
@@ -523,7 +541,7 @@ test("a type shows the household's own name everywhere", () => {
 
 test("a suggested range fills in both values and is named and shown with its unit", () => {
   const found = [{ field: "limit:humidity", value: { low: 40, high: 55, unit: "%" }, source: null }];
-  assert.deepEqual(suggestionDraft(found[0]), { "low:humidity": "40", "high:humidity": "55", "na:humidity": false });
+  assert.deepEqual(suggestionDraft(found[0]), { "low:humidity": "40", "high:humidity": "55", "na:humidity": false, "unit:humidity": "%" });
   assert.deepEqual(suggestionDraft({ field: "detail:year", value: "1918" }), { "detail:year": "1918" });
   const able = piano({ edit: { ...piano().edit, can_research: true } });
   const page = (draft) => renderAssetSetup(ready(able), { edit: { draft }, research: { found } }).value;

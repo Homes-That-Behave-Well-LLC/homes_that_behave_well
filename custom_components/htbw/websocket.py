@@ -2015,7 +2015,10 @@ async def ws_assets_research(
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
         return
     try:
-        found = await async_research_asset(hass, entry, connection.user, msg["asset_id"])
+        view = await async_asset_view(hass, entry, connection.user, msg["asset_id"])
+        readings = (view or {}).get("edit", {}).get("readings", [])
+        units = {r["purpose"]: r["unit"] for r in readings}
+        found = await async_research_asset(hass, entry, connection.user, msg["asset_id"], units)
     except AssetError as err:
         connection.send_error(msg["id"], err.code, "This is not available")
         return

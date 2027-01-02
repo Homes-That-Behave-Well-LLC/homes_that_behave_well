@@ -36,7 +36,15 @@ from homeassistant.helpers import floor_registry as fr
 from homeassistant.helpers import label_registry as lr
 
 from .activity import async_activity_view
-from .asset_limits import NOT_APPLICABLE, PURPOSES, compared, default_unit, number, standing
+from .asset_limits import (
+    NOT_APPLICABLE,
+    OTHER_UNIT,
+    PURPOSES,
+    compared,
+    default_unit,
+    number,
+    standing,
+)
 from .asset_trackers import free_trackers, tracker_choices, tracker_view
 from .asset_types import asset_types, types_view
 from .assets import (
@@ -279,6 +287,9 @@ async def async_asset_view(
                     or default_unit(hass, purpose),
                     "now": None if now is None else round(now, 2),
                     "now_unit": readings.get(purpose, (None, None))[1],
+                    "sensor_unit": _other_unit(
+                        asset, purpose, *readings.get(purpose, (None, None))
+                    ),
                 }
                 for purpose in PURPOSES
                 for now in (readings.get(purpose, (None, None))[0],)
@@ -346,6 +357,14 @@ def _readings(
             continue
         result[purpose] = (number(source["value"]), source["unit"])
     return result
+
+
+def _other_unit(asset: Asset, purpose: str, value: float | None, unit: str | None) -> str | None:
+    """The unit of the room's sensor, where the limit's own can't be compared with it."""
+    limit = asset.limits.get(purpose)
+    if limit is None or limit == NOT_APPLICABLE or not unit:
+        return None
+    return unit if standing(purpose, limit, value, unit) == OTHER_UNIT else None
 
 
 def _limits(
