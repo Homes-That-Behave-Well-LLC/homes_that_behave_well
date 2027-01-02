@@ -71,7 +71,21 @@ import { mergeDirty, mergeEligible, mergeProblem, toggleSelection, unmergeReady 
 import { nextActive, normalize } from "./combobox.js";
 import { changedDraft, levelsDirty, levelsPayload } from "./security-levels.js";
 import { pinReady } from "./assist-pin.js";
-import { ASSET_CARDS, NEW_ASSET, assetChanges, assetDirty, assetPath, assetReady, assetsKey, draftWithout, filterAssets, newAssetChanges, offeredDetails, shownValue } from "./assets.js";
+import {
+  ASSET_CARDS,
+  assetChanges,
+  assetDirty,
+  assetPath,
+  assetReady,
+  assetsKey,
+  draftWithout,
+  filterAssets,
+  NEW_ASSET,
+  newAssetChanges,
+  offeredDetails,
+  shownValue,
+  suggestionDraft,
+} from "./assets.js";
 import { playlistChanges, playlistDirty } from "./my-playlist.js";
 import { SUGGESTED_RELIABILITY, trackerChanges } from "./tracker-evidence.js";
 import { conciergeDirty, conciergePayload, conciergeText } from "./concierge.js";
@@ -471,6 +485,16 @@ ${ENTITY_ICON_STYLE}
 .asset-caretakers { border: 0; margin: 12px 0; padding: 0; min-width: 0; }
 .asset-caretakers legend { padding: 0; }
 @media (min-width: 601px) { .asset-field label { flex-basis: 140px; } }
+.limit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 6px 0; border-top: 1px solid var(--divider-color); font-size: 14px; }
+.limit-row:first-child { border-top: 0; }
+.limit-name { flex: 1 1 180px; font-weight: 500; }
+.limit-boxes { display: inline-flex; align-items: center; gap: 6px; }
+.limit-boxes input { width: 84px; min-height: 40px; box-sizing: border-box; padding: 0 8px; border: 1px solid var(--divider-color); border-radius: 4px; background: var(--card-background-color); color: var(--primary-text-color); font: inherit; }
+.limit-boxes input:disabled { opacity: 0.5; }
+.limit-now:empty { display: none; }
+@media (min-width: 601px) { .limit-now, .limit-now:empty { display: block; flex: 0 0 112px; } }
+.limit-unit { min-width: 52px; color: var(--secondary-text-color); }
+.limit-na { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
 .asset-find { margin: 0 0 16px; }
 .group-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 section.vocabulary { max-width: 720px; }
@@ -2802,6 +2826,8 @@ class HtbwPanel extends HTMLElement {
       const id = target.dataset.assetCaretaker;
       const others = shownValue(this._currentAsset(), this._assetState()?.draft, "caretakers").filter((p) => p !== id);
       this._draftAsset({ caretakers: target.checked ? [...others, id] : others });
+    } else if (target.matches("[data-asset-check]")) {
+      this._draftAsset({ [target.dataset.assetCheck]: target.checked });
     } else {
       this._draftAsset({ [target.dataset.assetField]: target.value });
     }
@@ -2830,6 +2856,11 @@ class HtbwPanel extends HTMLElement {
         this._render();
         this._focusQuietly('[data-combo-input="asset:device"]', "#main-heading");
         break;
+      case "asset-clear-tracker":
+        this._draftAsset({ tracker_id: "" });
+        this._render();
+        this._focusQuietly('[data-combo-input="asset:tracker"]', "#main-heading");
+        break;
       case "asset-fill":
         this._draftAsset(offeredDetails(this._currentAsset(), this._assetState()?.draft));
         this._render();
@@ -2839,9 +2870,9 @@ class HtbwPanel extends HTMLElement {
         this._researchAsset();
         break;
       case "asset-use": {
-        const { field, value } = this._research?.found?.[Number(action.dataset.index)] ?? {};
-        if (field) {
-          this._draftAsset({ [field]: value });
+        const suggestion = this._research?.found?.[Number(action.dataset.index)];
+        if (suggestion) {
+          this._draftAsset(suggestionDraft(suggestion));
           this._render();
           this._focusQuietly(`[data-asset-used="${action.dataset.index}"]`, "#main-heading");
         }
@@ -3536,11 +3567,12 @@ class HtbwPanel extends HTMLElement {
     const target = event.target instanceof Element ? event.target : null;
     const option = target ? target.closest("[data-combo-option]") : null;
     if (option) {
-      if (option.dataset.comboOption === "asset:device") {
+      const own = { "asset:device": "device_id", "asset:tracker": "tracker_id" }[option.dataset.comboOption];
+      if (own) {
         if (!this._assetState()?.pending) {
-          this._draftAsset({ device_id: option.dataset.value });
+          this._draftAsset({ [own]: option.dataset.value });
           this._render();
-          this._focusQuietly('[data-combo-input="asset:device"]', "#main-heading");
+          this._focusQuietly(`[data-combo-input="${option.dataset.comboOption}"]`, "#main-heading");
         }
         return;
       }
@@ -3805,7 +3837,7 @@ class HtbwPanel extends HTMLElement {
     if (this._merge && !this._merge.pending && this._onMergeChange(target)) {
       return;
     }
-    if (target.matches("[data-asset-caretaker], select[data-asset-field]")) {
+    if (target.matches("[data-asset-caretaker], [data-asset-check], select[data-asset-field]")) {
       this._onAssetChange(target);
       return;
     }

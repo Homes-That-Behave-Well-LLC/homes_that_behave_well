@@ -628,15 +628,28 @@ An asset is something in your home that matters, such as a piano, a painting or 
   - *Owner* is for the Household role and anyone who can change assets. Left empty, they hear Guest's.
   - *Insurance* is shown only on the asset's page, to people who can change assets. It is never said aloud or in Assist.
 - **Serial number:** shown only to people who can change assets.
-- **Research this** asks your home's AI source for what is still empty: maker, something about the maker, model, year, materials,
-  expected life and the Guest description. Save its maker or model first. A serial number often helps to find the year.
+- **Placement** says where it stands: its room under **Place**, where in the room, whether it's near a window, which way it
+  faces, the light it gets, and whether it's kept in a case or cabinet and if that is sealed. Nothing is decided from these yet.
+- **Operating conditions** are the temperature, humidity, light and other readings it should be kept in. Give a low value, a
+  high value or both. Choose **N/A** for a reading that doesn't matter for it, and leave empty what you don't know.
+  - The **Overview** shows each range with the reading in its room now, and whether that is within, below or above it. The
+    reading comes from the sensor its room's vocabulary uses, so an asset of the entire home has none.
+  - For something in a sealed case, the page reminds you that the air inside can differ from the room's.
+  - BehavesWell doesn't warn you yet when a reading leaves its range.
+- **Research this** asks your home's AI source for what is still empty: operating conditions, maker,
+  something about the maker, model, year, materials, expected life and the Guest description. Save its maker, model or materials
+  first. A serial number often helps to find the year.
   - An AI can be wrong, so check each suggestion. Each shows the source the AI gave, if any.
   - Select **Use** for the ones you want, then **Save** on the card they filled in. Nothing else is kept.
   - It is offered to people who can change assets and whose role uses AI Conversation, when the AI source has an **AI task**
     in Home Assistant. Your AI service looks things up on the web only if that AI task is set to do so there.
 - **Looked after by** records who is responsible. It gives no permissions.
-- **Home Assistant device:** choose one only when the asset is also a device there, such as a washing machine. That device
+- **Attached device:** choose one only when the asset is also a device in Home Assistant, such as a washing machine. That device
   isn't changed.
+- **Attached tracker:** the tag on this asset, if it has one. Its **Overview** then shows **Where it is now**, and "Where is the
+  piano?" answers with the room it's in. Each asset has its own. A tracker isn't listed while it is on a person or on another
+  asset, or when nothing can tell which room it's in; see [room tracking](room-tracking.md). Anyone who may see assets can see
+  and ask where it is.
 - **Labels** are Home Assistant's own. New assets get the ones chosen in **Entire Home** > **Setup** > **Labels for new
   assets**, which starts with **Asset**. Add others, such as Art, to find assets when you set up a vocabulary.
 - **In Home Assistant**, each asset is a device of BehavesWell Core in its room. Change its name and room in BehavesWell. Use
@@ -688,8 +701,8 @@ preferred.
 - **Finding things.** It answers with the room now. If it can't tell, it says so, and then where and when it was last seen.
   "My watch" finds *Tom's Watch BLE* as long as only one of your devices fits; otherwise it asks which one.
   Your own devices are found only for you and your caretaker. Something that is on no person, such as a bag or a pet's
-  collar, uses the capability **Things with a tracker** in Entire Home. For an asset it says where it belongs, not where it is
-  now. It never says where a person is.
+  collar, uses the capability **Things with a tracker** in Entire Home. An asset with a tracker uses the capability **Assets** instead. For one without,
+  you hear where it belongs, not where it is. It never says where a person is.
 - **Calendars, mail, news, weather and lists** are the ones set up in **Entire Home** and in your own **Devices and
   services**. "My" means yours if you have one, otherwise the home's. Yours are answered only for you, once you are signed
   in or have typed your PIN, and for your caretaker.
@@ -1005,8 +1018,8 @@ The App supports **amd64** and **aarch64** systems only.
   Core 0.26.0 to a Room's vocabulary, a Personal Concierge, or where a capability belongs were not recorded, and some
   other older entries can't say what the value was before. Changes made in Home Assistant itself, including the voice
   settings on the integration's page, are not listed.
-- **Assets** has no limits or warnings, care reminders, documents, photos, checking out or pets yet, and can't take over what you
-  keep in Asset Intelligence. Keep using Asset Intelligence for those.
+- **Assets** has no warnings when a reading leaves its range, no care reminders, documents, photos, checking out or pets yet,
+  and can't take over what you keep in Asset Intelligence. Keep using Asset Intelligence for those.
 - **Review & Readiness** arrives in a later update.
 - The App is built on your device; prebuilt images are not published yet.
 - **Create area** and **Update area** are BehavesWell's own dialog, because Home Assistant offers no
@@ -1089,7 +1102,7 @@ secrets, or unredacted household identifiers.
 
 ## Privacy and security
 
-- **Research this** on an asset sends its kind, maker, model, serial number, year and materials to the AI source, and only when
+- **Research this** on an asset sends its asset type, maker, model, serial number, year and materials to the AI source, and only when
   someone selects it. The asset's name, room and descriptions are not sent.
 - The Integration sends nothing to a cloud service itself. If you choose a cloud AI service as the AI source,
   questions and Personal Concierge text go to that service. So do the answers BehavesWell gives it about your home, such

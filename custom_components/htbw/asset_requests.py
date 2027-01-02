@@ -3,8 +3,8 @@
 "Tell me about the piano" is answered with what the household wrote about it: the Owner's
 description for the Household role and for whoever may change Assets, Guest's for anybody else.
 Nothing else of its record is ever said, such as its insurance description, a serial number or why
-it matters. "Where is the piano?" is answered with where it
-belongs, unless something with a tracker is called that.
+it matters. "Where is the piano?" is answered with where its
+tracker says it is, or where it belongs without one.
 
 It is known by its own name and by what the Rooms and the home call it. Who may hear about it is
 decided as on its page, and by each Room's or the home's own choice for it, whichever asks more.
@@ -20,6 +20,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 
+from .asset_trackers import asset_tracker
 from .assets import CAPABILITY_ASSETS, Asset, assets
 from .assist_requests import (
     MAX_VALUES,
@@ -29,12 +30,15 @@ from .assist_requests import (
     Reply,
     Result,
     allowed,
+    async_where,
+    native_name,
+    readable,
     refused,
     room_of,
     rooms,
     signed_in,
 )
-from .assist_words import plain, sentence, stems, the, words_of
+from .assist_words import plain, sentence, short_names, stems, the, words_of
 from .commissioning import household_records, load_holder
 from .const import DOMAIN
 from .function_permissions import OPERATION_CONTROL, OPERATION_VIEW
@@ -43,6 +47,7 @@ from .household_roles import HOUSEHOLD_ROLE
 from .models import HTBWConfigEntry
 from .person_setup import household_content, people_setup
 from .security_levels import OWNER_HOME, OWNER_PLACE, own_resource
+from .tracker_evidence import current_room
 
 _ABOUT = re.compile(
     r"^(?:(?:tell|teach) (?:me|us)(?: something| more| a bit| a little)? about"
@@ -73,6 +78,9 @@ def _known(hass: HomeAssistant, entry: HTBWConfigEntry) -> list[_Known]:
     for asset in assets(content).values():
         device = registry.async_get_device_by_identifier((DOMAIN, asset.asset_id), entry.entry_id)
         found.append(_Known(asset, device.id if device is not None else None))
+        # "Where are the keys?" can use what its tracker is called too.
+        if (tracker := asset_tracker(hass, asset)) is not None:
+            found[-1].names |= short_names(native_name(hass, tracker))
     by_device = {k.device_id: k for k in found if k.device_id is not None}
 
     def _name(owner: str, device_ids: Iterable[str], names: Iterable[str]) -> None:
@@ -190,8 +198,13 @@ def about_asset(
     return Reply(Result.ANSWERED, f"Nothing is written about {asset.name} yet{where}.")
 
 
-def where_asset(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, what: str) -> Reply:
-    """Where it belongs, which isn't a claim that it is there now."""
+async def async_where_asset(
+    hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, what: str
+) -> Reply:
+    """Where its tracker says it is, and where it belongs when that is somewhere else.
+
+    Without a tracker, only where it belongs, which isn't a claim that it is there now.
+    """
     try:
         hits = _find(hass, entry, asker, what, part=False)
     except ValueError:
@@ -201,11 +214,17 @@ def where_asset(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, what:
     found = _permitted(hass, entry, asker, hits)
     if isinstance(found, Reply):
         return found
-    said = [
-        f"{k.asset.name} {_belongs(hass, k.asset) or 'has no room of its own'}"
-        for k in found[:MAX_VALUES]
-    ]
-    return Reply(Result.ANSWERED, sentence(". ".join(said)) + ".")
+    said = []
+    for known in found[:MAX_VALUES]:
+        asset, belongs = known.asset, _belongs(hass, known.asset)
+        tracker = asset_tracker(hass, asset)
+        if tracker is None or not readable(asker, tracker.entity_id):
+            said.append(f"{sentence(asset.name)} {belongs or 'has no room of its own'}.")
+            continue
+        said.append(await async_where(hass, sentence(the(asset.name)), tracker))
+        if belongs is not None and current_room(hass, tracker) != asset.area_id:
+            said.append(f"It {belongs}.")
+    return Reply(Result.ANSWERED, " ".join(said))
 
 
 async def async_asset_by_words(

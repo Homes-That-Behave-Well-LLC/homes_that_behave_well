@@ -190,6 +190,14 @@ They are not collapsed.
 - Somebody who asks about an Asset must hear the Owner's description if they have the Household role or may change Assets, or
   Guest's otherwise and while the Owner's is empty, and no other detail of its record (DL-323). Where it belongs must not be said as where it is now.
 - Being an Asset's caretaker must give no permission.
+- An Asset must have at most one Attached Tracker, and a tracker must be on at most one Asset and never on one while it is on a
+  Person. Where it says the Asset is must be read live and never be saved (DL-327).
+- Where an Asset's tracker says it is must be told only to those who may see Assets, and apart from the Place it belongs in
+  (DL-327).
+- The range an Asset should be kept in must be declared by a person for each reading, with its unit, or be said not to apply.
+  An undeclared one must never be filled in or judged (DL-326).
+- A declared range must be compared only with the source the Asset's own Area uses for that reading. A missing reading must be
+  shown as missing, never as within its range (DL-326).
 - What an AI suggests about an Asset must never be saved unless a person who may change Assets uses and saves it, and must be
   shown with the source the AI gave or the statement that it gave none (DL-324).
 - Only an Asset's kind, maker, model, serial number, year and materials may be sent for research, and only when somebody asks

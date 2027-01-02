@@ -37,6 +37,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import label_registry as lr
 
+from .asset_limits import limit_text
 from .assets import asset_caretakers, assets
 from .authorization import linked_name
 from .concierge_profiles import KEY_GUEST, NO_PROFILE, person_key, person_of, profiles
@@ -494,6 +495,9 @@ def _asset(
         )
     result += _mapped("asset_matters", *((a.matters or {}) if a else {} for a in (old, new)))
     result += _mapped("asset_detail", old.details if old else {}, new.details)
+    result += _mapped("asset_placement", old.placement if old else {}, new.placement)
+    limits = [{k: limit_text(v) for k, v in (a.limits if a else {}).items()} for a in (old, new)]
+    result += _mapped("asset_limit", *limits)
     result += _mapped("asset_description", old.descriptions if old else {}, new.descriptions)
     if (old.device_id if old else None) != new.device_id:
         result.append(
@@ -501,6 +505,14 @@ def _asset(
                 "asset_device",
                 label(old.device_id) if old and old.device_id else None,
                 label(new.device_id) if new.device_id else None,
+            )
+        )
+    if (old.tracker_id if old else None) != new.tracker_id:
+        result.append(
+            change(
+                "asset_tracker",
+                label(old.tracker_id) if old and old.tracker_id else None,
+                label(new.tracker_id) if new.tracker_id else None,
             )
         )
     caretakers = [

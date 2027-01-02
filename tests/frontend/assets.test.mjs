@@ -5,9 +5,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { assetChanges, assetReady, assetsKey, filterAssets, renderAssetNew, renderAssetOverview, renderAssetSetup, renderAssetsList, renderAssetsRoom } from "../../custom_components/htbw/frontend/assets.js";
+import { assetChanges, assetReady, assetsKey, filterAssets, renderAssetNew, renderAssetOverview, renderAssetSetup, renderAssetsList, renderAssetsRoom, suggestionDraft } from "../../custom_components/htbw/frontend/assets.js";
 import { activityDetails } from "../../custom_components/htbw/frontend/activity.js";
 import { renderPersonOverview } from "../../custom_components/htbw/frontend/people.js";
+import { STRINGS } from "../../custom_components/htbw/frontend/strings.js";
 import { cardDirty, cardPayload } from "../../custom_components/htbw/frontend/settings.js";
 
 class FakeRoot {
@@ -96,6 +97,7 @@ await import(new URL("../../custom_components/htbw/frontend/htbw-panel.js", impo
 
 const PIANO = "asset~1";
 const ready = (data) => ({ status: "ready", data, error: null });
+const shown = (text) => text.replaceAll("'", "&#39;");
 const count = (text, part) => text.split(part).length - 1;
 
 const list = (more = {}) => ({
@@ -122,18 +124,27 @@ const piano = (more = {}) => ({
   description: "Play it gently.",
   details: { maker: "Synthetic Pianos", serial_number: "S-1" },
   device: null,
+  tracker: null,
+  placement: {},
+  limits: [],
   matters: { level: "critical", reason: "household" },
   caretakers: [{ person_id: "person.alex", name: "Alex" }],
   called: [{ place: "Den", name: "Piano" }, { place: null, name: "Instruments" }],
   labels: [{ label_id: "asset", name: "Asset" }],
   can_change: true,
   edit: {
+    trackers: [{ tracker_id: "t1", name: "Piano tag", area: "Hall" }],
+    placement: { near_window: ["yes", "no"], faces: ["north", "south"], light: ["direct", "shaded"], sealed: ["yes", "no"] },
     types: ["instrument", "other"],
     areas: [{ area_id: "den", name: "Den" }, { area_id: "hall", name: "Hall" }],
     labels: [{ label_id: "art", name: "Art" }, { label_id: "asset", name: "Asset" }],
     levels: ["routine", "critical"],
     reasons: ["household", "safety"],
     descriptions: { guest: "Play it gently." },
+    readings: [
+      { purpose: "temperature", unit: "°F", now: 71.4, now_unit: "°F" },
+      { purpose: "humidity", unit: "%", now: null, now_unit: null },
+    ],
     people: [{ person_id: "person.alex", name: "Alex" }, { person_id: "person.sam", name: "Sam" }],
     devices: [{ device_id: "d1", name: "Player", area_id: "den", maker: "Else", model: "P1", serial_number: null }],
   },
@@ -197,7 +208,8 @@ test("an Overview says what is known, by Framework layer, and links to who and w
 test("only what differs is saved, each card its own part, and a level needs its reason", () => {
   const asset = piano();
   const draft = { name: " Piano ", area_id: "", "detail:maker": "", "detail:year": " 1920 ", "description:owner": "Mine", level: "routine", caretakers: ["person.alex"] };
-  assert.deepEqual(assetChanges(asset, draft, "about"), { area_id: null });
+  assert.deepEqual(assetChanges(asset, draft, "about"), {});
+  assert.deepEqual(assetChanges(asset, draft, "place"), { area_id: null });
   assert.deepEqual(assetChanges(asset, draft, "details"), { details: { maker: "", year: "1920" } });
   assert.deepEqual(assetChanges(asset, draft, "descriptions"), { descriptions: { owner: "Mine" } });
   assert.deepEqual(assetChanges(asset, draft, "matters"), { matters: { level: "routine", reason: "household" } });
@@ -391,7 +403,7 @@ test("research is offered only where it can be done, and only fills in the page'
   const able = (more = {}) => ready(piano({ ...more, edit: { ...piano().edit, can_research: true } }));
   assert.ok(!renderAssetSetup(ready(piano())).value.includes("asset-research"), "no AI source, no option");
   assert.match(renderAssetSetup(able()).value, /data-action="asset-research">Research this/);
-  assert.match(renderAssetSetup(able({ details: { year: "1918" } })).value, /maker or model first[\s\S]*data-action="asset-research" disabled/);
+  assert.match(renderAssetSetup(able({ details: { year: "1918" } })).value, /maker, model or materials first[\s\S]*data-action="asset-research" disabled/);
   assert.match(renderAssetSetup(able(), { edit: { draft: { "detail:year": "1" } } }).value, /data-action="asset-research" disabled/);
   assert.match(renderAssetSetup(able(), { research: { pending: true } }).value, /Researching[\s\S]*data-action="asset-research" disabled/);
   assert.match(renderAssetSetup(able(), { research: { error: "research_failed" } }).value, /role="alert"[^>]*>The AI source gave no usable answer/);
@@ -419,4 +431,93 @@ test("the maker's story is a longer text, escaped, after the maker", () => {
   const page = renderAssetSetup(ready(piano({ details: { maker: "Synthetic Pianos", maker_about: "Two <brothers>." } }))).value;
   assert.match(page, /About the maker<\/label><textarea[^>]*maxlength="2000" data-asset-field="detail:maker_about"[^>]*>Two &lt;brothers&gt;\.</);
   assert.ok(page.indexOf("detail:maker\"") < page.indexOf("detail:maker_about") && page.indexOf("detail:maker_about") < page.indexOf("detail:model"));
+});
+
+test("operating conditions: each reading's range, N/A, the room's reading, and only what differs is saved", () => {
+  const limits = [
+    { purpose: "temperature", low: 65, high: 75, unit: "°F", now: 78.2, now_unit: "°F", standing: "above" },
+    { purpose: "humidity", applies: false },
+  ];
+  const asset = piano({ limits });
+  const overview = renderAssetOverview(ready(asset)).value;
+  assert.ok(overview.includes("65 to 75 °F") && overview.includes("Now 78.2 °F. Above its range.") && !overview.includes(">Humidity<"));
+  const unknown = piano({ limits: [{ purpose: "humidity", low: 40, high: null, unit: "%", now: null, now_unit: null, standing: "unknown" }] });
+  assert.match(renderAssetOverview(ready(unknown)).value, /at least 40 %[\s\S]*No reading in its room/);
+  assert.ok(!renderAssetOverview(ready(piano())).value.includes("Operating conditions"));
+  const setup = renderAssetSetup(ready(asset)).value;
+  assert.match(setup, /data-asset-field="low:temperature" value="65"/);
+  assert.match(setup, /data-asset-field="low:humidity" value="" disabled/);
+  assert.match(setup, /data-asset-check="na:humidity" checked/);
+  assert.ok(setup.includes("Now 71.4 °F"));
+  const change = (draft) => assetChanges(asset, draft, "limits");
+  assert.deepEqual(change({ "low:temperature": "65", "na:humidity": true }), {});
+  assert.deepEqual(change({ "low:temperature": "" }), { limits: { temperature: { low: null, high: 75, unit: "°F" } } });
+  assert.deepEqual(change({ "low:temperature": "", "high:temperature": " " }), { limits: { temperature: null } });
+  assert.deepEqual(change({ "na:humidity": false, "high:humidity": "55.5" }), { limits: { humidity: { low: null, high: 55.5, unit: "%" } } });
+  assert.deepEqual(change({ "na:temperature": true }), { limits: { temperature: { applies: false } } });
+  assert.deepEqual(assetChanges(asset, { "low:temperature": "60" }, "about"), {});
+});
+
+test("a suggested range fills in both values and is named and shown with its unit", () => {
+  const found = [{ field: "limit:humidity", value: { low: 40, high: 55, unit: "%" }, source: null }];
+  assert.deepEqual(suggestionDraft(found[0]), { "low:humidity": "40", "high:humidity": "55", "na:humidity": false });
+  assert.deepEqual(suggestionDraft({ field: "detail:year", value: "1918" }), { "detail:year": "1918" });
+  const able = piano({ edit: { ...piano().edit, can_research: true } });
+  const page = (draft) => renderAssetSetup(ready(able), { edit: { draft }, research: { found } }).value;
+  assert.match(page({}), /Humidity:<\/strong> 40 to 55 %[\s\S]*data-action="asset-use"/);
+  assert.match(page(suggestionDraft(found[0])), /Filled in under Operating conditions/);
+});
+
+test("a changed range is named by its reading", () => {
+  const row = activityDetails({ kind: "saved", at: "2027-01-01T12:00:00+00:00", capabilities: [], actor: { who: "you" }, changes: [{ field: "asset_limit", item: "humidity", before: "not_applicable", after: "40 – 55 %" }] }, piano(), {}).changes[0];
+  assert.deepEqual([row.label, row.before, row.after], ["Humidity", "Doesn't apply", "40 – 55 %"]);
+});
+
+test("Placement: its room and how it stands there, and a sealed case says the room can differ", () => {
+  const asset = piano({ placement: { near_window: "yes", faces: "south", location: "By the <bay>", sealed: "yes" }, limits: [{ purpose: "humidity", low: 40, high: 55, unit: "%", now: 50, now_unit: "%", standing: "inside" }] });
+  const setup = renderAssetSetup(ready(asset)).value;
+  const card = setup.slice(setup.indexOf('id="asset-place-title"'), setup.indexOf('id="asset-about-title"'));
+  for (const field of ["area_id", "detail:placement", "placement:location", "placement:near_window", "placement:faces", "placement:light", "placement:enclosure", "placement:sealed"]) {
+    assert.equal(count(card, `data-asset-field="${field}"`), 1, field);
+    assert.equal(count(setup, `data-asset-field="${field}"`), 1, `${field} is asked once`);
+  }
+  assert.ok(!card.includes("<bay>"));
+  const change = (draft) => assetChanges(asset, draft, "place");
+  assert.deepEqual(change({ "placement:faces": "south", "placement:light": "" }), {});
+  assert.deepEqual(change({ "placement:faces": "north", "placement:near_window": "", "detail:placement": "By the wall" }), {
+    placement: { faces: "north", near_window: "" },
+    details: { placement: "By the wall" },
+  });
+  const page = renderAssetOverview(ready(asset)).value;
+  assert.ok(page.includes("South") && page.includes(shown(STRINGS.assets.sealedNote)));
+  assert.ok(!renderAssetOverview(ready(piano({ limits: asset.limits }))).value.includes(shown(STRINGS.assets.sealedNote)));
+});
+
+test("the tracker is the last choice of the Asset card, chosen or taken off, and says where it is", async () => {
+  const { panel } = await open(`/assets/${PIANO}/setup`);
+  const setup = renderAssetSetup(ready(piano())).value;
+  assert.ok(setup.indexOf('data-combo-input="asset:device"') < setup.indexOf('data-combo-input="asset:tracker"'));
+  click(panel, { "data-combo-option": "asset:tracker", "data-value": "t1" });
+  assert.equal(panel._asset.draft.tracker_id, "t1");
+  assert.deepEqual(assetChanges(piano(), panel._asset.draft, "about"), { tracker_id: "t1" });
+  click(panel, { "data-action": "asset-clear-tracker" });
+  assert.equal(panel._asset.draft.tracker_id, "");
+  const on = (more) => piano({ tracker: { tracker_id: "t1", name: "Piano tag", missing: false, where: "room", area_id: "hall", area: "Hall", ...more } });
+  assert.deepEqual(assetChanges(on(), { tracker_id: "" }, "about"), { tracker_id: null });
+  assert.match(renderAssetOverview(ready(on())).value, /Where it is now[\s\S]*href="\/htbw\/places\/hall"[^>]*>Hall/);
+  const where = STRINGS.assets.where;
+  assert.ok(renderAssetOverview(ready(on({ where: "home", area_id: null, area: null }))).value.includes(shown(where.home)));
+  assert.ok(renderAssetOverview(ready(on({ where: "unknown", name: null }))).value.includes(shown(where.unusable)));
+  assert.ok(renderAssetSetup(ready(on({ tracker_id: "gone", name: null, missing: true }))).value.includes(shown(STRINGS.assets.trackerGone)));
+  assert.ok(renderAssetSetup(ready(on({ tracker_id: "t2", name: "Same tag" }))).value.includes("Same tag"));
+  assert.ok(!renderAssetOverview(ready(piano())).value.includes("Where it is now"));
+});
+
+test("what changed about its placement and tracker is named in words", () => {
+  const changes = [
+    { field: "asset_placement", item: "faces", before: "north", after: "south" },
+    { field: "asset_tracker", item: null, before: null, after: "Piano tag" },
+  ];
+  const rows = activityDetails({ kind: "saved", at: "2027-01-01T12:00:00+00:00", capabilities: [], actor: { who: "you" }, changes }, piano(), {}).changes;
+  assert.deepEqual(rows.map((r) => [r.label, r.after]), [["Faces", "South"], ["Attached tracker", "Piano tag"]]);
 });

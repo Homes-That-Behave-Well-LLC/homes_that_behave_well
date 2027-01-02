@@ -10,6 +10,7 @@ painting. Home Assistant may have no device for it, one, or several. It is kept 
         "name": "<formal name>", "type": "<type>", "area_id": "<area>" | null,
         "descriptions": {"guest" | "owner" | "insurance": "<text>"},
         "details": {"<one of DETAILS>": "<text>"},
+        "limits": {"<reading>": {"low", "high", "unit"} or {"applies": False}},
         "icon": "mdi:<name>" | null,
         "matters": {"level": "<level>", "reason": "<reason>"} | null,
         "device_id": "<native device>" | null,
@@ -37,6 +38,7 @@ from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass
 from typing import Any
 
+from .asset_limits import limits_valid, ordered
 from .household_roles import HOUSEHOLD_ROLE
 from .person_setup import (
     BASIS_REVOKED,
@@ -91,6 +93,26 @@ REASONS = (
     "cost_of_deferral",
 )
 GUEST, OWNER, INSURANCE = DESCRIPTIONS = ("guest", "owner", "insurance")
+# How it stands in its Place, and what it is kept in (DL-327). Where a few answers are possible,
+# they are listed; the others are texts.
+YES_NO = ("yes", "no")
+PLACEMENT: dict[str, tuple[str, ...] | None] = {
+    "near_window": YES_NO,
+    "faces": (
+        "north",
+        "northeast",
+        "east",
+        "southeast",
+        "south",
+        "southwest",
+        "west",
+        "northwest",
+    ),
+    "light": ("direct", "bright", "shaded"),
+    "location": None,
+    "enclosure": None,
+    "sealed": YES_NO,
+}
 # Only for whoever may change the Asset.
 PRIVATE_DETAILS = frozenset({"serial_number"})
 # Told as a text rather than a word or two (DL-325).
@@ -114,12 +136,17 @@ _FIELDS = {
     "area_id",
     "descriptions",
     "details",
+    "placement",
+    "limits",
     "device_id",
+    "tracker_id",
     "icon",
     "matters",
     "created",
     "changed",
 }
+# Added since the first Assets: an older record has none.
+_LATER = {"limits", "placement", "tracker_id"}
 _CHANGES = (_FIELDS - {"created", "changed"}) | {"caretakers"}
 
 ERR_INVALID = "invalid_asset"
@@ -128,6 +155,7 @@ ERR_NAME_LONG = "asset_name_too_long"
 ERR_NAME_TAKEN = "asset_name_taken"
 ERR_TOO_LONG = "asset_text_too_long"
 ERR_NO_ASSET = "no_such_asset"
+ERR_LIMIT_ORDER = "asset_limit_order"
 
 
 class AssetError(Exception):
@@ -149,7 +177,10 @@ class Asset:
     area_id: str | None
     descriptions: Mapping[str, str]
     details: Mapping[str, str]
+    placement: Mapping[str, str]
+    limits: Mapping[str, Mapping[str, Any]]
     device_id: str | None
+    tracker_id: str | None
     icon: str | None
     matters: Mapping[str, str] | None
 
@@ -198,6 +229,12 @@ def _matters(raw: Any) -> bool:
     )
 
 
+def _placement(raw: Any) -> bool:
+    return _texts(raw, PLACEMENT) and all(
+        (choices := PLACEMENT[key]) is None or value in choices for key, value in raw.items()
+    )
+
+
 def assets(content: Mapping[str, Any]) -> dict[str, Asset]:
     """Every Asset by identifier; ``ValueError`` if malformed (fail closed)."""
     stored = content.get(SECTION_ASSETS, {})
@@ -210,14 +247,17 @@ def assets(content: Mapping[str, Any]) -> dict[str, Asset]:
             or not asset_id.startswith(ASSET_ID_PREFIX)
             or asset_id == ASSET_ID_PREFIX
             or not isinstance(raw, dict)
-            or set(raw) != _FIELDS
+            or set(raw) | _LATER != _FIELDS
+            or not limits_valid(raw.get("limits", {}))
             or not isinstance(raw["name"], str)
             or not raw["name"]
             or raw["type"] not in TYPES
             or not _optional(raw["area_id"])
             or not _optional(raw["device_id"])
+            or not _optional(raw.get("tracker_id"))
             or not _texts(raw["descriptions"])
             or not _texts(raw["details"], DETAILS)
+            or not _placement(raw.get("placement", {}))
             or not _icon(raw["icon"])
             or not _matters(raw["matters"])
             or not _evidence(raw["created"])
@@ -231,7 +271,10 @@ def assets(content: Mapping[str, Any]) -> dict[str, Asset]:
             raw["area_id"],
             _descriptions(raw["descriptions"]),
             dict(raw["details"]),
+            dict(raw.get("placement", {})),
+            dict(raw.get("limits", {})),
             raw["device_id"],
+            raw.get("tracker_id"),
             raw["icon"],
             dict(raw["matters"]) if raw["matters"] else None,
         )
@@ -266,6 +309,19 @@ def _merged(
         raise AssetError(ERR_INVALID)
     result = {**held, **{key: _tidy(value, limit(key)) for key, value in changes.items()}}
     return {key: value for key, value in result.items() if value}
+
+
+def _limits(held: Mapping[str, Any], changes: Any) -> dict[str, Any]:
+    """Each named limit replaced, or removed when it is None; the others stay."""
+    if not isinstance(changes, Mapping):
+        raise AssetError(ERR_INVALID)
+    result = {**held, **changes}
+    result = {purpose: limit for purpose, limit in result.items() if limit is not None}
+    if not limits_valid(result):
+        raise AssetError(ERR_INVALID)
+    if not all(ordered(limit) for limit in result.values()):
+        raise AssetError(ERR_LIMIT_ORDER)
+    return result
 
 
 def _named(content: Mapping[str, Any], raw: Any, asset_id: str) -> str:
@@ -340,10 +396,11 @@ def apply_asset(
     people: Collection[str],
     actor: str,
     at: str,
+    trackers: Collection[str] = (),
 ) -> str:
     """Add an Asset (``asset_id`` None) or change what ``changes`` names; returns its identifier.
 
-    ``areas``, ``devices`` and ``people`` are the ones Home Assistant has now. Raises
+    ``areas``, ``devices``, ``people`` and ``trackers`` are the ones it may have now. Raises
     ``AssetError``; the caller discards the content then.
     """
     if not changes or not set(changes) <= _CHANGES:
@@ -358,7 +415,10 @@ def apply_asset(
             "area_id": None,
             "descriptions": {},
             "details": {},
+            "placement": {},
+            "limits": {},
             "device_id": None,
+            "tracker_id": None,
             "icon": None,
             "matters": None,
             "created": {"at": at, "actor": actor},
@@ -383,8 +443,19 @@ def apply_asset(
         record["area_id"] = _reference(changes["area_id"], record["area_id"], areas)
     if "device_id" in changes:
         record["device_id"] = _reference(changes["device_id"], record["device_id"], devices)
+    if "tracker_id" in changes:
+        record["tracker_id"] = _reference(changes["tracker_id"], record.get("tracker_id"), trackers)
     if "details" in changes:
         record["details"] = _merged(record["details"], changes["details"], DETAILS, detail_max)
+    if "placement" in changes:
+        placed = _merged(
+            record.get("placement", {}), changes["placement"], PLACEMENT, lambda _: DETAIL_MAX
+        )
+        if not _placement(placed):
+            raise AssetError(ERR_INVALID)
+        record["placement"] = placed
+    if "limits" in changes:
+        record["limits"] = _limits(record.get("limits", {}), changes["limits"])
     if "descriptions" in changes:
         record["descriptions"] = _merged(
             _descriptions(record["descriptions"]),

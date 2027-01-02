@@ -33,8 +33,13 @@ function itemLabel(change, view) {
   }
   if (change.field.startsWith("asset_")) {
     const T = STRINGS.assets;
+    if (change.field === "asset_limit") {
+      return capabilityLabel(change.item, view);
+    }
     return change.field === "asset_description"
       ? T.research.description(T.descriptions[change.item] ?? plain(change.item))
+      : change.field === "asset_placement"
+        ? T.placement[change.item] ?? plain(change.item)
       : T.details[change.item] ?? T[change.item] ?? plain(change.item);
   }
   // "music" is both what a speaker is used for and a capability: the change says which.
@@ -87,6 +92,12 @@ function valueText(change, value) {
   }
   if (field === "asset_type") {
     return STRINGS.assets.types[value] ?? plain(value);
+  }
+  if (field === "asset_limit" && value === "not_applicable") {
+    return STRINGS.assets.limits.notApplicable;
+  }
+  if (field === "asset_placement") {
+    return STRINGS.assets.placementValues[value] ?? value;
   }
   if (field === "asset_matters") {
     return STRINGS.assets.levels[value] ?? STRINGS.assets.reasons[value] ?? plain(value);

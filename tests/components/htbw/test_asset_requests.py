@@ -11,7 +11,7 @@ from unittest.mock import patch
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 
-from custom_components.htbw.asset_requests import about_asset, where_asset
+from custom_components.htbw.asset_requests import about_asset, async_where_asset
 from custom_components.htbw.assist_requests import Asker, Result
 from custom_components.htbw.const import DOMAIN
 from custom_components.htbw.household_roles import active_roles
@@ -148,12 +148,12 @@ async def test_one_in_the_room_comes_first_and_an_unknown_one_is_left_to_others(
     for what in ("the", "a submarine", "the clock in the office"):
         found = about_asset(house.hass, house.entry, alex, what, part=True)
         assert found.result is Result.UNKNOWN
-    assert where_asset(house.hass, house.entry, alex, "Synthetic 01 clock").text == (
-        "Synthetic 01 clock has no room of its own."
-    )
+    where = await async_where_asset(house.hass, house.entry, alex, "Synthetic 01 clock")
+    assert where.text == "Synthetic 01 clock has no room of its own."
     with patch("custom_components.htbw.asset_requests.household_content", return_value=None):
-        for ask in (about_asset, where_asset):
-            assert ask(house.hass, house.entry, alex, "clock").result is Result.REFUSED
+        assert about_asset(house.hass, house.entry, alex, "clock").result is Result.REFUSED
+        where = await async_where_asset(house.hass, house.entry, alex, "clock")
+        assert where.result is Result.REFUSED
 
 
 async def test_the_ai_is_told_what_the_household_wrote(ai: House) -> None:  # noqa: F811

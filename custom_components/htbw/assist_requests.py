@@ -543,7 +543,7 @@ def people_names(hass: HomeAssistant) -> dict[str, str]:
     }
 
 
-def _native_name(hass: HomeAssistant, tracker: er.RegistryEntry) -> str:
+def native_name(hass: HomeAssistant, tracker: er.RegistryEntry) -> str:
     state = hass.states.get(tracker.entity_id)
     return state.name if state is not None else (tracker.name or tracker.original_name or "")
 
@@ -565,7 +565,7 @@ def _persons_things(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker) -
         for entity_id, key in own_trackers(hass, person_id).items():
             if (tracker := registry.async_get(entity_id)) is None:
                 continue
-            native = _native_name(hass, tracker)
+            native = native_name(hass, tracker)
             called = given.get(key) or native
             names = short_names(called, person) | short_names(native, person)
             whose = "Your" if own else f"{person}'s"
@@ -655,20 +655,25 @@ async def _async_last_seen(
 
 
 async def _async_where(hass: HomeAssistant, thing: _Thing) -> str:
-    room = current_room(hass, thing.tracker)
+    return await async_where(hass, thing.label, thing.tracker)
+
+
+async def async_where(hass: HomeAssistant, label: str, tracker: er.RegistryEntry) -> str:
+    """Which Room a tracker is in now, else what is known about where it was."""
+    room = current_room(hass, tracker)
     area = ar.async_get(hass).async_get_area(room) if room is not None else None
     if area is not None:
-        return f"{thing.label} is in {the(area.name)}."
-    seen = await _async_last_seen(hass, thing.tracker)
+        return f"{label} is in {the(area.name)}."
+    seen = await _async_last_seen(hass, tracker)
     history = (
         f" It was last seen in {the(seen[0])} {when_was(seen[1], dt_util.utcnow())}."
         if seen
         else ""
     )
-    state = hass.states.get(thing.tracker.entity_id)
+    state = hass.states.get(tracker.entity_id)
     if state is not None and state.state == STATE_HOME:
-        return f"{thing.label} is at home, but I can't tell which room right now.{history}"
-    return f"I can't find {thing.label[0].lower() + thing.label[1:]} right now.{history}"
+        return f"{label} is at home, but I can't tell which room right now.{history}"
+    return f"I can't find {label[0].lower() + label[1:]} right now.{history}"
 
 
 def _is_called(wanted: str, names: Iterable[str]) -> bool:
@@ -716,11 +721,16 @@ async def async_find(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, 
         if wanted in (person.casefold(), first):
             return Reply(Result.REFUSED, "I don't tell anyone where a person is.")
         if wanted.startswith((possessive(person, "").casefold(), possessive(first, ""))):
-            if not any(plain(_native_name(hass, t)) == wanted for t in shared_trackers(hass)):
+            if not any(plain(native_name(hass, t)) == wanted for t in shared_trackers(hass)):
                 return refused("A person's own devices are only for them to find.", asker)
-    shared = [
-        t for t in shared_trackers(hass) if _is_called(wanted, short_names(_native_name(hass, t)))
-    ]
+    from .asset_requests import async_where_asset  # noqa: PLC0415
+    from .asset_trackers import unattached_trackers  # noqa: PLC0415
+
+    try:
+        unattached = unattached_trackers(hass, household_content(entry) or {})
+    except ValueError:
+        return Reply(Result.REFUSED, "BehavesWell can't read its settings right now.")
+    shared = [t for t in unattached if _is_called(wanted, short_names(native_name(hass, t)))]
     if shared:
         may = partial(
             allowed,
@@ -735,15 +745,14 @@ async def async_find(hass: HomeAssistant, entry: HTBWConfigEntry, asker: Asker, 
             unsure = asker.band is not None and may(signed_in(asker))
             return refused(UNSURE if unsure else "You can't use that here.", asker)
         found = [
-            _Thing(_native_name(hass, t), frozenset(), t)
+            _Thing(native_name(hass, t), frozenset(), t)
             for t in shared
             if readable(asker, t.entity_id)
         ]
         if found:
             return Reply(Result.ANSWERED, " ".join([await _async_where(hass, t) for t in found]))
-    from .asset_requests import where_asset  # noqa: PLC0415
-
-    if (asset := where_asset(hass, entry, asker, wanted)).result is not Result.UNKNOWN:
+    asset = await async_where_asset(hass, entry, asker, wanted)
+    if asset.result is not Result.UNKNOWN:
         return asset
     if mine:
         return Reply(Result.ANSWERED, f"You don't have a tracker called {wanted}.")

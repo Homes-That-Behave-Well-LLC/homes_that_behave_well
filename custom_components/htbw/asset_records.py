@@ -28,6 +28,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from homeassistant.auth.models import User
+from homeassistant.auth.permissions.const import POLICY_READ
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
@@ -35,6 +36,8 @@ from homeassistant.helpers import floor_registry as fr
 from homeassistant.helpers import label_registry as lr
 
 from .activity import async_activity_view
+from .asset_limits import NOT_APPLICABLE, PURPOSES, default_unit, number, standing
+from .asset_trackers import free_trackers, tracker_choices, tracker_view
 from .assets import (
     ASSET_ID_PREFIX,
     CAPABILITY_ASSETS,
@@ -42,6 +45,7 @@ from .assets import (
     ERR_INVALID,
     ERR_NO_ASSET,
     LEVELS,
+    PLACEMENT,
     PRIVATE_DETAILS,
     REASONS,
     TYPES,
@@ -70,7 +74,7 @@ from .person_access import is_administrator
 from .person_lifecycle import ACTOR_BEHAVESWELL, async_commit_household, trust_content
 from .person_setup import PersonSetupError, household_content, people_setup
 from .security_levels import BAND_NONE, OWNER_HOME, required_level, split_level
-from .subjects import places_calling
+from .subjects import get_place, places_calling
 
 ERR_NOT_ALLOWED = "asset_not_allowed"
 ERR_NOT_SAVED = "not_saved"
@@ -218,6 +222,7 @@ async def async_asset_view(
         caretakers = asset_caretakers(household, asset_id)
         role = _role(hass, household, user)
         called = _called(hass, entry, household, asset_id)
+        readings = _readings(hass, entry, user, household, trust, asset.area_id)
     except ValueError:
         return None
     names = person_names(hass)
@@ -236,6 +241,9 @@ async def async_asset_view(
             "name": _device_name(device) if device else None,
             "missing": device is None,
         },
+        "tracker": tracker_view(hass, asset),
+        "placement": dict(asset.placement),
+        "limits": _limits(asset, readings),
         # It can tell what is worth most, so a Guest isn't told.
         "matters": dict(asset.matters)
         if asset.matters and (can_change or role != GUEST_ROLE)
@@ -256,8 +264,23 @@ async def async_asset_view(
                 )
             ],
             "levels": list(LEVELS),
+            "placement": {k: list(v) for k, v in PLACEMENT.items() if v is not None},
             "reasons": list(REASONS),
             "descriptions": dict(asset.descriptions),
+            "trackers": tracker_choices(hass, household, asset_id),
+            # Every reading there can be a limit for, in the unit to write it in.
+            "readings": [
+                {
+                    "purpose": purpose,
+                    "unit": (asset.limits.get(purpose) or {}).get("unit")
+                    or readings.get(purpose, (None, None))[1]
+                    or default_unit(hass, purpose),
+                    "now": None if now is None else round(now, 2),
+                    "now_unit": readings.get(purpose, (None, None))[1],
+                }
+                for purpose in PURPOSES
+                for now in (readings.get(purpose, (None, None))[0],)
+            ],
             "people": sorted(
                 ({"person_id": p, "name": n} for p, n in names.items()),
                 key=lambda p: p["name"].casefold(),
@@ -282,6 +305,69 @@ async def async_asset_view(
             hass, entry, user, f"{HISTORY_ASSET}{asset_id}", changes_assets=True
         )
     return view
+
+
+def _readings(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    user: User,
+    household: Mapping[str, Any],
+    trust: Mapping[str, Any] | None,
+    area_id: str | None,
+) -> dict[str, tuple[float | None, str | None]]:
+    """What the sources its room uses say now, of those this user may see (DL-62).
+
+    Value and unit for each; a source that says nothing has no value. Nothing is averaged and no
+    other room stands in.
+    """
+    place = get_place(hass, entry, area_id, is_admin=False) if area_id is not None else None
+    found = (place or {}).get("environment") or {"purposes": {}, "others": {}}
+    viewer = linked_person_id(hass, user)
+    result = {}
+    for purpose, detail in {**found["purposes"], **found["others"]}.items():
+        source = detail["selected"]
+        if source is None or purpose not in PURPOSES:
+            continue
+        if not user.permissions.check_entity(source["id"], POLICY_READ):
+            continue
+        if not is_administrator(user) and (
+            evaluate_function(
+                household,
+                trust,
+                {purpose: OPERATIONS},
+                resolved_person_id=viewer,
+                function=purpose,
+                operation=OPERATION_VIEW,
+            ).outcome
+            is not FunctionOutcome.ROLE_PERMITS
+        ):
+            continue
+        result[purpose] = (number(source["value"]), source["unit"])
+    return result
+
+
+def _limits(
+    asset: Asset, readings: Mapping[str, tuple[float | None, str | None]]
+) -> list[dict[str, Any]]:
+    """What it should be kept in, each with the room's reading now."""
+    shown: list[dict[str, Any]] = []
+    for purpose in PURPOSES:
+        if (limit := asset.limits.get(purpose)) is None:
+            continue
+        if limit == NOT_APPLICABLE:
+            shown.append({"purpose": purpose, **limit})
+            continue
+        value, unit = readings.get(purpose, (None, None))
+        shown.append(
+            {
+                "purpose": purpose,
+                **limit,
+                "now": None if value is None else round(value, 2),
+                "now_unit": unit,
+                "standing": standing(purpose, limit, value, unit),
+            }
+        )
+    return shown
 
 
 def _labels(hass: HomeAssistant, entry: HTBWConfigEntry, asset_id: str) -> list[dict[str, Any]]:
@@ -359,6 +445,7 @@ async def async_save_asset(
             areas={a.id for a in ar.async_get(hass).async_list_areas()},
             devices=_attachable(hass),
             people=person_names(hass),
+            trackers=free_trackers(hass, content, asset_id) if changes.get("tracker_id") else (),
             actor=user.id,
             at=at,
         )
