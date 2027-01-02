@@ -80,7 +80,7 @@ import { changedDraft, levelsDirty, levelsPayload } from "./security-levels.js";
 import { pinReady } from "./assist-pin.js";
 import { proposalDraft, proposalText } from "./asset-profile.js";
 import { custodyDraft } from "./asset-custody.js";
-import { FILE_MAX, documentDraft, fileTitle, papersWith } from "./asset-docs.js";
+import { FILE_MAX, PAPER_FORMS, documentDraft, fileTitle, papersWith } from "./asset-docs.js";
 import { dutyDraft, visitSent } from "./asset-duty.js";
 import { insuranceCsv } from "./asset-worth.js";
 import {
@@ -2921,13 +2921,13 @@ class HtbwPanel extends HTMLElement {
   }
 
   // The name of a chosen file is a start for its title, unless one was written.
-  _paperDraft(papers) {
-    this._draftAsset({ "f:visit:papers": papers.length ? papers : "" });
-    this._renderKeepingFocus();
-  }
-
-  _papers() {
-    return this._assetState()?.draft?.["f:visit:papers"] || [];
+  // The files chosen for a visit, a check-out or a check-in; ``change`` gives the new ones.
+  _changePapers(form, change) {
+    if (!this._assetState()?.pending) {
+      const papers = change(this._assetState()?.draft?.[`f:${form}:papers`] || []);
+      this._draftAsset({ [`f:${form}:papers`]: papers.length ? papers : "" });
+      this._renderKeepingFocus();
+    }
   }
 
   _onAssetFile(file) {
@@ -2939,22 +2939,24 @@ class HtbwPanel extends HTMLElement {
     this._renderKeepingFocus();
   }
 
-  // Files go to Home Assistant first; saving the document, or the visit they came with, keeps them.
+  // Files go to Home Assistant first; saving what they came with keeps them.
   async _withFile(changes) {
     const file = changes.document?.upload;
-    const papers = changes.visit?.papers || [];
-    if ([file, ...papers.map((one) => one.file)].some((one) => one?.size > FILE_MAX)) {
+    const forms = Object.keys(PAPER_FORMS).filter((form) => changes[form]);
+    const papersOf = (form) => changes[form].papers || [];
+    if ([file, ...forms.flatMap((form) => papersOf(form).map((one) => one.file))].some((one) => one?.size > FILE_MAX)) {
       throw { code: "asset_file_large" };
     }
     const result = { ...changes };
     if (file) {
       result.document = { ...changes.document, upload: await uploadFile(this._hass, file) };
     }
-    if (changes.visit) {
-      result.visit = visitSent(changes.visit);
-    }
-    for (const { file: paper, type } of papers) {
-      (result.papers ??= []).push({ upload: await uploadFile(this._hass, paper), title: fileTitle(paper.name), type });
+    for (const form of forms) {
+      const { papers: _, ...said } = changes[form];
+      result[form] = form === "visit" ? visitSent(said) : said;
+      for (const { file: paper, type } of papersOf(form)) {
+        ((result.papers ??= {})[form] ??= []).push({ upload: await uploadFile(this._hass, paper), title: fileTitle(paper.name), type });
+      }
     }
     return result;
   }
@@ -3107,9 +3109,7 @@ class HtbwPanel extends HTMLElement {
         break;
       }
       case "asset-paper-drop":
-        if (!this._assetState()?.pending) {
-          this._paperDraft(this._papers().filter((_, index) => index !== Number(action.dataset.index)));
-        }
+        this._changePapers(action.dataset.form, (papers) => papers.filter((_, index) => index !== Number(action.dataset.index)));
         break;
       case "asset-duty-ideas":
         this._suggestDuties();
@@ -4247,11 +4247,13 @@ class HtbwPanel extends HTMLElement {
       this._onAssetFile(target.files?.[0]);
       return;
     }
-    if (target.matches("[data-asset-papers], [data-asset-paper]")) {
-      if (!this._assetState()?.pending) {
-        const at = target.dataset.assetPaper;
-        this._paperDraft(at === undefined ? papersWith(this._papers(), target.files ?? []) : this._papers().map((one, index) => (index === Number(at) ? { ...one, type: target.value } : one)));
-      }
+    if (target.matches("[data-asset-papers]")) {
+      const form = target.dataset.assetPapers;
+      this._changePapers(form, (papers) => papersWith(form, papers, target.files ?? []));
+      return;
+    }
+    if (target.matches("[data-asset-paper]")) {
+      this._changePapers(target.dataset.form, (papers) => papers.map((one, index) => (index === Number(target.dataset.assetPaper) ? { ...one, type: target.value } : one)));
       return;
     }
     if (target.matches("[data-asset-caretaker], [data-asset-check], select[data-asset-field]")) {

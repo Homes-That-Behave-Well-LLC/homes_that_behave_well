@@ -20,7 +20,7 @@ const NEW_CARE = "~new";
 export const visitReady = (form) => !form || form.duty !== NEW_CARE || Boolean(form.name && !form.count === !form.unit);
 
 // What is sent of the form: one that is planned already has its own name and repeat.
-export function visitSent({ papers, duty, name, count, unit, ...visit }) {
+export function visitSent({ duty, name, count, unit, ...visit }) {
   return duty === NEW_CARE ? { ...visit, name, ...(count ? { count, unit } : {}) } : { ...visit, duty };
 }
 
@@ -94,7 +94,7 @@ export function dutySetupCard(asset, edit, off, state = null) {
   const about = which === NEW_CARE
     ? html`${text("f:visit:name", D.visit.name, 120)}${repeat("visit", D.fields)}<p class="subject-meta">${D.anotherHelp}</p>`
     : planned?.every ? html`<p class="subject-meta">${D.counts(everyText(planned.every))}</p>` : "";
-  const visit = html`<h3>${D.record}</h3><p class="subject-meta">${D.recordHelp}</p>${selectField("f:visit:duty", D.visit.duty, chosen, off)}${about}${typedField("date", "f:visit:date", D.visit.date, at("f:visit:date"), off)}${text("f:visit:by", D.visit.by)}${text("f:visit:condition", D.visit.condition)}${typedField("number", "f:visit:cost", STRINGS.assets.worth.inCurrency(D.visit.cost, asset.edit.currency), at("f:visit:cost"), off, html` min="0" step="any" inputmode="decimal"`)}${text("f:visit:notes", D.visit.notes)}${paperFields(asset, at("f:visit:papers") || [], off)}${footer(asset, edit, "visit", D.record, D.recordSave)}`;
+  const visit = html`<h3>${D.record}</h3><p class="subject-meta">${D.recordHelp}</p>${selectField("f:visit:duty", D.visit.duty, chosen, off)}${about}${typedField("date", "f:visit:date", D.visit.date, at("f:visit:date"), off)}${text("f:visit:by", D.visit.by)}${text("f:visit:condition", D.visit.condition)}${typedField("number", "f:visit:cost", STRINGS.assets.worth.inCurrency(D.visit.cost, asset.edit.currency), at("f:visit:cost"), off, html` min="0" step="any" inputmode="decimal"`)}${text("f:visit:notes", D.visit.notes)}${paperFields(asset, "visit", at("f:visit:papers") || [], off)}${footer(asset, edit, "visit", D.record, D.recordSave)}`;
   return overviewCard(
     "asset-duty-title",
     C.duty,

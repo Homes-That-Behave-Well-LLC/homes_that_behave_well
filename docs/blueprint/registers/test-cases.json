@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 2067,
-  "cited": 362,
-  "file_level_only": 1705
+  "cases": 2069,
+  "cited": 363,
+  "file_level_only": 1706
  },
  "entries": [
   {
@@ -357,6 +357,27 @@
    "owner_acceptance": "not recorded",
    "requirements": [
     "BW-REQ-2730"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_asset_documents.py::test_the_papers_of_a_check_out_and_its_return",
+   "file": "tests/components/htbw/test_asset_documents.py",
+   "runner": "pytest",
+   "behaviour": "Verifies BW-REQ-2731.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2731"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -33544,6 +33565,27 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/assets.test.mjs::the agreement comes with its check-out, and papers with its return (DL-338)",
+   "file": "tests/frontend/assets.test.mjs",
+   "runner": "node:test",
+   "behaviour": "the agreement comes with its check-out, and papers with its return (DL-338)",
+   "cites": [
+    "DL-338"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/assets.test.mjs::a check-out says who has it and that it is late, never that an asset is here (DL-336)",
    "file": "tests/frontend/assets.test.mjs",
    "runner": "node:test",
@@ -44855,8 +44897,8 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 508,
-  "UNRESOLVED": 912,
+  "REQUIREMENT": 509,
+  "UNRESOLVED": 913,
   "FEATURE-LEVEL ONLY": 647
  }
 }

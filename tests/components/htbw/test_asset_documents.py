@@ -90,7 +90,7 @@ def test_what_may_be_kept() -> None:
     many = {str(n): _document() for n in range(DOCUMENTS_MAX)}
     with pytest.raises(WorthError):
         document_saved(
-            many, {"title": "More", "link": LINK}, duties={}, stored=None, actor="a", at=AT
+            many, {"title": "More", "link": LINK}, belongs=(), stored=None, actor="a", at=AT
         )
     twice = {"a": _document(shared=True), "b": _document(type="condition", notes="Fine")}
     assert document_texts(twice) == {
@@ -278,7 +278,7 @@ async def test_papers_are_saved_with_their_visit_or_not_at_all(
             home.admin,
             piano,
             visit=visit,
-            papers=[await _paper("Invoice"), await _paper("Report", "service")],
+            papers={"visit": [await _paper("Invoice"), await _paper("Report", "service")]},
             document={"upload": await _send(http, "c.pdf", b"%PDF-other"), "title": "Manual"},
         )
     )["result"]
@@ -294,17 +294,75 @@ async def test_papers_are_saved_with_their_visit_or_not_at_all(
     fine, bad = await _paper("Fine"), await _paper("Bad", content=b"not a PDF")
     again = {"duty": duty["id"], "date": "2026-12-02"}
     for changes, code in (
-        ({"visit": again, "papers": [fine, bad]}, ERR_FILE_TYPE),
-        ({"visit": {**again, "duty": "gone"}, "papers": [await _paper("A")]}, ERR_INVALID),
-        ({"visit": again, "papers": [{**await _paper("B"), "shared": True}]}, ERR_INVALID),
-        ({"visit": again, "papers": [{"title": "No file"}]}, ERR_INVALID),
-        ({"visit": again, "papers": []}, ERR_INVALID),
-        ({"papers": [await _paper("C")]}, ERR_INVALID),
+        ({"visit": again, "papers": {"visit": [fine, bad]}}, ERR_FILE_TYPE),
+        (
+            {"visit": {**again, "duty": "gone"}, "papers": {"visit": [await _paper("A")]}},
+            ERR_INVALID,
+        ),
+        (
+            {"visit": again, "papers": {"visit": [{**await _paper("B"), "shared": True}]}},
+            ERR_INVALID,
+        ),
+        ({"visit": again, "papers": {"visit": [{"title": "No file"}]}}, ERR_INVALID),
+        ({"visit": again, "papers": {"visit": []}}, ERR_INVALID),
+        ({"visit": again, "papers": {"custody": [await _paper("C")]}}, ERR_INVALID),
+        ({"visit": again, "papers": [await _paper("D")]}, ERR_INVALID),
+        ({"papers": {"visit": [await _paper("E")]}}, ERR_INVALID),
     ):
         assert (await _save(home.admin, piano, **changes))["error"]["code"] == code, changes
     now = await _ok(home.admin, {"type": COMMAND_ASSETS_GET, "asset_id": piano})
     assert len(now["duties"][0]["done"]) == 1 and len(now["documents"]) == 3
     assert len(_files(storage)) == 3, "a visit that isn't saved leaves no file"
+
+
+async def test_the_papers_of_a_check_out_and_its_return(
+    home: Home,  # noqa: F811
+    hass_client: ClientSessionGenerator,
+    storage: Path,
+) -> None:
+    """Verifies BW-REQ-2731."""
+    http = await hass_client()
+    piano = await _piano(home.admin)
+
+    async def _paper(title: str, kind: str) -> dict[str, Any]:
+        return {"upload": await _send(http, f"{title}.pdf", PDF), "title": title, "type": kind}
+
+    async def _kept(**changes: Any) -> tuple[dict[str, Any], dict[str, Any]]:
+        answer = await _save(home.admin, piano, **changes)
+        assert answer["success"], answer
+        page = answer["result"]
+        return page, {d["title"]: (d["type"], d["visit"]) for d in page["documents"]}
+
+    out = {"holder": "Synthetic Museum", "begin": "2026-12-01"}
+    first = {"custody": [await _paper("Agreement", "agreement")]}
+    page, kept = await _kept(custody=out, papers=first)
+    (period,) = page["custody"]["periods"]
+    belongs = f"custody/{period['id']}"
+    assert kept == {"Agreement": ("agreement", belongs)}
+
+    # A paper that comes later, and those of its return, belong to the same check-out.
+    later = {"custody": [await _paper("Insurance", "insurance")]}
+    await _kept(custody={"id": period["id"], **out}, papers=later)
+    back = {"checkin": [await _paper("Condition", "condition")]}
+    page, kept = await _kept(checkin={"end": "2026-12-20"}, papers=back)
+    assert {visit for _, visit in kept.values()} == {belongs} and len(kept) == 3
+    assert not any(d["shared"] for d in page["documents"])
+
+    # Changing what is said about one keeps what it belongs to; it can't belong to what isn't there.
+    one = next(d for d in page["documents"] if d["title"] == "Agreement")
+    said = {"id": one["id"], "title": "Loan agreement", "visit": belongs}
+    _, kept = await _kept(document=said)
+    assert kept["Loan agreement"] == ("other", belongs)
+    wrong = await _save(home.admin, piano, document={**said, "visit": "custody/gone"})
+    assert wrong["error"]["code"] == ERR_INVALID
+
+    # Nothing is checked out now, so nothing can come back, and its paper isn't kept either.
+    refused = {"checkin": [await _paper("Again", "condition")]}
+    answer = await _save(home.admin, piano, checkin={"end": "2026-12-21"}, papers=refused)
+    assert answer["error"]["code"] == ERR_INVALID and len(_files(storage)) == 3
+    # A check-out that was a mistake takes no document with it.
+    _, kept = await _kept(drop_custody=period["id"])
+    assert len(kept) == 3 and {visit for _, visit in kept.values()} == {None}
 
 
 async def test_a_file_that_is_not_kept(

@@ -702,7 +702,9 @@ turn the order around. On a phone, use **Sort by**. An asset's name opens its **
 - **Check-out and check-in** records who has the asset while it's away, such as a borrower, a museum or a repair shop.
   - Write who has it and since when, then select **Check out**. The day it's due back, the reason, who insures it and its condition
     are optional.
-  - When it's back, fill in the day and select **Check in**. You can also say that it was lost, stolen or isn't coming back.
+  - Under **Add the agreement**, choose the signed agreement and papers such as an insurance certificate, and say what each one is.
+    One that comes later can be added with **Edit** on that check-out. This needs your home's Connected Storage.
+  - When it's back, fill in the day and select **Check in**. You can add a condition report or pictures there too. You can also say that it was lost, stolen or isn't coming back.
   - Only you can end it. A tracker that sees the asset at home doesn't, and neither does the day it was due back.
   - **Not checked out** means that nobody has it on a check-out. It doesn't mean that the asset is at home.
   - Everyone who can see the asset sees that it's checked out and when it's due back. Only people who can change assets see who has it.
@@ -711,8 +713,8 @@ turn the order around. On a phone, use **Sort by**. An asset's name opens its **
 - **Documents** keeps papers that belong to the asset, such as its manual, receipt, warranty, appraisal or certificate.
   - Choose a **File** of up to 25 MB, or write a **link**, and say what it is. A PDF, picture, text or office file works.
   - Files are kept on your home's [Connected Storage](#external-storage-optional). Without it, you can only add links.
-  - **Belongs to the care on** puts a paper, such as a tuner's receipt, with one time the care was done. Use it for a paper that
-    comes later; you can also add papers while you record the care.
+  - **Belongs to** puts a paper, such as a tuner's receipt or a loan agreement, with one care visit or check-out. Use it for a paper
+    that comes later; you can also add papers while you record the care or the check-out.
   - Only people who can change assets see a document, unless you select **Show it to everyone who can see this asset**.
   - Select a title to open it. Pictures and PDFs open in the browser; other files are downloaded.
   - Removing a document, or the asset, deletes the files. That needs their storage to be connected, so nothing is left behind.

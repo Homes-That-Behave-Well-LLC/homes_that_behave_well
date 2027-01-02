@@ -44,7 +44,14 @@ from types import MappingProxyType
 from typing import Any
 
 from .asset_custody import checked_in, checked_out, custody_dropped, custody_valid
-from .asset_documents import document_dropped, document_saved, documents_valid, papers_saved
+from .asset_documents import (
+    CUSTODY,
+    belongings,
+    document_dropped,
+    document_saved,
+    documents_valid,
+    papers_saved,
+)
 from .asset_duty import duties_valid, duty_dropped, duty_saved, visit_added, visit_dropped
 from .asset_limits import danger_outside, limits_valid, ordered
 from .asset_profile import basis_of, profile_valid, says_valid
@@ -431,6 +438,28 @@ def _custody(
     return held
 
 
+def _came_with(
+    form: str, changes: Mapping[str, Any], before: Mapping[str, Any], record: Mapping[str, Any]
+) -> str | None:
+    """The care visit or check-out that ``form`` of these changes recorded or changed."""
+    held, now = before.get("custody", {}), record.get("custody", {})
+    if form == "checkin":
+        ended = [
+            key
+            for key, one in now.items()
+            if one["closed"] and not (key in held and held[key]["closed"])
+        ]
+        return f"{CUSTODY}/{ended[0]}" if ended else None
+    if form == "custody" and (changed := changes["custody"].get("id")):
+        return f"{CUSTODY}/{changed}"
+    new = {
+        one
+        for one in belongings(record) - belongings(before)
+        if one.startswith(f"{CUSTODY}/") == (form == "custody")
+    }
+    return new.pop() if len(new) == 1 else None
+
+
 def _documents(
     record: Mapping[str, Any],
     changes: Mapping[str, Any],
@@ -439,25 +468,27 @@ def _documents(
     actor: str,
     at: str,
 ) -> Mapping[str, Any]:
-    """One document added, changed or taken away, or the papers of the visit just recorded."""
+    """One document added, changed or taken away, and the papers of what was just recorded.
+
+    ``before`` is the record without these changes.
+    """
     held: Mapping[str, Any] = record.get("documents", {})
     try:
         if "document" in changes:
             held = document_saved(
                 held,
                 changes["document"],
-                duties=record.get("duties", {}),
+                belongs=belongings(record),
                 stored=next(iter(stored.get("document", ())), None),
                 actor=actor,
                 at=at,
             )
-        if "papers" in changes:
+        for form, papers in changes.get("papers", {}).items():
             held = papers_saved(
                 held,
-                changes["papers"],
-                before=before,
-                duties=record.get("duties", {}),
-                stored=stored.get("papers", ()),
+                papers,
+                visit=_came_with(form, changes, before, record),
+                stored=stored.get(form, ()),
                 actor=actor,
                 at=at,
             )
@@ -548,7 +579,7 @@ def apply_asset(
 
     ``areas``, ``devices``, ``people`` and ``trackers`` are the ones it may have now, and
     ``currency`` is what amounts are written in. ``stored`` are the files that were just put
-    on Connected Storage (``asset_files.py``), those of ``document`` and of ``papers``.
+    on Connected Storage (``asset_files.py``), of ``document`` and of each form in ``papers``.
     Raises ``AssetError``; the caller discards the content then.
     """
     if not changes or not set(changes) <= _CHANGES:
@@ -612,13 +643,14 @@ def apply_asset(
         record["limits"] = _limits(record.get("limits", {}), changes["limits"])
     if not {"worth", "value", "drop_value"}.isdisjoint(changes):
         record["worth"] = _worth(record.get("worth"), changes, currency)
-    planned = record.get("duties", {})
+    before = dict(record)
     if not _DUTY_CHANGES.isdisjoint(changes):
         record["duties"] = _duties(record.get("duties", {}), changes, currency, actor, at)
-    if not _DOCUMENT_CHANGES.isdisjoint(changes):
-        record["documents"] = _documents(record, changes, stored, planned, actor, at)
     if not {"custody", *_CUSTODY_CHANGES}.isdisjoint(changes):
         record["custody"] = _custody(record.get("custody", {}), changes, actor, at)
+    # After what a document can belong to.
+    if not _DOCUMENT_CHANGES.isdisjoint(changes):
+        record["documents"] = _documents(record, changes, stored, before, actor, at)
     # After the rest: it depends on where the Asset stands and what is known about it.
     if "profile" in changes:
         record["profile"] = _profile(record, changes["profile"], actor, at)

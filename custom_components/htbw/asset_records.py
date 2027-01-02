@@ -39,7 +39,7 @@ from homeassistant.util import dt as dt_util
 from .activity import async_activity_view
 from .asset_care import care_view
 from .asset_custody import custody_view
-from .asset_documents import PAPERS_MAX, documents_seen, documents_view
+from .asset_documents import PAPERS_MAX, belongings, documents_seen, documents_view
 from .asset_duty import Condition, duties_view
 from .asset_duty import standing as standing_duties
 from .asset_files import async_delete_files, async_keep_file, storage_root
@@ -340,7 +340,10 @@ async def async_asset_view(
         "duties": duties_view(asset.duties, dt_util.now().date(), full=can_change),
         "custody": custody_view(asset.custody, dt_util.now().date(), full=can_change),
         "documents": documents_view(
-            asset.documents, asset.duties, root=storage_root(entry), full=can_change
+            asset.documents,
+            belongings({"duties": asset.duties, "custody": asset.custody}),
+            root=storage_root(entry),
+            full=can_change,
         ),
         "water": _water(hass, entry, asset_id),
         # It can tell what is worth most, so a Guest isn't told.
@@ -641,13 +644,7 @@ async def _async_files(
     papers = changes.get("papers")
     if upload is None and dropped is None and papers is None:
         return {}
-    # Papers only come with the visit they belong to (DL-337).
-    if papers is not None and (
-        "visit" not in changes
-        or not isinstance(papers, list)
-        or not 0 < len(papers) <= PAPERS_MAX
-        or not all(isinstance(one, Mapping) and one.get("upload") for one in papers)
-    ):
+    if papers is not None and not _papers_fit(papers, changes):
         raise AssetError(ERR_INVALID)
     content = household_content(entry)
     if content is None:
@@ -666,9 +663,29 @@ async def _async_files(
         sent["document"] = [upload]
         changes["document"] = _without_upload(document)
     if papers is not None:
-        sent["papers"] = [one["upload"] for one in papers]
-        changes["papers"] = [_without_upload(one) for one in papers]
+        sent |= {form: [one["upload"] for one in files] for form, files in papers.items()}
+        changes["papers"] = {
+            form: [_without_upload(one) for one in files] for form, files in papers.items()
+        }
     return await _async_keep(hass, entry, asset.asset_id, sent)
+
+
+def _papers_fit(papers: Any, changes: Mapping[str, Any]) -> bool:
+    """Files by the form they came with: a care visit, a check-out or a check-in (DL-337, DL-338).
+
+    They only come with what they belong to, which is saved with them.
+    """
+    return (
+        isinstance(papers, dict)
+        and bool(papers)
+        and set(papers) <= {"visit", "custody", "checkin"} & set(changes)
+        and all(
+            isinstance(files, list)
+            and 0 < len(files) <= PAPERS_MAX
+            and all(isinstance(one, Mapping) and one.get("upload") for one in files)
+            for files in papers.values()
+        )
+    )
 
 
 def _without_upload(said: Any) -> dict[str, Any]:

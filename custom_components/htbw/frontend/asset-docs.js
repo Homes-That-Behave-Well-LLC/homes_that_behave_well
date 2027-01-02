@@ -47,33 +47,40 @@ function openLink(one, off = "") {
 const about = (one) => [P.types[one.type], one.date ? dayText(one.date) : "", one.file ? sizeText(one.file.size) : P.isLink].filter(Boolean).join(" · ");
 const away = (one) => (one.available ? "" : html`<p class="subject-meta">${P.away}</p>`);
 
-// The care visits a document can belong to, the newest first.
+// The care visits and check-outs a document can belong to, the newest first.
 function visits(asset) {
-  return asset.duties
-    .flatMap((duty) => duty.done.map((one) => ({ id: `${duty.id}/${one.id}`, name: STRINGS.assets.duties.on(duty.name, dayText(one.date)), date: one.date })))
+  const care = asset.duties.flatMap((duty) => duty.done.map((one) => ({ id: `${duty.id}/${one.id}`, name: STRINGS.assets.duties.on(duty.name, dayText(one.date)), date: one.date })));
+  const out = (asset.custody.periods ?? []).map((one) => ({ id: custodyPaper(one.id), name: P.checkedOut(one.holder, dayText(one.begin)), date: one.begin }));
+  return [...care, ...out]
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
+// What a paper of a check-out belongs to, as asset_documents.py keeps it.
+export const custodyPaper = (id) => `custody/${id}`;
+
+// The forms that files can come with, and what each file starts as.
+export const PAPER_FORMS = Object.freeze({ visit: "receipt", custody: "agreement", checkin: "condition" });
 const PAPERS_MAX = 10; // as in asset_documents.py
 
 export const fileTitle = (name) => name.replace(/\.[^.]*$/, "").slice(0, 120) || name.slice(0, 120);
 
-// The files chosen so far with these added, each as a receipt until another kind is chosen.
-export function papersWith(papers, files) {
-  return [...papers, ...[...files].map((file) => ({ file, type: "receipt" }))].slice(0, PAPERS_MAX);
+// The files chosen so far with these added.
+export function papersWith(form, papers, files) {
+  return [...papers, ...[...files].map((file) => ({ file, type: PAPER_FORMS[form] }))].slice(0, PAPERS_MAX);
 }
 
-// The files that come with a visit that is being recorded (DL-337).
-export function paperFields(asset, papers, off) {
-  const id = domId("f:visit:papers");
+// The files that come with a visit, a check-out or a check-in that is being recorded (DL-337, DL-338).
+export function paperFields(asset, form, papers, off) {
+  const words = P.paperForms[form];
+  const id = domId(`f:${form}:papers`);
   if (!asset.edit.storage) {
-    return html`<p class="subject-meta">${P.papersNoStorage}</p>`;
+    return html`<p class="subject-meta">${words.noStorage}</p>`;
   }
   const rows = papers.map(
-    ({ file, type }, index) => html`<li class="document-head"><span>${P.chosen(file.name, sizeText(file.size))}</span> <select class="care-select" data-asset-paper="${index}" id="${id}-${index}" aria-label="${P.paperType(file.name)}"${off}>${Object.entries(P.types).map(([key, name]) => option(key, name, type))}</select> <button type="button" class="button plain" data-action="asset-paper-drop" data-index="${index}" aria-label="${P.dropLabel(file.name)}"${off}>${STRINGS.assets.drop}</button></li>`,
+    ({ file, type }, index) => html`<li class="document-head"><span>${P.chosen(file.name, sizeText(file.size))}</span> <select class="care-select" data-asset-paper="${index}" data-form="${form}" id="${id}-${index}" aria-label="${P.paperType(file.name)}"${off}>${Object.entries(P.types).map(([key, name]) => option(key, name, type))}</select> <button type="button" class="button plain" data-action="asset-paper-drop" data-form="${form}" data-index="${index}" aria-label="${P.dropLabel(file.name)}"${off}>${STRINGS.assets.drop}</button></li>`,
   );
-  const choose = papers.length < PAPERS_MAX ? html`<div class="field-row asset-field"><label for="${id}">${P.papersAdd}</label><input type="file" multiple id="${id}" accept="${ACCEPT}" data-asset-papers aria-describedby="${id}-help"${off}></div>` : "";
-  return html`${choose}<p class="subject-meta" id="${id}-help">${P.papersHelp}</p>${papers.length ? html`<ul class="references plain">${rows}</ul>` : ""}`;
+  const choose = papers.length < PAPERS_MAX ? html`<div class="field-row asset-field"><label for="${id}">${words.add}</label><input type="file" multiple id="${id}" accept="${ACCEPT}" data-asset-papers="${form}" aria-describedby="${id}-help"${off}></div>` : "";
+  return html`${choose}<p class="subject-meta" id="${id}-help">${words.help}</p>${papers.length ? html`<ul class="references plain">${rows}</ul>` : ""}`;
 }
 
 // The papers of one care visit, by title.

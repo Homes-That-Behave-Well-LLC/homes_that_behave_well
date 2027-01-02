@@ -9,10 +9,12 @@ Part of the Asset's record in ``htbw.household``; a file itself is on Connected 
         "title": "<text>", "type": "<one of TYPES>", "date": "<date>" | null, "notes": "<text>",
         "link": "<web address>" | null,
         "file": {"name", "media", "size", "root"} | null,
-        "visit": "<duty>/<visit>" | null, "shared": false, "added": {"at", "actor"}}}}
+        "visit": "<what it belongs to>" | null, "shared": false, "added": {"at", "actor"}}}}
 
 - **Either a file or a link**, never both. ``root`` is the storage it was put on, so a file is never
   said to be there, or to be deleted, while another storage is connected (DL-45).
+- **What it belongs to** is a care visit ("<duty>/<visit>") or a check-out ("custody/<period>"), or
+  nothing (DL-337, DL-338).
 - **Private until it is shared.** Whoever may change Assets sees every document; anybody else who
   may see the Asset sees those that were shared.
 - **What a file is** comes from the short list here, never from what the sender claims.
@@ -23,7 +25,7 @@ This module is pure.
 from __future__ import annotations
 
 import uuid
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import PurePath
 from typing import Any
@@ -38,6 +40,7 @@ TYPES = (
     "appraisal",
     "certificate",
     "insurance",
+    "agreement",
     "condition",
     "service",
     "photo",
@@ -45,8 +48,10 @@ TYPES = (
 )
 TITLE_MAX = 120
 DOCUMENTS_MAX = 200
-# How many files can come with one visit at once.
+# How many files can come with one visit, check-out or check-in at once.
 PAPERS_MAX = 10
+# No duty has this identifier: theirs are made by uuid4.
+CUSTODY = "custody"
 SIZE_MAX = 25 * 1024 * 1024
 _OFFICE = "application/vnd.openxmlformats-officedocument."
 _OPEN = "application/vnd.oasis.opendocument."
@@ -146,15 +151,18 @@ def _link(raw: Any) -> str:
     return value
 
 
-def _visits(duties: Mapping[str, Any]) -> set[str]:
-    return {f"{key}/{visit}" for key, one in duties.items() for visit in one["done"]}
+def belongings(record: Mapping[str, Any]) -> set[str]:
+    """What a document of this Asset can belong to: each care visit, and each check-out."""
+    return {
+        f"{key}/{visit}" for key, one in record.get("duties", {}).items() for visit in one["done"]
+    } | {f"{CUSTODY}/{key}" for key in record.get("custody", {})}
 
 
 def document_saved(
     documents: Mapping[str, Any],
     raw: Any,
     *,
-    duties: Mapping[str, Any],
+    belongs: Collection[str],
     stored: Mapping[str, Any] | None,
     actor: str,
     at: str,
@@ -162,7 +170,8 @@ def document_saved(
     """One document added, or what is said about the one with that ``id`` changed.
 
     ``stored`` is ``{"id", "file"}`` of a file that was just put on Connected Storage. What an
-    existing document holds is never replaced: another file is another document.
+    existing document holds is never replaced: another file is another document. ``belongs`` is
+    what it can belong to.
     """
     if not isinstance(raw, Mapping) or not set(raw) <= _ASKED:
         raise WorthError(INVALID)
@@ -181,7 +190,7 @@ def document_saved(
         not title
         or kind not in TYPES
         or not isinstance(shared, bool)
-        or (visit is not None and visit not in _visits(duties))
+        or (visit is not None and visit not in belongs)
     ):
         raise WorthError(INVALID)
     file = held["file"] if held else stored["file"] if stored else None
@@ -208,25 +217,19 @@ def papers_saved(
     documents: Mapping[str, Any],
     papers: Sequence[Mapping[str, Any]],
     *,
-    before: Mapping[str, Any],
-    duties: Mapping[str, Any],
+    visit: str | None,
     stored: Sequence[Mapping[str, Any]],
     actor: str,
     at: str,
 ) -> Mapping[str, Any]:
-    """The files that came with the visit that was just recorded, each as its document (DL-337).
-
-    ``before`` are the duties without that visit, which is how it is found.
-    """
-    visits = _visits(duties) - _visits(before)
-    if len(visits) != 1 or len(papers) != len(stored):
+    """The files that came with ``visit``, a care visit or a check-out, each as its document."""
+    if visit is None or len(papers) != len(stored):
         raise WorthError(INVALID)
-    (visit,) = visits
     for paper, file in zip(papers, stored, strict=True):
         if not set(paper) <= {"title", "type"}:
             raise WorthError(INVALID)
         documents = document_saved(
-            documents, {**paper, "visit": visit}, duties=duties, stored=file, actor=actor, at=at
+            documents, {**paper, "visit": visit}, belongs={visit}, stored=file, actor=actor, at=at
         )
     return documents
 
@@ -244,10 +247,9 @@ def documents_seen(documents: Mapping[str, Any], *, full: bool) -> dict[str, Any
 
 
 def documents_view(
-    documents: Mapping[str, Any], duties: Mapping[str, Any], *, root: str | None, full: bool
+    documents: Mapping[str, Any], belongs: Collection[str], *, root: str | None, full: bool
 ) -> list[dict[str, Any]]:
     """What its page shows, the newest first. ``root`` is the storage that is connected now."""
-    visits = _visits(duties)
     shown = []
     for key, one in documents_seen(documents, full=full).items():
         file = one["file"]
@@ -264,7 +266,7 @@ def documents_view(
             row |= {
                 "notes": one["notes"],
                 "shared": one["shared"],
-                "visit": one["visit"] if one["visit"] in visits else None,
+                "visit": one["visit"] if one["visit"] in belongs else None,
             }
         shown.append(row)
     return sorted(

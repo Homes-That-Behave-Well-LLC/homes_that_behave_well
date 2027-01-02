@@ -975,16 +975,16 @@ test("a visit plans care that wasn't planned yet, and brings its papers (DL-337)
   field("count", "6");
   assert.match(page(), /data-action="asset-save" data-card="visit"[^>]*disabled/, "how often needs both");
   field("unit", "months");
-  choose(panel, { tag: "input", "data-asset-papers": "" }, { files: [new File(["%PDF-"], "Invoice.pdf"), new File(["%PDF-"], "Extra.pdf")] });
-  choose(panel, { tag: "input", "data-asset-papers": "" }, { files: [new File(["%PDF-"], "Report.pdf")] });
-  click(panel, { "data-action": "asset-paper-drop", "data-index": "1" });
-  choose(panel, { tag: "select", "data-asset-paper": "1" }, { value: "service" });
+  choose(panel, { tag: "input", "data-asset-papers": "visit" }, { files: [new File(["%PDF-"], "Invoice.pdf"), new File(["%PDF-"], "Extra.pdf")] });
+  choose(panel, { tag: "input", "data-asset-papers": "visit" }, { files: [new File(["%PDF-"], "Report.pdf")] });
+  click(panel, { "data-action": "asset-paper-drop", "data-form": "visit", "data-index": "1" });
+  choose(panel, { tag: "select", "data-asset-paper": "1", "data-form": "visit" }, { value: "service" });
   assert.ok(page().includes("Invoice.pdf") && page().includes("Report.pdf") && !page().includes("Extra.pdf"));
   assert.equal(await panel._saveAssetCards("visit"), true);
   assert.deepEqual(sent, ["Invoice.pdf", "Report.pdf"]);
   assert.deepEqual(saves()[0], {
     visit: { name: "Cleaning", count: "6", unit: "months", date: "2026-12-20" },
-    papers: [{ upload: "f1", title: "Invoice", type: "receipt" }, { upload: "f2", title: "Report", type: "service" }],
+    papers: { visit: [{ upload: "f1", title: "Invoice", type: "receipt" }, { upload: "f2", title: "Report", type: "service" }] },
   });
   // A choice that was changed back sends only what belongs to it.
   field("duty", "~new");
@@ -993,7 +993,7 @@ test("a visit plans care that wasn't planned yet, and brings its papers (DL-337)
   field("date", "2026-12-21");
   assert.equal(await panel._saveAssetCards("visit"), true);
   assert.deepEqual(saves()[1], { visit: { duty: "t1", date: "2026-12-21" } });
-  choose(panel, { tag: "input", "data-asset-papers": "" }, { files: [{ name: "big.pdf", size: 26 * 1024 * 1024 }] });
+  choose(panel, { tag: "input", "data-asset-papers": "visit" }, { files: [{ name: "big.pdf", size: 26 * 1024 * 1024 }] });
   field("duty", "t1");
   field("date", "2026-12-21");
   assert.equal(await panel._saveAssetCards("visit"), false);
@@ -1037,6 +1037,34 @@ test("a document is changed, opened and removed; a link needs no file", async ()
 const LOAN = { id: "c1", holder: "A Museum <b>", begin: "2026-12-01", expected: "2026-12-20", purpose: "Exhibition", closed: null };
 const BACK = { id: "c0", holder: "A Workshop", begin: "2025-01-01", expected: null, closed: { end: "2025-02-01", outcome: "returned", condition: "Cleaned" } };
 const LATE = { since: "2026-12-01", expected: "2026-12-20", late: true };
+
+test("the agreement comes with its check-out, and papers with its return (DL-338)", async () => {
+  const PAPER = { ...MANUAL, id: "a1", title: "Loan agreement", type: "agreement", visit: "custody/c1" };
+  const out = piano({ custody: { away: LATE, periods: [LOAN] }, documents: [PAPER] });
+  const { panel, calls, page } = await open(`/assets/${PIANO}/setup`, { "htbw/assets/get": piano(), "htbw/assets/save": out });
+  let sent = 0;
+  panel._hass.fetchWithAuth = async () => ({ ok: true, status: 200, json: async () => ({ file_id: `f${++sent}` }) });
+  const pick = (form, name) => choose(panel, { tag: "input", "data-asset-papers": form }, { files: [new File(["%PDF-"], name)] });
+  type(panel, "f:custody:holder", "A Museum");
+  type(panel, "f:custody:begin", "2026-12-01");
+  pick("custody", "Loan agreement.pdf");
+  assert.equal(await panel._saveAssetCards("custody"), true);
+  assert.deepEqual(calls.at(-1).changes, { custody: { holder: "A Museum", begin: "2026-12-01" }, papers: { custody: [{ upload: "f1", title: "Loan agreement", type: "agreement" }] } });
+  // It is shown with its check-out, and where it belongs can be seen under Documents.
+  assert.match(page(), /Papers: <button[^>]*data-id="a1"/);
+  assert.match(clear(page()), /<p class="subject-meta">Agreement[^<]*· Check-out to A Museum &lt;b&gt;, /);
+  // Another paper is enough to change a check-out.
+  click(panel, { "data-action": "asset-custody-edit", "data-id": "c1" });
+  assert.match(page(), /data-action="asset-save" data-card="custody"[^>]*disabled/);
+  pick("custody", "Insurance.pdf");
+  assert.equal(await panel._saveAssetCards("custody"), true);
+  assert.equal(calls.at(-1).changes.custody.id, "c1");
+  assert.equal(calls.at(-1).changes.papers.custody[0].title, "Insurance");
+  type(panel, "f:checkin:end", "2026-12-31");
+  pick("checkin", "Condition.pdf");
+  assert.equal(await panel._saveAssetCards("checkin"), true);
+  assert.deepEqual(calls.at(-1).changes, { checkin: { end: "2026-12-31" }, papers: { checkin: [{ upload: "f3", title: "Condition", type: "condition" }] } });
+});
 
 test("a check-out says who has it and that it is late, never that an asset is here (DL-336)", () => {
   const asset = piano({ custody: { away: LATE, periods: [LOAN, BACK] } });

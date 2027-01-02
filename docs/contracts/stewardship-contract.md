@@ -249,6 +249,8 @@ They are not collapsed.
   again care that already is (DL-337).
 - Papers given with a visit must be saved together with it as documents that belong to it, or neither the visit nor any of the
   files may be kept (DL-337).
+- Papers given with a check-out or a check-in must be saved together with it as documents that belong to that Custody Period, or
+  neither it nor any of the files may be kept (DL-338).
 - What an AI suggests about an Asset must never be saved unless a person who may change Assets uses and saves it, and must be
   shown with the source the AI gave or the statement that it gave none (DL-324).
 - Only an Asset's kind, maker, model, serial number, year and materials may be sent for research, and only when somebody asks
