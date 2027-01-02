@@ -756,7 +756,7 @@ export const STRINGS = Object.freeze({
     detailsIntro: "What is known about it. Leave empty what you don't know. The serial number is only shown to people who can change assets.",
     research: Object.freeze({
       title: "Research this",
-      intro: "Your home's AI source suggests what is still empty. Only its kind, maker, model, year and materials are sent, never its name or anything else. Your AI service may charge for it.",
+      intro: "Your home's AI source suggests what is still empty. Only its kind, maker, model, serial number, year and materials are sent, never its name or anything else. Your AI service may charge for it.",
       start: "Research this",
       again: "Research again",
       working: "Researching… This can take a minute or two.",
@@ -811,6 +811,7 @@ export const STRINGS = Object.freeze({
     }),
     details: Object.freeze({
       maker: "Maker or artist",
+      maker_about: "About the maker",
       model: "Model",
       serial_number: "Serial number",
       year: "Year",

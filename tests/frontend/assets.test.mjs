@@ -414,3 +414,9 @@ test("a change of an asset is named once", () => {
   assert.equal(label("asset_description", "guest"), "Guest description");
   assert.equal(label("asset_description", "household"), "Household description");
 });
+
+test("the maker's story is a longer text, escaped, after the maker", () => {
+  const page = renderAssetSetup(ready(piano({ details: { maker: "Synthetic Pianos", maker_about: "Two <brothers>." } }))).value;
+  assert.match(page, /About the maker<\/label><textarea[^>]*maxlength="2000" data-asset-field="detail:maker_about"[^>]*>Two &lt;brothers&gt;\.</);
+  assert.ok(page.indexOf("detail:maker\"") < page.indexOf("detail:maker_about") && page.indexOf("detail:maker_about") < page.indexOf("detail:model"));
+});

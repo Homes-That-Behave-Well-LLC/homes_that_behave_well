@@ -192,7 +192,8 @@ They are not collapsed.
 - Being an Asset's caretaker must give no permission.
 - What an AI suggests about an Asset must never be saved unless a person who may change Assets uses and saves it, and must be
   shown with the source the AI gave or the statement that it gave none (DL-324).
-- Only an Asset's kind, maker, model, year and materials may be sent for research, and only when somebody asks for it (DL-324).
+- Only an Asset's kind, maker, model, serial number, year and materials may be sent for research, and only when somebody asks
+  for it. A suggestion that repeats the serial number must not be shown (DL-325).
 
 ## What consumers may rely upon
 

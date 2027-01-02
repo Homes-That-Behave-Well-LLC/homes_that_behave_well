@@ -390,6 +390,10 @@ export function offeredDetails(asset, draft) {
   return Object.fromEntries(["maker", "model", "serial_number"].filter((key) => device?.[key] && !shownValue(asset, draft, `detail:${key}`)).map((key) => [`detail:${key}`, device[key]]));
 }
 
+function longField(field, label, value, off) {
+  return html`<div class="concierge-field"><label class="setup-label" for="${domId(field)}">${label}</label><textarea id="${domId(field)}" class="concierge-text" rows="3" maxlength="2000" data-asset-field="${field}"${off}>${value}</textarea></div>`;
+}
+
 function detailsCard(asset, edit, off) {
   const offered = Object.values(offeredDetails(asset, edit?.draft));
   const fill = offered.length ? html`<p class="notice">${T.offered(offered.join(", "))} <button type="button" class="button outlined" data-action="asset-fill"${off}>${T.fill}</button></p>` : "";
@@ -397,7 +401,7 @@ function detailsCard(asset, edit, off) {
     "asset-details-title",
     T.cards.details,
     T.detailsIntro,
-    html`${fill}${Object.entries(T.details).map(([key, label]) => textField(`detail:${key}`, label, shownValue(asset, edit?.draft, `detail:${key}`), off))}${footer(asset, edit, "details", T.cards.details)}`,
+    html`${fill}${Object.entries(T.details).map(([key, label]) => (key === "maker_about" ? longField : textField)(`detail:${key}`, label, shownValue(asset, edit?.draft, `detail:${key}`), off))}${footer(asset, edit, "details", T.cards.details)}`,
   );
 }
 

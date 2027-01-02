@@ -245,9 +245,9 @@ Extended Intelligence's own design lives in the separate `home_steward` reposito
 | Test cases | Count |
 |---|---|
 | REQUIREMENT | 500 |
-| UNRESOLVED | 826 |
+| UNRESOLVED | 827 |
 | FEATURE-LEVEL ONLY | 647 |
-| Total | 1973 |
+| Total | 1974 |
 | Unclear purpose (name does not state the behaviour) | 2 |
 
 No test cites a requirement yet. Requirement-level links come only from explicit evidence: tests named in the Quality Scale assessment, and the curated map [registers/test-requirement-map.json](registers/test-requirement-map.json) (Merged Place recovery and diagnostics). Every other test is linked to its feature only. Annotating tests with `BW-REQ` references is work package WP-03; the builder picks them up automatically. Test files were not modified.
@@ -385,7 +385,7 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-4 | WP-41 | Automation interfaces (first governed entities and events) | R1-COMMITTED | CAP-122 | 31 | DEC-12 | APPROVED_NOT_BUILT |
 | PH-4 | WP-42 | Assessment-to-Platform artifact and reassessment (DL-22, DL-105, DL-107) | R1-COMMITTED | CAP-114 | 17 | DL-311 | APPROVED_NOT_BUILT |
 | PH-4 | WP-80 | Core-side Extended Intelligence boundary and IF-11 contract acceptance (Release 1.0 deliverable) | R2-DEPENDENCY | CAP-162 | 45 | DEC-10 DL-298 | APPROVED_NOT_BUILT |
-| PH-5 | WP-50 | Asset absorption in Core (#222 IMPLEMENT NOW list) | R1-COMMITTED | CAP-060 CAP-061 CAP-062 CAP-063 | 72 | DL-311 DL-322 DL-323 DL-324 | APPROVED_NOT_BUILT |
+| PH-5 | WP-50 | Asset absorption in Core (#222 IMPLEMENT NOW list) | R1-COMMITTED | CAP-060 CAP-061 CAP-062 CAP-063 | 72 | DL-311 DL-322 DL-323 DL-324 DL-325 | APPROVED_NOT_BUILT |
 | PH-5 | WP-51 | Asset Intelligence adoption (migration) | R1-COMMITTED | CAP-065 | 12 | DEC-17 | APPROVED_NOT_BUILT |
 | PH-5 | WP-52 | Person Environmental Requirements | R1-COMMITTED | CAP-024 | 7 | DEC-20 | APPROVED_NOT_BUILT |
 | PH-5 | WP-53 | Stewardship obligations | R1-COMMITTED | CAP-064 | 74 | — | APPROVED_NOT_BUILT |

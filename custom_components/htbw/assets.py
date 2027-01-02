@@ -33,7 +33,7 @@ from __future__ import annotations
 
 import re
 import uuid
-from collections.abc import Collection, Mapping
+from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -69,6 +69,7 @@ TYPES = (
 # What is known about the thing itself, in the order it is shown.
 DETAILS = (
     "maker",
+    "maker_about",
     "model",
     "serial_number",
     "year",
@@ -92,12 +93,20 @@ REASONS = (
 GUEST, OWNER, INSURANCE = DESCRIPTIONS = ("guest", "owner", "insurance")
 # Only for whoever may change the Asset.
 PRIVATE_DETAILS = frozenset({"serial_number"})
+# Told as a text rather than a word or two (DL-325).
+LONG_DETAILS = frozenset({"maker_about"})
 
 _ICON = re.compile(r"mdi:[a-z0-9]+(-[a-z0-9]+)*")
 
 NAME_MAX = 120
 DETAIL_MAX = 200
 DESCRIPTION_MAX = 2000
+
+
+def detail_max(key: str) -> int:
+    """How long one detail may be."""
+    return DESCRIPTION_MAX if key in LONG_DETAILS else DETAIL_MAX
+
 
 _FIELDS = {
     "name",
@@ -250,12 +259,12 @@ def _tidy(raw: Any, limit: int) -> str:
 
 
 def _merged(
-    held: Mapping[str, str], changes: Any, allowed: Collection[str], limit: int
+    held: Mapping[str, str], changes: Any, allowed: Collection[str], limit: Callable[[str], int]
 ) -> dict[str, str]:
     """Each named text replaced, or removed when it is empty; the others stay."""
     if not isinstance(changes, Mapping) or not set(changes) <= set(allowed):
         raise AssetError(ERR_INVALID)
-    result = {**held, **{key: _tidy(value, limit) for key, value in changes.items()}}
+    result = {**held, **{key: _tidy(value, limit(key)) for key, value in changes.items()}}
     return {key: value for key, value in result.items() if value}
 
 
@@ -375,13 +384,13 @@ def apply_asset(
     if "device_id" in changes:
         record["device_id"] = _reference(changes["device_id"], record["device_id"], devices)
     if "details" in changes:
-        record["details"] = _merged(record["details"], changes["details"], DETAILS, DETAIL_MAX)
+        record["details"] = _merged(record["details"], changes["details"], DETAILS, detail_max)
     if "descriptions" in changes:
         record["descriptions"] = _merged(
             _descriptions(record["descriptions"]),
             changes["descriptions"],
             DESCRIPTIONS,
-            DESCRIPTION_MAX,
+            lambda _: DESCRIPTION_MAX,
         )
     record["changed"] = {"at": at, "actor": actor}
     content[SECTION_ASSETS] = {**section, asset_id: record}

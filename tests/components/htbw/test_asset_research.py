@@ -85,7 +85,7 @@ async def test_it_suggests_what_is_empty_and_sends_only_what_it_says(
     home: Home,  # noqa: F811
     asked: SimpleNamespace,
 ) -> None:
-    asset_id = await _piano(home.admin, maker="A Maker", serial_number="SYN-1", placement="By it")
+    asset_id = await _piano(home.admin, maker="A Maker", serial_number="SYN-12", placement="By it")
     get = {"type": COMMAND_ASSETS_GET, "asset_id": asset_id}
     before = await _ok(home.admin, get)
     assert before["edit"]["can_research"]
@@ -97,23 +97,34 @@ async def test_it_suggests_what_is_empty_and_sends_only_what_it_says(
         "detail_materials": "  Spruce,\n maple ",
         "detail_materials_source": "javascript:alert(1)",
         "detail_expected_life": None,
+        "detail_maker_about": "A synthetic company. " * 20,
         "description_guest": "A fine piano.",
         "description_guest_source": "http://[",
         "detail_serial_number": "guessed",
     }
     answer = await _research(home.admin, asset_id)
     assert answer["result"]["suggestions"] == [
+        {
+            "field": "detail:maker_about",
+            "value": ("A synthetic company. " * 20).strip(),
+            "source": None,
+        },
         {"field": "detail:year", "value": "1918", "source": "https://synthetic.example/year"},
         {"field": "detail:materials", "value": "Spruce, maple", "source": None},
         {"field": "description:guest", "value": "A fine piano.", "source": None},
     ]
     (task,) = asked.tasks
     assert task["entity_id"] == asked.entity and task["context"].user_id
+    assert "SYN-12" in task["instructions"], "it can tell the year (DL-325)"
     assert "A Maker" in task["instructions"] and "instrument" in task["instructions"]
     sent = task["instructions"] + str(task["structure"].schema)
-    for private in ("Family", "SYN-1", "By it", "private story", "cover", "detail_maker"):
+    for private in ("Family", "By it", "private story", "cover", "detail_maker'"):
         assert private not in sent, private
     assert await _ok(home.admin, get) == before, "nothing is saved"
+    asked.answer = {"detail_year": "1918", "description_guest": "A piano, number syn-12."}
+    answer = await _research(home.admin, asset_id)
+    fields = [s["field"] for s in answer["result"]["suggestions"]]
+    assert fields == ["detail:year"], "a guest never hears the serial number"
 
 
 async def test_when_it_cannot_answer_it_says_so(
@@ -127,7 +138,7 @@ async def test_when_it_cannot_answer_it_says_so(
 
     assert await _code(await _add_plain(home)) == "research_too_little"
     assert await _code("asset~none") == "no_such_asset"
-    full = {k: "x" for k in ("maker", "model", "year", "materials", "expected_life")}
+    full = {k: "x" for k in ("maker", "maker_about", "model", "year", "materials", "expected_life")}
     done = await _add(home.admin, name="Done", details=full, descriptions={"guest": "x"})
     assert (await _research(home.admin, done["asset_id"]))["result"] == {"suggestions": []}
     assert not asked.tasks
